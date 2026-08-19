@@ -64,7 +64,7 @@ Click on a platform's link to view the relevant installation procedure.
 | [Debian](debian.md)                            |       ✅       |       ✅        |      ✅      |   ✅    |       |
 | [Fedora](fedora.md)                            |       ✅       |       ✅        |              |   ✅    |       |
 | [Oracle Linux](oraclelinux.md)                 |       ✅       |       ✅        |              |         |       |
-| [Raspberry Pi OS (32-bit)](raspberry-pi-os.md) |                |                 |      ⚠️      |         |       |
+| [Raspberry Pi OS (32-bit)](raspberry-pi-os.md) |                |                 |   last: v28  |         |       |
 | [RHEL](rhel.md)                                |       ✅       |       ✅        |              |         |  ✅   |
 | [Rocky Linux](rockylinux.md)                   |       ✅       |       ✅        |              |         |       |
 | [Ubuntu](ubuntu.md)                            |       ✅       |       ✅        |      ✅      |   ✅    |  ✅   |
