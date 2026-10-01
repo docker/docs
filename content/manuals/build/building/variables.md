@@ -331,6 +331,7 @@ They're used to configure the Buildx client, or the BuildKit daemon.
 | [BUILDX_NO_DEFAULT_ATTESTATIONS](#buildx_no_default_attestations)           | Boolean           | Turn off default provenance attestations.                       |
 | [BUILDX_NO_DEFAULT_OCI_ARTIFACT](#buildx_no_default_oci_artifact)           | Boolean           | Turn off OCI artifact storage for attestations by default.      |
 | [BUILDX_NO_DEFAULT_LOAD](#buildx_no_default_load)                           | Boolean           | Turn off loading images to image store by default.              |
+| [BUILDX_NO_GLOBAL_DOCKERIGNORE](#buildx_no_global_dockerignore)             | Boolean           | Skip the global `.dockerignore` file for local build contexts.  |
 | [BUILDX_SEND_GIT_QUERY_AS_INPUT](#buildx_send_git_query_as_input)           | Boolean           | Resolve Git URL queries in Buildx for frontend compatibility.   |
 | [EXPERIMENTAL_BUILDKIT_SOURCE_POLICY](#experimental_buildkit_source_policy) | String            | Specify a BuildKit source policy file.                          |
 
@@ -807,6 +808,20 @@ Usage:
 
 ```console
 $ export BUILDX_NO_DEFAULT_LOAD=1
+```
+
+### BUILDX_NO_GLOBAL_DOCKERIGNORE
+
+By default, Buildx applies the
+[global ignore file](../concepts/context.md#global-ignore-file) to local
+directory contexts and local named contexts if the file exists in the
+[Buildx configuration directory](#buildx_config).
+
+Set `BUILDX_NO_GLOBAL_DOCKERIGNORE=1` to skip the global file. The project's
+ignore rules still apply.
+
+```console
+$ export BUILDX_NO_GLOBAL_DOCKERIGNORE=1
 ```
 
 ### BUILDX_SEND_GIT_QUERY_AS_INPUT

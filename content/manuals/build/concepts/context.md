@@ -513,6 +513,64 @@ ignore-file with the name of the Dockerfile, as shown in the following example.
 A Dockerfile-specific ignore-file takes precedence over the `.dockerignore`
 file at the root of the build context if both exist.
 
+### Global ignore file
+
+Use a global `.dockerignore` file to exclude files created by your local
+tools without changing each project's `.dockerignore`. Buildx automatically
+applies the file if it exists in the Buildx configuration directory.
+
+The default path is `~/.docker/buildx/.dockerignore`. See
+[`BUILDX_CONFIG`](../building/variables.md#buildx_config) for how Buildx
+locates the configuration directory.
+
+For example, add these patterns to exclude `.idea` directories and
+`.DS_Store` files at any depth in the build context.
+
+```text
+**/.idea
+**/.DS_Store
+```
+
+Run a build with `--progress=plain` to see the global file path and the
+patterns Buildx loaded for each local context.
+
+```console
+$ docker buildx build --progress=plain .
+#1 [internal] load global .dockerignore for context from /home/sam/.docker/buildx/.dockerignore
+#1 0.000 **/.idea
+#1 0.000 **/.DS_Store
+#1 DONE 0.0s
+```
+
+If a file is missing from the build context, try
+[skipping the global file](../building/variables.md#buildx_no_global_dockerignore)
+for one build. The project's ignore rules still apply.
+
+```console
+$ BUILDX_NO_GLOBAL_DOCKERIGNORE=1 docker buildx build .
+```
+
+Buildx applies global rules to local directory contexts and local named
+contexts before sending files to the builder. The rules don't apply to
+remote Git, HTTP, or tarball contexts, image contexts, or `target:` contexts.
+
+The global file uses the [same pattern syntax](#syntax) as a context
+`.dockerignore`. Buildx applies global and context-specific ignore rules
+independently. A path excluded by either file stays out of the build
+context. For example, if the global file excludes `*.log`, a repository
+`!build.log` can't restore `build.log`. Use a later `!` pattern in the
+global file to make an exception to a global rule.
+
+When Bake targets share a local context, each target applies the global
+rules alongside its own Dockerfile-specific rules. For example, targets
+that use `build.Dockerfile` and `test.Dockerfile` can exclude different
+files. With the global patterns shown above, both targets exclude `.idea`
+directories and `.DS_Store` files.
+
+Buildx keeps the context's root `.dockerignore` available for the builder
+to read, even if a global pattern excludes it. To keep it out of the
+image, exclude it in the context or Dockerfile-specific ignore file.
+
 ### Syntax
 
 The `.dockerignore` file is a newline-separated list of patterns similar to the
