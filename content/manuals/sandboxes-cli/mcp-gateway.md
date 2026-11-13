@@ -11,6 +11,10 @@ aliases:
 Use `sbx` to choose which [MCP servers](/manuals/sandboxes/mcp-tools.md)
 a sandboxed agent can use. Register servers for local sandboxes with the CLI.
 For cloud sandboxes, use remote server IDs from the Docker MCP Catalog.
+> [!NOTE]
+> To publish servers, create shared gateways, and manage team access through a
+> web console, see [MCP Gateway](/manuals/ai/mcp-gateway/_index.md).
+> This page covers configuring MCP for Docker Sandboxes with `sbx`.
 
 ## Prerequisites
 
