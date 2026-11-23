@@ -32,7 +32,7 @@ grid:
     description: "Run AI models locally with an OpenAI-compatible API and `docker model`."
     link: /ai/model-runner/
     icon: box
-  - title: "MCP Gateway"
+  - title: "Docker MCP Enterprise Gateway"
     description: "Connect AI clients to shared sets of MCP servers through a web console."
     link: /ai/mcp-gateway/
     icon: box
@@ -89,6 +89,6 @@ billed on a pay-as-you-go basis.
 **Model Runner** lets you run LLMs locally. Other tools like Docker Agent can
 use Model Runner as a model provider.
 
-MCP Gateway connects AI clients to a selection of MCP servers through one
-endpoint. Use its web console to publish servers, create gateways, and manage
-team access.
+Docker MCP Enterprise Gateway connects AI clients to a selection of MCP servers
+through one endpoint. Use its web console to publish servers, create gateways,
+and manage team access.
