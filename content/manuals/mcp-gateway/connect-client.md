@@ -1,7 +1,7 @@
 ---
 title: Connect and use MCP tools
 linkTitle: Connect a client
-description: Connect your service accounts and add an MCP Gateway endpoint to your AI client.
+description: Connect your service accounts and add a Docker MCP Enterprise Gateway endpoint to your AI client.
 keywords: mcp gateway, mcp client, oauth, authentication, connect tools
 weight: 10
 ---
@@ -10,8 +10,8 @@ Connect your MCP client to a gateway to use tools from its selected servers.
 You need access to the gateway console and a gateway provided by your
 administrator or [created by you](create-gateway.md).
 
-These steps use the gateway console. If you use Docker Agentic Platform,
-follow its [MCP connection instructions](/manuals/agentic-platform/mcp.md).
+These steps use the gateway console. If you use the Docker Sandboxes web console,
+follow its [MCP connection instructions](/manuals/sandboxes-web/mcp.md).
 
 ## Connect your service accounts
 

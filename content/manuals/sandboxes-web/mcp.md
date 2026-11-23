@@ -46,7 +46,8 @@ To control which hosts a cloud sandbox can contact directly, use
 
 ## Use tools from another client
 
-After you connect a server, the **MCP** page shows your personal gateway
+After you connect a server, the **MCP** page shows your personal
+[Docker MCP Enterprise Gateway](/manuals/mcp-gateway/_index.md) endpoint
 under **MCP Gateway endpoint URL**. Use this URL to access your connected
 servers from an external MCP client. Select **Add to your client**, choose your
 client, and follow the connection and authorization instructions. Supported
