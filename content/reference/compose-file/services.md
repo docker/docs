@@ -97,8 +97,6 @@ For more example Compose files, explore the [Awesome Compose samples](https://gi
 
 ### `attach`
 
-{{< summary-bar feature_name="Compose attach" >}}
-
 When `attach` is defined and set to `false` Compose does not collect service logs,
 until you explicitly request it to.
 
@@ -122,8 +120,6 @@ Compose does not scale a service beyond one container if the Compose file specif
 `deploy` specifies the configuration for the deployment and lifecycle of services, as defined [in the Compose Deploy Specification](deploy.md).
 
 ### `develop`
-
-{{< summary-bar feature_name="Compose develop" >}}
 
 `develop` specifies the development configuration for maintaining a container in sync with source, as defined in the [Development Section](develop.md).
 
@@ -354,8 +350,6 @@ Links also express implicit dependency between services in the same way as
 
 ### `post_start`
 
-{{< summary-bar feature_name="Compose post start" >}}
-
 `post_start` defines a sequence of lifecycle hooks to run after a container has started. The exact timing of when the command is run is not guaranteed.
 
 - `command`: Specifies the command to run once the container starts. This attribute is required, and you can choose to use either the shell form or the exec form.
@@ -429,8 +423,6 @@ volumes:
 
 ### `pre_stop`
 
-{{< summary-bar feature_name="Compose pre stop" >}}
-
 `pre_stop` defines a sequence of lifecycle hooks to run before the container is stopped. These hooks won't run if the container stops by itself or is terminated suddenly.
 
 Configuration is equivalent to [`post_start`](#post_start).
@@ -456,8 +448,6 @@ services:
 ```
 
 ### `provider`
-
-{{< summary-bar feature_name="Compose provider services" >}}
 
 `provider` can be used to define a service that Compose won't manage directly. Compose delegated the service lifecycle to a dedicated or third-party component.
 

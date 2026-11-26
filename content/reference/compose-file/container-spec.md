@@ -162,8 +162,6 @@ cap_drop:
 
 ### `cgroup`
 
-{{< summary-bar feature_name="Compose cgroup" >}}
-
 `cgroup` specifies the cgroup namespace to join. When unset, it is the container runtime's decision to
 select which cgroup namespace to use, if supported.
 
@@ -395,8 +393,6 @@ dns_search:
 
 ### `driver_opts`
 
-{{< summary-bar feature_name="Compose driver opts" >}}
-
 `driver_opts` specifies a list of options as key-value pairs to pass to the driver. These options are
 driver-dependent.
 
@@ -471,8 +467,6 @@ attributes.
 
 #### `required`
 
-{{< summary-bar feature_name="Compose required" >}}
-
 The `required` attribute defaults to `true`. When `required` is set to `false` and the `.env` file is missing, Compose silently ignores the entry.
 
 ```yml
@@ -484,8 +478,6 @@ env_file:
 ```
 
 #### `format`
-
-{{< summary-bar feature_name="Compose format" >}}
 
 The `format` attribute lets you use an alternative file format for the `env_file`. When not set, `env_file` is parsed according to the Compose rules outlined in [`Env_file` format](#env_file-format).
 
@@ -619,8 +611,6 @@ configuration, which means for Linux `/etc/hosts` get extra lines:
 
 ### `gpus`
 
-{{< summary-bar feature_name="Compose gpus" >}}
-
 `gpus` specifies GPU devices to be allocated for container usage. This is equivalent to a [device request](deploy.md#devices) with
 an implicit `gpu` capability.
 
@@ -746,8 +736,6 @@ The `com.docker.compose` label prefix is reserved. Specifying labels with this p
 results in a runtime error.
 
 ### `label_file`
-
-{{< summary-bar feature_name="Compose label file" >}}
 
 The `label_file` attribute lets you load labels for a service from an external file or a list of files. This provides a convenient way to manage multiple labels without cluttering the Compose file.
 
@@ -1015,8 +1003,6 @@ are not affected.
 
 #### `interface_name`
 
-{{< summary-bar feature_name="Compose interface-name" >}}
-
 `interface_name` lets you specify the name of the network interface used to connect a service to a given network. This ensures consistent and predictable interface naming across services and networks.
 
 ```yaml
@@ -1085,8 +1071,6 @@ networks:
 
 #### `mac_address`
 
-{{< summary-bar feature_name="Compose mac address" >}}
-
 `mac_address` sets the Mac address used by the service container when connecting to this particular network.
 
 #### `driver_opts`
@@ -1105,8 +1089,6 @@ services:
 ```
 
 #### `gw_priority`
-
-{{< summary-bar feature_name="Compose gw priority" >}}
 
 The network with the highest `gw_priority` is selected as the default gateway for the service container.
 If unspecified, the default value is 0.
@@ -1458,8 +1440,6 @@ userns_mode: "host"
 ```
 
 ### `uts`
-
-{{< summary-bar feature_name="Compose uts" >}}
 
 `uts` configures the UTS namespace mode set for the service container. When unspecified
 it is the runtime's decision to assign a UTS namespace, if supported. Available values are:

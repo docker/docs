@@ -190,8 +190,6 @@ The default value is false to clearly separate the output streams between Compos
 
 #### COMPOSE\_PROGRESS
 
-{{< summary-bar feature_name="Compose progress" >}}
-
 Defines the type of progress output, if `--progress` isn't used. 
 
 Supported values are `auto`, `tty`, `plain`, `json`, and `quiet`.
