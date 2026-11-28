@@ -1411,18 +1411,28 @@ tmpfs:
 - `path`: The path inside the container where the tmpfs will be mounted.
 - `options`: Comma-separated list of options for the tmpfs mount.
 
-Available options:
+Compose passes `options` to the Docker Engine as-is, so it accepts the same
+values as the `--tmpfs` flag of `docker run`. Options you set override the
+defaults listed here. For the full list, see
+[Options for --tmpfs](/manuals/engine/storage/tmpfs.md#options-for---tmpfs).
 
-- `mode`: Sets the file system permissions.
-- `uid`: Sets the user ID that owns the mounted tmpfs.
-- `gid`: Sets the group ID that owns the mounted tmpfs.
+| Option            | Description                                                            | Default |
+| ----------------- | ---------------------------------------------------------------------- | ------- |
+| `ro`, `rw`        | Mounts the tmpfs read-only or read-write.                              | `rw`    |
+| `exec`, `noexec`  | Allows or prevents running executables from the tmpfs.                 | `noexec` |
+| `suid`, `nosuid`  | Honors or ignores `setuid` and `setgid` bits on the tmpfs.             | `nosuid` |
+| `dev`, `nodev`    | Allows or disables device files on the tmpfs.                          | `nodev` |
+| `size`            | Maximum size of the tmpfs, for example `size=64m`.                     | 50% of the host's RAM |
+| `mode`            | File mode of the mount point in octal, for example `mode=1777`.        | `1777`  |
+| `uid`, `gid`      | User and group ID that own the mount point.                            | `0`     |
 
 ```yml
 services:
   app:
     tmpfs:
       - /data:mode=755,uid=1009,gid=1009
-      - /run
+      - /run:ro,size=64m
+      - /tmp
 ```
 
 ### `ulimits`
