@@ -38,8 +38,8 @@ init process built specifically for containers. The bundled binary is called
 `docker-init` into the container and runs it as PID 1. It performs two
 functions:
 
-- Forwards signals (such as `SIGTERM`) to child processes so they can shut
-  down gracefully
+- Forwards signals (such as `SIGTERM`) to the container's main process so it
+  can shut down gracefully
 - Reaps zombie processes that would otherwise accumulate when child processes
   exit
 
@@ -55,8 +55,7 @@ root  25165   25145   0   12:49   ?     00:00:00   /sbin/docker-init -- sh
 root  25189   25165   0   12:49   ?     00:00:00   sh
 ```
 
-The output shows `/sbin/docker-init` running as PID 1, with the shell as its
-child process.
+`/sbin/docker-init` runs as the shell's parent process.
 
 In Docker Compose, set `init: true` on a service for the same behavior:
 
