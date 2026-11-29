@@ -62,3 +62,4 @@ $ sbx login
 ```
 
 The login command opens your browser to sign in to Docker.
+
