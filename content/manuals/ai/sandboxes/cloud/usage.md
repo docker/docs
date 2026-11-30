@@ -310,6 +310,9 @@ command to remove it.
 ## Use persistent volumes
 
 Cloud volumes are experimental and preserve data independently of a sandbox.
+Each sandbox supports one volume, and each volume can be attached to one sandbox
+at a time.
+
 Create a volume, then attach it at sandbox creation:
 
 ```console
@@ -318,8 +321,8 @@ $ sbx --cloud create --name cloud-project \
     --volume dependency-cache:/workspace/cache claude
 ```
 
-Attach only one volume per sandbox. Use an absolute mount path without `..`
-components or a trailing slash, such as `/workspace/cache`.
+Use an absolute mount path without `..` components or a trailing slash, such
+as `/workspace/cache`.
 
 The root directory of a newly created volume is owned by `root`. Change its
 ownership after attaching it so the agent can write to it:
@@ -329,12 +332,8 @@ $ sbx --cloud exec cloud-project \
     sudo chown agent:agent /workspace/cache
 ```
 
-A cloud volume can be attached to only one sandbox at a time. Creating a sandbox
-can fail if another sandbox holds the volume attachment.
-
 Volume data is saved as a snapshot when a sandbox exits, not continuously.
-Remove the sandbox to end it and save the snapshot. Restoring a volume-backed
-sandbox after stopping can fail.
+Remove the sandbox to end it and save the snapshot.
 
 ## Customize a cloud sandbox
 
