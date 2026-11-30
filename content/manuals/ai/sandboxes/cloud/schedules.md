@@ -28,6 +28,8 @@ for credential lifetime and login requirements.
 Choose a published kit such as `claude` or an `oci://` reference. Local kit
 paths and `git+` references aren't supported. The kit must include the tools
 the task needs and accept a prompt or command without interactive input.
+Kits whose v3 capability config reads `kit.env` can't be scheduled. Run those
+kits directly with `sbx --cloud run <KIT>` instead.
 
 Configure [cloud credentials](credentials.md) for the agent and services it
 uses. For example, an issue-summary task needs an Anthropic API key and a
@@ -169,10 +171,10 @@ Without a kit argument, replacement resolves the existing kit reference again.
 Changing only schedule settings doesn't refresh the kit or secrets.
 
 The CLI refuses to replace run configurations that store multiple kits,
-policy IDs, or a sandbox environment, because its flags can't preserve those
-settings. Use the schedule API to update those configurations. You can still
-change their name, description, cadence, time zone, and enabled state with
-the CLI.
+policy IDs, a sandbox environment, or a saved process user, because its flags
+can't preserve those settings. Use the schedule API to update those
+configurations. You can still change their name, description, cadence, time
+zone, and enabled state with the CLI.
 
 ## Renew schedule credentials
 
