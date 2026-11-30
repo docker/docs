@@ -35,8 +35,10 @@ Build arguments are variables for the Dockerfile itself.
 Use them to parameterize values of Dockerfile instructions.
 For example, you might use a build argument to specify the version of a dependency to install.
 
-Build arguments have no effect on the build unless it's used in an instruction.
-They're not accessible or present in containers instantiated from the image
+Build arguments have no effect on the build unless they're mentioned in an instruction or used
+as environment variables when executing a `RUN` command. While they are accessible as environment
+variables during the build process, they are not accessible or present in containers instantiated
+from the image
 unless explicitly passed through from the Dockerfile into the image filesystem or configuration.
 They may persist in the image metadata, as provenance attestations and in the image history,
 which is why they're not suitable for holding secrets.
