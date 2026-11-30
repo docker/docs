@@ -106,9 +106,9 @@ before the first `sbx` command, or restart an existing daemon from the shell
 where you set it. For example:
 
 ```console
-$ export DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE=true
+$ export DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL=true
 $ sbx daemon restart
-$ sbx settings get clipboard.imagePaste
+$ sbx settings get tls.allowNegativeSerial
 true
 ```
 
@@ -117,7 +117,7 @@ daemon, even for settings that normally take effect without a restart. To
 return to a stored override or default, remove the variable and restart:
 
 ```console
-$ unset DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE
+$ unset DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL
 $ sbx daemon restart
 ```
 
@@ -125,6 +125,75 @@ CLI operations that read settings locally use their own environment on each
 invocation. Keep the CLI and daemon environments consistent when using these
 variables. A persistent override with `sbx settings set` avoids needing to
 export a variable in each shell.
+
+### Migrate retired environment overrides
+
+Before upgrading to Docker Sandboxes v0.55, save any values you need from the
+following environment variables with `sbx settings set <key> <value>`. These
+variables are ignored after the upgrade. Saved settings and administrator
+constraints remain in effect.
+
+For each variable you used, run the command in the table from a Bash or Zsh
+shell that still has that variable set. The quoted shell expansion passes its
+value as one argument, including JSON arrays and objects. Then remove the retired
+exports from your shell startup files or service configuration.
+
+| Retired environment variable | Command to preserve its value |
+| --- | --- |
+| `DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE` | `sbx settings set clipboard.imagePaste "$DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE"` |
+| `DOCKER_SANDBOXES_FEATURE_CLAUDE_BEDROCK` | `sbx settings set feature.claude-bedrock "$DOCKER_SANDBOXES_FEATURE_CLAUDE_BEDROCK"` |
+| `DOCKER_SANDBOXES_FEATURE_CLAUDE_VERTEX` | `sbx settings set feature.claude-vertex "$DOCKER_SANDBOXES_FEATURE_CLAUDE_VERTEX"` |
+| `DOCKER_SANDBOXES_FEATURE_DOCKER_HUB_ID_TOKEN` | `sbx settings set feature.docker-hub-id-token "$DOCKER_SANDBOXES_FEATURE_DOCKER_HUB_ID_TOKEN"` |
+| `DOCKER_SANDBOXES_FEATURE_GORDON` | `sbx settings set feature.gordon "$DOCKER_SANDBOXES_FEATURE_GORDON"` |
+| `DOCKER_SANDBOXES_FEATURE_GOVERNANCE_UPSELL` | `sbx settings set feature.governance-upsell "$DOCKER_SANDBOXES_FEATURE_GOVERNANCE_UPSELL"` |
+| `DOCKER_SANDBOXES_FEATURE_PROFILES` | `sbx settings set feature.profiles "$DOCKER_SANDBOXES_FEATURE_PROFILES"` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_4K` | `sbx settings set feature.sandbox-4k "$DOCKER_SANDBOXES_FEATURE_SANDBOX_4K"` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_DISPLAY` | `sbx settings set feature.sandbox-display "$DOCKER_SANDBOXES_FEATURE_SANDBOX_DISPLAY"` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_GPU` | `sbx settings set feature.sandbox-gpu "$DOCKER_SANDBOXES_FEATURE_SANDBOX_GPU"` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_NESTED` | `sbx settings set feature.sandbox-nested "$DOCKER_SANDBOXES_FEATURE_SANDBOX_NESTED"` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_USB` | `sbx settings set feature.sandbox-usb "$DOCKER_SANDBOXES_FEATURE_SANDBOX_USB"` |
+| `DOCKER_SANDBOXES_FEATURE_UDP_EGRESS` | `sbx settings set feature.udp-egress "$DOCKER_SANDBOXES_FEATURE_UDP_EGRESS"` |
+| `DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES` | `sbx settings set kit.allowedSources "$DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES"` |
+| `DOCKER_SANDBOXES_KIT_ALLOW_LOCAL` | `sbx settings set kit.allowLocalKits "$DOCKER_SANDBOXES_KIT_ALLOW_LOCAL"` |
+| `DOCKER_SANDBOXES_KIT_IGNORE_TLOG` | `sbx settings set kit.ignoreTransparencyLog "$DOCKER_SANDBOXES_KIT_IGNORE_TLOG"` |
+| `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE` | `sbx settings set kit.requireSignature "$DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE"` |
+| `DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS` | `sbx settings set kit.trustedSigners "$DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS"` |
+| `DOCKER_SANDBOXES_MODEL_PROVIDERS` | `sbx settings set model.providers "$DOCKER_SANDBOXES_MODEL_PROVIDERS"` |
+| `DOCKER_SANDBOXES_SSH_AUTO_CREATE` | `sbx settings set ssh.autoCreate "$DOCKER_SANDBOXES_SSH_AUTO_CREATE"` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_AGENT` | `sbx settings set ssh.defaultAgent "$DOCKER_SANDBOXES_SSH_DEFAULT_AGENT"` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE` | `sbx settings set ssh.defaultTemplate "$DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE"` |
+| `DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT` | `sbx settings set ssh.workspaceRoot "$DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT"` |
+
+{aria-label="Retired environment variables and migration commands"}
+
+Save restrictive kit policy before upgrading. For example, if you required
+signatures through `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE`, save that requirement:
+
+```console
+$ sbx settings set kit.requireSignature true
+```
+
+Also preserve your trusted signers, source allowlist, and local-kit restrictions.
+Without a saved value or administrator policy, the defaults allow local kits
+and make signatures optional. Saved preferences remain subject to administrator
+constraints.
+
+After changing the SSH settings, restart the daemon:
+
+```console
+$ sbx daemon restart
+```
+
+The experimental feature flags in the table are included for migration only.
+Saving a flag doesn't guarantee feature availability or bypass the experimental
+feature gate. The `apiKeyEnv` field in `model.providers` still names an environment
+variable containing a provider's API key.
+
+Other supported environment bindings remain unchanged, including
+`DOCKER_SANDBOXES_STAGING`, `DOCKER_SANDBOXES_ALLOW_EXPERIMENTAL_FEATURES`,
+`DOCKER_SANDBOXES_PROXY`, `DOCKER_SANDBOXES_NO_PROXY`,
+`DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL`,
+`DOCKER_SANDBOXES_FEATURE_RUNTIME_BACKEND`, and `DOCKER_SANDBOXES_FEATURE_MODEL`.
 
 ## Settings reference
 
@@ -149,8 +218,7 @@ This also prevents in-sandbox OAuth logins that redirect to localhost.
 
 #### clipboard.imagePaste {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to paste screenshots and other host clipboard images into agents
 such as Claude Code and Codex with `Ctrl+V`. Text paste doesn't need this setting.
@@ -367,8 +435,7 @@ reported by `sbx settings get sandbox.disk.dockerVolume`.
 
 #### kit.allowedSources {.wrap-anywhere}
 
-{{< setting-metadata type="JSON" default="[\"docker.io/\"]"
-  env="DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES" >}}
+{{< setting-metadata type="JSON" default="[\"docker.io/\"]" >}}
 
 Add a publisher here before installing its kits from a remote registry or Git
 repository. The value replaces the entire allowlist, so retain any sources you
@@ -388,8 +455,7 @@ formats and examples.
 
 #### kit.allowLocalKits {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="true"
-  env="DOCKER_SANDBOXES_KIT_ALLOW_LOCAL" >}}
+{{< setting-metadata type="boolean" default="true" >}}
 
 Set this to `false` to require kits to come from a remote source instead of a
 local directory or ZIP file:
@@ -405,8 +471,7 @@ exempt them from signature requirements when
 
 #### kit.requireSignature {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to reject unsigned kits and kits whose signatures don't match
 your trusted signers. Configure [kit.trustedSigners](#kittrustedsigners) first,
@@ -425,8 +490,7 @@ image tags or verify downloads performed by the kit's commands. See
 
 #### kit.trustedSigners {.wrap-anywhere}
 
-{{< setting-metadata type="JSON" default="Docker employee identities"
-  env="DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS" >}}
+{{< setting-metadata type="JSON" default="Docker employee identities" >}}
 
 Set the identities or public keys whose kit signatures you trust. The value is
 a JSON array. Each entry describes either a keyless signer or a public key, and
@@ -453,8 +517,7 @@ doesn't require signatures: also enable
 
 #### kit.ignoreTransparencyLog {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_KIT_IGNORE_TLOG" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Use this for private kits whose keyless signatures were created with
 `--tlog-upload=false`, so verification doesn't require a public Rekor
