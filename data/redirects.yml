@@ -531,6 +531,8 @@
   - /engine/reference/commandline/dockerd/
 "/ai/gordon/":
   - /go/gordon/
+"/ai/gordon/usage-limits/":
+  - /go/gordon-usage-limits/
 "/desktop/features/wasm/":
   - /go/wasm/
 "/compose/bridge/":
