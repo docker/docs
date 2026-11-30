@@ -150,5 +150,8 @@ $ sbx login
 The command opens a browser for Docker OAuth. See the [FAQ](faq.md) for why
 sign-in is required and how Docker handles your data.
 
+For CI or headless environments without a browser, see
+[Sign in with a personal access token](workflows/automation.md).
+
 After signing in, [run your first local sandbox](get-started.md) or
 [get started with cloud sandboxes](cloud/_index.md#get-started).

@@ -15,7 +15,7 @@
   - /guides/language/
   - /language/
   - /learning-paths/
-"/security/access-tokens/personal-access-tokens/":
+"/security/access-tokens/":
   - /go/access-tokens/
 "/agentic-platform/":
   - /go/dap/
@@ -348,6 +348,12 @@
   - /engine/reference/builder/
   - /reference/builder/
 "/learn/paths/get-started-with-docker-containers/":
+  - /go/dotnet-guide/
+  - /go/golang-guide/
+  - /go/java-guide/
+  - /go/nodejs-guide/
+  - /go/python-guide/
+  - /go/rust-guide/
   - /go/get-started-sharing/
   - /get-started/02_our_app/
   - /get-started/03_updating_app/
@@ -525,6 +531,8 @@
   - /engine/reference/commandline/dockerd/
 "/ai/gordon/":
   - /go/gordon/
+"/ai/gordon/usage-limits/":
+  - /go/gordon-usage-limits/
 "/desktop/features/wasm/":
   - /go/wasm/
 "/compose/bridge/":
@@ -581,25 +589,25 @@
   - /go/compose-file/
 "/reference/compose-file/services/":
   - /go/compose-file-services/
-"/reference/compose-file/services/#build":
+"/reference/compose-file/workload-spec/#build":
   - /go/compose-file-services-build/
-"/reference/compose-file/services/#depends_on":
+"/reference/compose-file/workload-spec/#depends_on":
   - /go/compose-file-services-depends_on/
 "/reference/compose-file/services/#develop":
   - /go/compose-file-services-develop/
-"/reference/compose-file/services/#env_file":
+"/reference/compose-file/container-spec/#env_file":
   - /go/compose-file-services-env-file/
-"/reference/compose-file/services/#environment":
+"/reference/compose-file/container-spec/#environment":
   - /go/compose-file-services-environment/
-"/reference/compose-file/services/#healthcheck":
+"/reference/compose-file/workload-spec/#healthcheck":
   - /go/compose-file-services-healthcheck/
-"/reference/compose-file/services/#networks":
+"/reference/compose-file/container-spec/#networks":
   - /go/compose-file-services-networks/
-"/reference/compose-file/services/#ports":
+"/reference/compose-file/workload-spec/#ports":
   - /go/compose-file-services-ports/
-"/reference/compose-file/services/#secrets":
+"/reference/compose-file/container-spec/#secrets":
   - /go/compose-file-services-secrets/
-"/reference/compose-file/services/#volumes":
+"/reference/compose-file/container-spec/#volumes":
   - /go/compose-file-services-volumes/
 "/reference/compose-file/networks/":
   - /go/compose-file-networks/
@@ -1540,20 +1548,28 @@
   - /get-started/docker-concepts/building-images/multi-stage-builds/
   - /guides/docker-concepts/building-images/multi-stage-builds/
 "/learn/content/what-is-a-container/":
+  - /engine/docker-overview/
+  - /engine/introduction/understanding-docker/
+  - /engine/understanding-docker/
+  - /engine/userguide/basics/
   - /get-started/docker-concepts/the-basics/what-is-a-container/
   - /get-started/docker-concepts/the-basics/what-is-a-registry/
   - /get-started/docker-concepts/the-basics/what-is-an-image/
+  - /get-started/docker-overview/
+  - /get-started/overview/
   - /get-started/run-docker-hub-images/
   - /get-started/run-your-own-container/
   - /get-started/what-is-a-container/
   - /guides/docker-concepts/the-basics/what-is-a-container/
   - /guides/docker-concepts/the-basics/what-is-a-registry/
   - /guides/docker-concepts/the-basics/what-is-an-image/
+  - /guides/docker-overview/
   - /guides/walkthroughs/
   - /guides/walkthroughs/publish-your-image/
   - /guides/walkthroughs/run-a-container/
   - /guides/walkthroughs/run-hub-images/
   - /guides/walkthroughs/what-is-a-container/
+  - /introduction/understanding-docker/
 "/learn/content/write-your-first-dockerfile/":
   - /get-started/docker-concepts/building-images/writing-a-dockerfile/
   - /guides/docker-concepts/building-images/writing-a-dockerfile/

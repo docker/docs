@@ -30,29 +30,13 @@ This page provides download links, system requirements, and step-by-step install
 
 _For checksums, see [Release notes](/manuals/desktop/release-notes.md)_
 
-## Installation modes
- 
-Docker Desktop supports two installation modes. Per-user installation is recommended for most users and is selected by default in the installer. It does not require administrator privileges to install or update, and the WSL 2 backend it uses covers the needs of the vast majority of Docker Desktop users.
- 
-| | Per-user (recommended) | All users |
-|---|---|---|
-| Install location | `%LOCALAPPDATA%\Programs\DockerDesktop` | `C:\Program Files\Docker\Docker` |
-| Registry keys | Current User (HKCU) | Local Machine (HKLM) |
-| Admin rights to install | Not required | Required |
-| Admin rights to update | Not required | Required |
-| Linux containers backend | WSL 2 or Docker VMM (Beta) | WSL 2, Hyper-V, or Docker VMM (Beta) |
-| Windows containers | Not supported | Supported |
-| Security | Smaller attack surface; no privileged system service installed | Requires privileged system service; broader access to host resources |
-
-For more information, see [Understand permission requirements for Windows](./windows-permission-requirements.md).
-
 ## System requirements
 
 > [!TIP]
 >
 > **Which backend should I use?**
 >
-> Docker Desktop for Windows supports three backends: WSL 2, Hyper-V, and Docker VMM (Beta). WSL 2 is the default and works for most users without administrator privileges. Hyper-V is only available with all-users installation. Docker VMM is a container-optimized hypervisor that reclaims idle memory and improves file I/O. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm.md).
+> Docker Desktop for Windows supports three backends: WSL 2, Hyper-V, and Docker VMM. WSL 2 is the default and works for most users without administrator privileges. Hyper-V is only available with all-users installation. Docker VMM is a container-optimized hypervisor that reclaims idle memory and improves file I/O. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
 
 {{< tabs >}}
 {{< tab name="WSL 2 backend, x86_64" >}}
@@ -108,7 +92,7 @@ For more information on setting up WSL 2 with Docker Desktop, see [WSL](/manuals
 > Windows Home or Education editions only allow you to run Linux containers.
 
 {{< /tab >}}
-{{< tab name="Docker VMM backend, x86_64 (Beta)" >}}
+{{< tab name="Docker VMM backend, x86_64" >}}
 
 - The same Windows versions as the WSL 2 backend.
 - The **Windows Hypervisor Platform** and **Virtual Machine Platform** Windows
@@ -120,7 +104,7 @@ For more information on setting up WSL 2 with Docker Desktop, see [WSL](/manuals
 - Docker VMM doesn't require the Hyper-V feature, and isn't supported on Arm. On
   Arm, the installer uses WSL 2 instead.
 
-For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm.md).
+For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
 
 {{< /tab >}}
 {{< tab name="WSL 2 backend, Arm (Early Access)" >}}
@@ -155,6 +139,23 @@ For more information, see [Running Docker Desktop in a VM or VDI environment](/m
 
 ## Install Docker Desktop on Windows
 
+## Installation modes
+ 
+Docker Desktop supports two installation modes, per-user and all users. Per-user installation is recommended for most users and is selected by default in the installer. It does not require administrator privileges to install or update, and the WSL 2 backend it uses covers the needs of the vast majority of Docker Desktop users.
+ 
+| | Per-user (recommended) | All users |
+|---|---|---|
+| Install location | `%LOCALAPPDATA%\Programs\DockerDesktop` | `C:\Program Files\Docker\Docker` |
+| Registry keys | Current User (HKCU) | Local Machine (HKLM) |
+| Admin rights to install | Not required | Required |
+| Admin rights to update | Not required | Required |
+| Linux containers backend | WSL 2 or Docker VMM | WSL 2, Hyper-V, or Docker VMM |
+| Windows containers | Not supported | Supported |
+| Security | Smaller attack surface; no privileged system service installed | Requires privileged system service; broader access to host resources |
+
+For more information, see [Understand permission requirements for Windows](./windows-permission-requirements.md).
+
+
 ### Install interactively
 
 1. Download the installer using the download button at the top of the page, or from the [release notes](/manuals/desktop/release-notes.md).
@@ -167,7 +168,7 @@ For more information, see [Running Docker Desktop in a VM or VDI environment](/m
 
 1. When prompted, select your backend on the **Configuration page**: **Use WSL 2 instead of Hyper-V** for WSL 2, or leave it unselected for Hyper-V. You can switch to Docker VMM after installation from **Settings** > **General**.
 
-    With version 4.97 and later, the **Configuration** page lists the backends as options. Per-user installation offers WSL 2 and Docker VMM (Beta). All-users installation offers WSL 2, Hyper-V, and Docker VMM (Beta).
+    With version 4.97 and later, the **Configuration** page lists the backends as options. Per-user installation offers WSL 2 and Docker VMM. All-users installation offers WSL 2, Hyper-V, and Docker VMM.
 
     On systems that support only one backend, Docker Desktop automatically selects the available option.
 
@@ -304,7 +305,7 @@ If Microsoft Store access is blocked due to security policies:
 - `--quiet`: Suppresses information output when running the installer 
 - `--accept-license`: Accepts the [Docker Subscription Service Agreement](https://www.docker.com/legal/docker-subscription-service-agreement) now, rather than requiring it to be accepted when the application is first run
 - `--installation-dir=<path>`: Changes the default installation location (`C:\Program Files\Docker\Docker`)
-- `--backend=<backend name>`: Selects the default backend to use for Docker Desktop: `wsl-2` (default), `hyper-v`, `windows`, or `docker-vmm` (Beta, x86_64 only). With version 4.97 and later, `docker-vmm` can be combined with the `--user` flag. `hyper-v` and `windows` can't be combined with `--user`.
+- `--backend=<backend name>`: Selects the default backend to use for Docker Desktop: `wsl-2` (default), `hyper-v`, `windows`, or `docker-vmm` (x86_64 only). With version 4.97 and later, `docker-vmm` can be combined with the `--user` flag. `hyper-v` and `windows` can't be combined with `--user`.
 - `--always-run-service`: After installation completes, starts `com.docker.service` and sets the service startup type to Automatic. This circumvents the need for administrator privileges, which are otherwise necessary to start `com.docker.service`. `com.docker.service` is required by Windows containers and Hyper-V backend.
 
 #### Security and access control

@@ -14,9 +14,9 @@ Cloud credentials require separate setup: see
 
 Most agents need an API key for their model provider. An HTTP/HTTPS proxy on
 your host intercepts outbound requests from the sandbox, looks up the matching
-credential on the host, and overwrites the auth header before forwarding. The
-real credential stays on the host when proxy management is active; the sandbox
-sees only a sentinel value. See
+credential on the host, and overwrites the auth header on HTTPS requests before
+forwarding. The real credential stays on the host when proxy management is
+active; the sandbox sees only a sentinel value. See
 [Trust boundaries](../security/_index.md#trust-boundaries) for how credential isolation
 fits into the broader sandbox security model.
 
@@ -28,6 +28,16 @@ declares, what **header** to write, and what **value** to inject. The kit
 declares the match and the header; you provide the value on the host. For
 proxy-managed credentials, the real value never enters the sandbox — the agent
 sees only a sentinel like `proxy-managed`.
+
+Use HTTPS for external endpoints that rely on host-credential injection,
+including API keys, OAuth tokens, registry credentials, and custom secrets.
+Ordinary HTTP requests still follow network policy, but the proxy forwards them
+without substituting host credentials. Credentials supplied directly by the
+client aren't stripped from these requests.
+
+Managed OAuth token exchanges also require HTTPS. The proxy rejects plaintext
+token exchanges with HTTP 403 before forwarding them, for both initial sign-in
+and token refresh. If your endpoint uses HTTP, switch its URL to HTTPS.
 
 A kit can set OAuth `passthrough: true` to opt out of sentinel masking. This
 sends the real token response into the sandbox and reduces credential isolation.
@@ -440,7 +450,9 @@ the kit handles the wiring; you only provide the value.
 ### Set a custom secret
 
 Custom secrets are global by default. Pass `--sandbox` to scope one to a
-specific sandbox.
+specific sandbox. Values must be at least eight characters long, including
+values returned by dynamic sources. Existing shorter values aren't substituted
+and must be replaced with longer values.
 
 To read the value from standard input, set `API_KEY` in your host environment
 and pipe it with `--value-stdin`:
@@ -449,6 +461,7 @@ and pipe it with `--value-stdin`:
 $ printf '%s' "$API_KEY" | sbx secret set-custom \
     --host api.example.com \
     --env API_KEY \
+    --header X-Api-Key \
     --value-stdin
 ```
 
@@ -464,9 +477,63 @@ to enter the value at a prompt instead. `--value-stdin` can't be combined with
 
 Inside the sandbox, `API_KEY` is set to a generated placeholder (for example,
 `sbx-cs-<rand>`). When a sandboxed process sends a request to any of the
-configured hosts and the placeholder appears in an HTTP request header, the
-proxy replaces it with the real value. Replacement applies only to HTTP request
-headers, not request bodies. The agent never sees the real secret.
+configured hosts over HTTPS and the placeholder appears in a request header
+configured for that secret, the proxy replaces it with the real value.
+Replacement applies only to those request headers, not request bodies.
+
+### Choose request headers
+
+Use `--header` to name the header your service reads. Repeat the flag to bind
+the secret to more than one header. In other headers, the placeholder is sent
+unchanged.
+
+Without `--header`, local custom secrets, including existing secrets without
+header bindings, use the headers listed in
+[`secret.custom.defaultHeaders`](settings.md#secretcustomdefaultheaders).
+If your service uses another header, bind it explicitly.
+
+Cloud custom secrets use `Authorization` by default instead; see
+[cloud credentials](../cloud/credentials.md).
+
+To change a secret's header bindings, find its placeholder with
+`sbx secret ls`, then update only its headers:
+
+```console
+$ sbx secret set-custom --placeholder <PLACEHOLDER> --header X-Custom-Key
+```
+
+For a sandbox-scoped secret, include `--sandbox <SANDBOX_NAME>`. This keeps
+the value, hosts, environment variable, and dynamic source unchanged. Setting
+the secret again without `--header` preserves its existing header bindings.
+Alternatively, change the default-header setting for all secrets that follow it.
+
+Header names are case-insensitive. The CLI rejects invalid names and headers
+controlled by the proxy, such as `Host` and `Content-Length`.
+
+### When a service returns a secret
+
+A service might include a secret in its response, for example in an error
+message that repeats the request headers. When the proxy inserts a custom
+secret into a request, it checks the response headers and body and masks
+matching secret values before returning the response to the sandbox. It
+recognizes the original value and JSON-escaped, percent-encoded, and base64
+forms.
+
+This filtering cannot guarantee that a secret stays hidden. It doesn't inspect
+WebSocket messages or recognize every way a service could transform a secret,
+such as splitting it across separate fields. Filtering applies only when the
+proxy inserted a custom secret into the request.
+
+Masking a secret can change the response format and make it unreadable by the
+client.
+
+For these requests, the proxy returns `502 Bad Gateway` instead of forwarding
+partial responses (`206`) or responses with unsupported content encodings.
+
+If credential approval blocks authentication on a kit-declared route, the proxy
+removes authentication headers such as `Authorization` and `x-api-key`. This
+also removes custom secrets placed in those headers. Custom secrets in other
+headers aren't affected. See [Credential bindings](#credential-bindings).
 
 ### List custom secrets
 
@@ -487,6 +554,9 @@ Add `--sandbox` to list only matching secrets stored for a specific sandbox:
 ```console
 $ sbx secret ls --host api.example.com --sandbox my-sandbox
 ```
+
+The header column shows explicit bindings or `(default)` for secrets that
+follow the default-header setting.
 
 ### Target multiple hosts
 
@@ -572,31 +642,22 @@ to `npm.pkg.github.com`, and the proxy replaces it with the token retrieved by
 
 ## Credential bindings
 
-A credential bindings file records which credential mechanisms and domains
-you've approved for each service. It lives at
+Kits shipped with `sbx` don't need separate credential approval. Other kits ask
+you to approve the credentials they request and the domains that can receive
+them. `sbx` saves these approvals in `credentials.yaml` at
 `~/.config/sbx/credentials.yaml`, or `%APPDATA%\sbx\credentials.yaml` on
-Windows.
-
-Third-party kits require an approved binding for each credential they use,
-regardless of schema version. `sbx` creates one interactively the first time you
-run such a kit (see [First-run approval](#first-run-approval)); you can also
-write entries by hand. Credentials requested only by the built-in kits shipped
-with `sbx` don't need a binding.
+Windows. You can also write entries by hand.
 
 Each entry under `bindings` is keyed by a
-[service identifier](#built-in-services) and approves one or both credential
-mechanisms:
+[service identifier](#built-in-services). Each service lists its approved
+domains separately for API keys and OAuth:
 
-- `apiKey` — approves injecting the service's stored API key. The value comes
-  from the [secret store](#stored-secrets) (`sbx secret set <service>`); the
-  binding records approval, it doesn't hold or locate the value.
-- `oauth` — approves the OAuth flow for the service. You sign in on the host,
-  and the proxy handles token refresh and routing. OAuth domains include the
-  token endpoint host and any resource hosts declared by the kit.
+- `apiKey.domains` controls where the proxy can send the stored API key.
+- `oauth.domains` controls where the proxy can send OAuth tokens, including API
+  keys obtained through OAuth.
 
-Each mechanism takes a `domains` list that records the domains you approved.
-`sbx` asks for approval when a kit requests domains that the existing binding
-doesn't cover.
+Approval under one list doesn't grant approval under the other. If a kit
+requests additional domains, `sbx` asks you to approve them.
 
 ```yaml
 bindings:
@@ -608,39 +669,37 @@ bindings:
       domains: [api.github.com, github.com]
 ```
 
-A binding is only an approval record: the presence of `apiKey` or `oauth`
-authorizes that mechanism. Declining a credential writes no entry at all.
-The real credential isn't stored in this file.
+The file stores your approvals, not your secrets. An entry with both domain
+lists empty grants no access and is treated as missing. Declining a credential
+writes no entry at all.
 
 ### First-run approval
 
-When a third-party kit needs a credential that has no binding, `sbx` walks you
-through approving one. For an API key, you can use a value already in the secret
+When a kit needs a credential that has no binding, `sbx` walks you through
+approving one. For an API key, you can use a value already in the secret
 store or enter one at the prompt. For OAuth, you approve the sign-in flow. In
 both cases, you approve the domains declared by the kit. `sbx` writes the entry
 to `credentials.yaml`.
 
 In non-interactive contexts (CI or `--detach`), there's no one to answer the
 prompt. In `sbx`, the sandbox starts with the credential withheld when no
-binding exists. For a required credential, `sbx` prints a warning rather than
-failing sandbox creation. This is a limitation of `sbx` enforcement: kit authors
+binding exists or the binding lists no domains for either mechanism. For a
+required credential, `sbx` prints a warning rather than failing sandbox creation.
+This is a limitation of `sbx` enforcement: kit authors
 shouldn't rely on a required credential being available merely because the
 sandbox started.
 
 Pre-create the binding by running the kit interactively once or by writing
 `credentials.yaml` directly before running unattended.
 
-The bindings file gates whether a third-party kit can use a service
-credential. The kit's credential injection rules and network permissions still
-constrain which requests can carry the credential.
+The kit's credential injection rules and network permissions still constrain
+which requests can carry the credential.
 
 ### Kits that require a binding
 
-Third-party kits require your approval to use credentials, regardless of
-schema version. The built-in kits shipped with `sbx` can use credentials they
-request without a binding. If a third-party v2 kit extends a built-in agent,
-you must approve its use of the inherited credentials. You must also approve
-a third-party kit that requests the same service itself.
+Approval is required regardless of schema version. If a kit extends a
+built-in agent, you must approve its use of the inherited credentials. You must
+also approve a kit that requests the same service itself.
 
 ## Registry credentials
 
