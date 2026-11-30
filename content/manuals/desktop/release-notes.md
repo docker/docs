@@ -39,8 +39,8 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 - Docker Offload `v0.7.76`
 - Docker Agent `v1.162.0`
-- [Docker Compose v5.8.0](https://github.com/docker/compose/releases/tag/v5.8.0)
-- [Docker Engine v29.10.0](https://docs.docker.com/engine/release-notes/29/#29100)
+- [Docker Compose v5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1)
+- [Docker Engine v29.10.1](https://docs.docker.com/engine/release-notes/29/#29101)
 - [Docker Buildx v0.39.0](https://github.com/docker/buildx/releases/tag/v0.39.0)
 - [runc v1.5.3](https://github.com/opencontainers/runc/releases/tag/v1.5.3)
 - [Credential helpers v0.9.13](https://github.com/docker/docker-credential-helpers/releases/tag/v0.9.13) 
@@ -49,6 +49,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 #### For all platforms {#41010-for-all-platforms}
 
+- Fixed a bug where containers and images were hidden after updating to Docker Desktop 4.100, because the update switched the installation to the containerd image store.
 - Fixed Gordon continuing to use the Deep model after switching back to Fast. Fixes [docker/desktop-feedback#812](https://github.com/docker/desktop-feedback/issues/812).
 - Removed the misleading "0" badge from the My extensions tab when no extension updates are available. Fixes [docker/desktop-feedback#818](https://github.com/docker/desktop-feedback/issues/818). 
 - Fixed a dashboard crash with a "too far apart with stepSize of 1 second" error after Docker Desktop had been running for more than a day. Fixes [docker/desktop-feedback#386](https://github.com/docker/desktop-feedback/issues/386).
