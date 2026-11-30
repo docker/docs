@@ -1,5 +1,5 @@
 ---
-title: "Gordon changes: frequently asked questions"
+title: "Gordon plan changes FAQs"
 description: Answers about the end of paid Gordon plans, usage limits, and access to Gordon
 keywords: gordon, paid plans, usage limits, subscription, faq
 params:
@@ -8,7 +8,7 @@ params:
     group: unlisted
 ---
 
-## The change
+## About the plan changes
 
 ### What is changing?
 
@@ -68,4 +68,4 @@ Admin control remains available and governs the free helper. The admin documenta
 
 ### Where can I get help?
 
-Contact [Docker Support](https://docs.docker.com/support/) and mention "Gordon plan change" so your question is routed correctly.
+Contact [Docker Support](https://www.docker.com/support/) and mention "Gordon plan change" so your question is routed correctly.
