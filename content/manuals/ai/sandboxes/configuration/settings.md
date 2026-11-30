@@ -106,9 +106,9 @@ before the first `sbx` command, or restart an existing daemon from the shell
 where you set it. For example:
 
 ```console
-$ export DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE=true
+$ export DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL=true
 $ sbx daemon restart
-$ sbx settings get clipboard.imagePaste
+$ sbx settings get tls.allowNegativeSerial
 true
 ```
 
@@ -117,7 +117,7 @@ daemon, even for settings that normally take effect without a restart. To
 return to a stored override or default, remove the variable and restart:
 
 ```console
-$ unset DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE
+$ unset DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL
 $ sbx daemon restart
 ```
 
@@ -125,6 +125,43 @@ CLI operations that read settings locally use their own environment on each
 invocation. Keep the CLI and daemon environments consistent when using these
 variables. A persistent override with `sbx settings set` avoids needing to
 export a variable in each shell.
+
+### Migrate retired environment overrides
+
+Docker Sandboxes v0.55 ignores the environment overrides in the following table.
+Before upgrading, save any values you need with `sbx settings set`. For example,
+in a Bash or Zsh shell where the variable is still set:
+
+```console
+$ sbx settings set clipboard.imagePaste "$DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE"
+```
+
+Quote the value to preserve JSON arrays and objects as one argument. Remove the
+retired exports from your shell startup files or service configuration after
+saving their values.
+
+| Retired environment variable | Setting key |
+| --- | --- |
+| `DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE` | `clipboard.imagePaste` |
+| `DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES` | `kit.allowedSources` |
+| `DOCKER_SANDBOXES_KIT_ALLOW_LOCAL` | `kit.allowLocalKits` |
+| `DOCKER_SANDBOXES_KIT_IGNORE_TLOG` | `kit.ignoreTransparencyLog` |
+| `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE` | `kit.requireSignature` |
+| `DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS` | `kit.trustedSigners` |
+| `DOCKER_SANDBOXES_MODEL_PROVIDERS` | `model.providers` |
+| `DOCKER_SANDBOXES_SSH_AUTO_CREATE` | `ssh.autoCreate` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_AGENT` | `ssh.defaultAgent` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE` | `ssh.defaultTemplate` |
+| `DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT` | `ssh.workspaceRoot` |
+{aria-label="Retired environment variables and replacement setting keys"}
+
+Preserve any kit source restrictions, trusted signers, and signature
+requirements before upgrading. Without saved settings or administrator policy,
+local kits are allowed and signatures are optional. Administrator constraints
+remain in effect.
+
+Restart the daemon after changing SSH settings with `sbx daemon restart`.
+Other supported environment bindings are unchanged.
 
 ## Settings reference
 
@@ -149,8 +186,7 @@ This also prevents in-sandbox OAuth logins that redirect to localhost.
 
 #### clipboard.imagePaste {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to paste screenshots and other host clipboard images into agents
 such as Claude Code and Codex with `Ctrl+V`. Text paste doesn't need this setting.
@@ -367,8 +403,7 @@ reported by `sbx settings get sandbox.disk.dockerVolume`.
 
 #### kit.allowedSources {.wrap-anywhere}
 
-{{< setting-metadata type="JSON" default="[\"docker.io/\"]"
-  env="DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES" >}}
+{{< setting-metadata type="JSON" default="[\"docker.io/\"]" >}}
 
 Add a publisher here before installing its kits from a remote registry or Git
 repository. The value replaces the entire allowlist, so retain any sources you
@@ -388,8 +423,7 @@ formats and examples.
 
 #### kit.allowLocalKits {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="true"
-  env="DOCKER_SANDBOXES_KIT_ALLOW_LOCAL" >}}
+{{< setting-metadata type="boolean" default="true" >}}
 
 Set this to `false` to require kits to come from a remote source instead of a
 local directory or ZIP file:
@@ -405,8 +439,7 @@ exempt them from signature requirements when
 
 #### kit.requireSignature {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to reject unsigned kits and kits whose signatures don't match
 your trusted signers. Configure [kit.trustedSigners](#kittrustedsigners) first,
@@ -425,8 +458,7 @@ image tags or verify downloads performed by the kit's commands. See
 
 #### kit.trustedSigners {.wrap-anywhere}
 
-{{< setting-metadata type="JSON" default="Docker employee identities"
-  env="DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS" >}}
+{{< setting-metadata type="JSON" default="Docker employee identities" >}}
 
 Set the identities or public keys whose kit signatures you trust. The value is
 a JSON array. Each entry describes either a keyless signer or a public key, and
@@ -453,8 +485,7 @@ doesn't require signatures: also enable
 
 #### kit.ignoreTransparencyLog {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_KIT_IGNORE_TLOG" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Use this for private kits whose keyless signatures were created with
 `--tlog-upload=false`, so verification doesn't require a public Rekor

@@ -388,7 +388,7 @@ controlled separately by `kit.allowLocalKits`, which defaults to `true`:
 $ sbx settings set kit.allowLocalKits false
 ```
 
-For defaults and environment variable equivalents, see the
+For defaults, see the
 [kit settings reference](../configuration/settings.md#kits).
 
 ## Verify kit signatures
