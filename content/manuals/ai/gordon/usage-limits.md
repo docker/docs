@@ -41,3 +41,24 @@ using Gordon again.
 
 Docker Desktop shows a usage indicator so you can see how close you are to
 your limit.
+
+## Fair use
+
+Gordon is free to use, and usage limits apply to every account. To keep Gordon available and responsive for everyone, Docker may throttle or restrict access for excessive or abusive usage, including:
+
+- Usage that consumes a disproportionate share of capacity
+- Usage intended to get around the limits
+- Automated or programmatic use of Gordon outside of Docker Desktop and the `docker ai` CLI
+
+Docker reserves the right to restrict or suspend access for accounts that exceed fair use.
+
+### Abuse rate limit
+
+To protect the service and its infrastructure, Gordon also has an abuse rate limit. This limit:
+
+- Applies per account, and equally to all accounts
+- Is separate from the usage limits described earlier
+- Changes over time depending on load and other factors
+- Is designed to be reached only by unusual spikes in activity, not by typical use
+
+You can tell the abuse rate limit apart from a usage limit by the message you see. When you reach a usage limit, Gordon tells you when the applicable window resets. When you reach the abuse rate limit, Gordon returns a `429 Too Many Requests` response URL. 
