@@ -54,7 +54,7 @@ from resolving the host's name. If an allow rule matches the name, the sandbox
 can resolve it. Broad allow rules, such as wildcards, are the most likely
 cause. Connections to the denied host stay blocked.
 
-To stop the sandbox from resolving a name, make sure no allow rule matches it.
+To prevent the sandbox from making DNS requests for a host name name, make sure no allow rule matches it.
 
 ## Allow or block a destination for one sandbox
 
