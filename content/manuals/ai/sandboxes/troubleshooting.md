@@ -50,9 +50,20 @@ containers after you remove the image's tags. Host bind mounts, logs, and caches
 are excluded, so the report doesn't account for all disk space used on your host.
 A measurement shown as `unknown` couldn't be determined.
 
-Before cleaning up, [preview which stopped sandboxes would be removed](usage.md#start-stop-and-remove)
-with `sbx prune --dry-run`. The reclaimable estimate covers unused resources of
-each type, so it isn't the amount that `sbx prune` alone removes. Shared storage
+To reclaim space, choose which unused resources to remove:
+
+- For stopped sandboxes, [preview the cleanup](usage.md#start-stop-and-remove)
+  with `sbx prune --dry-run`.
+- For unused local images, preview with `sbx template prune --dry-run`, then
+  run `sbx template prune` to remove them. Images used by running or stopped
+  sandboxes are protected.
+
+Image pruning selects digest-only and untagged images by default. Add `--all`
+to include unused tagged images, including saved templates. For age filters
+and other options, see the
+[`sbx template prune` reference](/reference/cli/sbx/template/prune/).
+
+The reclaimable estimate covers unused resources of each type. Shared storage
 and resources still in use can reduce or delay the space recovered.
 
 ## Image pulls fail on eCryptfs
