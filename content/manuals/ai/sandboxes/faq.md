@@ -85,6 +85,8 @@ The `sbx` CLI collects basic usage data about CLI invocations:
 - Which command you ran
 - Whether it succeeded or failed
 - How long it took
+- Your host operating system, including the macOS version or Windows version and
+  build number. Linux OS versions are not collected.
 - If you're signed in, your Docker username is included
 
 CLI usage telemetry does not include your prompts or code. Cloud sandboxes
