@@ -279,6 +279,36 @@ the daemon to update existing forwarders.
 
 ### Clone-mode Git remote
 
+#### clone.originFromSource {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Set this to `true` on the host to point `origin` in local clone-mode sandboxes
+at the read-only host repository at `/run/sandbox/source`:
+
+```console
+$ sbx settings set clone.originFromSource true
+```
+
+By default, the sandbox inherits the host's `origin` URL. Enabling this setting
+replaces only `origin`; other propagated remotes stay unchanged. Inside the
+sandbox, `git fetch origin` retrieves committed host changes without updating
+the working tree. The source mount is read-only, so you can't push to it.
+
+Changes apply the next time the sandbox starts. To restore the inherited host
+`origin`, disable the setting and start the sandbox again. Run on the host:
+
+```console
+$ sbx settings set clone.originFromSource false
+$ sbx stop <SANDBOX_NAME>
+$ sbx start <SANDBOX_NAME>
+```
+
+This setting has no environment variable override. See
+[Sandbox remote behavior](../workflows/git.md#sandbox-remote-behavior) for the
+fetch and integration workflow. The `clone.legacyTcpRemote` setting controls
+fetching sandbox commits from the host instead.
+
 #### clone.legacyTcpRemote {.wrap-anywhere}
 
 {{< setting-metadata type="boolean" default="false" >}}
