@@ -574,31 +574,6 @@ The `--all` and `--digests` flags apply only to local templates. For all listing
 options, see the
 [`sbx template ls` reference](/reference/cli/sbx/template/ls/).
 
-### Prune unused local images
-
-Use `sbx template prune` to reclaim space from unused local images without
-removing sandboxes. By default, it selects digest-only and untagged images.
-Images used by running or stopped sandboxes are protected.
-
-Preview the selection before removing images:
-
-```console
-$ sbx template prune --dry-run
-```
-
-To also include unused tagged images, including saved templates, use `--all`.
-For example, preview images created more than a week ago, then remove them:
-
-```console
-$ sbx template prune --all --filter until=168h --dry-run
-$ sbx template prune --all --filter until=168h
-```
-
-The `until` filter uses the image reference's creation time, rather than the
-last time a sandbox used it. The command asks for confirmation before removal;
-use `--force` to skip the prompt in scripts. Images that change or become used
-between confirmation and removal are skipped.
-
 ### Export and import
 
 To share a saved template or move it to another machine, export it as a
