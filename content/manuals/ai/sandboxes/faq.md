@@ -66,17 +66,17 @@ proxy, add the following domains to your allowlist so that `sbx` can
 authenticate, pull images, and report diagnostics for local sandboxes.
 Cloud operations also connect to `https://api.sandboxes-cloud.docker.com`.
 
-| Domain                                             | Description             |
-| -------------------------------------------------- | ----------------------- |
-| https://login.docker.com                           | Authentication          |
-| https://hub.docker.com                             | Docker Hub              |
-| https://api.docker.com                             | Docker API              |
-| https://marlin-2.docker.com                        | Telemetry               |
-| https://marlin-api.docker.com                      | Telemetry               |
-| https://registry-1.docker.io                       | Docker pull/push        |
-| https://auth.docker.io                             | Registry authentication |
-| https://dhi.io                                     | Docker Hardened Images  |
-| https://sbx-diagnostics.s3.us-east-1.amazonaws.com | Diagnostics upload      |
+| Domain                                               | Description             |
+| ---------------------------------------------------- | ----------------------- |
+| `https://login.docker.com`                           | Authentication          |
+| `https://hub.docker.com`                             | Docker Hub              |
+| `https://api.docker.com`                             | Docker API              |
+| `https://marlin-2.docker.com`                        | Telemetry               |
+| `https://marlin-api.docker.com`                      | Telemetry               |
+| `https://registry-1.docker.io`                       | Docker pull/push        |
+| `https://auth.docker.io`                             | Registry authentication |
+| `https://dhi.io`                                     | Docker Hardened Images  |
+| `https://sbx-diagnostics.s3.us-east-1.amazonaws.com` | Diagnostics upload      |
 
 ## Does the CLI collect telemetry?
 
