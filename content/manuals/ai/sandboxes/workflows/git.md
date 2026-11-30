@@ -99,54 +99,15 @@ to create a separate worktree or clone for each task.
 
 ### Sandbox remote behavior
 
-By default, the in-sandbox clone receives Git remotes from your host repository, such as
-`origin` and `upstream`. Local-path remotes, such as `file://`
-URLs and filesystem paths, aren't copied because they aren't reachable from
-inside the sandbox.
+By default, the in-sandbox clone receives Git remotes from your host repository,
+such as `origin` and `upstream`. Local-path remotes, such as `file://` URLs and
+filesystem paths, aren't copied because they aren't reachable from inside the
+sandbox.
 
-To fetch committed host changes through `origin` in a local clone-mode sandbox:
-
-1. On the host, enable `clone.originFromSource` (default: `false`) and start
-   the sandbox again to apply it:
-
-   ```console
-   $ sbx settings set clone.originFromSource true
-   $ sbx stop <SANDBOX_NAME>
-   $ sbx start <SANDBOX_NAME>
-   ```
-
-   The sandbox's `origin` points at the read-only host repository at
-   `/run/sandbox/source`. Other propagated remotes, such as `upstream`, stay
-   unchanged. The sandbox can't push to this read-only source.
-
-2. Commit the changes you want to share in your host repository. Uncommitted
-   host edits aren't included in a fetch.
-
-3. Inside the sandbox clone, fetch the host commits:
-
-   ```console
-   $ git fetch origin
-   ```
-
-   Fetching updates remote-tracking branches, not the sandbox working tree.
-   Review the fetched changes, then merge or rebase the branch you want to
-   integrate. For example, to merge the host's `main` branch into your current
-   sandbox branch:
-
-   ```console
-   $ git merge origin/main
-   ```
-
-To restore the inherited host `origin` URL, run these commands on the host:
-
-```console
-$ sbx settings set clone.originFromSource false
-$ sbx stop <SANDBOX_NAME>
-$ sbx start <SANDBOX_NAME>
-```
-
-This setting controls fetching host commits from inside the sandbox. The
-`clone.legacyTcpRemote` setting described next controls the opposite direction.
+To fetch committed host changes through `origin` instead, enable
+[`clone.originFromSource`](../configuration/settings.md#cloneoriginfromsource).
+This points `origin` at the read-only host repository at `/run/sandbox/source`.
+Other propagated remotes stay unchanged.
 
 Your host repository gets a `sandbox-<name>` remote for fetching commits from
 the sandbox. By default, fetching from this remote transfers commits through

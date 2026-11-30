@@ -290,24 +290,14 @@ at the read-only host repository at `/run/sandbox/source`:
 $ sbx settings set clone.originFromSource true
 ```
 
-By default, the sandbox inherits the host's `origin` URL. Enabling this setting
-replaces only `origin`; other propagated remotes stay unchanged. Inside the
-sandbox, `git fetch origin` retrieves committed host changes without updating
-the working tree. The source mount is read-only, so you can't push to it.
+By default, the sandbox inherits the host's `origin` URL. This setting changes
+only `origin`; other propagated remotes stay unchanged. Inside the sandbox,
+`git fetch origin` retrieves committed host changes for you to merge or rebase.
+The sandbox can't push to the read-only host repository.
 
-Changes apply the next time the sandbox starts. To restore the inherited host
-`origin`, disable the setting and start the sandbox again. Run on the host:
-
-```console
-$ sbx settings set clone.originFromSource false
-$ sbx stop <SANDBOX_NAME>
-$ sbx start <SANDBOX_NAME>
-```
-
-This setting has no environment variable override. See
-[Sandbox remote behavior](../workflows/git.md#sandbox-remote-behavior) for the
-fetch and integration workflow. The `clone.legacyTcpRemote` setting controls
-fetching sandbox commits from the host instead.
+Changes apply the next time the sandbox starts. Set this to `false` and restart
+the sandbox to restore the inherited host `origin` URL. This setting has no
+environment variable override.
 
 #### clone.legacyTcpRemote {.wrap-anywhere}
 
