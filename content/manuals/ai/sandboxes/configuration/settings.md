@@ -128,72 +128,53 @@ export a variable in each shell.
 
 ### Migrate retired environment overrides
 
-Before upgrading to Docker Sandboxes v0.55, save any values you need from the
-following environment variables with `sbx settings set <key> <value>`. These
-variables are ignored after the upgrade. Saved settings and administrator
-constraints remain in effect.
+Docker Sandboxes v0.55 ignores the environment overrides in the following table.
+Before upgrading, save any values you need with `sbx settings set`. For example,
+in a Bash or Zsh shell where the variable is still set:
 
-For each variable you used, run the command in the table from a Bash or Zsh
-shell that still has that variable set. The quoted shell expansion passes its
-value as one argument, including JSON arrays and objects. Then remove the retired
-exports from your shell startup files or service configuration.
+```console
+$ sbx settings set clipboard.imagePaste "$DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE"
+```
 
-| Retired environment variable | Command to preserve its value |
+Quote the value to preserve JSON arrays and objects as one argument. Remove the
+retired exports from your shell startup files or service configuration after
+saving their values.
+
+| Retired environment variable | Setting key |
 | --- | --- |
-| `DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE` | `sbx settings set clipboard.imagePaste "$DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE"` |
-| `DOCKER_SANDBOXES_FEATURE_CLAUDE_BEDROCK` | `sbx settings set feature.claude-bedrock "$DOCKER_SANDBOXES_FEATURE_CLAUDE_BEDROCK"` |
-| `DOCKER_SANDBOXES_FEATURE_CLAUDE_VERTEX` | `sbx settings set feature.claude-vertex "$DOCKER_SANDBOXES_FEATURE_CLAUDE_VERTEX"` |
-| `DOCKER_SANDBOXES_FEATURE_DOCKER_HUB_ID_TOKEN` | `sbx settings set feature.docker-hub-id-token "$DOCKER_SANDBOXES_FEATURE_DOCKER_HUB_ID_TOKEN"` |
-| `DOCKER_SANDBOXES_FEATURE_GORDON` | `sbx settings set feature.gordon "$DOCKER_SANDBOXES_FEATURE_GORDON"` |
-| `DOCKER_SANDBOXES_FEATURE_GOVERNANCE_UPSELL` | `sbx settings set feature.governance-upsell "$DOCKER_SANDBOXES_FEATURE_GOVERNANCE_UPSELL"` |
-| `DOCKER_SANDBOXES_FEATURE_PROFILES` | `sbx settings set feature.profiles "$DOCKER_SANDBOXES_FEATURE_PROFILES"` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_4K` | `sbx settings set feature.sandbox-4k "$DOCKER_SANDBOXES_FEATURE_SANDBOX_4K"` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_DISPLAY` | `sbx settings set feature.sandbox-display "$DOCKER_SANDBOXES_FEATURE_SANDBOX_DISPLAY"` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_GPU` | `sbx settings set feature.sandbox-gpu "$DOCKER_SANDBOXES_FEATURE_SANDBOX_GPU"` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_NESTED` | `sbx settings set feature.sandbox-nested "$DOCKER_SANDBOXES_FEATURE_SANDBOX_NESTED"` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_USB` | `sbx settings set feature.sandbox-usb "$DOCKER_SANDBOXES_FEATURE_SANDBOX_USB"` |
-| `DOCKER_SANDBOXES_FEATURE_UDP_EGRESS` | `sbx settings set feature.udp-egress "$DOCKER_SANDBOXES_FEATURE_UDP_EGRESS"` |
-| `DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES` | `sbx settings set kit.allowedSources "$DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES"` |
-| `DOCKER_SANDBOXES_KIT_ALLOW_LOCAL` | `sbx settings set kit.allowLocalKits "$DOCKER_SANDBOXES_KIT_ALLOW_LOCAL"` |
-| `DOCKER_SANDBOXES_KIT_IGNORE_TLOG` | `sbx settings set kit.ignoreTransparencyLog "$DOCKER_SANDBOXES_KIT_IGNORE_TLOG"` |
-| `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE` | `sbx settings set kit.requireSignature "$DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE"` |
-| `DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS` | `sbx settings set kit.trustedSigners "$DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS"` |
-| `DOCKER_SANDBOXES_MODEL_PROVIDERS` | `sbx settings set model.providers "$DOCKER_SANDBOXES_MODEL_PROVIDERS"` |
-| `DOCKER_SANDBOXES_SSH_AUTO_CREATE` | `sbx settings set ssh.autoCreate "$DOCKER_SANDBOXES_SSH_AUTO_CREATE"` |
-| `DOCKER_SANDBOXES_SSH_DEFAULT_AGENT` | `sbx settings set ssh.defaultAgent "$DOCKER_SANDBOXES_SSH_DEFAULT_AGENT"` |
-| `DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE` | `sbx settings set ssh.defaultTemplate "$DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE"` |
-| `DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT` | `sbx settings set ssh.workspaceRoot "$DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT"` |
+| `DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE` | `clipboard.imagePaste` |
+| `DOCKER_SANDBOXES_FEATURE_CLAUDE_BEDROCK` | `feature.claude-bedrock` |
+| `DOCKER_SANDBOXES_FEATURE_CLAUDE_VERTEX` | `feature.claude-vertex` |
+| `DOCKER_SANDBOXES_FEATURE_DOCKER_HUB_ID_TOKEN` | `feature.docker-hub-id-token` |
+| `DOCKER_SANDBOXES_FEATURE_GORDON` | `feature.gordon` |
+| `DOCKER_SANDBOXES_FEATURE_GOVERNANCE_UPSELL` | `feature.governance-upsell` |
+| `DOCKER_SANDBOXES_FEATURE_PROFILES` | `feature.profiles` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_4K` | `feature.sandbox-4k` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_DISPLAY` | `feature.sandbox-display` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_GPU` | `feature.sandbox-gpu` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_NESTED` | `feature.sandbox-nested` |
+| `DOCKER_SANDBOXES_FEATURE_SANDBOX_USB` | `feature.sandbox-usb` |
+| `DOCKER_SANDBOXES_FEATURE_UDP_EGRESS` | `feature.udp-egress` |
+| `DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES` | `kit.allowedSources` |
+| `DOCKER_SANDBOXES_KIT_ALLOW_LOCAL` | `kit.allowLocalKits` |
+| `DOCKER_SANDBOXES_KIT_IGNORE_TLOG` | `kit.ignoreTransparencyLog` |
+| `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE` | `kit.requireSignature` |
+| `DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS` | `kit.trustedSigners` |
+| `DOCKER_SANDBOXES_MODEL_PROVIDERS` | `model.providers` |
+| `DOCKER_SANDBOXES_SSH_AUTO_CREATE` | `ssh.autoCreate` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_AGENT` | `ssh.defaultAgent` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE` | `ssh.defaultTemplate` |
+| `DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT` | `ssh.workspaceRoot` |
+{aria-label="Retired environment variables and replacement setting keys"}
 
-{aria-label="Retired environment variables and migration commands"}
+Preserve any kit source restrictions, trusted signers, and signature
+requirements before upgrading. Without saved settings or administrator policy,
+local kits are allowed and signatures are optional. Administrator constraints
+remain in effect.
 
-Save restrictive kit policy before upgrading. For example, if you required
-signatures through `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE`, save that requirement:
-
-```console
-$ sbx settings set kit.requireSignature true
-```
-
-Also preserve your trusted signers, source allowlist, and local-kit restrictions.
-Without a saved value or administrator policy, the defaults allow local kits
-and make signatures optional. Saved preferences remain subject to administrator
-constraints.
-
-After changing the SSH settings, restart the daemon:
-
-```console
-$ sbx daemon restart
-```
-
-The experimental feature flags in the table are included for migration only.
-Saving a flag doesn't guarantee feature availability or bypass the experimental
-feature gate. The `apiKeyEnv` field in `model.providers` still names an environment
-variable containing a provider's API key.
-
-Other supported environment bindings remain unchanged, including
-`DOCKER_SANDBOXES_STAGING`, `DOCKER_SANDBOXES_ALLOW_EXPERIMENTAL_FEATURES`,
-`DOCKER_SANDBOXES_PROXY`, `DOCKER_SANDBOXES_NO_PROXY`,
-`DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL`,
-`DOCKER_SANDBOXES_FEATURE_RUNTIME_BACKEND`, and `DOCKER_SANDBOXES_FEATURE_MODEL`.
+Restart the daemon after changing SSH settings with `sbx daemon restart`.
+Experimental feature flags remain subject to the experimental feature gate.
+Other supported environment bindings are unchanged.
 
 ## Settings reference
 

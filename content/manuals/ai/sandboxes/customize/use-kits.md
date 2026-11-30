@@ -391,10 +391,6 @@ $ sbx settings set kit.allowLocalKits false
 For defaults, see the
 [kit settings reference](../configuration/settings.md#kits).
 
-If you configured source restrictions through environment variables,
-[migrate them to saved settings](../configuration/settings.md#migrate-retired-environment-overrides)
-before upgrading to v0.55.
-
 ## Verify kit signatures
 
 To verify a published kit against its author's signing identity:
@@ -417,10 +413,6 @@ $ sbx settings set kit.trustedSigners \
     '[{"identity":"release-bot@example.com","issuer":"https://accounts.google.com"}]'
 $ sbx settings set kit.requireSignature true
 ```
-
-If you required signatures through environment variables,
-[save your kit policy before upgrading](../configuration/settings.md#migrate-retired-environment-overrides)
-to v0.55.
 
 V3 source directories and Git sources don't support the source-signing
 workflow. Use a signed OCI image when signatures are required.

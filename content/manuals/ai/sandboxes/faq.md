@@ -186,10 +186,6 @@ $ sbx settings set clipboard.imagePaste true
 Claude Code and Codex. The setting takes effect within a few seconds, even for
 running sandboxes.
 
-If you enabled image paste through an environment variable,
-[migrate to the saved setting](configuration/settings.md#migrate-retired-environment-overrides)
-before upgrading to v0.55.
-
 Clipboard images larger than 64 MiB are ignored. The agent receives an empty
 clipboard instead.
 
