@@ -6,13 +6,8 @@ keywords: docker sandboxes, cloud network policy, sbx cloud, allow network, deny
 weight: 40
 ---
 
-Cloud network policy controls outbound connections from cloud sandboxes. For
-accounts enabled for migration, cloud commands attempt to move the account
-network policy into Docker governance. After the move, `sbx --cloud policy`
-edits your Docker governance policy. The CLI directs you to
-https://app.docker.com to manage that policy or resolve conflicts that prevent
-the move. Accounts that haven't moved continue to use the legacy cloud policy
-store.
+Cloud network policy controls outbound connections from cloud sandboxes. Use
+`sbx --cloud policy` to manage account rules and inspect sandbox network access.
 
 > [!IMPORTANT]
 >
@@ -22,11 +17,16 @@ store.
 
 ## Understand policy scope
 
-Your account policy supplies the default for cloud sandboxes. After migration,
-account-level edits change the signed-in user's Docker governance policy.
-Organization account policy cannot be edited with `sbx`. A sandbox can also
-have rules of its own. Matching deny rules take precedence over allow rules
-across the applicable policies.
+Your account policy supplies the default for cloud sandboxes. A sandbox can
+also have rules of its own. Matching deny rules take precedence over allow
+rules across the applicable policies.
+
+Account policies use Docker governance or the legacy cloud policy store. For
+accounts enabled for migration, cloud commands attempt the move to Docker
+governance automatically. After migration, account-level `sbx --cloud policy`
+commands edit the signed-in user's Docker governance policy. Organization
+account policy cannot be edited with `sbx`. Follow CLI instructions to manage
+the policy or resolve migration conflicts at https://app.docker.com.
 
 For migrated accounts, set sandbox-specific rules at creation. The CLI rejects
 later edits with `--sandbox`. Accounts using the legacy store can still edit
@@ -93,12 +93,6 @@ $ sbx --cloud create --name cloud-project \
     --deny-network example.com claude
 ```
 
-For migrated accounts, creation-time rules are installed before the sandbox
-boots. On the legacy route, rules are written after creation, except when a
-kit boots its own template and carries the rules with the create request.
-Uploaded kits sent with the create request have their network access bound by
-the cloud service.
-
 ## Inspect network policy
 
 Inspect your account policy or a sandbox's configured policy:
@@ -109,8 +103,7 @@ $ sbx --cloud policy ls cloud-project
 ```
 
 For migrated accounts, these commands show the policy in effect. The sandbox
-view requires a running sandbox because the cloud service holds its installed
-policy only while it runs. In the legacy store, the sandbox view shows its
+view requires a running sandbox. In the legacy store, the sandbox view shows its
 policy document, or your account default when the sandbox has no policy
 document. That legacy view does not show the complete combination of
 applicable rules.
