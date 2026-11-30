@@ -14,7 +14,7 @@ aliases:
 {{< summary-bar feature_name="Gordon" >}}
 
 Gordon is free to use and comes with a usage limit. In Docker Desktop and the
-CLI, usage counts toward your Docker account's quota.
+CLI, usage counts toward your Docker account's limit.
 
 ## Usage limits
 
