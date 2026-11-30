@@ -1,16 +1,17 @@
-{{- $pages := where site.RegularPages "Params.sitemap" "!=" false -}}
+{{- $pages := where (where site.Pages "Kind" "in" (slice "page" "section")) "Params.sitemap" "!=" false -}}
 {{- $sorted := sort (where $pages "RelPermalink" "!=" "") "RelPermalink" -}}
 
 # Docker Documentation full text
 
 > Source index: https://docs.docker.com/llms.txt
 > This file contains page metadata and stable markdown URLs for bulk ingestion.
-{{- range $sorted }}
+{{- range $sorted }}{{ if .OutputFormats.Get "markdown" }}
 
 ## {{ .Title }}
 URL: {{ .Permalink }}
 Markdown: {{ partial "utils/markdown-url.html" . }}
 {{- with .Description }}
 Description: {{ chomp (replace . "\n" " ") }}
+{{- end }}
 {{- end }}
 {{- end }}
