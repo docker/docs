@@ -153,6 +153,9 @@ Docker Desktop supports two installation modes, per-user and all users. Per-user
 | Windows containers | Not supported | Supported |
 | Security | Smaller attack surface; no privileged system service installed | Requires privileged system service; broader access to host resources |
 
+> [!NOTE]
+Per-user installation allows end users to install Docker Desktop without administrator privileges. It should not be used by IT administrators deploying Docker Desktop, because it installs the application under the account running the installer, in %LOCALAPPDATA%\Programs\DockerDesktop.
+
 For more information, see [Understand permission requirements for Windows](./windows-permission-requirements.md).
 
 
