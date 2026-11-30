@@ -224,9 +224,10 @@ Set the time-to-live and the action taken when it lapses during creation:
 $ sbx --cloud create --name cloud-project --ttl 2h --on-timeout delete claude
 ```
 
-The default time-to-live is one hour. If you omit `--on-timeout`, the server
-stops sandboxes that can be resumed and deletes the rest. Choose an action
-explicitly when you need a particular outcome:
+The default time-to-live is one hour. Your account determines the maximum TTL
+at creation. If you omit `--on-timeout`, the server stops sandboxes that can be
+resumed and deletes the rest. Choose an action explicitly when you need a
+particular outcome:
 
 - `stop` preserves the sandbox so it can be started again. This requires
   support for stopping the sandbox.
@@ -238,9 +239,8 @@ Volume-backed sandboxes require the `delete` action. Omitting `--ttl` uses
 the server default. Setting `--ttl 0` is an error, not a way to disable
 expiration.
 
-At creation, your account determines the maximum TTL. Use `--ttl none` with
-`sbx --cloud create` to request a sandbox with no deadline where both your
-account and the cloud service support it. This requires the `stop` action,
+To request a sandbox with no deadline, use `sbx --cloud create --ttl none` if
+your account and the cloud service support it. This requires the `stop` action,
 which is selected automatically if you omit `--on-timeout`.
 
 Inspect or extend the expiration. Extensions cannot move expiration beyond
