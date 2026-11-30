@@ -90,12 +90,13 @@ Use `--tail` to change the number of recent lines shown:
 $ sbx daemon logs --tail 200
 ```
 
-To keep printing log lines while you reproduce an issue, use `--follow`.
-Press Ctrl+C to stop following:
+To keep printing log lines while you reproduce an issue, use `--follow`:
 
 ```console
 $ sbx daemon logs --follow
 ```
+
+Press Ctrl+C to stop following.
 
 ## Restart the sandbox daemon
 
