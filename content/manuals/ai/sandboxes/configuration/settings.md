@@ -143,18 +143,6 @@ saving their values.
 | Retired environment variable | Setting key |
 | --- | --- |
 | `DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE` | `clipboard.imagePaste` |
-| `DOCKER_SANDBOXES_FEATURE_CLAUDE_BEDROCK` | `feature.claude-bedrock` |
-| `DOCKER_SANDBOXES_FEATURE_CLAUDE_VERTEX` | `feature.claude-vertex` |
-| `DOCKER_SANDBOXES_FEATURE_DOCKER_HUB_ID_TOKEN` | `feature.docker-hub-id-token` |
-| `DOCKER_SANDBOXES_FEATURE_GORDON` | `feature.gordon` |
-| `DOCKER_SANDBOXES_FEATURE_GOVERNANCE_UPSELL` | `feature.governance-upsell` |
-| `DOCKER_SANDBOXES_FEATURE_PROFILES` | `feature.profiles` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_4K` | `feature.sandbox-4k` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_DISPLAY` | `feature.sandbox-display` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_GPU` | `feature.sandbox-gpu` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_NESTED` | `feature.sandbox-nested` |
-| `DOCKER_SANDBOXES_FEATURE_SANDBOX_USB` | `feature.sandbox-usb` |
-| `DOCKER_SANDBOXES_FEATURE_UDP_EGRESS` | `feature.udp-egress` |
 | `DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES` | `kit.allowedSources` |
 | `DOCKER_SANDBOXES_KIT_ALLOW_LOCAL` | `kit.allowLocalKits` |
 | `DOCKER_SANDBOXES_KIT_IGNORE_TLOG` | `kit.ignoreTransparencyLog` |
@@ -173,7 +161,6 @@ local kits are allowed and signatures are optional. Administrator constraints
 remain in effect.
 
 Restart the daemon after changing SSH settings with `sbx daemon restart`.
-Experimental feature flags remain subject to the experimental feature gate.
 Other supported environment bindings are unchanged.
 
 ## Settings reference
