@@ -40,11 +40,7 @@ This page provides download links, system requirements, and step-by-step install
   > Docker Desktop is supported on the current and two previous major macOS releases. As new major versions of macOS are made generally available, Docker stops supporting the oldest version and supports the newest version of macOS (in addition to the previous two releases).
 
 - At least 4 GB of RAM.
-<<<<<<< HEAD
-- Optional: Docker VMM is available on Apple silicon. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm.md).
-=======
-- Optional: Docker VMM (Beta) is available on Apple silicon. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
->>>>>>> 7d2ea7c0a0 (links)
+- Optional: Docker VMM is available on Apple silicon. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
 - For the best experience, it's recommended that you install Rosetta 2. Rosetta 2 is no longer strictly required, however there are a few optional command line tools that still require Rosetta 2 when using Darwin/AMD64. To install Rosetta 2 manually from the command line, run the following command:
 
    ```console
