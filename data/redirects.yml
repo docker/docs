@@ -1546,20 +1546,28 @@
   - /get-started/docker-concepts/building-images/multi-stage-builds/
   - /guides/docker-concepts/building-images/multi-stage-builds/
 "/learn/content/what-is-a-container/":
+  - /engine/docker-overview/
+  - /engine/introduction/understanding-docker/
+  - /engine/understanding-docker/
+  - /engine/userguide/basics/
   - /get-started/docker-concepts/the-basics/what-is-a-container/
   - /get-started/docker-concepts/the-basics/what-is-a-registry/
   - /get-started/docker-concepts/the-basics/what-is-an-image/
+  - /get-started/docker-overview/
+  - /get-started/overview/
   - /get-started/run-docker-hub-images/
   - /get-started/run-your-own-container/
   - /get-started/what-is-a-container/
   - /guides/docker-concepts/the-basics/what-is-a-container/
   - /guides/docker-concepts/the-basics/what-is-a-registry/
   - /guides/docker-concepts/the-basics/what-is-an-image/
+  - /guides/docker-overview/
   - /guides/walkthroughs/
   - /guides/walkthroughs/publish-your-image/
   - /guides/walkthroughs/run-a-container/
   - /guides/walkthroughs/run-hub-images/
   - /guides/walkthroughs/what-is-a-container/
+  - /introduction/understanding-docker/
 "/learn/content/write-your-first-dockerfile/":
   - /get-started/docker-concepts/building-images/writing-a-dockerfile/
   - /guides/docker-concepts/building-images/writing-a-dockerfile/
