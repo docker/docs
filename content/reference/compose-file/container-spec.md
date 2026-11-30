@@ -5,13 +5,11 @@ keywords: compose, compose specification, container, services, jobs, compose fil
 weight: 21
 ---
 
-A container specification defines the runtime configuration of a single container. It's the
-common set of attributes shared by anything that runs a container: [services](services.md),
-[jobs](jobs.md), and the init containers that [`pre_start`](services.md#pre_start) declares.
+The container specification defines how a container runs, such as its image, command, and environment. Everything in Compose that runs a container uses it: [services](services.md), [jobs](jobs.md), and the init containers that [`pre_start`](services.md#pre_start) declares.
 
-Attributes that only apply to an orchestrated workload, such as `build`, `ports`, and
-`healthcheck`, aren't part of the container specification. The
-[workload specification](workload-spec.md) defines them.
+Services and jobs also have a [workload specification](workload-spec.md), which defines how Compose builds, connects, and monitors them. It includes attributes such as `build`, `ports`, and `healthcheck`.
+
+Init containers have no workload specification, as they're containers that run before a service starts, so they use only the container specification.
 
 ## Attributes
 

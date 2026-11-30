@@ -5,14 +5,12 @@ keywords: compose, compose specification, workload, services, jobs, compose file
 weight: 22
 ---
 
-A workload specification defines the attributes of an orchestrated workload, which is a
-[service](services.md) or a [job](jobs.md). These attributes go beyond the configuration of the
-workload's containers, which the [container specification](container-spec.md) defines. They cover
-how Compose builds the image, how the workload connects to other workloads, and how the platform
-checks and exposes it.
+A workload is a [service](services.md) or a [job](jobs.md) and is defined in two parts:
 
-These attributes apply to services and jobs, but not to other container-based elements such as
-[`pre_start` init containers](services.md#pre_start).
+- The [container specification](container-spec.md) defines the container itself, such as its image, command, and environment.
+- The workload specification, described on this page, defines how Compose builds, networks, or exposes services or jobs using attributes such as `build`, `ports`, and `healthcheck`.
+
+Only services and jobs have a workload specification. Other container-based elements, such as [`pre_start` init containers](services.md#pre_start), use only the container specification.
 
 ## Attributes
 

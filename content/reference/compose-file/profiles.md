@@ -1,29 +1,30 @@
 ---
-linkTitle: Profiles
-title: Learn how to use profiles in Docker Compose
-description: Learn about profiles
+title: Profiles
+description: Learn about the profiles attribute
 keywords: compose, compose specification, profiles, compose file reference
 aliases: 
  - /compose/compose-file/15-profiles/
 weight: 120
 ---
 
-With profiles you can define a set of active profiles so your Compose application model is adjusted for various usages and environments.
 
-The [services](services.md) and [jobs](jobs.md) top-level elements support a `profiles` attribute to define a list of named profiles. 
-Services and jobs without a `profiles` attribute are always enabled. 
+Profiles let you run only the parts of your Compose application that you need for a given environment or task, such as development, testing, or debugging.
 
-A service or a job is ignored by Compose when none of the listed `profiles` match the active ones, unless it is
-explicitly targeted by a command. In that case its profile is added to the set of active profiles.
+To use profiles, add a `profiles` attribute to a [service](services.md) or [job](jobs.md). It takes a list of profile names:
+
+- No `profiles` attribute: The service or job is always enabled.
+- With `profiles`: The service or job is enabled only when at least one of its profiles is active.
+
+Compose ignores a service or job whose profiles are all inactive. The exception is when you name it in a command, for example `docker compose run <name>`.
+
+Profiles only affect services and jobs. All other top-level elements, such as networks, volumes, configs, and secrets, are always active.
 
 > [!NOTE]
 >
-> All other top-level elements, except [jobs](jobs.md), are not affected by
-> `profiles` and are always active.
-
-References to other services (by `links`, `extends` or shared resource syntax `service:xxx`) do not
-automatically enable a component that would otherwise have been ignored by active profiles. Instead
-Compose returns an error.
+> A service can't reference a service or job that is in an inactive profile.
+> References made with `links`, `extends`, or `service:<name>` don't activate
+> the profile of the service they point to. If the profile isn't already active,
+> Compose returns an error.
 
 ## Illustrative example
 

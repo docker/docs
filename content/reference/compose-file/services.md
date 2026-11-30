@@ -29,13 +29,15 @@ and the [workload specification](workload-spec.md), as well as the service-speci
 
 ## Where attributes are defined
 
-Services are long-running processes, but Compose also needs to describe tasks that run once and exit, such as database migrations, batch processing, and scheduled cleanups. The [`jobs`](jobs.md) top-level element declares those tasks. To avoid repeating the full container configuration for each element type, Compose defines the shared attributes once, in layers, and splits the reference to match:
+Services are long-running processes. Compose also supports jobs, which are tasks that run once and exit, such as database migrations, batch processing, and scheduled cleanups. The [`jobs`](jobs.md) top-level element declares them.
 
-- The [container specification](container-spec.md) covers the attributes of a single container. Services, jobs, and the init containers that [`pre_start`](#pre_start) declares all share it.
-- The [workload specification](workload-spec.md) covers the attributes of an orchestrated workload: how Compose builds, connects, checks, and exposes it. Services and jobs share it, but `pre_start` init containers don't.
-- This page covers the attributes that apply only to services.
+Services, jobs, and init containers share many attributes, so the Compose reference documents each attribute once, on the page for its group:
 
-A service accepts the attributes from all three pages. Use the following table to find the page that documents an attribute.
+- The [container specification](container-spec.md) covers the attributes of a single container, such as `image`, `command`, and `environment`. Services, jobs, and the init containers that [`pre_start`](#pre_start) declares all use it.
+- The [workload specification](workload-spec.md) covers how Compose builds, exposes, and health-checks a workload, using attributes such as `build`, `ports`, and `healthcheck`. Services and jobs use it, but `pre_start` init containers don't.
+- This page covers the attributes that only services use, such as `deploy`, `restart`, and `profiles`.
+
+A service accepts the attributes from all three pages. To find the page that documents an attribute, use the following table.
 
 | Page | Used by | Attributes |
 | ---- | ------- | ---------- |
