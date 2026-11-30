@@ -19,7 +19,9 @@ Dashboard header, see [Docker Offload v1](/manuals/offload/v1/_index.md).
 ## Prerequisites
 
 - [Docker Desktop](/desktop/) 4.97 or later. Docker recommends using the latest
-  version to access the newest features and improvements in Docker Offload.
+  version to access the newest features and improvements in Docker Offload. On a
+  host without Docker Desktop, [install the Docker Offload
+  plugin](install.md) instead.
 - A Docker Agentic Platform subscription. To subscribe, see [Signup and
   billing](/manuals/agentic-platform/signup.md).
 
