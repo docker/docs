@@ -104,12 +104,10 @@ For lists of identifiers without table headings, use `--quiet` or `-q`:
 | `sbx settings ls -q` | Setting keys. |
 | `sbx policy approval ls -q` | Approval IDs. |
 
-To suppress sandbox creation progress, use `sbx run --no-progress`. For local
-sandboxes, `sbx exec --no-progress` and `sbx run --no-progress` also suppress
-the message printed to stderr when a stopped sandbox is started. Warnings
-and errors still appear. `sbx exec --no-progress` is not supported with `--cloud`.
-Command results are still printed, including the sandbox ID when you use
-`sbx run --detach`.
+Use `sbx run --no-progress` to suppress sandbox creation progress. For local
+sandboxes, `--no-progress` with `run` or `exec` also suppresses automatic start
+messages. Warnings, errors, and command results still appear, including the
+sandbox ID from `sbx run --detach`. Cloud `exec` doesn't support `--no-progress`.
 
 ### Update scripts for v0.48.0
 
