@@ -238,6 +238,11 @@ Volume-backed sandboxes require the `delete` action. Omitting `--ttl` uses
 the server default. Setting `--ttl 0` is an error, not a way to disable
 expiration.
 
+At creation, your account determines the maximum TTL. Use `--ttl none` with
+`sbx --cloud create` to request a sandbox with no deadline where both your
+account and the cloud service support it. This requires the `stop` action,
+which is selected automatically if you omit `--on-timeout`.
+
 Inspect or extend the expiration. Extensions cannot move expiration beyond
 24 hours from creation:
 
