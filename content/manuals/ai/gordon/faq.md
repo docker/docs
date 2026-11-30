@@ -36,7 +36,7 @@ No. Your plan does not renew after it ends, and there are no charges after the e
 
 Your limits remain unchanged until May 31, 2027. After that, standard usage limits apply to every account. See [Gordon usage limits](/manuals/ai/gordon/usage-limits.md).
 
-### Will I be told before the date?
+### Will I be notified before my plan ends?
 
 Docker emails paid subscribers before the public announcement, shows a notice in Docker Desktop, and emails subscribers again when their accounts move to the free helper.
 
