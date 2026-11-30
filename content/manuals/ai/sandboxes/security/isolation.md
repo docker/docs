@@ -57,8 +57,11 @@ forward proxy [injects credentials](../configuration/credentials.md) for AI serv
 Outbound UDP is disabled by default. When you turn on
 [experimental UDP egress](../../governance/local/network-rules.md#allow-outbound-udp),
 network policy controls its destinations. ICMP is blocked. DNS queries use the
-sandbox's internal resolver, which enforces network policy. TCP connections
-are allowed only when a policy rule matches the destination.
+sandbox's internal resolver. The resolver answers a query when an allow rule
+matches the name, even if a deny rule blocks connections to that name. For
+details, see
+[DNS resolution and deny rules](../../governance/local/network-rules.md#dns-resolution-and-deny-rules).
+TCP connections are allowed only when a policy rule matches the destination.
 
 For the default set of allowed domains, see
 [Default security posture](defaults.md). To forward allowed traffic through a
