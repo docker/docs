@@ -14,6 +14,9 @@ description: |-
     Remove the custom cloud network policy for your account without restarting
     the local daemon. Confirm the reset or pass --force. The command then shows
     the cloud default policy.
+
+    If your account's network policy is in Docker governance, reset sets that
+    policy to allow every host instead.
 usage: sbx policy reset [flags]
 options:
     - name: force
