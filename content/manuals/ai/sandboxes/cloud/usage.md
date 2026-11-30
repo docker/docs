@@ -318,6 +318,9 @@ $ sbx --cloud create --name cloud-project \
     --volume dependency-cache:/workspace/cache claude
 ```
 
+Attach only one volume per sandbox. Use an absolute mount path without `..`
+components or a trailing slash, such as `/workspace/cache`.
+
 The root directory of a newly created volume is owned by `root`. Change its
 ownership after attaching it so the agent can write to it:
 
@@ -326,9 +329,12 @@ $ sbx --cloud exec cloud-project \
     sudo chown agent:agent /workspace/cache
 ```
 
-Volume data is saved as a snapshot when a sandbox exits, not continuously. If
-multiple sandboxes mount the same volume at the same time, the last sandbox to
-exit overwrites the stored snapshot.
+A cloud volume can be attached to only one sandbox at a time. Creating a sandbox
+can fail if another sandbox holds the volume attachment.
+
+Volume data is saved as a snapshot when a sandbox exits, not continuously.
+Remove the sandbox to end it and save the snapshot. Restoring a volume-backed
+sandbox after stopping can fail.
 
 ## Customize a cloud sandbox
 
