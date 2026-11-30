@@ -19,7 +19,11 @@ CLI, usage counts toward your Docker account's quota.
 ## Usage limits
 
 The number of questions you can ask depends on their complexity. Questions
-that involve more context, files, or Docker operations use more of your quota.
+that involve more context, files, or Docker operations use more of your limit. Standard usage limit rates are measured in questions:
+
+| Usage limit | Per 4 hours | Per day | Per month |
+| ----------- | ----------- | ------- | --------- |
+| Base        | ~40         | ~100    | ~180      |
 
 ## Reset windows
 
