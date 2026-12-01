@@ -50,9 +50,20 @@ containers after you remove the image's tags. Host bind mounts, logs, and caches
 are excluded, so the report doesn't account for all disk space used on your host.
 A measurement shown as `unknown` couldn't be determined.
 
-Before cleaning up, [preview which stopped sandboxes would be removed](usage.md#start-stop-and-remove)
-with `sbx prune --dry-run`. The reclaimable estimate covers unused resources of
-each type, so it isn't the amount that `sbx prune` alone removes. Shared storage
+To reclaim space, choose which unused resources to remove:
+
+- For stopped sandboxes, [preview the cleanup](usage.md#start-stop-and-remove)
+  with `sbx prune --dry-run`.
+- For unused local images, preview with `sbx template prune --dry-run`, then
+  run `sbx template prune` to remove them. Images used by running or stopped
+  sandboxes are protected.
+
+Image pruning selects digest-only and untagged images by default. Add `--all`
+to include unused tagged images, including saved templates. For age filters
+and other options, see the
+[`sbx template prune` reference](/reference/cli/sbx/template/prune/).
+
+The reclaimable estimate covers unused resources of each type. Shared storage
 and resources still in use can reduce or delay the space recovered.
 
 ## Image pulls fail on eCryptfs
@@ -62,6 +73,31 @@ directory is on eCryptfs.
 
 If [`sbx diagnose`](#run-diagnostics) reports `state directory is on eCryptfs`,
 use a filesystem other than eCryptfs for sandbox state.
+
+## Builds fail because of unsupported memory page sizes
+
+If a build tool fails because it requires 4 KB memory pages, create a local
+sandbox with `--page-size 4k`. Some tools are incompatible with the larger
+pages used by default on arm64 hosts. Without an explicit page size, the guest
+matches the host's page size when the corresponding kernel is installed,
+and falls back to `4k` otherwise.
+
+Check the page size in bytes inside the affected sandbox:
+
+```console
+$ sbx exec <SANDBOX_NAME> getconf PAGESIZE
+```
+
+If the tool requires 4 KB pages and the sandbox reports a larger value,
+create another sandbox with 4 KB pages and retry the build there:
+
+```console
+$ sbx create --name <NEW_SANDBOX_NAME> --page-size 4k claude .
+```
+
+You can also pass `--page-size 4k` to `sbx run` when creating a sandbox.
+The page size persists across restarts. Passing the flag when reconnecting to
+an existing sandbox doesn't change its page size.
 
 ## Sandbox is not responding
 
@@ -75,6 +111,28 @@ $ sbx start <SANDBOX_NAME>
 ```
 
 Files saved in the sandbox are kept when you stop and start it.
+
+## View daemon logs
+
+To investigate local daemon errors, show the last 100 lines of the daemon log:
+
+```console
+$ sbx daemon logs
+```
+
+Use `--tail` to change the number of recent lines shown:
+
+```console
+$ sbx daemon logs --tail 200
+```
+
+To keep printing log lines while you reproduce an issue, use `--follow`:
+
+```console
+$ sbx daemon logs --follow
+```
+
+Press Ctrl+C to stop following.
 
 ## Restart the sandbox daemon
 
@@ -120,6 +178,7 @@ reuse the name of an existing mountless sandbox, first
 then remove and recreate it with a workspace path:
 
 ```console
+$ sbx stop <sandbox-name>
 $ sbx rm <sandbox-name>
 $ sbx run --name <sandbox-name> <agent>
 ```
@@ -142,6 +201,19 @@ directories with a symlink to a different location.
 Changing a host symlink to point elsewhere doesn't move an existing static
 mount. The sandbox retains the original source, and filesystem policy checks
 when you reuse the sandbox include that source.
+
+## Sandbox won't restart after a drive disconnects
+
+If an additional workspace uses a mapped SMB drive on Windows, restore the
+original drive mapping before restarting the sandbox. The saved mapped path
+must remain available for filesystem policy checks, even if the network share
+is still reachable. Remapping the drive doesn't change the saved workspace
+source.
+
+To use a different mapped path, remove and recreate the sandbox with the
+updated workspace path. Before removing the sandbox,
+[copy out any files you want to keep](usage.md#copy-files-between-host-and-sandbox)
+if it's still accessible. Removing a sandbox deletes its sandbox data.
 
 ## Kiro, Copilot, or Droid shorthand fails
 

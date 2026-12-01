@@ -23,7 +23,7 @@ grid:
   - title: Plans
     description: >-
       Compare billing models and tiers for Docker, Docker Hardened Images,
-      Gordon, Docker Agentic Platform, AI Governance, and DVP.
+      Docker Agentic Platform, AI Governance, and DVP.
     link: /subscription-billing/plans/
     icon: chart-column
   - title: Manage plans
@@ -72,6 +72,6 @@ Use these docs to:
 - Manage payment methods and billing details, review invoices and taxes, and
   track usage, costs, and credits for an account in Docker Home.
 
-## Next steps
+## Explore the docs
 
 {{< grid >}}

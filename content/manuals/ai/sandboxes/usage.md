@@ -38,13 +38,11 @@ $ sbx stop my-sandbox               # pause it
 $ sbx rm my-sandbox                 # delete it entirely
 ```
 
-`sbx rm` asks for confirmation before deleting a sandbox. Use `--force` to
-skip the prompt. This flag also permits removal when the sandbox has an active
-session — an open attach, SSH connection, or in-flight SFTP transfer:
+`sbx rm` asks for confirmation and requires the sandbox to be stopped. Use
+`sbx stop` first, or use `--force` to skip confirmation and remove a running
+sandbox.
 
-```console
-$ sbx rm --force my-sandbox
-```
+### Recreate a sandbox
 
 If you need a clean slate, remove the sandbox and run it again:
 
@@ -53,6 +51,8 @@ $ sbx stop my-sandbox
 $ sbx rm my-sandbox
 $ sbx run claude
 ```
+
+### Remove multiple sandboxes
 
 To remove all stopped local sandboxes, use `sbx prune`. Running sandboxes are
 never removed. Preview the sandboxes that would be removed, or filter out
@@ -68,6 +68,12 @@ such as `168h`, an RFC 3339 timestamp, or a Unix timestamp. The older
 `since=<duration>` filter remains supported.
 
 Run `sbx prune` without flags to confirm and remove all stopped sandboxes.
+
+To remove all local sandboxes, including running ones, and skip confirmation:
+
+```console
+$ sbx rm --all --force
+```
 
 ### Remove a sandbox when the agent exits
 
@@ -447,27 +453,30 @@ If you know which ports you need, publish them when you create the sandbox:
 $ sbx run --publish 8080:3000 --name my-sandbox claude
 ```
 
-For an existing sandbox, use `sbx port publish` to
-forward traffic from your host. Publishing a port on a stopped local sandbox
-starts it first:
+For an existing sandbox, keep the agent or `sbx exec` session running your
+service open, then use `sbx port publish` from another terminal to forward
+traffic from your host:
 
 ```console
 $ sbx port publish my-sandbox 8080:3000
 $ open http://localhost:8080
 ```
 
-To let the OS pick a free host port instead of choosing one yourself, specify
-only the sandbox port. Then use `sbx port ls` to check which host port was
-assigned:
+Publishing a port saves the mapping but doesn't keep the sandbox running.
+If you publish on a stopped local sandbox, the command starts it and applies
+the mapping. Unless the sandbox is detached or another session attaches, it
+stops again shortly after the command exits.
 
-```console
-$ sbx port publish my-sandbox 3000
-$ sbx port ls my-sandbox
-```
+Port mappings persist across stops and restarts. Forwarding stops while the
+sandbox is stopped and resumes when it starts again, without publishing again.
+Your server must also be running inside the sandbox. To keep a service
+accessible after agent and exec sessions end,
+[keep the sandbox running in the background](#keep-a-sandbox-running-in-the-background).
 
-`sbx ls` shows active port mappings alongside each sandbox. `sbx port ls` lists
-them in detail. The `CREATED` column shows the sandbox age, and the `STATUS`
-column identifies sandboxes kept running in detached mode with `(detached)`.
+For OS-assigned host ports and port mappings across restarts, see
+[Local services](workflows/development.md#accessing-services-in-the-sandbox).
+
+`sbx ls` shows active port mappings alongside each sandbox:
 
 ```console
 $ sbx ls
@@ -482,9 +491,7 @@ $ sbx port unpublish my-sandbox 8080:3000
 ```
 
 When `sbx run` re-attaches to an existing sandbox, it ignores `--publish`. Use
-`sbx port publish` to publish ports on that sandbox. For dev server and host-service
-recipes, see
-[Local services](workflows/development.md#local-services).
+`sbx port publish` to publish ports on that sandbox.
 
 ## What persists
 
