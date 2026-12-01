@@ -322,6 +322,18 @@ test("chat leaves the page usable and keeps interrupted answers across pages", a
   ).toBeVisible();
 });
 
+test("chat that was open shows before scripts run", async ({ page }) => {
+  await page.route("**/scripts.js", (route) => route.abort());
+  for (const open of [true, false]) {
+    await page.addInitScript(
+      (open) => sessionStorage.setItem("gordon-open", String(open)),
+      open,
+    );
+    await page.goto("/build/");
+    await expect(page.locator("#gordon-chat")).toBeVisible({ visible: open });
+  }
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("navigation and installation links remain available", async ({

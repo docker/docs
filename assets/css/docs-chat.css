@@ -14,6 +14,13 @@
   box-shadow: 0 20px 60px #0004;
   font-size: 0.875rem;
 }
+/* Set by the inline script in gordon-chat.html before Alpine removes x-cloak. In the same layer
+   as the x-cloak rule in global.css, because a layered !important beats an unlayered one. */
+@layer base {
+  .gordon-open [x-cloak=""]:has(> .gordon-drawer) {
+    display: block !important;
+  }
+}
 .gordon-header {
   display: flex;
   justify-content: space-between;

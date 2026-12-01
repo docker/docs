@@ -13,6 +13,12 @@
   window.GORDON_CARDS_SRC = '{{ $gordonCards.RelPermalink }}';
   // Lets Gordon answer with cards. Always on outside production builds.
   window.GORDON_CARDS_ENABLED = {{ or (ne hugo.Environment "production") site.Params.gordon.cards }};
+  // Alpine starts after the first paint. Show the chat before that when it was open on the
+  // previous page, so it doesn't disappear and reappear on every navigation.
+  try {
+    if (sessionStorage.getItem('gordon-open') === 'true')
+      document.documentElement.classList.add('gordon-open');
+  } catch {}
 </script>
 <template id="gordon-code-copy">
   {{- partial "code-copy.html" (dict "text" "") -}}
