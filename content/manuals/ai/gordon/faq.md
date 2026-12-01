@@ -20,7 +20,7 @@ New purchases of paid plans stop on November 30, 2026. Existing paid plans conti
 
 ### Why is Docker doing this?
 
-Docker is focusing Gordon on helping you use Docker and troubleshoot problems, and is ending its separate paid plans.
+Docker is focusing Gordon on helping you use Docker products and troubleshoot problems, and is ending its separate paid plans.
 
 ## If you are a paid subscriber
 
