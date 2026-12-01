@@ -4,8 +4,6 @@ keywords: compose, docker, include, compose file
 title: Include
 ---
 
-{{< summary-bar feature_name="Compose include" >}}
-
 {{% include "compose/include.md" %}}
 
 The [`include` top-level element](/reference/compose-file/include.md) helps to reflect the engineering team responsible for the code directly in the config file's organization. It also solves the relative path problem that [`extends`](extends.md) and [merge](merge.md) present. 

@@ -199,8 +199,6 @@ Default is `auto`.
 
 #### COMPOSE\_MENU
 
-{{< summary-bar feature_name="Compose menu" >}}
-
 When enabled, Compose displays a navigation menu where you can choose to open the Compose stack in Docker Desktop, switch on [`watch` mode](../file-watch.md), or use [Docker Debug](/reference/cli/docker/debug/).
 
 - Supported values:
