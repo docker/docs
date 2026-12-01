@@ -191,6 +191,50 @@ test("Gordon cards preserve text and reject unsafe links", async ({ page }) => {
   }
 });
 
+test("chat draws a card whose fence follows a sentence", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const answer = [
+    'Docker Desktop requires KVM support.```openui-lang\nroot = Card("KVM", [], "Check virtualization")\n```',
+    "Sources:\n- https://docs.docker.com/desktop/",
+  ].join("\n\n");
+  await page.goto("/build/");
+  await page.evaluate((answer) => {
+    const original = window.fetch;
+    window.fetch = async (url, options) => {
+      if (!String(url).endsWith("/public/ask")) return original(url, options);
+      return new Response(
+        `data: ${JSON.stringify({ choices: [{ delta: { content: answer } }] })}\r\n\r\ndata: [DONE]\r\n\r\n`,
+        { headers: { "Content-Type": "text/event-stream" } },
+      );
+    };
+  }, answer);
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  const input = page.locator("#question");
+  await input.fill("Does Docker Desktop need KVM?");
+  await input.press("Enter");
+  const reply = page.locator('#gordon-chat [data-message-role="assistant"]');
+  await expect(reply.locator(".gordon-card-title")).toHaveText("KVM");
+  await expect(reply.locator("pre")).toHaveCount(0);
+  await expect(reply.locator("li")).toHaveText(
+    "https://docs.docker.com/desktop/",
+  );
+  await reply.locator(".gordon-feedback-copy").click();
+  await expect(reply.locator(".gordon-feedback-copy")).toContainText("Copied!");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    [
+      "Docker Desktop requires KVM support.",
+      "**KVM**\n\nCheck virtualization",
+      "Sources:\n- https://docs.docker.com/desktop/",
+    ].join("\n\n"),
+  );
+});
+
 test("API operations can be filtered and requests copied", async ({
   page,
   context,
