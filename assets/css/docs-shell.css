@@ -182,7 +182,7 @@
 }
 .article-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: 3rem;
 }
 .article-content {
