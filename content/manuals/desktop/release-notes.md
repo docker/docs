@@ -24,6 +24,39 @@ Docker Desktop versions older than 6 months from the latest release are not avai
 
 For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoot-and-support/faqs/releases.md).
 
+## 4.102.0
+
+{{< release-date date="2026-12-07" >}}
+
+{{< desktop-install-v2 all=true win_arm_release="Early Access" version="4.102.0" build_path="/TODO/" >}}
+
+### Updates {#41020-updates}
+
+- Docker Offload `v0.7.88`
+- Docker Agent `v1.167.0`
+- Docker Hardened Images CLI (`dhictl`) `v1.0.0`
+- Docker pass `v0.4.0`
+- Docker Desktop Build `v0.41.0`
+- [NVIDIA Container Toolkit `v1.20.2`](https://github.com/NVIDIA/nvidia-container-toolkit/releases/tag/v1.20.2)
+- Docker Model Runner `v1.2.10`
+- The following Kubernetes image has been updated to bring in latest security fixes. New tag listed below:
+   - `docker/desktop-cloud-provider-kind:v0.9.1`
+
+### Bug fixes and enhancements {#41020-bug-fixes-and-enhancements}
+
+#### For all platforms {#41020-for-all-platforms}
+
+- Fixed an issue where images attached to a message in Gordon could not be viewed in full.
+- `docker swarm init` now rejects default address pools that overlap Docker Desktop's internal network.
+- The `llama.cpp` runtime flags `--mmap`, `--no-mmap`, `--mlock`, `--direct-io` and `--no-direct-io` in Docker Model Runner are replaced by `--load-mode`.
+- Fixed missing and incorrect step classifications in the build timing and cache charts.
+- Fixed an issue where the backend log was missing after upgrading Docker Desktop to 4.98.0.
+
+#### For Windows {#41020-for-windows}
+
+- Fixed pinned Docker Desktop shortcuts being left behind in the taskbar after an uninstall.
+- Improved the error shown when WSL fails to create its virtual machine with an I/O device error.
+
 ## 4.101.0
 
 {{< release-date date="2026-11-30" >}}
