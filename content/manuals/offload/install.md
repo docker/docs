@@ -6,7 +6,7 @@ description: Install the Docker Offload CLI plugin on hosts that don't run Docke
 keywords: offload, install, cli plugin, docker-offload, apt, rpm, standalone, linux, macos, windows
 ---
 
-{{< summary-bar feature_name="Docker Offload" >}}
+{{< summary-bar feature_name="Docker Offload plugin" >}}
 
 Docker Offload is a Docker CLI plugin, `docker-offload`. Docker Desktop includes
 it. On a host without Docker Desktop, such as a Linux server or a CI runner,
@@ -84,6 +84,13 @@ install the plugin yourself using a package or a static archive.
 
    If `DOCKER_CONFIG` is set, use `cli-plugins` inside that directory instead of
    `~/.docker`.
+
+> [!NOTE]
+>
+> Docker Desktop includes its own copy of the plugin. If Docker Desktop is
+> installed and your plugin is older than the one Docker Desktop includes,
+> Docker Desktop replaces your plugin with its copy. If your plugin is newer,
+> Docker Desktop keeps it.
 
 {{< /tab >}}
 {{< tab name="Linux archive" >}}
