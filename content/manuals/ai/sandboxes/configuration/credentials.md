@@ -483,10 +483,9 @@ Replacement applies only to those request headers, not request bodies.
 
 ### Choose request headers
 
-For sensitive credentials, use explicit `--header` bindings to limit where
-the proxy substitutes the secret. Name the header your service reads, and repeat
-the flag to bind the secret to more than one header. In other headers, the
-placeholder is sent unchanged.
+For sensitive credentials, restrict substitution to specific headers with
+`--header`. For example, `--header Authorization` replaces the placeholder only
+in the `Authorization` header. You can specify `--header` more than once.
 
 Without `--header`, local custom secrets, including existing secrets without
 header bindings, use the headers listed in
