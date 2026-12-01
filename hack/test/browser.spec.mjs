@@ -272,6 +272,56 @@ test("chat exposes answer and error states and restores focus when closed", asyn
   await expect(opener).toBeFocused();
 });
 
+test("chat leaves the page usable and keeps interrupted answers across pages", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop",
+    "The chat covers the sidebar on narrow screens",
+  );
+  await page.goto("/build/");
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.fetch = async (url, options) => {
+      if (!String(url).endsWith("/public/ask")) return original(url, options);
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(
+              new TextEncoder().encode(
+                `data: ${JSON.stringify({ choices: [{ delta: { content: "Partial answer" } }] })}\n\n`,
+              ),
+            );
+          },
+        }),
+        { headers: { "Content-Type": "text/event-stream" } },
+      );
+    };
+  });
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  const chat = page.locator("#gordon-chat");
+  await page.locator("#question").fill("Explain Docker");
+  await page.locator("#question").press("Enter");
+  await expect(chat.locator('[data-message-role="assistant"]')).toContainText(
+    "Partial answer",
+  );
+  await page.locator('.sidebar-panel a[href="/build/checks/"]').click();
+  await expect(page).toHaveURL(/\/build\/checks\/$/);
+  await expect(chat).toBeVisible();
+  await expect(chat.locator('[data-message-role="user"]')).toHaveText(
+    "Explain Docker",
+  );
+  await expect(chat.locator('[data-message-role="assistant"]')).toContainText(
+    "Partial answer",
+  );
+  await expect(
+    chat.getByRole("button", { name: "Ask again", exact: true }),
+  ).toBeVisible();
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("navigation and installation links remain available", async ({

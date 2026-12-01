@@ -27,10 +27,19 @@
     threadId: $persist(null).using($gordonStorage).as('gordon-threadId'),
     includePageContext: $persist(true).using($gordonStorage).as('gordon-includePageContext'),
     maxTurnsPerThread: 10,
+    leavingPage: false,
 
     init() {
-      // Clean up any streaming messages that might be persisted
-      this.messages = this.messages.filter(m => !m.isStreaming)
+      // An answer still streaming when the reader left the previous page can't resume.
+      for (const message of this.messages) {
+        if (message.isStreaming) {
+          message.isStreaming = false
+          message.interrupted = true
+        }
+      }
+      // Leaving the page aborts the request. Keep the partial answer instead of treating it as an error.
+      window.addEventListener('pagehide', () => { this.leavingPage = true })
+      window.addEventListener('pageshow', () => { this.leavingPage = false })
       let question
       for (const message of this.messages) {
         if (message.role === 'user') question = message.content
@@ -125,6 +134,7 @@
         const answerText = this.$markdownText(answer.content)
         announcement = 'Ask Docker: ' + (answerText || 'No answer received.')
       } catch (err) {
+        if (this.leavingPage) return
         if (this.messages[responseIndex] === answer) {
           if (err.message === 'RATE_LIMIT_EXCEEDED') {
             this.error = 'You\'ve exceeded your question quota for the day. Please come back tomorrow.'
@@ -134,7 +144,7 @@
         }
         console.error('Gordon API error:', err)
       } finally {
-        if (this.messages[responseIndex] === answer) {
+        if (!this.leavingPage && this.messages[responseIndex] === answer) {
           this.isLoading = false
           this.announcement = this.error || announcement
           if (this.error) this.messages.splice(responseIndex, 1)
@@ -294,6 +304,14 @@
       this.askQuestion()
     },
 
+    retryAnswer(messageIndex) {
+      const message = this.messages[messageIndex]
+      if (this.isLoading || !message?.interrupted) return
+      this.messages.splice(messageIndex - 1, 2)
+      this.currentQuestion = message.question
+      this.askQuestion()
+    },
+
     async getCopyText(content) {
       if (!content.includes('```openui-lang')) {
         return content
@@ -365,24 +383,14 @@
     }
   }"
   x-cloak
-  @keydown.escape.window="$store.gordon.close()"
 >
-  <!-- Overlay backdrop -->
-  <div
-    x-show="$store.gordon.isOpen"
-    x-transition.opacity.duration.300ms
-    @click="$store.gordon.close()"
-    class="fixed inset-0 z-40 bg-black/50"
-  ></div>
-
   <!-- Chat panel sliding in from right -->
   <div
     id="gordon-chat"
     role="dialog"
-    aria-modal="true"
     aria-labelledby="gordon-title"
     :data-chat-status="isLoading ? 'answering' : (error ? 'error' : 'idle')"
-    x-trap.inert.noscroll="$store.gordon.isOpen"
+    @keydown.escape="$store.gordon.close()"
     x-show="$store.gordon.isOpen"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-x-full"
@@ -527,9 +535,25 @@
                   <div x-html="formatMessageContent(message)"></div>
                 </template>
               </div>
+              <template x-if="message.interrupted">
+                <div class="gordon-thread-notice">
+                  <p class="text-sm" :class="{ 'mb-3': index === messages.length - 1 }">
+                    This answer stopped when you left the page.
+                  </p>
+                  <template x-if="index === messages.length - 1">
+                    <button
+                      @click="retryAnswer(index)"
+                      :disabled="isLoading"
+                      class="gordon-restart"
+                    >
+                      Ask again
+                    </button>
+                  </template>
+                </div>
+              </template>
               <!-- Feedback buttons for assistant messages -->
               <template
-                x-if="message.role === 'assistant' && !message.isStreaming"
+                x-if="message.role === 'assistant' && !message.isStreaming && !message.interrupted"
               >
                 <div class="flex flex-col gap-2">
                   <p class="gordon-feedback-label">Was this helpful?</p>
@@ -660,7 +684,6 @@
             id="question"
             x-ref="input"
             aria-label="Ask a question about Docker"
-            autofocus
             x-model="currentQuestion"
             @input="$el.style.height = 'auto'; $el.style.height = Math.min(160, $el.scrollHeight) + 'px'"
             @keydown.enter="if (!$event.shiftKey && !$event.isComposing) { $event.preventDefault(); askQuestion() }"

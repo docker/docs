@@ -246,8 +246,9 @@ Alpine.magic("markdown", () => {
 });
 
 // Stores
+let gordonReturnFocus;
 Alpine.store("gordon", {
-  isOpen: false,
+  isOpen: Alpine.$persist(false).using(gordonStorage).as("gordon-open"),
   query: "",
   autoSubmit: false,
   toggle() {
@@ -261,14 +262,28 @@ Alpine.store("gordon", {
     document.querySelectorAll("[data-mobile-nav]").forEach((menu) => {
       menu.open = false;
     });
+    const active = document.activeElement;
+    if (!document.getElementById("gordon-chat")?.contains(active))
+      gordonReturnFocus = active;
     this.isOpen = true;
     if (query) {
       this.query = query;
       this.autoSubmit = autoSubmit;
     }
+    Alpine.nextTick(() => document.getElementById("question")?.focus());
   },
   close() {
+    if (!this.isOpen) return;
     this.isOpen = false;
+    const active = document.activeElement;
+    const target = gordonReturnFocus;
+    gordonReturnFocus = undefined;
+    if (
+      target?.isConnected &&
+      (active === document.body ||
+        document.getElementById("gordon-chat")?.contains(active))
+    )
+      target.focus({ preventScroll: true });
   },
 });
 

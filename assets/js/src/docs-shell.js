@@ -2,7 +2,6 @@ import "../quick-install.js";
 // Native dialog supplies focus trapping, Escape dismissal and focus restoration.
 const searchDialog = document.getElementById("docs-search");
 function openDocsSearch() {
-  window.Alpine?.store("gordon").close();
   document.querySelectorAll("[data-mobile-nav]").forEach((menu) => {
     menu.open = false;
   });
