@@ -6,9 +6,9 @@ keywords: hardened images, DHI, hardened packages, packages, alpine, apk, debian
 description: Learn how to use and verify Docker's hardened system packages in your images.
 ---
 
-Docker Hardened System Packages are built from source by Docker. This ensures
-supply chain integrity throughout your entire image stack by eliminating risks
-from potentially compromised public packages.
+Docker Hardened System Packages are built from source by Docker. For an
+explanation of how Docker builds, patches, and maintains them, see
+[What are Docker Hardened System Packages?](../explore/hardened-packages.md).
 
 Access to hardened packages varies by subscription:
 
