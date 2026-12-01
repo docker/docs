@@ -8,10 +8,10 @@ keywords: docker sandboxes, AI Governance, organization governance, get started,
 
 {{< summary-bar feature_name="AI Governance" >}}
 
-This page walks you through setting up organization governance, from planning
-your first policies to confirming they work on a developer machine. Each step
-explains what to do and what to decide, and links to the page with the full
-instructions.
+This page walks you through setting up organization governance for local
+sandboxes, from planning your first policies to confirming they work on a
+developer machine. Each step explains what to do and what to decide, and
+links to the page with the full instructions.
 
 ## Before you begin
 

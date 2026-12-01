@@ -2,8 +2,8 @@
 title: Docker Agentic Platform plans
 linkTitle: Docker Agentic Platform
 description: >
-  Learn about Docker Agentic Platform for individual developers,
-  including usage, pay-as-you-go billing cycle, and cancellation.
+  Learn about personal and organization access to Docker Agentic Platform,
+  including personal pay-as-you-go usage, billing, and cancellation.
 keywords:
   docker agentic platform, cloud sandboxes, mcp gateway,
   pay-as-you-go, paygo, metered billing, billing cycle, personal
@@ -15,23 +15,26 @@ aliases:
 ---
 
 > [!TIP]
-> Docker Agentic Platform signups receive a one-time promotional
+> Personal Docker Agentic Platform signups receive a one-time promotional
 > credit toward cloud compute usage. To review your balance, see
 > [Credits](/manuals/subscription-billing/manage/_index.md#credits).
 
-[Docker Agentic Platform](https://agentic-platform.docker.com/) is a
-pay-as-you-go plan for running agent and tool workloads in isolated
-sandboxes with Docker-managed cloud infrastructure. It also includes access to [Docker Offload](/manuals/offload/_index.md). You pay for the usage you accrue without a recurring
-subscription fee.
+[Docker Agentic Platform](https://agentic-platform.docker.com/) runs agent and
+tool workloads in isolated sandboxes on Docker-managed cloud infrastructure.
+You can subscribe individually or get access through an organization enabled
+by [Docker Sales](https://www.docker.com/pricing/contact-sales/). Organization
+billing follows your agreement with Docker. Members use their organization's
+access without a personal subscription.
 
-To activate access for the Console, cloud sandbox CLI, Offload, or API and SDKs, follow
-[Signup and billing](/manuals/agentic-platform/signup.md#activate-cloud-access).
+Personal subscriptions use pay-as-you-go billing with no recurring
+subscription fee and also include access to
+[Docker Offload](/manuals/offload/_index.md). The usage, credits, billing-cycle,
+and cancellation details below apply to personal subscriptions.
+
+To set up personal or organization access, see
+[Signup and billing](/manuals/agentic-platform/signup.md).
 
 ## Usage
-
-> [!NOTE]
-> Subscribe using your individual Docker account, including if you belong to
-> an organization. The subscription is attached to your individual account.
 
 Docker Agentic Platform requires bringing your own API keys for inference. Your inference provider
 handles those costs.
@@ -42,7 +45,9 @@ runtime and the vCPU plus memory configuration you choose at setup.
 Different sandbox configurations can produce different costs.
 
 You can track usage and pricing from the
-[Usage & billing](https://agentic-platform.docker.com/usage) page in Agentic Platform.
+[Usage & billing](https://agentic-platform.docker.com/usage) page in Agentic
+Platform while using your personal account. The Console hides billing and
+compute prices in organization accounts.
 
 To track usage for Docker Agentic Platform from Docker Home:
 

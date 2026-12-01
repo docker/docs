@@ -18,11 +18,14 @@ or moving local work to the cloud.
 
 ## Before you begin
 
-You need a personal Docker account with an active
-[Docker Agentic Platform subscription](signup.md#activate-cloud-access).
+You need [personal or organization access to Docker Agentic Platform](signup.md).
+If you use an organization account, select it in the Console before creating
+a sandbox. If organization governance applies to you, your organization's
+network policy must permit the services used in this walkthrough. See
+[Network policies](policies.md#organization-sandboxes).
 
 Both workflows use a public sample project, so you don't need a GitHub token.
-Review the compute price and timer before launching. Choose **Stop** as the
+Review the compute size and timer before launching. Choose **Stop** as the
 timeout action to keep files. Compute is billed while the sandbox runs;
 closing the browser doesn't stop it.
 
@@ -49,9 +52,10 @@ and [Secrets](secrets.md).
    the agent's prompt or in a file inside the sandbox.
 4. Keep the defaults and select **Run**.
 
-On your first launch, the default **Open** network policy permits outbound
-access to any host. If you're using a custom policy, make sure it permits
-GitHub and your model provider. See [Network policies](policies.md).
+In a personal account, the default **Open** network policy permits outbound
+access to any host on your first launch. If you're using a custom policy,
+make sure it permits GitHub and your model provider. See
+[Network policies](policies.md).
 
 When the sandbox is ready, its terminal opens with Claude Code.
 
@@ -93,7 +97,7 @@ The Shell kit starts a Bash shell without an agent.
    walkthrough. You don't need MCP tools either.
 4. In the network policy picker, select **Balanced** to permit access to
    GitHub, Docker Hub, and npm. Deselect **Open** if selected: combining it
-   with Balanced doesn't restrict Open's access. Review the compute price and
+   with Balanced doesn't restrict Open's access. Review the compute size and
    timer, choose **Stop** as the timeout action, and select **Run**.
 
 If you use a custom network policy, make sure it permits GitHub, Docker Hub,

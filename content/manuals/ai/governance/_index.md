@@ -38,12 +38,13 @@ bypass them. They come from three sources: your local policy, the kits your
 sandboxes use, and your organization.
 
 > [!NOTE]
-> This section covers sandboxes that run on your machine. Cloud sandboxes use
-> the same kinds of allow and deny rules, but they don't use local policy or
-> organization policy. They use
-> [cloud network policy](../sandboxes/cloud/network-policy.md), which is stored in your
-> Docker account and managed with `sbx --cloud policy` or in the Docker Agentic
-> Platform [Console](/manuals/agentic-platform/policies.md).
+> Cloud sandboxes use
+> [cloud network policy](../sandboxes/cloud/network-policy.md). For governed
+> members working in an organization account, organization network policies
+> also apply. See
+> [Organization sandboxes](/manuals/agentic-platform/policies.md#organization-sandboxes)
+> for how these policies combine. Filesystem and MCP governance and the audit
+> logs described in this section cover local sandboxes.
 
 ## Explore the docs
 
@@ -72,9 +73,11 @@ If your organization has an
 [AI Governance plan](/manuals/subscription-billing/plans/ai-governance.md),
 administrators set rules centrally with
 [organization governance](organization/_index.md). Their policies apply to the
-sandboxes of licensed members and go beyond the network, controlling which
-host paths sandboxes can mount and which MCP servers they can use.
-Administrators then review the decisions those policies make in audit logs.
+sandboxes of licensed members. Network policies also apply to their cloud
+sandboxes when they work in the organization account. On local sandboxes,
+organization governance also controls which host paths sandboxes can mount
+and which MCP servers they can use. Administrators review local sandbox
+policy decisions in audit logs.
 
 ## Get started
 

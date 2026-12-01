@@ -13,7 +13,7 @@ Use network policies to control which hosts and services your sandbox can
 reach. For tools and authentication, configure [MCP](mcp.md) and
 [Secrets](secrets.md) separately.
 
-There are two types of network policy:
+The following network policies can apply to a sandbox:
 
 - Kit policies are the read-only network rules defined by the selected kit.
   They apply automatically when you create a sandbox, including when you use a
@@ -24,30 +24,34 @@ There are two types of network policy:
   Choose the read-only **Open** or **Balanced** presets, or create a custom
   policy. **Open** allows outbound access to any host. **Balanced** allows
   access to a curated set of hosts and services.
+- Organization policies are network rules set by administrators in Docker Home.
+  They apply to governed members' [organization sandboxes](#organization-sandboxes).
 
 ## Select policies for a sandbox
 
 The launcher remembers your policy selections from the previous launch in the
-same browser. Without saved selections, it selects the account's policies
-marked **Always applied**. These policies can't be deselected in the launcher.
-You can select zero, one, or several additional user policies. By default,
+same browser. In a personal account, without saved selections, it selects
+your policies marked **Always applied**. These policies can't be deselected
+in the launcher. You can select zero, one, or several additional user policies. By default,
 **Open** is marked **Always applied**, unlike local sandboxes where you choose a
 network preset.
 
 On **Policies**, use the **Always applied** switch in the user-policy table
-to change this account setting, including for read-only presets. The setting
-is saved and controls which policies are required for future sandbox launches.
-Turning it off makes the policy optional in the launcher. Review your saved
-selections before launching.
+to change this personal account setting, including for read-only presets.
+The setting is saved and controls which policies are required for future
+sandbox launches. Turning it off makes the policy optional in the launcher. Review your saved
+selections before launching. Policies marked **Always applied** don't apply
+to organization sandboxes.
 
 To use a preset as an editable starting point, select **Duplicate** on its
 row, edit the copied name and rules, and save the custom policy.
 
 ## How policies combine
 
-Allow rules from all applicable user policies and the kit are combined. A
-destination allowed by any of these rules is permitted unless an explicit
-deny rule blocks it. Deny rules take precedence over allow rules.
+In a personal account, allow rules from all applicable user policies and the
+kit are combined. A destination allowed by any of these rules is permitted
+unless an explicit deny rule blocks it. Deny rules take precedence over allow
+rules.
 
 For example, selecting both **Open** and **Balanced** permits all outbound
 destinations except those explicitly denied. Open's `**` rule already allows
@@ -63,6 +67,31 @@ applies. The default is deny all, so the sandbox can't reach any destination
 until an allow rule permits it. Accounts created before deny all became the
 default have an explicit allow all default instead, so their sandboxes can
 reach any destination except those blocked by deny rules.
+
+## Organization sandboxes
+
+In an organization account, **Policies** shows the organization network
+policies that apply to you. These policies are read-only in the Console.
+Administrators manage them in
+[Docker Home](/manuals/ai/governance/organization/policies/create-manage.md).
+
+When AI Governance is turned on for your organization and you hold an
+AI Governance license, organization network policy sets the limit for your
+sandboxes. The kit's policies and any user policies you select can only
+narrow that access. Selecting **Open** can't grant access beyond what your
+organization permits. Your personal policies marked **Always applied**,
+including their deny rules, don't apply.
+
+If you're governed but have no applicable organization network policy, your
+sandboxes have no network access. Creating a sandbox fails if its kit,
+selected policies, or MCP tools require network access.
+
+If organization governance doesn't apply to you, the kit's policies and the
+user policies you select control access. Your personal **Always applied**
+policies still don't apply.
+
+For licensing and setup, see
+[Organization governance](/manuals/ai/governance/organization/_index.md).
 
 ## Policy rules
 
@@ -110,4 +139,6 @@ message for the host it tried to reach.
 
 Check that your allow rules cover the host and port, along with any supporting
 APIs the service needs. Add the narrowest rule that permits the required
-access. Use **Open** if your task needs broad outbound access.
+access. In an organization account, ask an administrator to update the
+organization policy if it blocks access you need. **Open** permits broad
+outbound access only within any applicable organization policy.

@@ -18,6 +18,10 @@ rules on the developer's machine. This page answers each in turn, then explains
 when your changes reach developers. To create a policy, see
 [Create and manage organization policies](create-manage.md).
 
+This page describes policies for sandboxes on developer machines. For cloud
+network policy behavior, see
+[Docker Agentic Platform organization sandboxes](/manuals/agentic-platform/policies.md#organization-sandboxes).
+
 ## What a policy contains
 
 An organization policy is a named collection of rules. Each rule has a name,

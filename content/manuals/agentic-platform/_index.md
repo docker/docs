@@ -78,10 +78,9 @@ You can reuse these settings across sandboxes:
 - [Network policies](/manuals/agentic-platform/policies.md) control
   which hosts and services a sandbox can reach.
 
-To begin, [activate your subscription](signup.md#activate-cloud-access), then
-[start a sandbox](get-started.md). You pay for compute by the second while your
-sandbox runs. See [Signup and billing](signup.md) for account and payment
-information.
+To begin, [set up personal or organization access](signup.md), then
+[start a sandbox](get-started.md). Personal subscriptions use pay-as-you-go
+compute; organization billing follows your agreement with Docker.
 
 ## Explore the docs
 

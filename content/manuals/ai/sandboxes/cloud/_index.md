@@ -24,7 +24,7 @@ workflow.
 
 ## Prerequisites
 
-To use cloud sandboxes, you need:
+This walkthrough uses a personal Docker account. You need:
 
 - The [`sbx` CLI](../install.md), version 0.45.0 or later
 - An active [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access)

@@ -11,15 +11,15 @@ without setting up the project on your computer.
 
 ## Before you begin
 
-You need a browser and an active
-[Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
+You need a browser and
+[personal or organization access to Docker Agentic Platform](/manuals/agentic-platform/signup.md).
 This public sample needs no GitHub token, model API key, or MCP tools.
 Use non-sensitive data: the preview URL is public, and Docker account
 authentication doesn't protect it. Add authentication to your application
 before sharing private content or operations that change data.
 
 Docker bills compute while the sandbox runs, including when you disconnect.
-Review the compute price and timer before launching. Choose **Stop** as the
+Review the compute size and timer before launching. Choose **Stop** as the
 timeout action to retain files; **Delete** removes them. A stopped application
 can't serve visitors. See [Sandbox lifecycle](/manuals/agentic-platform/sandboxes.md#manage-the-lifecycle).
 

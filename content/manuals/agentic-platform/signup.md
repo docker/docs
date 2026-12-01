@@ -9,18 +9,23 @@ weight: 5
 > [!NOTE]
 > Docker Agentic Platform is experimental. Features and behavior may change.
 
-To use Docker Agentic Platform or run cloud sandboxes through the CLI, API, or
-SDKs, activate a Docker Agentic Platform pay-as-you-go subscription. The same
-subscription provides cloud access for all these interfaces.
+Use Docker Agentic Platform with a personal pay-as-you-go subscription or
+through an organization enabled by Docker Sales.
 
 ## Before you begin
 
-Subscribe using your personal Docker account. You can use this account even
-if you belong to an organization. The Docker Agentic Platform subscription
-is attached to your personal account and billed separately from your Docker
-subscription. Review the [billing details](#billing) before subscribing.
+For personal access, subscribe using your Docker account. The subscription
+provides access to the Console, cloud sandbox CLI, and API or SDKs, and is
+billed separately from your Docker subscription. Review the
+[billing details](#billing) before subscribing.
+
+If your organization provides access, follow
+[Use an organization account](#use-an-organization-account). You don't need a
+personal Docker Agentic Platform subscription.
 
 ## Activate cloud access
+
+To activate a personal subscription:
 
 1. Open the [Docker Agentic Platform Console](https://agentic-platform.docker.com/)
    and sign in with the Docker account you want to use for cloud sandboxes.
@@ -39,14 +44,46 @@ used to subscribe.
 Agent credentials are configured separately from subscription activation;
 follow your interface's instructions to set them up.
 
+## Use an organization account
+
+Organization access is enabled through
+[Docker Sales](https://www.docker.com/pricing/contact-sales/). To give members
+access, an organization owner must
+[create and assign a custom role](/manuals/security/roles-and-permissions/custom-roles/manage.md)
+in [Docker Home](https://app.docker.com/) with these permissions:
+
+- **Use Cloud Sandboxes** under **Cloud Sandboxes**
+- **View policies** under **AI Governance**
+
+Owners already have these permissions. Access is controlled through roles;
+you don't assign individual Docker Agentic Platform licenses.
+
+Sign in to the Console with your Docker ID and select your organization if
+prompted. If you have access to multiple accounts, use the Console user menu
+to switch between them. Your personal and organization sandboxes are separate,
+and you can see only the sandboxes you created in the selected account.
+
+To govern members' network access, configure
+[organization governance](/manuals/ai/governance/organization/_index.md).
+AI Governance licensing is separate from Docker Agentic Platform access. See
+[Network policies](policies.md#organization-sandboxes) for how organization
+policies apply to cloud sandboxes.
+
 ## Check account access
 
-If the Console, CLI, or API reports that your account doesn't have access,
-confirm that checkout completed and that you're using the account with the
-active subscription. You can review the plan in Docker Home under
-**Billing** > **Active subscriptions** > **Docker Agentic Platform**.
+For organization access, ask an owner to confirm that the organization has
+Docker Agentic Platform access and that your role includes both required
+permissions. Make sure you selected the intended organization in the Console.
+
+For personal access, confirm that checkout completed and that you're using
+the account with the active subscription. You can review the plan in Docker
+Home under **Billing** > **Active subscriptions** > **Docker Agentic Platform**.
 
 ## Billing
+
+Organization billing follows your agreement with Docker. The Console's
+**Usage & billing** page and compute prices are available only in personal
+accounts. The following billing details apply to personal subscriptions.
 
 Cloud sandboxes use pay-as-you-go compute with no recurring subscription fee.
 Docker meters compute in seconds, based on sandbox runtime and the CPU and

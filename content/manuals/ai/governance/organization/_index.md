@@ -12,16 +12,18 @@ aliases:
 {{< summary-bar feature_name="AI Governance" >}}
 
 Organization governance lets you, the administrator, control what sandboxes can
-do across your organization. You set the rules once in Docker Home, and they
-apply to the sandboxes on every governed developer's machine, instead of each
-developer deciding with local policy. Organization policy is default deny, so
-those sandboxes can reach, mount, and use only what your policies allow.
+do across your organization. You set the rules in Docker Home, and they apply
+to the sandboxes on every governed developer's machine. Network policies also
+apply to governed members' cloud sandboxes when they use an organization
+account in [Docker Agentic Platform](/manuals/agentic-platform/_index.md).
+Organization policy is default deny: access requires a matching allow rule.
 
 ## How organization governance works
 
-Organization governance has three parts. Licenses and sign-in enforcement
-decide who is governed, organization policies control what their sandboxes can
-do, and audit logs record the decisions those policies make.
+Organization governance has three parts. Licenses decide who is governed,
+organization policies control what their sandboxes can do, and audit logs
+record policy decisions for local sandboxes. Sign-in enforcement keeps local
+sandbox use restricted to members of your organization on managed machines.
 
 ### Licenses and sign-in enforcement
 
@@ -45,18 +47,25 @@ and use. You create them in Docker Home, or programmatically through the
 [AI Governance API](/reference/api/ai-governance/). For more details, see
 [Organization policies](policies/_index.md).
 
+Cloud sandboxes use organization network policies. Filesystem and MCP
+governance apply to local sandboxes. Members can view applicable network
+policies in Docker Agentic Platform; administrators edit them in Docker Home.
+Platform access and AI Governance licensing are separate. See
+[Network policies for organization sandboxes](/manuals/agentic-platform/policies.md#organization-sandboxes).
+
 ### Audit logs
 
 [Audit logs](audit/_index.md) record governance activity for your
-organization, such as the policy decision made for each sandbox request. You
-can view and export them in Docker Home, or forward them to your SIEM.
+organization's local sandboxes, such as the policy decision made for each
+sandbox request. You can view and export them in Docker Home, or forward them
+to your SIEM.
 
 ## Developer experience
 
-Developers keep using the same `sbx` commands. When an organization policy is
-enforced for them, `sbx policy ls` shows `Governance: Managed by <org>` in its
-status line, and only your allow rules grant access, so local and kit allow
-rules on their machines stop applying. For more details, see
+For local sandboxes, developers keep using the same `sbx` commands. When an
+organization policy is enforced for them, `sbx policy ls` shows
+`Governance: Managed by <org>` in its status line, and only your allow rules
+grant access, so local and kit allow rules on their machines stop applying. For more details, see
 [How organization policy relates to local and kit rules](policies/_index.md#how-organization-policy-relates-to-local-and-kit-rules).
 A request that your policy blocks returns `Blocked by org policy`, followed by
 your [support message](policies/create-manage.md#configure-a-support-message)
