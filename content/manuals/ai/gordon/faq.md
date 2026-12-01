@@ -38,8 +38,8 @@ Your limits remain unchanged until May 31, 2027. After that, standard usage limi
 
 ### Will I be notified before my plan ends?
 
-Yes. Docker will send an email to paid subscribers about the change and shows a notice in
-Docker Desktop. When your account moves to the free helper on May 31, 2027,
+Yes. Docker will send an email to paid subscribers about the change.
+When your account moves to the free helper on May 31, 2027,
 Docker sends an email to confirm your new limit.
 
 ## If you use Gordon for free
