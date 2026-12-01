@@ -18,6 +18,10 @@ CLI, usage counts toward your Docker account's limit.
 
 ## Usage limits
 
+Existing paid subscribers keep their plan limits until May 31, 2027. After
+that date, the standard limits described here apply. See the
+[Gordon plan changes FAQs](./faq.md) for details.
+
 The number of questions you can ask depends on their complexity. Questions
 that involve more context, files, or Docker operations use more of your limit. Standard usage limit rates are measured in questions:
 

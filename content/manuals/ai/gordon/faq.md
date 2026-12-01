@@ -20,7 +20,7 @@ New purchases of paid plans stop on November 30, 2026. Existing paid plans conti
 
 ### Why is Docker doing this?
 
-Model providers sell coding agents, and matching them is not Docker's core focus. Docker is ending the sale of Gordon inference and keeping the helper that helps you get unstuck.
+Docker is focusing Gordon on helping you use Docker and troubleshoot problems, and is ending its separate paid plans.
 
 ## If you are a paid subscriber
 
@@ -46,7 +46,7 @@ Docker sends an email to confirm your new limit.
 
 ### What changes for me?
 
-Chat remains available. The mix of limits is replaced by a standard limit. See [Gordon usage limits](/manuals/ai/gordon/usage-limits.md).
+Gordon remains free to use. The paid tiers are being removed, leaving one free tier with standard [usage limits](/manuals/ai/gordon/usage-limits.md).
 
 ### Is there a topic restriction?
 
@@ -64,7 +64,7 @@ No. This change affects Gordon in Docker Desktop, not Gordon on Docker Hub or Do
 
 ### Does admin control over Gordon change?
 
-Admin control remains available and governs the free helper. The admin documentation will be updated to match.
+Organization administrators can continue to control access to Gordon.
 
 ## Help
 
