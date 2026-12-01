@@ -52,5 +52,6 @@ page index, use [llms-full.txt](https://docs.docker.com/llms-full.txt).
 ## Retrieval guidance
 
 - Prefer section landing pages above for navigation and scope selection.
+- For tutorials, getting started guides, and learning paths, use [Docker Learn](https://docs.docker.com/learn/).
 - Use [llms-full.txt](https://docs.docker.com/llms-full.txt) when you need the complete documentation corpus.
 - Use page-level markdown routes such as `https://docs.docker.com/engine/install.md` for clean per-page retrieval.
