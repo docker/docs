@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: setup
-        uses: docker/actions/setup@707e5d98a430d92e8e6c2d34faa5bfb2a9149e9b
+        uses: docker/actions/setup@852bfcbe298adcb51d01b0438f6ccd2db56826af
         with:
           app_id: ${{ secrets.HUB_PLATFORM_APP_ID }}
           app_private_key: ${{ secrets.HUB_PLATFORM_APP_PRIVATE_KEY }}
