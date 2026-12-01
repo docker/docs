@@ -8,7 +8,6 @@ HUGO_VERSION = "0.169.0"
 HUGO_ENABLEGITINFO = "true"
 HUGO_ENVIRONMENT = "preview"
 HUGO_GORDON_BACKEND = "browser"
-HUGO_GORDON_PROXY_URL = "https://ai-backend-service.docker.com/proxy"
 SECRETS_SCAN_OMIT_PATHS = "public/contribute/file-conventions/index.html"
 
 [context.deploy-preview]
