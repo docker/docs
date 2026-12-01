@@ -130,7 +130,7 @@ Cloud network policy uses Docker governance. Account-level `sbx --cloud policy` 
 
 #### Security and credentials
 
-- Kit credential injection respects the destinations approved separately for API keys and OAuth in credential bindings. Bindings with no approved destinations are treated as missing.
+- Fixed CVE-2026-136998, where a modified third-party kit could reuse a previously approved service binding to send a stored provider credential to an attacker-controlled host. Exploitation required the user to have previously approved the service and subsequently launch the modified kit. Credential injection now enforces the approved destinations for API keys and OAuth tokens. Bindings with no approved destinations are treated as missing.
 - The proxy masks custom secrets echoed in response headers and bodies after credential substitution. Filtering is best effort and doesn't cover WebSocket messages or every transformation a service might apply. Masking can change the response format; partial responses and unsupported content encodings return HTTP 502.
 - Sandbox networks remain blocked until their egress policy is installed, including after daemon restarts.
 - Internal sandbox commands and SSH relay diagnostics have bounded output capture to prevent excessive daemon memory use.
