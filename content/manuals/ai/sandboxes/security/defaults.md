@@ -68,9 +68,10 @@ sandboxes retain their mounts until recreated. See
 ## Credential defaults
 
 No credentials are available to the sandbox unless you provide them using
-`sbx secret` or environment variables. When credentials are provided, the
-host-side proxy injects them into outbound HTTP headers. The agent cannot
-read the raw credential values.
+`sbx secret` or environment variables. For proxy-managed credentials, the
+sandbox receives placeholders, and the host-side proxy injects the real values
+into outbound HTTPS request headers. A service can still return credential
+values to the agent. Custom-secret response filtering is best effort: see [response filtering limits](../configuration/credentials.md#when-a-service-returns-a-secret).
 
 See [Credentials](../configuration/credentials.md) for setup instructions.
 

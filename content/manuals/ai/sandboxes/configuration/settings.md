@@ -556,20 +556,31 @@ log. It has no effect on signatures verified with a public key.
 #### secret.custom.defaultHeaders {.wrap-anywhere}
 
 {{< setting-metadata type="JSON"
-  default="[\"Authorization\",\"X-Api-Key\",\"Api-Key\",\"X-Auth-Token\",\"Private-Token\",\"X-Goog-Api-Key\",\"DD-API-KEY\"]" >}}
+  default="[\"*\"]" >}}
 
 Choose the request headers into which the proxy substitutes local custom
 secrets stored without explicit header bindings. The value is a JSON array of
-HTTP header names. For example, restrict these secrets to `Authorization`:
+HTTP header names or `["*"]` for all eligible request headers sent to the
+configured hosts. Starting with sbx v0.55.1, the default is `["*"]`. Existing
+secrets without header bindings follow this broader default after upgrading,
+unless you have overridden the setting. Explicit bindings still restrict an
+individual secret to its named headers.
+
+For example, restrict secrets that follow the defaults to `Authorization`:
 
 ```console
 $ sbx settings set secret.custom.defaultHeaders '["Authorization"]'
 ```
 
-The array replaces the whole list. Set it to `[]` to require explicit
-`sbx secret set-custom --header` bindings: secrets that follow the defaults
-aren't substituted into any header. Explicit bindings and cloud custom secrets
-aren't affected. See [choose request headers](credentials.md#choose-request-headers)
+The array replaces the whole list. To require explicit
+`sbx secret set-custom --header` bindings:
+
+```console
+$ sbx settings set secret.custom.defaultHeaders '[]'
+```
+
+With `[]`, secrets that follow the defaults aren't substituted into any header.
+Explicit bindings and cloud custom secrets aren't affected. See [choose request headers](credentials.md#choose-request-headers)
 for binding commands and headers the proxy rejects.
 
 Changes apply to existing local sandboxes without a restart. If the setting

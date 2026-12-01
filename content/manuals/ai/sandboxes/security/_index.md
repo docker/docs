@@ -27,7 +27,9 @@ What crosses the boundary into the VM:
   the agent works on a private clone. A mountless sandbox doesn't share a host
   workspace.
 - **Credentials:** the host-side proxy injects authentication headers into
-  outbound HTTP requests. The raw credential values never enter the VM.
+  outbound HTTPS requests. The sandbox receives placeholders for proxy-managed
+  credentials. A service can return credential values to the sandbox: see
+  [response filtering limits](../configuration/credentials.md#when-a-service-returns-a-secret).
 - **Network access:** outbound TCP connections to destinations allowed by
   [network policy](defaults/) are proxied through the host.
 - Shared agent skills: sandboxes created for supported agents mount a
@@ -87,7 +89,7 @@ The sandbox security model has five layers. See
   Clone mode gives the agent a private in-VM clone and mounts your repository
   read-only. Direct mode shares your working tree read-write.
 - **Credential isolation:** API keys are injected into HTTP headers by the
-  host-side proxy. Credential values never enter the VM.
+  host-side proxy, with placeholders supplied inside the VM.
 
 ## What the agent can do inside the sandbox
 
