@@ -17,6 +17,20 @@ aliases:
 
 [Subscribe to security RSS feed](/security/security-announcements/index.xml)
 
+## Docker Sandboxes 0.55.0 security update: CVE-2026-136998
+
+Docker Sandboxes 0.55.0 fixes a credential disclosure vulnerability affecting
+versions 0.43.0 up to, but not including, 0.55.0.
+
+A modified third-party kit could reuse a previously approved service binding
+while changing its credential injection destination, causing the host proxy to
+send a stored provider credential to an attacker-controlled host. Exploitation
+required the user to have previously approved the service and subsequently
+launch the modified kit.
+
+Upgrade to Docker Sandboxes
+[0.55.0](/manuals/ai/sandboxes/release-notes.md#0550) or later.
+
 ## Docker Desktop 4.97.0 security update: CVE-2026-114409
 
 A vulnerability in Docker Desktop was fixed on October 26 in the
