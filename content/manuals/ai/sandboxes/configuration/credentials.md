@@ -491,16 +491,15 @@ placeholder is sent unchanged.
 Without `--header`, local custom secrets, including existing secrets without
 header bindings, use the headers listed in
 [`secret.custom.defaultHeaders`](settings.md#secretcustomdefaultheaders).
-Starting with sbx v0.55.1, the setting defaults to `["*"]`: the proxy substitutes
-the placeholder in any eligible request header sent to the configured hosts.
-Existing unbound secrets pick up this broader default after upgrading unless
-you have overridden the setting. Explicitly bound secrets keep their bindings.
+The setting defaults to `["*"]`: the proxy substitutes the placeholder in any
+eligible request header sent to the configured hosts. Explicitly bound secrets
+keep their bindings.
 
 To narrow substitution for all local secrets that follow the defaults, set a
 named list. Use `[]` to disable substitution for those secrets. See the
 [settings reference](settings.md#secretcustomdefaultheaders) for examples.
 
-In sbx v0.55.1, `--header '*'` names a literal header, not a wildcard. To use
+`--header '*'` names a literal header, not a wildcard. To use
 the wildcard default, omit `--header` when creating the secret. The wildcard
 belongs in `secret.custom.defaultHeaders`.
 

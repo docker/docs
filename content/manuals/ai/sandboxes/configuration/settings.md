@@ -561,10 +561,9 @@ log. It has no effect on signatures verified with a public key.
 Choose the request headers into which the proxy substitutes local custom
 secrets stored without explicit header bindings. The value is a JSON array of
 HTTP header names or `["*"]` for all eligible request headers sent to the
-configured hosts. Starting with sbx v0.55.1, the default is `["*"]`. Existing
-secrets without header bindings follow this broader default after upgrading,
-unless you have overridden the setting. Explicit bindings still restrict an
-individual secret to its named headers.
+configured hosts. The default is `["*"]`. Existing secrets without header
+bindings follow the effective setting. Explicit bindings restrict an individual
+secret to its named headers.
 
 For example, restrict secrets that follow the defaults to `Authorization`:
 
