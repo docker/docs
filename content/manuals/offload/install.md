@@ -58,30 +58,53 @@ install the plugin yourself using a package or a static archive.
    Docker's GPG key.
 
 {{< /tab >}}
-{{< tab name="macOS and Linux archive" >}}
+{{< tab name="macOS archive" >}}
 
-1. Download the `.tgz` archive for your platform and its `.sha256` file:
-
-   ```text
-   https://download.docker.com/<OS>/static/stable/<ARCH>/offload/docker-offload-plugin_<VERSION>.tgz
-   https://download.docker.com/<OS>/static/stable/<ARCH>/offload/docker-offload-plugin_<VERSION>.tgz.sha256
-   ```
-
-   Use `linux` or `mac` for `<OS>`, and `x86_64` or `aarch64` for `<ARCH>`.
-   `<VERSION>` has no leading `v`.
-
-   There's no `latest` path. Each version has its own files.
-
-2. In the directory that holds the download, verify the checksum:
+1. Download the archive and its checksum file, then verify the checksum:
 
    ```console
-   $ shasum -a 256 -c docker-offload-plugin_<VERSION>.tgz.sha256
+   $ VERSION={{% param "offload_version" %}}
+   $ ARCH=aarch64
+   $ BASE=https://download.docker.com/mac/static/stable/$ARCH/offload
+   $ curl -fsSLO $BASE/docker-offload-plugin_$VERSION.tgz
+   $ curl -fsSLO $BASE/docker-offload-plugin_$VERSION.tgz.sha256
+   $ shasum -a 256 -c docker-offload-plugin_$VERSION.tgz.sha256
    ```
 
-3. Extract the archive and copy the plugin to a Docker CLI plugin directory:
+   On a Mac with an Intel chip, set `ARCH=x86_64`.
+
+2. Extract the archive and copy the plugin to a Docker CLI plugin directory:
 
    ```console
-   $ tar -xzf docker-offload-plugin_<VERSION>.tgz
+   $ tar -xzf docker-offload-plugin_$VERSION.tgz
+   $ mkdir -p ~/.docker/cli-plugins
+   $ cp cli-plugins/docker-offload ~/.docker/cli-plugins/
+   $ chmod +x ~/.docker/cli-plugins/docker-offload
+   ```
+
+   If `DOCKER_CONFIG` is set, use `cli-plugins` inside that directory instead of
+   `~/.docker`.
+
+{{< /tab >}}
+{{< tab name="Linux archive" >}}
+
+1. Download the archive and its checksum file, then verify the checksum:
+
+   ```console
+   $ VERSION={{% param "offload_version" %}}
+   $ ARCH=$(uname -m)
+   $ BASE=https://download.docker.com/linux/static/stable/$ARCH/offload
+   $ curl -fsSLO $BASE/docker-offload-plugin_$VERSION.tgz
+   $ curl -fsSLO $BASE/docker-offload-plugin_$VERSION.tgz.sha256
+   $ sha256sum -c docker-offload-plugin_$VERSION.tgz.sha256
+   ```
+
+   `uname -m` prints `x86_64` or `aarch64`, which match the download paths.
+
+2. Extract the archive and copy the plugin to a Docker CLI plugin directory:
+
+   ```console
+   $ tar -xzf docker-offload-plugin_$VERSION.tgz
    $ mkdir -p ~/.docker/cli-plugins
    $ cp cli-plugins/docker-offload ~/.docker/cli-plugins/
    $ chmod +x ~/.docker/cli-plugins/docker-offload
@@ -93,26 +116,22 @@ install the plugin yourself using a package or a static archive.
 {{< /tab >}}
 {{< tab name="Windows archive" >}}
 
-1. Download the `.zip` archive for your platform and its `.sha256` file:
-
-   ```text
-   https://download.docker.com/win/static/stable/<ARCH>/offload/docker-offload-plugin_<VERSION>.zip
-   https://download.docker.com/win/static/stable/<ARCH>/offload/docker-offload-plugin_<VERSION>.zip.sha256
-   ```
-
-   Use `x86_64` or `aarch64` for `<ARCH>`. `<VERSION>` has no leading `v`.
-
-   There's no `latest` path. Each version has its own files.
-
-2. In the directory that holds the download, verify the checksum:
+1. Download the archive and its checksum file, then print the archive's hash:
 
    ```powershell
-   (Get-FileHash docker-offload-plugin_<VERSION>.zip -Algorithm SHA256).Hash
+   $Version = "{{% param "offload_version" %}}"
+   $Arch = "x86_64"
+   $Base = "https://download.docker.com/win/static/stable/$Arch/offload"
+   $File = "docker-offload-plugin_$Version.zip"
+   Invoke-WebRequest "$Base/$File" -OutFile $File
+   Invoke-WebRequest "$Base/$File.sha256" -OutFile "$File.sha256"
+   (Get-FileHash $File -Algorithm SHA256).Hash
    ```
 
-   Compare the output with the hash in the `.sha256` file.
+   On an Arm-based PC, set `$Arch = "aarch64"`. Compare the printed hash with the
+   one in the `.sha256` file.
 
-3. Extract the archive and copy `cli-plugins\docker-offload.exe` to one of these
+2. Extract the archive and copy `cli-plugins\docker-offload.exe` to one of these
    directories:
 
    - For your user: `%USERPROFILE%\.docker\cli-plugins\`. If `DOCKER_CONFIG` is
