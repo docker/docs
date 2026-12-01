@@ -13,12 +13,26 @@ records of how each package was built.
 
 ## Built from source
 
-Docker builds packages in its own infrastructure. Some builds use the
-distribution's source packages, including its packaging and patches. Others
-build directly from upstream source.
+Docker builds packages in its own infrastructure. For most OS packages, Docker
+rebuilds the Debian or Alpine source package at the version maintained for that
+distribution release. Docker retains the distribution's package metadata, such
+as names and dependencies, so the packages work with familiar distribution
+tooling.
 
-Building from source lets Docker apply a fix without waiting for a distribution
-to publish an updated binary package.
+Docker can also package a newer upstream release after validating compatibility
+with the target distribution. Its [binutils build for Debian
+13](https://github.com/docker-hardened-images/catalog/blob/main/package/main/binutils-latest/debian-13/2.yaml)
+uses this approach to address vulnerabilities that would remain in a rebuild of
+Debian's older version.
+
+For language runtimes such as
+[Node.js](https://github.com/docker-hardened-images/catalog/blob/main/package/deb/main/node/debian-13/24.yaml)
+and [Python](https://github.com/docker-hardened-images/catalog/blob/main/package/deb/main/python/debian-13/3.13.yaml),
+Docker builds directly from upstream source and publishes its own Debian and
+Alpine packages. These packages support the SDKs, toolchains, and build
+environments used in Docker Hardened Images (DHI). Owning the packaging gives
+Docker more flexibility over versions, build configuration, and security patches
+for the images that depend on them.
 
 Package definitions are public in the [DHI catalog
 repository](https://github.com/docker-hardened-images/catalog/tree/main/package).
@@ -27,10 +41,8 @@ by Docker.
 
 ## Security fixes and compatibility
 
-Linux distributions often keep a package on the same version line throughout a
-release. For packages rebuilt from the distribution, Docker follows those
-version lines to preserve compatibility with the distribution and the
-applications that depend on it.
+Building from source lets Docker apply a fix without waiting for a distribution
+to publish an updated binary package.
 
 When a security fix is available in a later upstream version, Docker can
 backport it: apply the fix to the version already in use without upgrading to
@@ -53,8 +65,8 @@ For instructions, see [Verify packages](../how-to/hardened-packages.md#verify-pa
 
 ## How package fixes reach images
 
-When Docker publishes a package update, it rebuilds affected Docker Hardened
-Images (DHI) within their support window. These images go through the
+When Docker publishes a package update, it rebuilds affected DHI images within
+their support window. These images go through the
 [image build and testing process](build-process.md) before publication.
 
 Deploy the updated images to use the fix. If you build your own images on top
