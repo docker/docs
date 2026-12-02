@@ -29,9 +29,12 @@ assign licenses automatically when members sign in. See
 ### Organization policies
 
 Network policies control which destinations local and cloud sandboxes can
-reach. Cloud policies apply when governed members select the organization in
-Docker Agentic Platform. Filesystem policies control host mounts, and MCP
-policies control server registration and use on developer machines.
+reach. For cloud sandboxes, organization policies apply to governed members'
+sandboxes in that organization's account. They don't apply to personal cloud
+sandboxes.
+
+Filesystem policies control host mounts, and MCP policies control server
+registration and use on developer machines.
 
 Create policies in Docker Home or programmatically through the
 [AI Governance API](/reference/api/ai-governance/). For policy scope and rule
