@@ -127,10 +127,12 @@ expose:
 
 ### `extends`
 
-`extends` lets you share common configurations among different files, or even different projects entirely. With `extends` you can define a common set of service options in one place and refer to it from anywhere. You can refer to another Compose file and select a service you want to also use in your own application, with the ability to override some attributes for your own needs.
+`extends` lets you share a common configuration among different files or projects. Define a set of options once, then reference it from a service or job and override the attributes you need.
 
-You can use `extends` on any service together with other configuration keys. The `extends` value must be a mapping
-defined with a required `service` and an optional `file` key.
+A service can only extend another service, and a job can only extend another job. The `extends` value is a mapping with a required `service` key and an optional `file` key:
+
+- `service`: The name of the service or job to use as a base, for example `web` or `database`.
+- `file`: The location of a Compose configuration file defining that service or job. A job's file must be declared under the `jobs` top-level element.
 
 ```yaml
 extends:
@@ -138,16 +140,7 @@ extends:
   service: webapp
 ```
 
-- `service`: Defines the name of the service being referenced as a base, for example `web` or `database`.
-- `file`: The location of a Compose configuration file defining that service.
-
-`extends` is not supported when deploying with `docker stack deploy`.
-
-#### Extending services and jobs
-
-Services and jobs are extended separately. A service can only extend another service, and a job can only extend another job.
-
-For a job, the attributes that the extending job declares override or complete the ones of the base. In the `extends` mapping, `service` holds the name of the job you reference, and `file` is a Compose file that declares this job under its `jobs` top-level element. When `file` isn't set, the referenced job is declared in the same Compose file.
+When `file` isn't set, the referenced job or service is declared in the same Compose file.
 
 ```yaml
 jobs:
@@ -167,7 +160,9 @@ jobs:
         - "0 3 * * *"
 ```
 
-The restrictions, the lookup of the referenced element, and the handling of circular references described in the following sections apply to jobs as well.
+`extends` isn't supported when deploying with `docker stack deploy`.
+
+The restrictions, lookup rules, and circular reference handling in the following sections apply to both services and jobs.
 
 #### Restrictions
 
@@ -271,7 +266,7 @@ volumes:
 ```
 
 If the referenced service definition contains `extends` mapping, the items under it
-are simply copied into the new merged definition. The merging process is then kicked
+are copied into the new merged definition. The merging process is then kicked
 off again until no `extends` keys are remaining.
 
 For example, the following input:
@@ -480,7 +475,7 @@ ports:
 `profiles` defines a list of named profiles for the service or job to be enabled under. It behaves differently for services and jobs:
 
 - Service: If unassigned, the service is always started but if assigned, it is only started if the profile is activated.
-- Job: A job with `profiles` is only active when one of its profiles is active, unless you target it with `docker compose run`. In that case, Compose activates its profiles. See [Profiles](profiles.md).
+- Job: A job with `profiles` is only active when one of its profiles is active, unless you target it specifically with `docker compose run`. In that case, Compose activates its profiles.
 
 If present, `profiles` follow the regex format of `[a-zA-Z0-9][a-zA-Z0-9_.-]+`.
 
@@ -497,6 +492,8 @@ services:
     profiles:
       - debug
 ```
+
+For more information, see [Profiles](profiles.md) and [Using profiles with Compose](/manuals/compose/how-tos/profiles.md).
 
 ### `stdin_open`
 
