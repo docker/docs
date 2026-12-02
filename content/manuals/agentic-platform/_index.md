@@ -10,14 +10,14 @@ params:
       color: violet
       text: Experimental
 grid:
-  - title: Sign up
-    description: Activate cloud access and review billing.
-    icon: credit-card
-    link: /agentic-platform/signup/
   - title: Get started
     description: Start your first sandbox.
     icon: rocket
     link: /agentic-platform/get-started/
+  - title: Account setup
+    description: Subscribe, sign in through an organization, or give members access.
+    icon: credit-card
+    link: /agentic-platform/signup/
   - title: Kits
     description: Find a kit or run your own public kit.
     icon: box
@@ -78,9 +78,8 @@ You can reuse these settings across sandboxes:
 - [Network policies](/manuals/agentic-platform/policies.md) control
   which hosts and services a sandbox can reach.
 
-To begin, [set up personal or organization access](signup.md), then
-[start a sandbox](get-started.md). Personal subscriptions use pay-as-you-go
-compute; organization billing follows your agreement with Docker.
+[Start your first sandbox](get-started.md) in the Console. If you need access,
+see [Account setup](signup.md).
 
 ## Explore the docs
 

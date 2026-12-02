@@ -1,6 +1,6 @@
 ---
-title: Sign up for Docker Agentic Platform
-linkTitle: Sign up
+title: Set up access to Docker Agentic Platform
+linkTitle: Account setup
 description: Activate Docker Agentic Platform access for the Console, cloud sandbox CLI, and API or SDKs.
 keywords: docker agentic platform, cloud sandboxes, signup, billing, subscription, account access
 weight: 5
@@ -9,98 +9,91 @@ weight: 5
 > [!NOTE]
 > Docker Agentic Platform is experimental. Features and behavior may change.
 
-Use Docker Agentic Platform with a personal pay-as-you-go subscription or
-through an organization enabled by Docker Sales.
-
-## Before you begin
-
-For personal access, subscribe using your Docker account. The subscription
-provides access to the Console, cloud sandbox CLI, and API or SDKs, and is
-billed separately from your Docker subscription. Review the
-[billing details](#billing) before subscribing.
-
-If your organization provides access, follow
-[Use an organization account](#use-an-organization-account). You don't need a
-personal Docker Agentic Platform subscription.
+To get access to Docker Agentic Platform, [subscribe](#activate-cloud-access)
+or [sign in through your organization](#use-an-organization-account).
+Organization owners can [set up access for members](#set-up-access-for-members).
 
 ## Activate cloud access
 
-To activate a personal subscription:
+A pay-as-you-go subscription provides access to the Console, cloud sandbox
+CLI, and API or SDKs. It is attached to your personal Docker account and
+billed separately from your Docker subscription.
 
 1. Open the [Docker Agentic Platform Console](https://agentic-platform.docker.com/)
-   and sign in with the Docker account you want to use for cloud sandboxes.
-2. If your account doesn't have access, follow the redirect to Docker Billing.
-   Review the Docker Agentic Platform pay-as-you-go plan, provide the requested
-   billing and payment details, and complete checkout.
+   and sign in with your Docker account.
+2. If you don't have an active subscription, follow the redirect to Docker
+   Billing. Review the pay-as-you-go plan, provide your billing and payment
+   details, and complete checkout.
 
    If you see **Docker Agentic Platform access required** instead of a redirect,
    select **Go to Docker Billing** to subscribe.
-3. Return to the Console after checkout. If your account already has an active
-   subscription, you can skip checkout.
+3. Return to the Console and [start your first sandbox](get-started.md).
 
-To create a sandbox in the Console, follow [Get started](get-started.md).
-Use the same Docker account for CLI sign-in or API authentication that you
-used to subscribe.
-Agent credentials are configured separately from subscription activation;
-follow your interface's instructions to set them up.
+Use the same Docker account for CLI sign-in or API authentication. Set up
+agent credentials separately by following the instructions for your interface.
+For compute charges and payment details, see [Billing](#billing).
 
 ## Use an organization account
 
-Organization access requires a Docker Business subscription and is enabled
-through [Docker Sales](https://www.docker.com/pricing/contact-sales/). To give
-members access, an organization owner must
+If your organization provides access, you don't need a personal subscription.
+Sign in to the [Console](https://agentic-platform.docker.com/) with your Docker
+ID and select your organization if prompted. To switch accounts, use the
+Console user menu.
+
+You see only the sandboxes you created in the selected account. Your personal
+sandboxes remain separate from your organization sandboxes. Organization
+accounts don't show **Usage & billing** or compute prices in the Console.
+
+If your organization isn't available, ask an owner to
+[check your access](#check-account-access).
+
+## Set up access for members
+
+Organization access requires a Docker Business subscription and activation
+through [Docker Sales](https://www.docker.com/pricing/contact-sales/).
+
+As an organization owner,
 [create and assign a custom role](/manuals/security/roles-and-permissions/custom-roles/manage.md)
 in [Docker Home](https://app.docker.com/) with these permissions:
 
 - **Use Cloud Sandboxes** under **Cloud Sandboxes**
 - **View policies** under **AI Governance**
 
-Owners already have these permissions. Access is controlled through roles;
-you don't assign individual Docker Agentic Platform licenses.
+Assign the role to members individually or through a team. Owners already
+have both permissions. **View policies** is required to read organization
+network policies when creating a sandbox; it doesn't require an
+AI Governance license. You don't assign individual Docker Agentic Platform
+licenses.
 
-Sign in to the Console with your Docker ID and select your organization if
-prompted. If you have access to multiple accounts, use the Console user menu
-to switch between them. Your personal and organization sandboxes are separate,
-and you can see only the sandboxes you created in the selected account.
+To control members' cloud network access, follow
+[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/_index.md#set-up-governance-for-cloud-sandboxes).
+AI Governance licenses determine which members are governed and are separate
+from platform access.
 
-To govern members' network access, configure
-[organization governance](/manuals/ai/governance/organization/_index.md).
-AI Governance licensing is separate from Docker Agentic Platform access. See
-[Network policies](policies.md#organization-sandboxes) for how organization
-policies apply to cloud sandboxes.
+After you grant access, members can
+[sign in and select the organization](#use-an-organization-account).
 
 ## Check account access
 
-For organization access, ask an owner to confirm that the organization has
-Docker Agentic Platform access and that your role includes both required
-permissions. Make sure you selected the intended organization in the Console.
+If an organization is missing from the Console or a member can't create a
+sandbox, an owner should confirm that:
 
-For personal access, confirm that checkout completed and that you're using
-the account with the active subscription. You can review the plan in Docker
+- Docker Agentic Platform is enabled for the organization.
+- The user is a member of the organization.
+- Their role includes **Use Cloud Sandboxes** and **View policies**.
+
+If the member has access but sandbox creation fails because network access is
+blocked, check the [organization network policies](policies.md#organization-sandboxes).
+
+For a personal subscription, confirm that checkout completed and that you're
+signed in with the account you used to subscribe. Review the plan in Docker
 Home under **Billing** > **Active subscriptions** > **Docker Agentic Platform**.
 
 ## Billing
 
-Organization billing follows your agreement with Docker. The Console's
-**Usage & billing** page and compute prices are available only in personal
-accounts. The following billing details apply to personal subscriptions.
+Personal subscriptions use pay-as-you-go compute with no recurring
+subscription fee. Organization billing follows your agreement with Docker.
+Your model provider bills inference separately.
 
-Cloud sandboxes use pay-as-you-go compute with no recurring subscription fee.
-Docker meters compute in seconds, based on sandbox runtime and the CPU and
-memory configuration. Your model provider bills inference separately.
-
-From the Console user menu, open
-[Usage & billing](https://agentic-platform.docker.com/usage) to review runtime
-quantities, estimated totals, and available credits. Usage can take up to
-48 hours to update. Under **Payment & account**, select **Manage in Docker
-Billing** to manage your account and payment details.
-
-Compute credits offset eligible cloud compute usage; they don't cover
-model-provider charges.
-
-Billing is monthly, on the day you subscribed. Your invoice reflects usage
-accrued during the previous billing period. Stop or delete sandboxes you no
-longer need.
-
-For instructions on reviewing your plan, billing dates, and cancellation, see
+For usage, credits, payment details, and cancellation, see
 [Docker Agentic Platform plans](/manuals/subscription-billing/plans/docker-agentic-platform.md).

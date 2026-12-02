@@ -19,9 +19,7 @@ and renews them as needed.
 
 The examples on this page use a personal account with an active
 [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
-Authenticate with the Docker account you used to subscribe. For organization
-access in the Console, see
-[Use an organization account](/manuals/agentic-platform/signup.md#use-an-organization-account).
+Authenticate with the Docker account you used to subscribe.
 
 ## Sign in through your browser
 

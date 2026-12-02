@@ -29,7 +29,7 @@ This walkthrough uses a personal Docker account. You need:
 - The [`sbx` CLI](../install.md), version 0.45.0 or later
 - An active [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access)
 
-Follow [Signup and billing](/manuals/agentic-platform/signup.md) to activate
+Follow [Account setup](/manuals/agentic-platform/signup.md) to activate
 cloud access and review compute charges. Then return here to sign in from the
 CLI and configure your agent.
 
@@ -123,7 +123,7 @@ For step-by-step sharing, remote development, and local handoff workflows, see
 
 ## Learn more
 
-- [Signup and billing](/manuals/agentic-platform/signup.md) covers activation
+- [Account setup](/manuals/agentic-platform/signup.md) covers activation
   and compute charges
 - [Local and cloud differences](local-vs-cloud.md) compares the two execution
   environments

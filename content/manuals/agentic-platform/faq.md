@@ -40,25 +40,24 @@ managed secrets, and it leaves the source sandbox in place. See
 [Move a sandbox](/manuals/ai/sandboxes/cloud/move.md) for the CLI workflow and
 its limitations.
 
-## Can I share sandboxes and configuration with a team?
+## Can teammates see my sandboxes? {#can-i-share-sandboxes-and-configuration-with-a-team}
 
-You can use Docker Agentic Platform through a Docker organization enabled by Docker Sales.
-Within the selected organization, you see and manage your own sandboxes;
-you can't browse other members' sandboxes. Personal and organization
-sandboxes are separate. See [Organization access](signup.md#use-an-organization-account).
+Each member sees and manages their own sandboxes within the selected
+organization. Other members can't browse them, and personal sandboxes remain
+separate.
 
 Administrators can centrally manage network access with
 [organization governance](/manuals/ai/governance/organization/_index.md).
+To give members access to the platform, see
+[Set up access for members](signup.md#set-up-access-for-members).
 
 ## How does a sandbox access external services?
 
-In a personal account, the **Open** policy permits access to any host and
-**Balanced** permits a curated set of hosts and services. Kit rules also
-apply, and deny rules take precedence over allow rules.
-
-For governed organization members, organization network policy sets the limit.
-The kit's policies and the policies you select can only narrow that access.
-See [Network policies](policies.md) for policy selection and precedence.
+Network policies control which destinations a sandbox can reach. Choose
+policies that cover the services your task needs. Your kit can supply rules
+of its own, and your organization can restrict access centrally. See
+[Network policies](policies.md) for presets, custom rules, and how policies
+combine.
 
 For services that need authentication, save your credentials under
 [Secrets](secrets.md). The sandbox proxy adds them to matching requests without
@@ -66,14 +65,11 @@ exposing their values to the agent.
 
 ## How are sandbox usage and model inference billed?
 
-With a personal subscription, you pay for compute by the second while your
-sandbox runs. The Console also shows the equivalent hourly rate.
-Organization billing follows your agreement with Docker; the Console hides
-billing and compute prices in organization accounts.
+Docker bills sandbox compute separately from model inference. Your model
+provider charges the account associated with your API key.
 
-Your model provider bills inference separately, under the account associated
-with your API key. See [Docker Billing](/subscription-billing/) for account,
-usage, and payment information.
+For compute pricing, usage, and subscription details, see
+[Docker Agentic Platform plans](/manuals/subscription-billing/plans/docker-agentic-platform.md).
 
 ## How long are logs, telemetry, and snapshots retained?
 
