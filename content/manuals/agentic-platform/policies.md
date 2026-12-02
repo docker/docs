@@ -96,7 +96,7 @@ determine network access. Allow rules are combined, and deny rules take
 precedence.
 
 To configure governance for members, see
-[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/_index.md#set-up-governance-for-cloud-sandboxes).
+[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/_index.md#cloud-sandboxes).
 
 ## Policy rules
 

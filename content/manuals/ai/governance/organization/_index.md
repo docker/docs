@@ -73,7 +73,7 @@ Follow [Get started with organization governance](get-started.md) to configure
 policies, audit delivery, licenses, and sign-in enforcement on developer
 machines.
 
-### Cloud sandboxes {#set-up-governance-for-cloud-sandboxes}
+### Cloud sandboxes
 
 [Give members access to Docker Agentic Platform](/manuals/agentic-platform/signup.md#set-up-access-for-members),
 then configure their network access:

@@ -70,7 +70,7 @@ AI Governance license. You don't assign individual Docker Agentic Platform
 licenses.
 
 To control members' cloud network access, follow
-[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/_index.md#set-up-governance-for-cloud-sandboxes).
+[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/_index.md#cloud-sandboxes).
 AI Governance licenses determine which members are governed and are separate
 from platform access.
 
