@@ -41,7 +41,6 @@ For other images, use a scanner with VEX support.
 
 Scanners that read the DHI advisory feed include:
 
-- [AWS Inspector](https://docs.aws.amazon.com/inspector/latest/user/supported.html)
 - [Docker Scout](/scout/)
 - [Grype](https://github.com/anchore/grype)
 
