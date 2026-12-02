@@ -65,8 +65,8 @@ exposing their values to the agent.
 
 ## How are sandbox usage and model inference billed?
 
-Docker bills sandbox compute separately from model inference. Your model
-provider charges the account associated with your API key.
+Docker bills you for sandbox compute. Your model provider bills inference
+to the account associated with your API key.
 
 For compute pricing, usage, and subscription details, see
 [Docker Agentic Platform plans](/manuals/subscription-billing/plans/docker-agentic-platform.md).
