@@ -5,3 +5,4 @@
   {{ if strings.HasPrefix .Destination "http" }}rel="noopener"{{ end }}
   >{{ .Text | safeHTML }}</a
 >
+{{- /* Trim template whitespace so punctuation stays adjacent to the link. */ -}}
