@@ -10,17 +10,12 @@ Docker Hardened Images (DHIs) are designed to be secure by default, but like any
 container image, it's important to scan them regularly as part of your
 vulnerability management process.
 
-## Scan with OpenVEX-compliant scanners
+## Choose a scanner
 
-To get accurate vulnerability assessments, use scanners that support
-[VEX](/manuals/dhi/explore/security-concepts/vex.md) attestations. The following scanners can
-read and apply the VEX statements included with Docker Hardened Images:
-
-- [Docker Scout](#docker-scout): Automatically applies VEX statements with zero configuration
-- [Trivy](#trivy): Supports VEX through VEX Hub or local VEX files
-- [Grype](#grype): Supports VEX via the `--vex` flag
-
-For a full list of supported scanners, see [Scanner integrations](/manuals/dhi/explore/scanner-integrations.md).
+To get accurate vulnerability assessments, use a scanner that supports Docker
+Hardened Images. This page shows how to scan with [Docker Scout](#docker-scout),
+[Grype](#grype), and [Trivy](#trivy). For more supported scanners, see [Scanner
+integrations](/manuals/dhi/explore/scanner-integrations.md).
 
 ## Docker Scout
 
@@ -239,8 +234,18 @@ advisories.
 
 ### Scan a DHI using Grype
 
-To scan a Docker Hardened Image using Grype with VEX filtering, first export
-the VEX attestation and then scan with the `--vex` flag:
+For images that report `ID=dhi`, Grype reads the [DHI advisory
+feed](/manuals/dhi/explore/scanner-integrations.md#dhi-advisory-feed). Scan
+the image directly:
+
+```console
+$ docker login dhi.io
+$ docker pull dhi.io/<image>:<tag>
+$ grype dhi.io/<image>:<tag>
+```
+
+For other images, first export the VEX attestation and then scan with the
+`--vex` flag:
 
 ```console
 $ docker login dhi.io
@@ -306,29 +311,6 @@ After setting up VEX Hub, you can scan a Docker Hardened Image with VEX filterin
 $ docker login dhi.io
 $ docker pull dhi.io/<image>:<tag>
 $ trivy image --scanners vuln --vex repo dhi.io/<image>:<tag>
-```
-
-For example, scanning the `dhi.io/python:3.13` image:
-
-```console
-$ trivy image --scanners vuln --vex repo dhi.io/python:3.13
-```
-
-Example output:
-
-```plaintext
-Report Summary
-
-┌─────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┐
-│                                   Target                                    │    Type    │ Vulnerabilities │
-├─────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
-│ dhi.io/python:3.13 (debian 13.2)                                            │   debian   │        0        │
-├─────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
-│ opt/python-3.13.11/lib/python3.13/site-packages/pip-25.3.dist-info/METADATA │ python-pkg │        0        │
-└─────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┘
-Legend:
-- '-': Not scanned
-- '0': Clean (no security findings detected)
 ```
 
 The `--vex repo` flag applies VEX statements from the configured repository during the scan,
