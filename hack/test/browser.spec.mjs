@@ -272,6 +272,42 @@ test("chat exposes answer and error states and restores focus when closed", asyn
   await expect(opener).toBeFocused();
 });
 
+test("feedback remains editable while Gordon is open", async ({ page }) => {
+  await page.goto("/build/");
+  // Feedback widgets are injected outside the drawer by a third-party script.
+  await page.evaluate(() => {
+    const feedback = document.createElement("textarea");
+    feedback.setAttribute("aria-label", "Tell us about your experience");
+    feedback.style.cssText =
+      "position: fixed; top: 20px; left: 20px; z-index: 100000; width: 200px; height: 100px";
+    document.body.append(feedback);
+  });
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  await expect(page.locator("#question")).toBeFocused();
+
+  const feedback = page.getByLabel("Tell us about your experience");
+  await feedback.click();
+  await expect(feedback).toBeFocused();
+  await page.keyboard.type("I can leave feedback with Gordon open.");
+  await expect(feedback).toHaveValue("I can leave feedback with Gordon open.");
+  await feedback.press("Escape");
+  await expect(page.locator("#gordon-chat")).toBeVisible();
+  await expect(feedback).toBeFocused();
+
+  await page.locator("#question").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#gordon-chat")).toBeHidden();
+  await expect(
+    page.locator(".page-actions").getByRole("button", {
+      name: "Ask Docker",
+      exact: true,
+    }),
+  ).toBeFocused();
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("navigation and installation links remain available", async ({

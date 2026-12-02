@@ -248,6 +248,7 @@ Alpine.magic("markdown", () => {
 // Stores
 Alpine.store("gordon", {
   isOpen: false,
+  opener: null,
   query: "",
   autoSubmit: false,
   toggle() {
@@ -255,6 +256,7 @@ Alpine.store("gordon", {
     else this.open();
   },
   open(query, autoSubmit = false) {
+    if (!this.isOpen) this.opener = document.activeElement;
     document
       .querySelectorAll("dialog[open]")
       .forEach((dialog) => dialog.close());
@@ -262,13 +264,20 @@ Alpine.store("gordon", {
       menu.open = false;
     });
     this.isOpen = true;
+    Alpine.nextTick(() => {
+      if (this.isOpen) document.getElementById("question")?.focus();
+    });
     if (query) {
       this.query = query;
       this.autoSubmit = autoSubmit;
     }
   },
   close() {
+    const restoreFocus = document
+      .getElementById("gordon-chat")
+      ?.contains(document.activeElement);
     this.isOpen = false;
+    if (restoreFocus) this.opener?.focus({ preventScroll: true });
   },
 });
 
