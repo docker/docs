@@ -12,6 +12,22 @@ Docker Offload is a Docker CLI plugin, `docker-offload`. Docker Desktop includes
 it. On a host without Docker Desktop, such as a Linux server or a CI runner,
 install the plugin yourself using a package or a static archive.
 
+## Supported platforms
+
+Packages are built for `amd64` and `arm64` on:
+
+- Debian 12 and 13
+- Ubuntu 22.04, 24.04, 26.04, and 26.10
+- AlmaLinux 8, 9, and 10
+- CentOS Stream 9 and 10
+- Fedora 43, 44, and 45
+- Oracle Linux 8, 9, and 10
+- RHEL 8, 9, and 10
+- Rocky Linux 8, 9, and 10
+
+Static archives are available for macOS, Linux, and Windows on `amd64` and
+`arm64`.
+
 ## Prerequisites
 
 - The Docker CLI. The Debian, Ubuntu, Fedora, and RHEL steps install it with the
@@ -168,22 +184,6 @@ $ docker offload create
 ```
 
 To continue, see the [quickstart](quickstart.md#step-1-create-a-cloud-sandbox).
-
-## Supported platforms
-
-Packages are built for `amd64` and `arm64` on:
-
-- Debian 12 and 13
-- Ubuntu 22.04, 24.04, 26.04, and 26.10
-- AlmaLinux 8, 9, and 10
-- CentOS Stream 9 and 10
-- Fedora 43, 44, and 45
-- Oracle Linux 8, 9, and 10
-- RHEL 8, 9, and 10
-- Rocky Linux 8, 9, and 10
-
-Static archives are available for macOS, Linux, and Windows on `amd64` and
-`arm64`.
 
 ## Update or remove the plugin
 
