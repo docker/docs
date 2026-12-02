@@ -132,12 +132,6 @@
     "category": "dev",
     "references": []
   },
-  "tcc": {
-    "label": "Testcontainers Cloud",
-    "root": "/manuals/tcc",
-    "category": "dev",
-    "references": []
-  },
   "accounts": {
     "label": "Accounts",
     "root": "/manuals/accounts",
