@@ -62,6 +62,10 @@ your computer, or put it to sleep.
 From your browser, you can review a project with a coding agent or build and
 preview an application without setting up a local development environment.
 
+You can use Docker Agentic Platform on your own or through your Docker
+organization. Each member runs their own sandboxes, and administrators can
+manage network access centrally.
+
 [Start your first sandbox](get-started.md) in the Console. If you need access,
 see [Account setup](signup.md).
 

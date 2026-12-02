@@ -38,7 +38,7 @@ For compute charges and payment details, see [Billing](#billing).
 If your organization provides access, you don't need a personal subscription.
 Sign in to the [Console](https://agentic-platform.docker.com/) with your Docker
 ID and select your organization if prompted. To switch accounts, use the
-Console user menu.
+Console user menu. To launch a sandbox, follow [Get started](get-started.md).
 
 You see only the sandboxes you created in the selected account. Your personal
 sandboxes remain separate from your organization sandboxes. Organization
@@ -49,17 +49,20 @@ If your organization isn't available, ask an owner to
 
 ## Set up access for members
 
-Organization access requires a Docker Business subscription and activation
-through [Docker Sales](https://www.docker.com/pricing/contact-sales/).
+Organization access is available to Docker Business customers.
+[Contact Docker Sales](https://www.docker.com/pricing/contact-sales/) to enable
+Docker Agentic Platform for your organization.
 
-As an organization owner,
-[create and assign a custom role](/manuals/security/roles-and-permissions/custom-roles/manage.md)
+After activation, an organization owner can give developers access. Make sure
+the developers are [members of your organization](/manuals/accounts/organization/manage/members.md).
+Then [create a custom role](/manuals/security/roles-and-permissions/custom-roles/manage.md#create-a-custom-role)
 in [Docker Home](https://app.docker.com/) with these permissions:
 
 - **Use Cloud Sandboxes** under **Cloud Sandboxes**
 - **View policies** under **AI Governance**
 
-Assign the role to members individually or through a team. Owners already
+[Assign the role](/manuals/security/roles-and-permissions/custom-roles/manage.md#assign-custom-roles)
+to members individually or through a team. Owners already
 have both permissions. **View policies** is required to read organization
 network policies when creating a sandbox; it doesn't require an
 AI Governance license. You don't assign individual Docker Agentic Platform
