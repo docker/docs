@@ -40,7 +40,7 @@ managed secrets, and it leaves the source sandbox in place. See
 [Move a sandbox](/manuals/ai/sandboxes/cloud/move.md) for the CLI workflow and
 its limitations.
 
-## Can teammates see my sandboxes? {#can-i-share-sandboxes-and-configuration-with-a-team}
+## Can teammates see my sandboxes?
 
 Each member sees and manages their own sandboxes within the selected
 organization. Other members can't browse them, and personal sandboxes remain

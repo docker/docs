@@ -119,7 +119,7 @@ You can also match IPv4 and IPv6 CIDR ranges, such as `10.0.0.0/8`,
 Include the hosts your agent needs both during setup and while it runs, such
 as source control services, package registries, and model providers.
 
-## Create a user policy {#create-a-policy}
+## Create a user policy
 
 Create a user policy to select when launching a sandbox. To create rules that
 govern organization members, follow

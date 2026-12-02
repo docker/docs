@@ -18,7 +18,7 @@ access requires a matching allow rule.
 
 ## How organization governance works
 
-### Licenses {#licenses-and-sign-in-enforcement}
+### Licenses
 
 Organization governance applies to members who hold an AI Governance license
 when AI governance is turned on for the organization. Assign licenses in
@@ -46,7 +46,7 @@ evaluation on developer machines, see [Organization policies](policies/_index.md
 such as the policy decision made for each request. View and export them in
 Docker Home, forward them to your SIEM, or collect them from developer machines.
 
-## Local developer experience {#developer-experience}
+## Local developer experience
 
 Developers keep using the same `sbx` commands. When an organization policy is
 enforced, `sbx policy ls` shows `Governance: Managed by <org>` in its status
