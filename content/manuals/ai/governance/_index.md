@@ -58,26 +58,22 @@ needs, such as access to the agent's API, and the rules come with the kit
 whether you build it yourself or pull it from a registry or Git repository.
 They apply only to the sandboxes that use the kit.
 
-For cloud sandbox configuration, see
-[Cloud network policy](../sandboxes/cloud/network-policy.md) for the CLI or
-[Network policies](/manuals/agentic-platform/policies.md) for the Console.
-
 ### Organization governance
 
 If your organization has an
 [AI Governance plan](/manuals/subscription-billing/plans/ai-governance.md),
-administrators can set network policies for members' local and cloud
-sandboxes with [organization governance](organization/_index.md). They assign
-licenses to the members they want to govern and scope policies across the
-organization or to selected teams. See
-[Local and cloud governance](organization/_index.md#local-and-cloud-governance)
-for the controls available in each environment.
+administrators use [organization governance](organization/_index.md) to set
+network policies for licensed members' local sandboxes and cloud sandboxes in
+an organization account. For local sandboxes, they can also govern filesystem
+and MCP access and review policy decisions in audit logs.
 
 ## Get started
 
 If you're a developer, start with
 [Try out local policy](local/try-it-out.md), an example that allows and blocks
-destinations for one sandbox.
+destinations for one sandbox. For cloud sandboxes, see
+[Cloud network policy](../sandboxes/cloud/network-policy.md) for the CLI or
+[Network policies](/manuals/agentic-platform/policies.md) for the Console.
 
 If you're an administrator, follow
 [Get started with organization governance](organization/get-started.md) for
