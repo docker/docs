@@ -365,24 +365,14 @@
     }
   }"
   x-cloak
-  @keydown.escape.window="$store.gordon.close()"
+  @keydown.escape.stop="$store.gordon.close()"
 >
-  <!-- Overlay backdrop -->
-  <div
-    x-show="$store.gordon.isOpen"
-    x-transition.opacity.duration.300ms
-    @click="$store.gordon.close()"
-    class="fixed inset-0 z-40 bg-black/50"
-  ></div>
-
   <!-- Chat panel sliding in from right -->
   <div
     id="gordon-chat"
     role="dialog"
-    aria-modal="true"
     aria-labelledby="gordon-title"
     :data-chat-status="isLoading ? 'answering' : (error ? 'error' : 'idle')"
-    x-trap.inert.noscroll="$store.gordon.isOpen"
     x-show="$store.gordon.isOpen"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-x-full"
@@ -660,7 +650,6 @@
             id="question"
             x-ref="input"
             aria-label="Ask a question about Docker"
-            autofocus
             x-model="currentQuestion"
             @input="$el.style.height = 'auto'; $el.style.height = Math.min(160, $el.scrollHeight) + 'px'"
             @keydown.enter="if (!$event.shiftKey && !$event.isComposing) { $event.preventDefault(); askQuestion() }"
