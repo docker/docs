@@ -46,9 +46,9 @@ follow your interface's instructions to set them up.
 
 ## Use an organization account
 
-Organization access is enabled through
-[Docker Sales](https://www.docker.com/pricing/contact-sales/). To give members
-access, an organization owner must
+Organization access requires a Docker Business subscription and is enabled
+through [Docker Sales](https://www.docker.com/pricing/contact-sales/). To give
+members access, an organization owner must
 [create and assign a custom role](/manuals/security/roles-and-permissions/custom-roles/manage.md)
 in [Docker Home](https://app.docker.com/) with these permissions:
 

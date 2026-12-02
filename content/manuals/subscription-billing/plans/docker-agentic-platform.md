@@ -21,8 +21,9 @@ aliases:
 
 [Docker Agentic Platform](https://agentic-platform.docker.com/) runs agent and
 tool workloads in isolated sandboxes on Docker-managed cloud infrastructure.
-You can subscribe individually or get access through an organization enabled
-by [Docker Sales](https://www.docker.com/pricing/contact-sales/). Organization
+You can subscribe individually or use an organization account. Organization
+access requires a Docker Business subscription and activation through
+[Docker Sales](https://www.docker.com/pricing/contact-sales/). Organization
 billing follows your agreement with Docker. Members use their organization's
 access without a personal subscription.
 
