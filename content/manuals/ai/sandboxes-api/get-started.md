@@ -15,7 +15,7 @@ API key to run it.
 
 ## Prerequisites
 
-This tutorial uses a personal Docker account. You need:
+To follow this tutorial, you need:
 
 - A Docker account with an active
   [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access)

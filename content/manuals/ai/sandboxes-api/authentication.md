@@ -17,8 +17,7 @@ Use browser sign-in when running an application interactively, or a personal
 access token (PAT) for automation. The SDK obtains short-lived access tokens
 and renews them as needed.
 
-The examples on this page use a personal account with an active
-[Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
+You need an active [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
 Authenticate with the Docker account you used to subscribe.
 
 ## Sign in through your browser
