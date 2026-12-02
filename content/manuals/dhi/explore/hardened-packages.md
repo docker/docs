@@ -44,16 +44,16 @@ by Docker.
 
 ## Security fixes and compatibility
 
-The software project and the Linux distribution can release security fixes on
-different schedules. Building from source lets Docker apply a fix published by
-the software project without waiting for Debian or Alpine to include it in an
-updated package.
+When the maintainers of software such as curl or OpenSSL publish a security
+fix, Docker can apply it to the package version maintained by Debian or Alpine.
+This is called backporting. It brings the fix to the existing version without
+requiring an upgrade to a newer release or waiting for a distribution package
+update.
 
-Suppose a distribution maintains version `1.2.3` of a package and the software
-project releases a fix in `1.8.9`. If the distribution's package
-doesn't yet include that fix, Docker can apply it to `1.2.3` and rebuild the
-package. This is called backporting: bringing the security fix to the version
-used by the distribution without upgrading to the later software release.
+For example, if Debian 13 provides version `1.2.3` of a library and the library's
+maintainers release a security fix in `1.8.9`, Docker can apply that fix to
+`1.2.3` and publish the patched package. Applications continue to use the version
+expected by Debian 13, with the additional security fix.
 
 The [Debian curl
 definition](https://github.com/docker-hardened-images/catalog/blob/main/package/deb/main/curl/debian-13/8.yaml)
@@ -62,19 +62,27 @@ additional CVE patches, and builds the result with a Docker package revision.
 
 ### Debian package versions
 
-For Debian source rebuilds, Docker adds its own rebuild revision. For example,
-the [coreutils
+APT uses package versions to recognize upgrades. Docker's rebuild must sort
+after the Debian package it is based on, while allowing later Debian updates to
+sort newer. For example, the [coreutils
 definition](https://github.com/docker-hardened-images/catalog/blob/main/package/deb/main/coreutils/debian-13/9.yaml)
 builds `9.7-3+deb13u0+dhi6` from Debian source version `9.7-3`.
 
-When the Debian version has no stable-update suffix, Docker inserts `+deb13u0`
-before `+dhiN` for Debian 13 builds. Debian's official update counter starts at
-`u1`, so this Docker rebuild sorts after its Debian base but before a later
-Debian stable update, even when Docker's rebuild counter resets. Docker retains
-an existing suffix such as `+deb13u1` and appends its own rebuild revision. The
-`dhi` revision identifies a Docker rebuild, not the number of security fixes.
-This ordering lets APT recognize rebuilds based on later Debian updates as
-upgrades.
+Debian's stable-update numbering starts at `u1`. Docker uses `u0` when the
+Debian version has no stable-update suffix. Without this, a suffix such as
+`+dhi6` sorts above `+deb13u1`, so a rebuild based on Debian's security update
+could appear older than the package it should replace.
+
+With `u0`, a rebuild based on a later Debian update sorts newer, even when
+Docker's rebuild counter resets from `6` to `0`:
+
+```text
+9.7-3 < 9.7-3+deb13u0+dhi6 < 9.7-3+deb13u1+dhi0
+```
+
+Docker retains an existing Debian update suffix such as `+deb13u1` and appends
+its own rebuild revision. The `dhi` revision identifies a Docker rebuild, not
+the number of security fixes.
 
 ## Signatures and build provenance
 
@@ -84,14 +92,6 @@ and haven't been tampered with. Build provenance records the inputs and process
 used to build a package, so you can trace it back to its source.
 
 For instructions, see [Verify packages](../how-to/hardened-packages.md#verify-packages).
-
-### CIS Benchmark scope
-
-Docker's [CIS Docker Benchmark claim](security-concepts/cis.md) covers container
-images and build-file configuration in Section 4. It is not a separate
-compliance claim for individual packages or the infrastructure that builds
-them. Installing hardened packages into another image does not establish that
-image's CIS compliance.
 
 ## How package fixes reach images
 
@@ -114,3 +114,7 @@ security-patched and compliance packages depends on your subscription.
 
 See [Use Hardened System Packages](../how-to/hardened-packages.md) for package
 availability, subscription details, installation, and verification.
+
+For image-level CIS compliance and its scope, see [CIS
+Benchmark](security-concepts/cis.md). Using hardened packages alone does not
+establish CIS compliance for your own image.
