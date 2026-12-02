@@ -59,18 +59,8 @@ Docker Agentic Platform lets you run agents and tools in isolated cloud
 sandboxes. Your agent keeps working when you close the Console, disconnect
 your computer, or put it to sleep.
 
-In the Console, choose a [kit](/manuals/agentic-platform/kits.md) and configure
-the sandbox's credentials, network access, tools, and compute size. Once it
-starts, use its terminal to work with the agent. You can return to running or
-paused sandboxes from **Sandboxes**.
-
-You can reuse these settings across sandboxes:
-
-- [MCP](/manuals/agentic-platform/mcp.md) connects external tools.
-- [Secrets](/manuals/agentic-platform/secrets.md) provide credentials
-  without placing their values inside a sandbox.
-- [Network policies](/manuals/agentic-platform/policies.md) control
-  which hosts and services a sandbox can reach.
+From your browser, you can review a project with a coding agent or build and
+preview an application without setting up a local development environment.
 
 [Start your first sandbox](get-started.md) in the Console. If you need access,
 see [Account setup](signup.md).
