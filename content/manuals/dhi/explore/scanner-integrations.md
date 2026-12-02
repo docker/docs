@@ -29,8 +29,10 @@ For images that use the feed:
   vulnerabilities.
 - Docker still publishes VEX statements. You can apply them for Docker's
   assessment of each vulnerability.
-- The feed covers OS packages only. Scanners continue to use ecosystem
-  advisories for packages from ecosystems such as npm and PyPI.
+- The feed covers only the OS packages included in the Docker Hardened Image.
+  For Alpine or Debian packages that you add in your own image, scanners use
+  upstream distribution advisories. For packages from ecosystems such as npm
+  and PyPI, scanners continue to use ecosystem advisories.
 
 ## Supported scanners
 

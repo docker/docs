@@ -14,7 +14,10 @@ vulnerability management process.
 
 To get accurate vulnerability assessments, use a scanner that supports Docker
 Hardened Images. This page shows how to scan with [Docker Scout](#docker-scout),
-[Grype](#grype), and [Trivy](#trivy). For more supported scanners, see [Scanner
+[Grype](#grype), and [Trivy](#trivy). Docker Scout and Grype work with all
+Docker Hardened Images. Trivy works only with images that don't use the [DHI
+advisory feed](/manuals/dhi/explore/scanner-integrations.md#dhi-advisory-feed).
+For more supported scanners, see [Scanner
 integrations](/manuals/dhi/explore/scanner-integrations.md).
 
 ## Docker Scout
@@ -244,6 +247,12 @@ $ docker pull dhi.io/<image>:<tag>
 $ grype dhi.io/<image>:<tag>
 ```
 
+> [!NOTE]
+>
+> Use Grype 0.122.0 or later with a current vulnerability database. Earlier
+> versions scan images that report `ID=dhi` without errors, but can return
+> inaccurate results for OS packages.
+
 For other images, first export the VEX attestation and then scan with the
 `--vex` flag:
 
@@ -265,6 +274,11 @@ attestations](#export-vex-attestations).
 [Trivy](https://github.com/aquasecurity/trivy) is an open-source vulnerability
 scanner for containers and other artifacts. It detects vulnerabilities in OS
 packages and application dependencies.
+
+Trivy doesn't read the [DHI advisory
+feed](/manuals/dhi/explore/scanner-integrations.md#dhi-advisory-feed). For
+images that use the feed, Docker recommends [Docker Scout](#docker-scout) or
+[Grype](#grype).
 
 ### Scan a DHI using Trivy
 
