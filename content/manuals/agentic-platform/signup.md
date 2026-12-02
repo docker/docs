@@ -21,9 +21,10 @@ billed separately from your Docker subscription.
 
 1. Open the [Docker Agentic Platform Console](https://agentic-platform.docker.com/)
    and sign in with your Docker account.
-2. If you don't have an active subscription, follow the redirect to Docker
-   Billing. Review the pay-as-you-go plan, provide your billing and payment
-   details, and complete checkout.
+2. If you don't have an active subscription, the Console takes you to the
+   billing page in [Docker Home](https://app.docker.com/). Review the
+   pay-as-you-go plan, provide your billing and payment details, and complete
+   checkout.
 
    If you see **Docker Agentic Platform access required** instead of a redirect,
    select **Go to Docker Billing** to subscribe.
