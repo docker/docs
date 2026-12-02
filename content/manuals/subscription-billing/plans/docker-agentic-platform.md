@@ -26,9 +26,8 @@ Organization access requires a Docker Business subscription and activation
 through [Docker Sales](https://www.docker.com/pricing/contact-sales/). Members
 use that access without a personal Docker Agentic Platform subscription.
 
-Billing follows your organization's agreement with Docker. The Console
-doesn't show **Usage & billing** or compute prices when you select an
-organization account.
+The Console doesn't show **Usage & billing** or compute prices when you
+select an organization account.
 
 ## Personal subscriptions
 

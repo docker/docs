@@ -92,8 +92,7 @@ Home under **Billing** > **Active subscriptions** > **Docker Agentic Platform**.
 ## Billing
 
 Personal subscriptions use pay-as-you-go compute with no recurring
-subscription fee. Organization billing follows your agreement with Docker.
-Your model provider bills inference separately.
+subscription fee. Your model provider bills inference separately.
 
 For usage, credits, payment details, and cancellation, see
 [Docker Agentic Platform plans](/manuals/subscription-billing/plans/docker-agentic-platform.md).
