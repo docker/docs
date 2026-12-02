@@ -11,6 +11,9 @@ and curl, that Docker builds from source for Alpine and Debian. Docker
 maintains these builds, applies security fixes, and publishes signatures and
 records of how each package was built.
 
+Packages generally retain their upstream functionality. Image hardening adds
+measures such as excluding a shell or running as a non-root user.
+
 ## Built from source
 
 Docker builds packages in its own infrastructure. For most OS packages, Docker
@@ -41,18 +44,37 @@ by Docker.
 
 ## Security fixes and compatibility
 
-Building from source lets Docker apply a fix without waiting for a distribution
-to publish an updated binary package.
+The software project and the Linux distribution can release security fixes on
+different schedules. Building from source lets Docker apply a fix published by
+the software project without waiting for Debian or Alpine to include it in an
+updated package.
 
-When a security fix is available in a later upstream version, Docker can
-backport it: apply the fix to the version already in use without upgrading to
-the later release. A package can therefore contain a security fix without
-moving to the upstream release that first shipped it.
+Suppose a distribution maintains version `1.2.3` of a package and the software
+project releases a fix in `1.8.9`. If the distribution's package
+doesn't yet include that fix, Docker can apply it to `1.2.3` and rebuild the
+package. This is called backporting: bringing the security fix to the version
+used by the distribution without upgrading to the later software release.
 
-For example, the [Debian curl
+The [Debian curl
 definition](https://github.com/docker-hardened-images/catalog/blob/main/package/deb/main/curl/debian-13/8.yaml)
-starts with Debian's source package, applies additional CVE patches, and builds
-the result with a Docker package revision.
+provides a concrete example: it starts with Debian's source package, applies
+additional CVE patches, and builds the result with a Docker package revision.
+
+### Debian package versions
+
+For Debian source rebuilds, Docker adds its own rebuild revision. For example,
+the [coreutils
+definition](https://github.com/docker-hardened-images/catalog/blob/main/package/deb/main/coreutils/debian-13/9.yaml)
+builds `9.7-3+deb13u0+dhi6` from Debian source version `9.7-3`.
+
+When the Debian version has no stable-update suffix, Docker inserts `+deb13u0`
+before `+dhiN` for Debian 13 builds. Debian's official update counter starts at
+`u1`, so this Docker rebuild sorts after its Debian base but before a later
+Debian stable update, even when Docker's rebuild counter resets. Docker retains
+an existing suffix such as `+deb13u1` and appends its own rebuild revision. The
+`dhi` revision identifies a Docker rebuild, not the number of security fixes.
+This ordering lets APT recognize rebuilds based on later Debian updates as
+upgrades.
 
 ## Signatures and build provenance
 
@@ -62,6 +84,14 @@ and haven't been tampered with. Build provenance records the inputs and process
 used to build a package, so you can trace it back to its source.
 
 For instructions, see [Verify packages](../how-to/hardened-packages.md#verify-packages).
+
+### CIS Benchmark scope
+
+Docker's [CIS Docker Benchmark claim](security-concepts/cis.md) covers container
+images and build-file configuration in Section 4. It is not a separate
+compliance claim for individual packages or the infrastructure that builds
+them. Installing hardened packages into another image does not establish that
+image's CIS compliance.
 
 ## How package fixes reach images
 
@@ -76,9 +106,11 @@ them with the updated base image or packages.
 ## Use hardened packages
 
 Supported DHI images include hardened system packages. You can also add them
-through image customization or configure a package manager to use Docker's
-package repositories. Access to additional security-patched and compliance
-packages depends on your subscription.
+through image customization or [configure your package
+manager](../how-to/hardened-packages.md#configure-the-package-manager) to use
+Docker's package repositories. That guide includes the repository addresses,
+signing keys, and authentication instructions. Access to additional
+security-patched and compliance packages depends on your subscription.
 
 See [Use Hardened System Packages](../how-to/hardened-packages.md) for package
 availability, subscription details, installation, and verification.
