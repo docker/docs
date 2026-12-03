@@ -1,0 +1,23 @@
+{{- $nodes := slice -}}
+{{- $url := .Permalink -}}
+{{- /* Resolve HTML shortcodes before reading their questions, even in the head. */ -}}
+{{- $content := .Content -}}
+{{- $questions := .Store.GetSortedMapValues "schemaQuestions" -}}
+{{- if not $questions -}}
+  {{- errorf "FAQPage requires question components on %s" .Path -}}
+{{- end -}}
+{{- $seen := slice -}}
+{{- range $questions -}}
+  {{- if or (in $seen .id) (gt ($.Fragments.Identifiers.Count .id) 1) -}}
+    {{- errorf "Duplicate question heading id %q on %s" .id $.Path -}}
+  {{- end -}}
+  {{- if not ($.Fragments.Identifiers.Contains .id) -}}
+    {{- errorf "question must use percent delimiters for Markdown on %s" $.Path -}}
+  {{- end -}}
+  {{- $seen = $seen | append .id -}}
+  {{- $id := printf "%s#%s" $url .id -}}
+  {{- $nodes = $nodes | append (dict "@type" "Question" "@id" $id "url" $id "name" .name
+    "acceptedAnswer" (dict "@type" "Answer" "text" .text))
+  -}}
+{{- end -}}
+{{- return $nodes -}}

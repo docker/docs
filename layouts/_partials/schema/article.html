@@ -1,0 +1,38 @@
+{{- $page := .node -}}
+{{- $node := dict "@type" "TechArticle" "@id" (printf "%s#article" $page.url)
+  "url" $page.url "headline" $page.name "description" $page.description
+  "image" $page.primaryImageOfPage "author" $page.publisher "publisher" $page.publisher
+  "isPartOf" (dict "@id" (index $page "@id")) "mainEntityOfPage" (dict "@id" (index $page "@id"))
+  "inLanguage" $page.inLanguage
+-}}
+{{- range $key := slice "dateModified" "datePublished" "about" -}}
+  {{- with index $page $key -}}
+    {{- $node = merge $node (dict $key .) -}}
+  {{- end -}}
+{{- end -}}
+{{- with .page -}}
+  {{- with .Section -}}
+    {{- $node = merge $node (dict "articleSection" .) -}}
+  {{- end -}}
+  {{- with partialCached "utils/keywords.html" . . -}}
+    {{- $node = merge $node (dict "keywords" .) -}}
+  {{- end -}}
+  {{- with .Params.proficiencyLevel -}}
+    {{- $node = merge $node (dict "proficiencyLevel" .) -}}
+  {{- end -}}
+  {{- with .Params.prerequisites -}}
+    {{- $node = merge $node (dict "dependencies" .) -}}
+  {{- end -}}
+  {{- with .Params.time -}}
+    {{- $duration := "" -}}
+    {{- if findRE `(\d+)\s*minutes?` . -}}
+      {{- $duration = printf "PT%sM" (index (findRE `\d+` .) 0) -}}
+    {{- else if findRE `(\d+)\s*hours?` . -}}
+      {{- $duration = printf "PT%sH" (index (findRE `\d+` .) 0) -}}
+    {{- end -}}
+    {{- with $duration -}}
+      {{- $node = merge $node (dict "timeRequired" .) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $node -}}

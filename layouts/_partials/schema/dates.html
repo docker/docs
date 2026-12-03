@@ -1,0 +1,12 @@
+{{- $dates := dict -}}
+{{- with .Lastmod -}}
+  {{- $dates = merge $dates (dict "dateModified" (time.Format "2006-01-02T15:04:05Z07:00" .)) -}}
+{{- end -}}
+{{- /* Hugo's PublishDate may be inferred from lastmod, so require a verified date. */ -}}
+{{- with .Params.schema.datepublished -}}
+  {{- if not (findRE `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$` (printf "%v" .)) -}}
+    {{- errorf "schema.datePublished must be a quoted ISO 8601 timestamp with timezone on %s" $.Path -}}
+  {{- end -}}
+  {{- $dates = merge $dates (dict "datePublished" (time.Format "2006-01-02T15:04:05Z07:00" .)) -}}
+{{- end -}}
+{{- return $dates -}}

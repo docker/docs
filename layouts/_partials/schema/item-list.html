@@ -1,0 +1,22 @@
+{{- $config := .Params.schema.itemlist -}}
+{{- if or (ne .Params.schema.type "CollectionPage") (ne $config.source "grid") -}}
+  {{- errorf "schema.itemList requires CollectionPage and source: grid on %s" .Path -}}
+{{- end -}}
+{{- /* Use the items consumed by the visible grid, not a second list. */ -}}
+{{- $content := .Content -}}
+{{- $grid := .Store.Get "schemaGrid" -}}
+{{- if or (not $config.name) (not $grid) -}}
+  {{- errorf "schema.itemList requires a name and a rendered nonempty grid on %s" .Path -}}
+{{- end -}}
+{{- $items := slice -}}
+{{- range $index, $item := $grid -}}
+  {{- if or (not .title) (not .link) -}}
+    {{- errorf "schema.itemList grid entries require title and link on %s" $.Path -}}
+  {{- end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" (add $index 1)
+    "name" (.title | markdownify | plainify | htmlUnescape) "url" (.link | absURL))
+  -}}
+{{- end -}}
+{{- return (dict "@type" "ItemList" "@id" (printf "%s#sections" .Permalink)
+  "name" $config.name "itemListElement" $items)
+-}}
