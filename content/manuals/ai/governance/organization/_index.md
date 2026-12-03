@@ -21,9 +21,10 @@ access requires a matching allow rule.
 ### Licenses
 
 Organization governance applies to members who hold an AI Governance license
-when AI governance is turned on for the organization. Assign licenses in
-Docker Home to individual members or teams. For local sandboxes, you can also
-assign licenses automatically when members sign in. See
+when AI governance is turned on for the organization. In Docker Home, select
+your organization and open **Licenses** to review availability. Assign licenses
+to individual members from **Members** or to teams from **Teams**. For local sandboxes, you can also assign licenses automatically
+when members sign in. See
 [Manage licenses](/manuals/accounts/organization/manage/manage-licenses.md).
 
 ### Organization policies
@@ -67,27 +68,9 @@ prevents developers from signing in with another account to avoid your rules.
 To get an [AI Governance plan](/manuals/subscription-billing/plans/ai-governance.md),
 [contact Docker Sales](https://www.docker.com/products/ai-governance/#contact-sales).
 
-### Local sandboxes
+Follow [Get started with organization governance](get-started.md) to set up:
 
-Follow [Get started with organization governance](get-started.md) to configure
-policies, audit delivery, licenses, and sign-in enforcement on developer
-machines.
-
-### Cloud sandboxes
-
-[Give members access to Docker Agentic Platform](/manuals/agentic-platform/signup.md#set-up-access-for-members),
-then configure their network access:
-
-1. [Create organization network policies](policies/create-manage.md#create-a-policy)
-   in Docker Home under **AI Platform** > **Network access**. Allow the model
-   providers, code hosts, package registries, and other services your members
-   need. Apply policies to the whole organization or selected teams.
-2. Go to **AI Platform** > **Manage** and turn on AI governance.
-3. [Assign AI Governance licenses](/manuals/accounts/organization/manage/manage-licenses.md#assign-licenses)
-   to the members you want to govern.
-4. Have a licensed member select the organization in the Console and open
-   **Policies**. Confirm that the expected organization and team policies
-   appear, then launch a sandbox and check an allowed and a blocked destination.
-
-For policy selection, precedence, and blocked-access troubleshooting, see
-[Cloud network policies](/manuals/agentic-platform/policies.md#organization-sandboxes).
+- [Local sandboxes](get-started.md#local-sandboxes): policies, audit delivery,
+  licenses, and sign-in enforcement on developer machines.
+- [Cloud sandboxes](get-started.md#cloud-sandboxes): organization network
+  policies and licenses for members using Docker Agentic Platform.

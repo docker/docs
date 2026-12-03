@@ -78,4 +78,4 @@ destinations for one sandbox. For cloud sandboxes, see
 If you're an administrator, follow
 [Get started with organization governance](organization/get-started.md) for
 local sandboxes, or
-[Set up governance for cloud sandboxes](organization/_index.md#cloud-sandboxes).
+[Set up governance for cloud sandboxes](organization/get-started.md#cloud-sandboxes).

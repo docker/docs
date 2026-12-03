@@ -36,7 +36,7 @@ For compute charges and payment details, see [Billing](#billing).
 
 ## Use an organization account
 
-If your organization provides access, you don't need a personal subscription.
+If your organization provides access, you don't need an individual subscription.
 Sign in to the [Console](https://agentic-platform.docker.com/) with your Docker
 ID and select your organization if prompted. To switch accounts, use the
 Console user menu. To launch a sandbox, follow [Get started](get-started.md).
@@ -50,8 +50,8 @@ If your organization isn't available, ask an owner to
 
 ## Set up access for members
 
-Organization access is available to Docker Business customers.
-[Contact Docker Sales](https://www.docker.com/pricing/contact-sales/) to enable
+If you own a Docker Business organization,
+[contact Docker Sales](https://www.docker.com/pricing/contact-sales/) to enable
 Docker Agentic Platform for your organization.
 
 After activation, an organization owner can give developers access. Make sure
@@ -70,7 +70,7 @@ AI Governance license. You don't assign individual Docker Agentic Platform
 licenses.
 
 To control members' cloud network access, follow
-[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/_index.md#cloud-sandboxes).
+[Set up governance for cloud sandboxes](/manuals/ai/governance/organization/get-started.md#cloud-sandboxes).
 AI Governance licenses determine which members are governed and are separate
 from platform access.
 
@@ -89,13 +89,13 @@ sandbox, an owner should confirm that:
 If the member has access but sandbox creation fails because network access is
 blocked, check the [organization network policies](policies.md#organization-sandboxes).
 
-For a personal subscription, confirm that checkout completed and that you're
+For an individual subscription, confirm that checkout completed and that you're
 signed in with the account you used to subscribe. Review the plan in Docker
 Home under **Billing** > **Active subscriptions** > **Docker Agentic Platform**.
 
 ## Billing
 
-Personal subscriptions use pay-as-you-go compute with no recurring
+Individual subscriptions use pay-as-you-go compute with no recurring
 subscription fee. Your model provider bills inference separately.
 
 For usage, credits, payment details, and cancellation, see

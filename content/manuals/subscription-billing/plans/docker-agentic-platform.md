@@ -2,11 +2,11 @@
 title: Docker Agentic Platform plans
 linkTitle: Docker Agentic Platform
 description: >
-  Learn about personal and organization access to Docker Agentic Platform,
-  including personal pay-as-you-go usage, billing, and cancellation.
+  Learn about individual and organization access to Docker Agentic Platform,
+  including individual pay-as-you-go usage, billing, and cancellation.
 keywords:
   docker agentic platform, cloud sandboxes, mcp gateway,
-  pay-as-you-go, paygo, metered billing, billing cycle, personal
+  pay-as-you-go, paygo, metered billing, billing cycle, individual
   subscription, promotional credit, cancel subscription, sandbox
   compute, usage and billing
 weight: 20
@@ -16,22 +16,22 @@ aliases:
 
 [Docker Agentic Platform](https://agentic-platform.docker.com/) runs agent and
 tool workloads in isolated sandboxes on Docker-managed cloud infrastructure.
-Subscribe for your own use or get access through your organization. For
-activation instructions, see
+You can subscribe with your individual account or get access through your
+organization. For activation instructions, see
 [Account setup](/manuals/agentic-platform/signup.md).
 
 ## Organization access
 
 Organization access requires a Docker Business subscription and activation
 through [Docker Sales](https://www.docker.com/pricing/contact-sales/). Members
-use that access without a personal Docker Agentic Platform subscription.
+don't need an individual subscription to use their organization's access.
 
 The Console doesn't show **Usage & billing** or compute prices when you
 select an organization account.
 
-## Personal subscriptions
+## Individual subscriptions
 
-A personal subscription uses pay-as-you-go billing with no recurring
+An individual subscription uses pay-as-you-go billing with no recurring
 subscription fee. It also includes access to
 [Docker Offload](/manuals/offload/_index.md).
 
@@ -43,9 +43,12 @@ subscription fee. It also includes access to
 ### Usage
 
 Docker meters compute in seconds, based on sandbox runtime and the CPU and
-memory configuration. Stop or delete sandboxes you no longer need to avoid
-further compute charges. Your model provider bills inference separately,
-under the account associated with your API key.
+memory configuration. Compute charges accrue while a sandbox runs. Stopping
+or deleting it stops further compute charges. If you restart a stopped
+sandbox, compute charges resume.
+
+Your model provider bills inference directly. View those charges in your
+account with that provider.
 
 From the Console user menu, open
 [Usage & billing](https://agentic-platform.docker.com/usage) to review runtime,
