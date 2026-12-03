@@ -1411,11 +1411,8 @@ tmpfs:
 - `path`: The path inside the container where the tmpfs will be mounted.
 - `options`: Comma-separated list of options for the tmpfs mount.
 
-Available options:
+For the full list of supported options, see [tmpfs mounts](/engine/storage/tmpfs/#options-for---tmpfs).
 
-- `mode`: Sets the file system permissions.
-- `uid`: Sets the user ID that owns the mounted tmpfs.
-- `gid`: Sets the group ID that owns the mounted tmpfs.
 
 ```yml
 services:
