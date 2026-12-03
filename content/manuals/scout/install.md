@@ -110,7 +110,7 @@ $ sh install-scout.sh
    ```json
    {
      "cliPluginsExtraDirs": [
-       "C:\Users\<USER>\.docker\scout"
+       "C:\\Users\\<USER>\\.docker\\scout"
      ]
    }
    ```
