@@ -1,7 +1,20 @@
 ---
 title: Docker Sandboxes
 description: Run AI coding agents in isolated environments
-keywords: docker sandboxes, sbx, ai agents, sandboxed agents, microVM
+keywords:
+  - Docker Sandboxes
+  - sbx CLI
+  - AI coding agents
+  - microVM
+  - local sandboxes
+  - cloud sandboxes
+schema:
+  type: CollectionPage
+  about: sandboxes
+  article: true
+  itemList:
+    source: grid
+    name: Explore the docs
 weight: 10
 params:
   sidebar:
