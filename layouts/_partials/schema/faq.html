@@ -12,7 +12,7 @@
     {{- errorf "Duplicate question heading id %q on %s" .id $.Path -}}
   {{- end -}}
   {{- if not ($.Fragments.Identifiers.Contains .id) -}}
-    {{- errorf "question must use percent delimiters for Markdown on %s" $.Path -}}
+    {{- errorf "question heading id %q is missing from the rendered document on %s; check percent delimiters for Markdown" .id $.Path -}}
   {{- end -}}
   {{- $seen = $seen | append .id -}}
   {{- $id := printf "%s#%s" $url .id -}}

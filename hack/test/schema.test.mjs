@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import test from "node:test";
+import { parse } from "parse5";
 
 const repo = path.resolve(import.meta.dirname, "../..");
 
@@ -29,14 +30,31 @@ function fixture(t) {
     "layouts/_shortcodes/grid.html",
     "layouts/_shortcodes/grid.markdown.md",
     "layouts/_partials/components/card.html",
-    "assets/images/thumbnail.png",
-    "data/schema/site.yaml",
+    "layouts/_shortcodes/button.html",
+    "layouts/_shortcodes/button.markdown.md",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.cpSync(path.join(repo, name), path.join(root, name), {
       recursive: true,
     });
   }
+  write(
+    "assets/images/thumbnail.png",
+    Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yYAAAAASUVORK5CYII=",
+      "base64",
+    ),
+  );
+  write(
+    "data/schema/site.yaml",
+    `organization:
+  id: https://www.docker.com/#organization
+  name: Docker
+  url: https://www.docker.com/
+  logo: https://example.com/logo.svg
+  sameAs: [https://example.com/docker/]
+`,
+  );
   write(
     "hugo.yaml",
     `baseURL: https://docs.example.com/
@@ -175,6 +193,63 @@ Not an answer.`,
   assert.match(markdown, /## Second\? \{#stable-question\}/);
   assert.match(markdown, /export EXAMPLE='<value>'/);
   assert.doesNotMatch(markdown, /{{[%<]|application\/ld\+json/);
+});
+
+test("nested shortcodes keep visible answers and schema text in sync", (t) => {
+  const f = fixture(t);
+  f.write("layouts/_shortcodes/label.html", '<span>{{ .Get "text" }}</span>');
+  f.write("layouts/_shortcodes/label.markdown.md", '{{ .Get "text" }}');
+  f.write("layouts/_shortcodes/note.html", "{{ .Inner }}");
+  f.write("layouts/_shortcodes/note.markdown.md", "{{ .Inner }}");
+  f.write(
+    "content/faq.md",
+    faq(
+      question(
+        "Can I nest content?",
+        `Before {{< label text="Beta" >}} and {{% label text="Preview" %}}.
+
+{{< button text="Read the guide" url="https://example.com/guide/" >}}
+
+{{% note %}}After **formatting**, \`code\`, and <em>HTML</em>.{{% /note %}}
+
+### Answer details
+
+More information.`,
+      ),
+    ),
+  );
+  successful(f.build());
+  const doc = parse(f.read("faq/index.html"));
+  const find = (node, tag) =>
+    node.tagName === tag
+      ? node
+      : (node.childNodes || []).map((child) => find(child, tag)).find(Boolean);
+  const visible = (node) =>
+    node.nodeName === "#text"
+      ? node.value
+      : (node.childNodes || []).map(visible).join("") +
+        (["p", "div", "li", "h3"].includes(node.tagName) ? " " : "");
+  const main = find(doc, "main");
+  const heading = main.childNodes.findIndex((node) => node.tagName === "h2");
+  const answer = main.childNodes
+    .slice(heading + 1)
+    .map(visible)
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+  assert.equal(
+    f.graph().find((node) => node["@type"] === "Question").acceptedAnswer.text,
+    answer,
+  );
+  assert.match(
+    answer,
+    /Before Beta and Preview\. Read the guide After formatting, code, and HTML\./,
+  );
+  assert.match(
+    f.read("faq/index.html"),
+    /<li><a href="#answer-details">Answer details<\/a>/,
+  );
+  assert.doesNotMatch(f.read("faq/index.md"), /{{[%<]/);
 });
 
 test("collection and article share product, image, publisher, and visible card order", (t) => {
