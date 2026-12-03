@@ -186,7 +186,6 @@ params:
   # Latest BuildKit version
   buildkit_version: "0.32.0"
   # Latest Docker Offload plugin version (no leading "v")
-  # TODO: set to the first published release before merging
   offload_version: "0.8.0"
   # Latest actions version
   bake_action_version: "v7"
