@@ -250,6 +250,50 @@ To give Docker Desktop the Local Network permission:
 
 The change applies immediately, without needing to restart Docker Desktop.
 
+### Publishing the same privileged port on more than one IP address fails
+
+#### Error message
+
+```text
+ports are not available: exposing port TCP <ip-address>:80 -> 127.0.0.1:0: listen tcp4 0.0.0.0:80: bind: address already in use
+```
+
+#### Cause
+
+This applies to Docker Desktop for Mac version 4.97 and later.
+
+You publish the same privileged port (a port below 1024), such as port 80, on
+different loopback IP addresses. For example, after you add the addresses with
+`sudo ifconfig lo0 alias 127.0.0.2` and `sudo ifconfig lo0 alias 127.0.0.3`:
+
+```console
+$ docker run -d -p 127.0.0.2:80:80 nginx:alpine
+$ docker run -d -p 127.0.0.3:80:80 nginx:alpine
+```
+
+The first container starts. The second container fails with the error shown
+earlier.
+
+macOS only allows an unprivileged process to bind a privileged port on the
+wildcard address (`0.0.0.0`), not on a specific IP address. Docker Desktop no
+longer uses a privileged helper (version 4.98.0 [removed the `com.docker.vmnetd`
+helper](https://docs.docker.com/desktop/release-notes/#for-mac-1)), so it binds
+the port on `0.0.0.0` instead of the IP address you specify. Each published
+privileged port opens its own wildcard socket, so the first container that
+publishes the port takes it, and the others fail.
+
+`docker ps` still shows the IP address you specified, but the port is open on
+all addresses. Ports 1024 and above aren't affected.
+
+#### Solution
+
+Do one of the following:
+
+- Publish each service on a port of 1024 or above, for example
+  `-p 127.0.0.2:8080:80`.
+- Run a single reverse proxy that publishes port 80 and routes requests to each
+  service by hostname.
+
 ## Topics for Windows
 
 ### Docker Desktop fails to start when anti-virus software is installed
