@@ -277,7 +277,7 @@ earlier.
 Mac only allows an unprivileged process to bind a privileged port on the
 wildcard address (`0.0.0.0`), not on a specific IP address. Docker Desktop no
 longer uses a privileged helper (version 4.98.0 [removed the `com.docker.vmnetd`
-helper](/manuals/desktop/release-notes/#for-mac-1)), so it binds
+helper](/manuals/desktop/release-notes.md#for-mac-1)), so it binds
 the port on `0.0.0.0` instead of the IP address you specify. Each published
 privileged port opens its own wildcard socket, so the first container that
 publishes the port takes it, and the others fail.
