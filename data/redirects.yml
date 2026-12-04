@@ -661,6 +661,7 @@
 
 # Compose release notes
 "https://github.com/docker/compose/releases":
+  - /compose/release-notes/
   - /compose/releases/release-notes/
   - /compose/releases/prior-releases/
   - /release-notes/docker-compose/
@@ -674,6 +675,13 @@
 # Scout CLI release notes
 "https://github.com/docker/scout-cli/releases":
   - /scout/release-notes/cli/
+
+# DHI release notes
+"https://github.com/docker-hardened-images/dhictl/releases":
+  - /dhi/release-notes/cli/
+
+"https://github.com/docker-hardened-images/terraform-provider-dhi/releases":
+  - /dhi/release-notes/terraform/
 
 # CLI reference redirects (migrated from front matter aliases)
 "/reference/cli/docker/":
