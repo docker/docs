@@ -2,6 +2,7 @@
 linktitle: Explore
 title: Explore Docker Hardened Images
 description: Learn about Docker Hardened Images, their purpose, how they are built and tested, and the shared responsibility model for security.
+keywords: docker hardened images, hardened system packages, build process, security, image testing
 weight: 10
 params:
   grid_about:
@@ -9,6 +10,10 @@ params:
       description: Learn what a hardened image is, how Docker Hardened Images are built, what sets them apart from typical base and application images, and why you should use them.
       icon: info
       link: /dhi/explore/what/
+    - title: Hardened system packages
+      description: Learn how Docker builds system packages from source, applies security fixes, and provides verifiable build provenance.
+      icon: box
+      link: /dhi/explore/hardened-packages/
     - title: Build process
       description: Learn how Docker builds, tests, and maintains Docker Hardened Images through an automated, security-focused pipeline.
       icon: wrench
