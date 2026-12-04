@@ -16,7 +16,7 @@ connections and images you depend on.
 
 Docker is extending hybrid key exchange to the remaining endpoints and to
 Docker Hardened Images FIPS variants. For details, see
-[Docker and the move to post-quantum cryptography](https://www.docker.com/blog/xxx).
+[Docker and the move to post-quantum cryptography](https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography/).
 
 ## Hybrid key exchange
 
