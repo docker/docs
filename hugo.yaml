@@ -185,6 +185,8 @@ params:
   compose_version: "v5.6.0"
   # Latest BuildKit version
   buildkit_version: "0.32.0"
+  # Latest Docker Offload plugin version (no leading "v")
+  offload_version: "0.8.0"
   # Latest actions version
   bake_action_version: "v7"
   build_push_action_version: "v7"
