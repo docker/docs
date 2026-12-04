@@ -78,7 +78,12 @@ Allows Docker Desktop to automatically update components that do not require a r
 
 > [!IMPORTANT]
 >
-> Docker Business customers must set this to `"Enabled"` or `"Always Enabled"` in Docker Home. Setting to `"User Defined"` alone will not activate Gordon.
+> Gordon in Docker Desktop and the CLI is disabled by default for Docker Business
+> organizations. Before enabling this setting, contact Docker Support to activate
+> Gordon for your organization. After activation, set **Enable Gordon** to
+> **Enabled** or **Always enabled** in Docker Home. Leaving it **User-defined**
+> or having no Settings Management policy does not activate Gordon. See the
+> [Gordon prerequisites](/manuals/ai/gordon/_index.md#prerequisites).
 
 ### Block `docker load`
 
