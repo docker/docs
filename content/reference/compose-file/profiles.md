@@ -21,10 +21,9 @@ Profiles only affect services and jobs. All other top-level elements, such as ne
 
 > [!NOTE]
 >
-> A service can't reference a service or job that is in an inactive profile.
+> Services can only reference jobs or other services in an active profile. Inactive profiles are ignored.
 > References made with `links`, `extends`, or `service:<name>` don't activate
-> the profile of the service they point to. If the profile isn't already active,
-> Compose returns an error.
+> the profile of the service they point to. Compose returns an error if a profile is inactive.
 
 ## Illustrative example
 

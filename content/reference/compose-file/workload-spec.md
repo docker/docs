@@ -166,9 +166,11 @@ The restrictions, lookup rules, and circular reference handling in the following
 
 #### Restrictions
 
-When a service is referenced using `extends`, it can declare dependencies on other resources. These dependencies may be explicitly defined through attributes like `volumes`, `networks`, `configs`, `secrets`, `links`, `volumes_from`, or `depends_on`. Alternatively, dependencies can reference another service using the `service:{name}` syntax in namespace declarations such as `ipc`, `pid`, or `network_mode`.
+A service you pull in with `extends` can depend on other resources. Those dependencies come in two forms:
+- Explicit attributes. The service lists the resource directly, using `volumes`, `networks`, `configs`, `secrets`, `links`, `volumes_from`, or `depends_on`.
+- A `service:{name}` reference. The service shares another service's namespace using `ipc`, `pid`, or `network_mode`, for example `network_mode: "service:vpn"`.
 
-Compose does not automatically import these referenced resources into the extended model. It is your responsibility to ensure all required resources are explicitly declared in the model that relies on extends.
+Compose does not automatically import these referenced resources into the extended Compose file. It is your responsibility to ensure all required resources are explicitly declared in the Compose file that relies on extends.
 
 Circular references with `extends` are not supported, Compose returns an error when one is detected.
 
@@ -176,7 +178,7 @@ Circular references with `extends` are not supported, Compose returns an error w
 
 `file` value can be:
 
-- Not present.
+- Omitted.
   This indicates that another service within the same Compose file is being referenced.
 - File path, which can be either:
   - Relative path. This path is considered as relative to the location of the main Compose
@@ -474,7 +476,7 @@ ports:
 
 `profiles` defines a list of named profiles for the service or job to be enabled under. It behaves differently for services and jobs:
 
-- Service: If unassigned, the service is always started but if assigned, it is only started if the profile is activated.
+- Service: If assigned a profile, it is only started if the profile is specfically activated. If unassigned, the service is always started.
 - Job: A job with `profiles` is only active when one of its profiles is active, unless you target it specifically with `docker compose run`. In that case, Compose activates its profiles.
 
 If present, `profiles` follow the regex format of `[a-zA-Z0-9][a-zA-Z0-9_.-]+`.
