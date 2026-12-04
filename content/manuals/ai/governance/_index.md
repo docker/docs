@@ -34,16 +34,8 @@ Agents in [Docker Sandboxes](../sandboxes/_index.md) work on their own. They
 install packages, call APIs, and use tools without asking you first.
 Governance lets an agent work freely within rules that limit what it can
 access. The rules are enforced outside the sandbox, so the agent can't change or
-bypass them. They come from three sources: your local policy, the kits your
-sandboxes use, and your organization.
-
-> [!NOTE]
-> This section covers sandboxes that run on your machine. Cloud sandboxes use
-> the same kinds of allow and deny rules, but they don't use local policy or
-> organization policy. They use
-> [cloud network policy](../sandboxes/cloud/network-policy.md), which is stored in your
-> Docker account and managed with `sbx --cloud policy` or in the Docker Agentic
-> Platform [Console](/manuals/agentic-platform/policies.md).
+bypass them. You can set rules for your own sandboxes, use rules supplied by
+kits, or have an administrator manage access for your organization.
 
 ## Explore the docs
 
@@ -70,19 +62,20 @@ They apply only to the sandboxes that use the kit.
 
 If your organization has an
 [AI Governance plan](/manuals/subscription-billing/plans/ai-governance.md),
-administrators set rules centrally with
-[organization governance](organization/_index.md). Their policies apply to the
-sandboxes of licensed members and go beyond the network, controlling which
-host paths sandboxes can mount and which MCP servers they can use.
-Administrators then review the decisions those policies make in audit logs.
+administrators use [organization governance](organization/_index.md) to set
+network policies for licensed members' local sandboxes and cloud sandboxes in
+an organization account. For local sandboxes, they can also govern filesystem
+and MCP access and review policy decisions in audit logs.
 
 ## Get started
 
 If you're a developer, start with
 [Try out local policy](local/try-it-out.md), an example that allows and blocks
-destinations for one sandbox.
+destinations for one sandbox. For cloud sandboxes, see
+[Cloud network policy](../sandboxes/cloud/network-policy.md) for the CLI or
+[Network policies](/manuals/agentic-platform/policies.md) for the Console.
 
-If you're an administrator, start with
-[Get started with organization governance](organization/get-started.md) to set
-up policies, audit logs, licenses, sign-in enforcement, and Docker Sandboxes
-for your organization.
+If you're an administrator, follow
+[Get started with organization governance](organization/get-started.md) for
+local sandboxes, or
+[Set up governance for cloud sandboxes](organization/get-started.md#cloud-sandboxes).
