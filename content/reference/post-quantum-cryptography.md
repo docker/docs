@@ -56,7 +56,7 @@ supports it and the other end supports it.
 
 | Image | Hybrid key exchange | Details |
 | --- | --- | --- |
-| Images on Debian 13, or Alpine 3.22 or later | Offered by default | These images ship OpenSSL 3.5 or later. Applications that use the system OpenSSL offer hybrid key exchange. Rebuild regularly to get TLS library updates. |
+| Images on Debian 13, or Alpine 3.22 or later | Offered by default | These images ship OpenSSL 3.5 or later. Applications that use the system OpenSSL offer hybrid key exchange. |
 | FIPS variants | Not offered | FIPS variants use the validated OpenSSL 3.1.2 FIPS provider, which doesn't support hybrid key exchange. |
 
 ## Check a connection
