@@ -142,8 +142,6 @@ Consult the [network drivers documentation](/manuals/engine/network/_index.md) f
 
 ### `enable_ipv4`
 
-{{< summary-bar feature_name="Compose enable ipv4" >}}
-
 `enable_ipv4` can be used to disable IPv4 address assignment.
 
 ```yml

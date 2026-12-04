@@ -5,8 +5,6 @@ title: Build dependent images
 weight: 50
 ---
 
-{{< summary-bar feature_name="Compose dependent images" >}}
-
 To reduce push/pull time and image weight, a common practice for Compose applications is to have services
 share base layers as much as possible. You typically select the same operating system base image for
 all services. But you can also get one step further by sharing image layers when your images share the same
