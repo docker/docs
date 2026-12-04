@@ -31,8 +31,15 @@ sandboxes](sandboxes.md#work-with-local-and-cloud-containers).
 Docker Offload runs on the same cloud infrastructure as [cloud
 sandboxes](/manuals/ai/sandboxes/cloud/_index.md) in Docker Agentic Platform.
 
-A sandbox that Docker Offload creates belongs to your account and appears in
-the Docker Agentic Platform Console with a name that starts with `offload-`.
+A sandbox that Docker Offload creates belongs to the account it's created
+under, either your personal account or an organization, and appears in the
+Docker Agentic Platform Console with a name that starts with `offload-`. For
+organizations, see [Docker Offload for organizations](organizations.md).
+
+If your organization has AI Governance enabled, its network access policy
+applies to sandboxes that Docker Offload creates. For more information, see
+[Network access with AI
+Governance](organizations.md#network-access-with-ai-governance).
 
 ## Cloud resources
 
@@ -78,6 +85,13 @@ machine that's connected to it:
 For how to set both, see [Control when your sandbox
 pauses](sandboxes.md#control-when-your-cloud-sandbox-pauses).
 
+### Organization idle timeout policies
+
+Administrators of an organization can set the idle timeout for members with a
+settings policy. A policy can lock the timeout, or set a default that members
+override with `--idle-timeout` or `--keep-alive`. For more information, see
+[Manage settings policies](organizations.md#manage-settings-policies).
+
 ## Working from more than one machine
 
 You can connect to the same sandbox from more than one machine. A second
@@ -93,7 +107,7 @@ machine](sandboxes.md#connect-from-more-than-one-machine).
 
 | | Docker Offload | [Docker Offload v1](v1/_index.md) |
 | --- | --- | --- |
-| Subscription | Docker Agentic Platform, purchased by individual developers | Docker Offload, purchased by an organization and a Teams or Business subscription. |
+| Subscription | Docker Agentic Platform, purchased by individual developers, or by an organization through Docker Sales | Docker Offload, purchased by an organization and a Teams or Business subscription. |
 | Start with | `docker --cloud <command>` or `docker offload create` | `docker offload start`, or the Dashboard toggle |
 | On stop | Sandbox pauses and keeps its state | Environment is terminated and its contents are deleted |
 | Multiple machines | Connect to the same sandbox from more than one machine | One session per user at a time |

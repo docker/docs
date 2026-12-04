@@ -12,9 +12,9 @@ options:
     shorthand: a
     value_type: string
     default_value: ""
-    description: The Docker account the sandbox is under
+    description: The Docker account the sandbox is under. Without it, the account this context last used, or your own
     deprecated: false
-    hidden: true
+    hidden: false
     experimental: false
     experimentalcli: false
     kubernetes: false

@@ -19,6 +19,10 @@ grid:
   description: Start, stop, inspect, and resume the cloud sandbox that runs your containers.
   icon: terminal
   link: /offload/sandboxes/
+- title: Offload for organizations
+  description: Learn how access, billing, usage, and settings policies work for organizations.
+  icon: building
+  link: /offload/organizations/
 - title: Usage
   description: Learn how Docker Offload is billed and how to monitor your spend.
   icon: heart
@@ -58,16 +62,19 @@ virtualization.
 - Port forwarding and file sync: Reach ports published in the sandbox from your
   machine, and work with bind-mounted files, as you would with local
   containers.
-- Secure communication: Use encrypted tunnels between Docker Desktop and the
-  cloud sandbox, with support for secure secrets and image pulling.
+- Secure communication: All communication between Docker Desktop and cloud sandboxes use encrypted tunnels with support for secure secrets and image pulling.
 - Usage-based billing: Pay for the time your sandbox runs, not for the time it
   spends paused.
 - VDI-friendly: [Use Docker Desktop](/manuals/desktop/setup/vm-vdi.md) in
   virtual desktop environments or systems that don't support nested
   virtualization.
 
-Docker Offload is for individual developers, and it's included with a [Docker
-Agentic Platform](/manuals/subscription-billing/plans/docker-agentic-platform.md) subscription. You pay for the time your cloud sandbox runs.
+Docker Offload is included with a [Docker Agentic
+Platform](/manuals/subscription-billing/plans/docker-agentic-platform.md)
+subscription. Individual developers subscribe themselves, and organizations
+subscribe through Docker sales. The account that owns the sandbox pays for the
+time it runs. For organizations, see [Docker Offload for
+organizations](organizations.md).
 
 > [!NOTE]
 >

@@ -34,6 +34,18 @@ $ docker offload create --cpus 8 --memory 16g --ttl 4h
 | `--memory <size>` | Memory, as a size such as `16g` |
 | `--ttl <duration>` | How long the cloud sandbox keeps running after your machine stops renewing it, as a duration such as `4h` |
 
+Docker Offload usage reports sizes by name:
+
+| Size | vCPUs | Memory |
+| --- | --- | --- |
+| Micro | 1 | 2 GiB |
+| Small | 2 | 4 GiB |
+| Medium | 4 | 8 GiB |
+| Large | 8 | 16 GiB |
+| XL | 16 | 32 GiB |
+
+A sandbox created without `--cpus` and `--memory` is Medium.
+
 These flags apply only when Docker Offload creates a sandbox. If a cloud sandbox is
 already running, they're ignored, and `docker offload create` tells you so.
 
@@ -60,12 +72,15 @@ $ docker offload status
   This machine
     State: Started (Active)
     Session started: 21 hours ago
-    Idle detection: on (5m)
+    Idle detection here: on (5m)
     Kept awake by: checking activity
 ```
 
-`Account` is the Docker account the sandbox belongs to. The rest is grouped to
-separate the sandbox itself from your connection to it.
+`Account` is the Docker account the sandbox belongs to. The name is followed by
+`(organization)` or `(personal)`, as in `Account: acme (organization)`. For
+more information, see [Docker Offload for
+organizations](organizations.md#which-account-docker-offload-uses). The rest is
+grouped to separate the sandbox itself from your connection to it.
 
 Sandbox:
 
@@ -73,7 +88,8 @@ Sandbox:
 | --- | --- |
 | ID | The sandbox ID |
 | State | Whether the sandbox is running or paused |
-| Created | When the sandbox was created |
+| Created | When the sandbox was created, and whether it was on this machine |
+| Used by | How many other machines use the sandbox. Appears only when there are others |
 
 This machine:
 
@@ -81,7 +97,8 @@ This machine:
 | --- | --- |
 | State | Whether this machine is connected to the sandbox, and whether it's active |
 | Session started | How long this machine has been connected |
-| Idle detection | Whether idle detection is on, and the idle timeout in effect. The default is 5m |
+| Idle detection here | Whether idle detection is on for this machine, and the idle timeout in effect. The default is 5m |
+| Last activity | What ended the previous idle countdown |
 | Time until idle | When this machine pauses the sandbox if no activity happens before then |
 | Kept awake by | What's keeping the sandbox awake, such as a running container or a Docker command from this machine |
 
@@ -93,6 +110,20 @@ Your sandbox also appears in the [Docker Agentic Platform
 Console](https://agentic-platform.docker.com/) under your account, with a name
 that starts with `offload-`. For how it's reported there, see [Docker Offload
 usage](usage.md#find-your-sandbox-in-the-console).
+
+### Status line
+
+After you run `docker offload create`, Docker commands print a status line
+from time to time: when the session starts, about once a minute while the
+sandbox is active, and when it goes idle or pauses. The line names the account
+the sandbox belongs to, and adds `(organization)` or `(personal)` to it:
+
+```text
+Offload → acme (organization) | Offload session active, started 2 minutes ago
+Offload → acme (organization) | Cloud sandbox paused after 5m idle, containers kept
+```
+
+The status line doesn't appear if you only use `docker --cloud`.
 
 ## Control when your cloud sandbox pauses
 
@@ -128,8 +159,10 @@ Idle detection runs on the machine that's connected to the sandbox, so it only
 applies while that machine is awake and online. If your machine sleeps or goes
 offline, the sandbox's time to live takes over instead.
 
-If `idle_timeout` is set in a config override file, it takes priority over both
-flags, and `docker offload create` tells you when that happens.
+Administrators of an organization can set the idle timeout for its members with
+a settings policy. A policy can lock the timeout, or set a default that you can
+override with these flags. For more information, see [Manage settings
+policies](organizations.md#manage-settings-policies).
 
 ### What counts as activity
 
@@ -308,12 +341,6 @@ start again when it resumes.
 This differs from using cloud sandboxes directly through the `sbx` CLI, where
 there's no path back to your machine. See [Compare local and cloud
 sandboxes](/manuals/ai/sandboxes/cloud/local-vs-cloud.md).
-
-<!-- TODO: Confirm how a port published in the sandbox is addressed from the
-host: whether it's localhost:<port> as with a local container, and whether
-anything differs for ports already in use locally. -->
-
-<!-- TODO: Confirm which bind mounts sync, and in which direction. -->
 
 Ports published by your local containers aren't reachable through the `docker-cloud`
 context. Switch context or use `--context desktop-linux` to reach them.
