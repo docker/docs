@@ -82,5 +82,10 @@
   {
     "label": "docker model",
     "root": "/reference/cli/docker/model"
+  },
+  {
+    "label": "Post-quantum cryptography",
+    "root": "/reference/post-quantum-cryptography",
+    "group": "security"
   }
 ]
