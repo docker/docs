@@ -121,11 +121,11 @@ Hybrid key exchange depends on the library or runtime that makes the TLS
 connection, not on the image as a whole. Look up the component the
 application uses:
 
-| Component | Supports `X25519MLKEM768` |
+| Component | Hybrid key exchange |
 | --- | --- |
-| OpenSSL | 3.5 and later, on by default |
-| OpenSSL FIPS provider 3.1.2 | No |
-| Go standard library (`crypto/tls`) | 1.24 and later, on by default |
+| OpenSSL | Offered by default in 3.5 and later |
+| OpenSSL FIPS provider 3.1.2 | Not offered |
+| Go standard library (`crypto/tls`) | Offered by default in 1.24 and later |
 | Other libraries and runtimes | Check the vendor documentation |
 
 An application can bundle its own TLS library instead of using the system
