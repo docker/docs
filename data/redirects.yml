@@ -427,6 +427,9 @@
 "/desktop/enterprise/hardened-desktop/settings-management/":
   - /go/settings-management/
 
+"/desktop/enterprise/hardened-desktop/":
+  - /desktop/hardened-desktop/
+
 # Billing - cancellation
 "/subscription-billing/desktop-license/":
   - /go/desktop-license/
