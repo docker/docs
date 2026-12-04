@@ -474,10 +474,7 @@ ports:
 
 ### `profiles`
 
-`profiles` defines a list of named profiles for the service or job to be enabled under. It behaves differently for services and jobs:
-
-- Service: If assigned a profile, it is only started if the profile is specifically activated. If unassigned, the service is always started.
-- Job: A job with `profiles` is only active when one of its profiles is active, unless you target it specifically with `docker compose run`. In that case, Compose activates its profiles.
+`profiles` defines a list of named profiles for the service or job to be enabled under. A service or job with `profiles` is enabled only when at least one of its profiles is active, unless you name it in a command such as `docker compose run`. In that case, Compose activates its profiles.
 
 If present, `profiles` follow the regex format of `[a-zA-Z0-9][a-zA-Z0-9_.-]+`.
 
