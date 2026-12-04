@@ -15,7 +15,8 @@ Docker Offload requires:
 - Authentication
 - An active internet connection
 - No restrictive proxy or firewall blocking traffic to Docker Cloud
-- A Docker Agentic Platform subscription
+- A Docker Agentic Platform subscription, or membership in an organization with
+  a Docker Agentic Platform subscription
 - **Enable Docker Offload** turned off, if the setting appears in Docker
   Desktop settings
 
@@ -29,7 +30,44 @@ error to a fix.
 | You see | Cause | Fix |
 | --- | --- | --- |
 | A message telling you to turn off **Enable Docker Offload** when you run `docker offload create` or `docker --cloud` | The setting is on, so your commands use Docker Offload v1 | Turn off **Enable Docker Offload** in **Settings** > **Docker Offload**, then confirm your account has a Docker Agentic Platform subscription |
-| No Docker Agentic Platform subscription, with a link to purchase | Your account doesn't have a subscription that covers Docker Offload | [Activate a subscription](/manuals/agentic-platform/signup.md#activate-cloud-access) |
+| Docker Offload is not enabled for this account, with a link to get access | Your account doesn't have a subscription that covers Docker Offload | For a personal account, [activate a subscription](/manuals/agentic-platform/signup.md#activate-cloud-access). For an organization, an owner must [contact Docker Sales](https://www.docker.com/pricing/contact-sales/) |
+| Cloud sandboxes are not enabled for this organization | The organization's subscription doesn't include Docker Offload | Ask an organization owner to [contact Docker Sales](https://www.docker.com/pricing/contact-sales/) to add Docker Offload, or use a different account with `--account` |
+| Access to this organization's cloud sandboxes was denied | You're using the wrong account, or you aren't an organization owner and don't have the Use Cloud Sandboxes permission | Check the `Account` line in `docker offload status`. If it's correct, ask an organization owner to grant you the permission. For more information, see [How access works](organizations.md#how-access-works) |
+| Your account's virtual CPU (vCPU) quota was reached | The account is already using its vCPU allowance | Create a smaller sandbox, or free capacity in the account |
+
+## Network access is blocked by AI Governance
+
+If your organization has AI Governance enabled, its network access policy
+applies to your sandbox. Commands such as `docker pull` fail when the policy
+doesn't allow the hosts they need. Docker Offload checks the policy before it
+creates a sandbox and tells you what's missing:
+
+| You see | Cause | Fix |
+| --- | --- | --- |
+| Your org's AI Governance blocks all network access. Ask an admin to add a network policy. | AI Governance is on and the organization has no network policy | Ask an organization administrator to create a network policy that allows Docker Hub |
+| Your org's policy doesn't allow Docker Hub. Ask an admin to allow it. | The policy doesn't allow Docker Hub's hosts | Ask an administrator to allow Docker Hub, for your organization or your team |
+| Blocked by your org's policy: pypi.org | The policy blocks a host that your build or container needs | Ask an administrator to allow the host named in the message |
+
+Administrators add these as allow rules under **AI Platform** > **Network
+access** in Docker Home. A running sandbox picks up the change within about 5
+minutes, and you don't need to restart it. For the steps, see [Allow network
+access for Docker
+Offload](organizations.md#allow-network-access-for-docker-offload).
+
+## Docker Offload uses the wrong account
+
+Run `docker offload status` and check the `Account` line. When you have access
+through both your personal account and an organization, Docker Offload uses the
+organization. To use your personal account, pass the `--account` flag:
+
+```console
+$ docker offload create --account <your-personal-account>
+```
+
+A sandbox stays under the account it was created under. If you switch accounts,
+the sandbox under the previous account isn't moved. For more information, see
+[Which account Docker Offload
+uses](organizations.md#which-account-docker-offload-uses).
 
 ## Builds or containers aren't running in the cloud
 
@@ -167,4 +205,5 @@ sandbox while it's still pausing, Docker Offload waits for the pause to finish
 and then resumes the sandbox. If the pause takes longer than that wait, Docker
 Offload tells you the sandbox is still pausing. Try the command again shortly.
 
-Resuming a sandbox that has finished pausing takes under a minute.
+Resuming a sandbox that has finished pausing usually takes between 15 seconds
+and a little over a minute.
