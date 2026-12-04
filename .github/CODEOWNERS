@@ -11,6 +11,8 @@
 
 /content/manuals/desktop/ @aevesdocker
 
+/content/manuals/desktop/release-notes.md @aevesdocker @docker/desktop-release-approvers
+
 /content/manuals/extensions/ @aevesdocker
 
 /content/manuals/extensions-sdk/ @aevesdocker
