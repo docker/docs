@@ -6,8 +6,6 @@ weight: 60
 canonical: https://docs.docker.com/ai/docker-agent/configuration/hooks/
 ---
 
-_Run shell commands at various points during agent execution for deterministic control over behavior._
-
 ## Overview
 
 Hooks allow you to execute shell commands or scripts at key points in an agent's lifecycle. They provide deterministic control that works alongside the LLM's behavior, enabling validation, logging, environment setup, and more.
@@ -33,7 +31,7 @@ Docker Agent dispatches the following hook events:
 
 | Event                       | When it fires                                                                     | Can block? |
 | --------------------------- | --------------------------------------------------------------------------------- | ---------- |
-| `pre_tool_use`              | Default lane: approval helper when the safety mode asks; skipped on auto-approved calls                                                       | Yes        |
+| `pre_tool_use`              | Default lane: approval helper when the safety mode asks; also vetoes delegation wrappers in balanced; skipped on other auto-approved calls    | Yes        |
 | `tool_input_transform`     | Before tool guards, permission rules, and safety classification, including auto-approved calls | Yes |
 | `prompt_file_guard` | Before loaded or retained prompt-file instructions enter storage or a model request | Yes |
 | `skill_content_guard` | After reading skill text, before expansion or delivery | Yes |
@@ -62,7 +60,7 @@ Docker Agent dispatches the following hook events:
 | `on_agent_switch`           | When the runtime moves the active agent (transfer_task, handoff, return)          | No         |
 | `on_session_resume`         | When the user explicitly approves continuation past `max_iterations`              | No         |
 | `on_tool_approval_decision` | After the runtime's approval chain (permissions / yolo / readonly / ask) resolves | No         |
-| `worktree_create`           | After `docker agent run --worktree` creates a git worktree, before the session     | Yes        |
+| `worktree_create`           | After a git worktree is created — by `docker agent run --worktree` (before the session) or for a [background agent task](../../tools/background-agents/index.md#isolated-coding-tasks) with `worktree: true` (before the child's tools load) | Yes        |
 | `before_agent_run`          | Once per agent activation, before its model runs — can [route](#agent-routing-hooks) to another agent | Yes |
 | `after_agent_complete`      | Once after an agent completes successfully — can [route](#agent-routing-hooks) onward | Yes |
 
@@ -80,7 +78,7 @@ The shared catalog in `pkg/hooks/events` drives configuration validation,
 dispatch strategy, output aggregation, and strict output validation. Tests keep
 this table, the configuration fields, and the JSON schema synchronized.
 “Context” means additional context is consumed by the runtime; `worktree_create`
-shows it to the CLI user. The internal preempting `pre_tool_use` lane is parallel,
+shows it to the CLI user, or adds it to the instructions of an isolated background task. The internal preempting `pre_tool_use` lane is parallel,
 collects metadata, and does not rewrite input.
 
 | Event | Execution | Can block | Failure default | Context | Rewrite |
@@ -185,6 +183,9 @@ For each event dispatch, identical matching hook definitions run once, at the
 position of the first match. Identity includes every hook field: `name`, `type`,
 `command`, `args`, `timeout`, `env`, `working_dir`, `on_error`, `strict_output`, `model`, `prompt`,
 `system_prompt`, and `schema`. Sharing a name or command alone does not make two hooks duplicates.
+Hooks synthesized by the runtime additionally carry an internal marker that
+cannot be written in configuration, so they are never treated as duplicates of
+a user-authored entry.
 
 Hooks with different model prompts, environments, working directories, or other
 options all run. To deliberately run otherwise identical hooks twice, give them
@@ -198,7 +199,13 @@ and `on_error: warn` remain distinct from omitted options.
 This also applies to automatic built-ins: an identical explicit entry runs only
 once, but adding a name or changing an option makes it a separate invocation.
 Disable the corresponding agent flag when you want a custom entry *instead of*
-the automatic default.
+the automatic default. The `tool_response_transform` redaction pair is the
+deliberate exception: when it brackets configured transforms, both
+auto-injected passes carry an internal marker with no YAML or JSON
+representation, so no user-authored entry can reproduce their identity — not
+even by copying the pass's `name` and every other option. The final scrub
+therefore always survives deduplication, and an explicitly wired redactor runs
+as an additional invocation at its configured position.
 
 ## Global (user-level) hooks
 
@@ -290,9 +297,10 @@ Built-ins are typically zero-config and faster than equivalent shell hooks becau
 | `add_recent_commits`    | `session_start`                                                                           | _none_, or `["<N>"]`  | Adds `git log --oneline -n N`. `N` defaults to 10; pass a positive integer to override.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `max_iterations`        | `before_llm_call`                                                                         | `["<N>"]` (required)  | Hard-stops the agent after `N` model calls. Stateless: the runtime supplies the iteration counter on every dispatch.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `snapshot`              | `session_start`, `turn_start`, `turn_end`, `pre_tool_use`, `post_tool_use`, `session_end` | _none_                | Records filesystem snapshots in a shadow git repo under the Docker Agent data directory. No-op outside git repos; respects the source repo's ignore rules and skips newly-added files larger than 2 MiB.                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `redact_secrets`        | `tool_input_transform`, `before_llm_call`, `tool_response_transform`                              | _none_                | Scrubs detected secrets (API keys, tokens, private keys, …) out of tool call arguments, outgoing chat content, and tool output. The same builtin handles all three events and dispatches on the event name. Auto-registered on all three events by `redact_secrets: true` on the agent — see [`examples/redact_secrets_hooks.yaml`](https://github.com/docker/docker-agent/blob/main/examples/redact_secrets_hooks.yaml) for the manual wiring.                                                                                                                                                                                     |
+| `redact_secrets`        | `tool_input_transform`, `before_llm_call`, `tool_response_transform`                              | _none_                | Scrubs detected secrets (API keys, tokens, private keys, …) out of tool call arguments, outgoing chat content, and tool output, including the text of inline document attachments and the result metadata. The same builtin handles all three events and dispatches on the event name. Auto-registered on all three events by `redact_secrets: true` on the agent — see [`examples/redact_secrets_hooks.yaml`](https://github.com/docker/docker-agent/blob/main/examples/redact_secrets_hooks.yaml) for the manual wiring.                                                                                                                                                                                     |
 | `transform_json` | `tool_response_transform` | JSON field names | Keeps only the named top-level fields of a JSON object. Nested values are preserved; missing fields are omitted. No expression language or domain validation. |
 | `limit_large_tool_results` | `tool_response_transform`, `session_end`                                               | _none_                | **Always-on safety hook** — automatically injected by the runtime, no configuration required. When a tool result from the `filesystem`, `shell`, `background_jobs`, `mcp`, or `a2a` categories exceeds 2,000 lines or 50 KiB, the full payload is written to a per-session temp file and replaced in the conversation with a notice plus a bounded excerpt (up to 2,000 excerpt lines; 50 KiB including the notice): the tail for most tools, but the head for the built-in filesystem `read_file`, whose notice suggests a follow-up call with `line`/`limit` to continue reading. If saving the payload fails, a bounded inline excerpt is returned without a file reference. Background-job excerpts retain status metadata before the log tail. The `session_end` leg deletes the temp directory. Internal toolsets (`memory`, `plan`, `tasks`, `think`, …) are not affected. |
+| `keep_awake`            | `session_start`, `session_end` | _none_ | CLI-owned sleep inhibitor, controlled by the disabled-by-default `settings.keep_awake` preference. |
 | `http_post`             | Any event                                                                                 | `[URL, body]`          | Sends an HTTP POST request with the optional body in `args[1]` to the URL in `args[0]`. Missing or empty URLs are ignored; only HTTP(S) destinations are accepted, using an SSRF-safe transport. |
 | `safer_shell`           | `pre_tool_use`                                                                            | _none_                | **Deprecated compatibility shim.** The runtime now classifies every shell command natively (`safe` / `destructive` / `unknown`) and gates it through the session's [safety mode](../permissions/index.md#safety-modes), so this builtin no longer emits verdicts. Pinned entries keep working as pure labellers that attach classification metadata (`safety_label`, `blast_radius`, `category`, `reason`) to the call. Filters by tool name internally (no-op for calls other than `shell` and `run_background_job`). |
 | `unload`                | `on_agent_switch`                                                                         | _none_                | POSTs `{"model": "<id>"}` to each of the previous agent's DMR model endpoints (`/_unload` by default, overridable per-model via `unload_api`) to free the GPU/RAM the just-departing model was holding. Pure HTTP — reads the model snapshot the runtime ships on `on_agent_switch` and depends on no provider-specific runtime state. Non-DMR providers (OpenAI, Anthropic, …) are silently skipped, so cross-provider chains are safe. Errors are logged and swallowed; agent switching never blocks on a slow or unreachable engine (each call has a 10 s timeout). See [`examples/unload_on_switch.yaml`](https://github.com/docker/docker-agent/blob/main/examples/unload_on_switch.yaml). |
@@ -310,6 +318,8 @@ Built-ins are typically zero-config and faster than equivalent shell hooks becau
 Historical tool results are also bounded on outgoing chat and compaction requests when the matching call includes a saved definition in one of these categories. Saved history is not rewritten. Results without category metadata and older background notifications stored as ordinary user messages are left unchanged; start a new conversation if such a message prevents recovery. These limits bound individual text results, not aggregate context or media attachment sizes.
 
 > `limit_large_tool_results` is injected unconditionally by the runtime — it is always active and cannot be removed from config.
+
+The CLI also installs `keep_awake` on `session_start` and `session_end`. It uses [`github.com/rumpl/keepawake`](https://github.com/rumpl/keepawake) to hold a native sleep inhibitor for each run when `settings.keep_awake` is enabled. The setting is disabled by default and available in both TUIs. Cleanup runs even after cancellation or errors; acquisition failures warn without blocking the agent. This builtin is registered by the CLI, not the base runtime.
 
 A minimal snapshot wiring looks like this:
 
@@ -426,8 +436,8 @@ In addition to the common fields, each event ships its own payload:
 | `tool_input_transform`     | `agent_name`, `tool_name`, `tool_use_id`, `tool_category`, `tool_input`, `safety_policy` |
 | `tool_guard`               | `agent_name`, `tool_name`, `tool_use_id`, `tool_category`, `tool_input`, `safety_policy` |
 | `pre_tool_use`              | `agent_name`, `tool_name`, `tool_use_id`, `tool_input`                                                                |
-| `tool_response_transform`   | `tool_name`, `tool_use_id`, `tool_input`, `tool_response`                                                             |
-| `post_tool_use`             | `agent_name`, `tool_name`, `tool_use_id`, `tool_input`, `tool_response`, `tool_error`                                 |
+| `tool_response_transform`   | `tool_name`, `tool_use_id`, `tool_input`, `tool_response`, `tool_result_meta`, `tool_documents`                       |
+| `post_tool_use`             | `agent_name`, `tool_name`, `tool_use_id`, `tool_input`, `tool_response`, `tool_error`, `tool_result_meta`, `tool_documents` |
 | `permission_request`        | `agent_name`, `tool_name`, `tool_use_id`, `tool_input`                                                                |
 | `session_start`             | `source` — `startup` for each run stream                                                             |
 | `user_prompt_submit`        | `prompt` — the text the user just submitted                                                                           |
@@ -462,7 +472,7 @@ Notes:
 - `steering_messages` is only populated for `user_steering_messages_submit`. It carries the user messages the runtime just drained from the steering queue — messages submitted while the agent was already working (mid-turn, after the model stopped, or while idle before the first model call).
 - `prompt` is also populated for `user_followup_submit`, carrying the text of the dequeued follow-up message (a user message queued for end-of-turn processing via the FollowUp API / queue, as opposed to mid-turn steering).
 - `stop_response` carries the model's final assistant text for `stop`, `after_llm_call`, and `subagent_stop`. `last_user_message` carries the latest user message at dispatch time.
-- `model_id` is populated for `after_llm_call` (and `before_llm_call`) in the canonical `<provider>/<model>` form (e.g. `anthropic/claude-sonnet-4-5`). For harness agents, `model_id` is the harness label (e.g. `claude-code`) rather than a canonical model name — see [Coding Harnesses](../../features/harnesses/index.md).
+- `model_id` is populated for `after_llm_call` (and `before_llm_call`) in the canonical `<provider>/<model>` form (e.g. `anthropic/claude-sonnet-5-5`). For harness agents, `model_id` is the harness label (e.g. `claude-code`) rather than a canonical model name — see [Coding Harnesses](../../features/harnesses/index.md).
 - `usage` and `cost` are populated for `after_llm_call` only. `usage` is the per-call token usage object (`input_tokens`, `output_tokens`, `cached_input_tokens`, `cached_write_tokens`, and `reasoning_tokens` — the last is itself omitted for non-reasoning models); the whole object is absent when the provider reported no usage. `cost` is the USD price of that one model response. For a **native model call** it is the price computed from `usage` and the model's pricing table, and equals the cost the session records for the turn: it is **absent** when the response is unpriced (no pricing data on file, or no usage) and an explicit `0` for a priced call that was free — so a present `cost` is authoritative and an absent one means "unpriced", with no need to cross-check `usage`. Models the catalogue does not price (custom endpoints, local models) can be priced explicitly with the model-level [`cost`](../models/index.md#custom-token-pricing) config. (For harness agents the meaning differs — see the next note.) A cost ledger can therefore record per-call spend from the payload alone, without subscribing to the runtime event channel.
 - For [harness agents](../../features/harnesses/index.md), `cost` is the harness's own reported total for the call rather than a computed price, and is present only when the harness reported a non-zero cost (some harnesses, e.g. `codex`, report token counts but no cost — those turns carry `usage` with `cost` absent, even though the recorded message stores `0`).
 - `after_llm_call` fires for **every** model call, including calls made inside sub-sessions (transferred tasks, background agents, skills). For those, `session_id` is the sub-session's id. Summing `cost` across `after_llm_call` events therefore captures **all** spend, including sub-sessions (and even sub-sessions that error before their cost is persisted). Do **not** add a separately-queried session cost total on top: the runtime's own total already recurses into and includes completed sub-session spend, so combining the two double-counts. Pick one source — the summed hook costs — as the authoritative ledger.
@@ -527,9 +537,11 @@ Use separate events for operations that must run regardless of approval:
    rewrite arguments.
 3. Existing **`pre_tool_use` with `preempt_yolo: true`** runs next, followed by
    permission rules and the safety-mode decision.
-4. Ordinary **`pre_tool_use`** remains an approval helper: it runs only when the
-   safety mode asks. Auto-approved calls and explicit permission ask rules skip
-   it. Keep expensive LLM judges here unless they must inspect every call.
+4. Ordinary **`pre_tool_use`** remains an approval helper: it runs when the
+   safety mode asks. Delegation wrappers auto-approved by balanced also run it,
+   so an existing deny or ask still applies. Other auto-approved calls and
+   explicit permission ask rules skip it. Keep expensive LLM judges here unless
+   they must inspect every call.
 5. **`permission_request`** and interactive confirmation remain the fallback.
    A mandatory guard's `ask` skips approval helpers and forces confirmation.
 
@@ -657,8 +669,18 @@ The `hook_specific_output` for `tool_response_transform` supports:
 | Field                   | Type   | Description                                   |
 | ----------------------- | ------ | --------------------------------------------- |
 | `updated_tool_response` | string | Rewritten tool output (replaces the original) |
+| `updated_tool_result_meta` | JSON | Replacement for the tool result's display metadata (for example, the recorded diff of an `edit_file` call). A JSON value replaces the metadata, `null` clears it, and omitting the field leaves it unchanged |
+| `updated_tool_documents` | array | Replacement for the tool result's inline document attachments, in the `tools.DocumentContent` shape (`name`, `uri`, `mimeType`, `data`, `text`). MCP servers return text resources as documents with `text` set; they are emitted and persisted with the response, so scrub them here too. A present list replaces the attachments (an empty list drops them); omitting the field leaves them unchanged |
 
 This is the symmetric counterpart of `tool_input_transform`'s `updated_input`, applied to tool **results** instead of tool **arguments**. The rewrite reaches every downstream consumer — event subscribers, the persisted session file, the `post_tool_use` hook input, and the next LLM call. Use it to truncate excessive output, scrub PII, or normalise tool dialects. The built-in `redact_secrets` registers itself on this event as the third leg of the redact_secrets feature.
+
+Hooks on `tool_response_transform` and `post_tool_use` also receive `tool_documents`, the inline document attachments the tool returned. MCP servers return text resources this way (the payload is in `text`), and those documents are emitted to event subscribers and persisted in the session next to the textual output. Only `tool_response_transform` hooks can rewrite the list, with `updated_tool_documents`; the rewritten attachments are what gets emitted and persisted, and `post_tool_use` hooks receive the already-transformed list. `redact_secrets` scrubs each attachment's name, URI, MIME type, and text, so a secret carried in an MCP inline-text resource never reaches the session file or the event stream.
+
+When the agent-level `redact_secrets` flag is on (the default) and other `tool_response_transform` hooks are configured, the auto-injected redactor runs both **before** and **after** them. The leading pass matters because command hooks receive the whole hook input as JSON on stdin: without it, a hook that archives its input would record the original raw tool output, display metadata, and inline document attachments. The trailing pass is the final scrub, so a later rewrite that reintroduces a secret is still caught before the result is emitted, persisted, or handed to `post_tool_use` — for example, a transform placed after an explicitly wired `redact_secrets` entry that rewrites a secret back into the output or the attachments.
+
+This is not one pass over one value: the first configured transform sees the scrubbed original tool result, but every later transform sees the preceding hook's rewrite, before the final scrub runs (`pkg/hooks/pipeline.go`). A transform can therefore introduce a secret that a following hook observes — including a command hook that records its stdin — and only the final scrub runs after the last configured transform. Both auto-injected passes carry an internal identity that no YAML entry can reproduce, so deduplication cannot drop the final scrub even when an explicit redactor copies the automatic pass's label; an explicit redactor entry stays a separate invocation at its configured position.
+
+Hooks on `tool_response_transform` and `post_tool_use` also receive `tool_result_meta`, the structured display metadata a tool recorded alongside its text output (the TUI renders completed `edit_file` diffs from it). Only `tool_response_transform` hooks can rewrite it, with `updated_tool_result_meta` (independently of `updated_tool_response`); the rewritten metadata is what gets emitted and persisted. `post_tool_use` hooks receive the already-transformed metadata and cannot change it. `redact_secrets` also scrubs this metadata, and clears it when it cannot be serialized safely.
 
 ### Composing transformations
 
@@ -669,19 +691,30 @@ Hooks for the following events run **sequentially in configuration order**:
 | `tool_input_transform` | `updated_input` | `tool_input` with the patch applied |
 | `pre_tool_use` (default lane) | `updated_input` | `tool_input` with the patch applied |
 | `before_llm_call` | `updated_messages` | The rewritten `messages` array |
-| `tool_response_transform` | `updated_tool_response` | The rewritten `tool_response` string |
+| `tool_response_transform` | `updated_tool_response`, `updated_tool_result_meta`, `updated_tool_documents` | The rewritten `tool_response` string, `tool_result_meta`, and `tool_documents` list |
 
 Every matching hook on these events participates in the sequence, whether it
 rewrites, observes, or returns a verdict. Each hook sees the most recent
 successful rewrite. Hooks that return no rewrite leave the current value
-unchanged; the runtime receives the final result of the sequence.
+unchanged; the runtime receives the final result of the sequence. The
+runtime's auto-injected defaults respect that order: the always-on
+`limit_large_tool_results` runs last, and when `redact_secrets` is enabled it
+runs both ahead of the configured transforms (so the first of them receives a
+scrubbed tool result rather than the raw one) and after them (so whatever the
+last rewrite left behind is scrubbed before emission and persistence). The
+leading pass only sanitizes the original values: a later transform's rewrite
+is visible to the hooks that follow it until the final scrub replaces the
+secret with a marker, so a command hook placed there can still record a secret
+that a previous transform introduced.
 
 `updated_input` patches replace only the top-level keys they supply. Other
 arguments are preserved; nested objects are replaced, not deep-merged. An empty
 patch does not clear the arguments. Omitting a key no longer removes it; this
 patch protocol does not support key deletion. `updated_messages` replaces the entire
 message array, with an empty array treated as no rewrite. An explicit empty
-`updated_tool_response` **does** clear the response.
+`updated_tool_response` **does** clear the response. A present
+`updated_tool_documents` list, including an empty one, replaces the
+attachments; omitting the field keeps the current list.
 
 Verdicts still aggregate across all matching hooks: a later allow cannot undo
 a denial, and `pre_tool_use` keeps `deny > ask > allow` precedence. Blocking
@@ -1042,7 +1075,9 @@ hooks:
         fi
 ```
 
-Unlike most events, `worktree_create` is dispatched from the CLI rather than the run loop, because the worktree (and the working directory the runtime, session, tools, and snapshot machinery all capture) must be settled before the runtime and session exist. See [`examples/worktree_create_hook.yaml`](https://github.com/docker/docker-agent/blob/main/examples/worktree_create_hook.yaml) for the full file.
+`worktree_create` also fires when `run_background_agent` is called with `worktree: true`. Hooks run inside the task's new checkout with `agent_name` and `parent_session_id` set, before the child's toolsets and skills are loaded. Their additional context is added to the child's instructions, and a blocking decision (or error) fails the task; the checkout and branch are retained.
+
+For `docker agent run --worktree`, `worktree_create` is dispatched from the CLI rather than the run loop, because the worktree (and the working directory the runtime, session, tools, and snapshot machinery all capture) must be settled before the runtime and session exist. See [`examples/worktree_create_hook.yaml`](https://github.com/docker/docker-agent/blob/main/examples/worktree_create_hook.yaml) for the full file.
 
 ### Pre-Compact: steer the summary
 
@@ -1260,6 +1295,18 @@ request -> evaluator +-- specialist --------------+-> final answer
 ```
 
 ```yaml
+evaluators:
+  task_route:
+    provider: typesafe
+    model: jev-latest
+    type: choice
+    instructions: Classify the work required by the request in input.
+    choices:
+      simple: A narrow question or routine explanation.
+      complex: A problem requiring detailed analysis.
+      research: A request requiring investigation and evidence.
+      unclear: A request missing essential information.
+
 agents:
   root:
     model: openai/gpt-5-mini
@@ -1273,6 +1320,18 @@ agents:
           routing_policy:
             routes: {simple: quick, complex: specialist, research: researcher, unclear: clarifier}
             min_probability: 0.85
+  quick:
+    model: openai/gpt-5-mini
+    instruction: Answer the question directly.
+  specialist:
+    model: openai/gpt-5-mini
+    instruction: Analyze the problem and explain your conclusions.
+  researcher:
+    model: openai/gpt-5-mini
+    instruction: Investigate the request and report evidence and limitations.
+  clarifier:
+    model: openai/gpt-5-mini
+    instruction: Ask for the missing information needed to answer the request.
 ```
 
 See [`examples/hook_routing.yaml`](https://github.com/docker/docker-agent/blob/main/examples/hook_routing.yaml)

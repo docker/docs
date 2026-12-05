@@ -6,8 +6,6 @@ weight: 100
 canonical: https://docs.docker.com/ai/docker-agent/configuration/routing/
 ---
 
-_Route requests to different models based on the content of user messages._
-
 ## Overview
 
 Model routing lets you define a "router" model that automatically selects the best underlying model based on the user's message. This is useful for cost optimization, specialized handling, or load balancing across models.
@@ -30,7 +28,7 @@ models:
 
     # Routing rules
     routing:
-      - model: anthropic/claude-sonnet-4-5
+      - model: anthropic/claude-sonnet-5-5
         examples:
           - "Write a detailed technical document"
           - "Help me architect this system"
@@ -104,7 +102,7 @@ models:
     provider: openai
     model: gpt-5-mini # Cheap fallback
     routing:
-      - model: anthropic/claude-sonnet-4-5
+      - model: anthropic/claude-sonnet-5-5
         examples:
           - "Complex analysis"
           - "Detailed research"
@@ -121,7 +119,7 @@ models:
     provider: openai
     model: gpt-5-mini # General fallback
     routing:
-      - model: anthropic/claude-sonnet-4-5
+      - model: anthropic/claude-sonnet-5-5
         examples:
           - "Write code"
           - "Debug this function"
@@ -144,7 +142,7 @@ models:
     provider: openai
     model: gpt-5-mini
     routing:
-      - model: anthropic/claude-sonnet-4-5
+      - model: anthropic/claude-sonnet-5-5
         examples:
           - "First request pattern"
           - "Another request type"
@@ -165,8 +163,8 @@ $ docker agent run config.yaml --debug
 Look for log entries like:
 
 ```text
-"Rule-based router selected model" router=smart_router selected_model=anthropic/claude-sonnet-4-5
-"Route matched" model=anthropic/claude-sonnet-4-5
+"Rule-based router selected model" router=smart_router selected_model=anthropic/claude-sonnet-5-5
+"Route matched" model=anthropic/claude-sonnet-5-5
 ```
 
 > [!WARNING]

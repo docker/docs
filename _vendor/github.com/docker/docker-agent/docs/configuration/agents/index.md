@@ -7,8 +7,6 @@ weight: 30
 canonical: https://docs.docker.com/ai/docker-agent/configuration/agents/
 ---
 
-_Complete reference for defining agents in your YAML configuration._
-
 A configuration must define at least one agent under `agents`.
 
 ## Full Schema
@@ -41,6 +39,7 @@ agents:
     num_history_items: int # Optional: limit conversation history
     session_compaction: boolean # Optional: disable automatic session compaction (default: true)
     compaction_threshold: float # Optional: context-window fraction that triggers auto-compaction (0–1, default: 0.9)
+    compaction_threshold_tokens: int # Optional: absolute token count that triggers auto-compaction (> 0)
     compaction_model: string # Optional: model used for session-compaction (summary generation)
     use_toolsets: [list] # Optional: names of top-level toolsets to merge into this agent
     readonly: boolean # Optional: restrict all toolsets to read-only tools only
@@ -104,7 +103,7 @@ agents:
 | `add_prompt_files`          | array   | ✗        | List of file paths whose contents are appended to the system prompt. Useful for including coding standards, guidelines, or additional context.                                |
 | `add_prompt_files_depth`    | int     | ✗        | Also list, by path only, the `add_prompt_files` names found up to this many directory levels below the working directory (`1` = direct subdirectories). Contents are not loaded — the agent reads the ones it needs. Useful in monorepos. Default: `0` (no scan). See [Prompt Files](#prompt-files) below. |
 | `add_description_parameter` | boolean | ✗        | When `true`, adds agent descriptions as a parameter in tool schemas. Helps with tool selection in multi-agent scenarios.                                                      |
-| `redact_secrets`            | boolean | ✗        | Enabled by default; set `false` to opt out. Scrubs detected secrets (API keys, tokens, private keys, etc.) out of tool-call arguments, outgoing chat messages, and tool output before they reach a tool, the model, or downstream consumers. See [Redacting Secrets](#redacting-secrets) below.   |
+| `redact_secrets`            | boolean | ✗        | Enabled by default; set `false` to opt out. Scrubs detected secrets (API keys, tokens, private keys, etc.) out of tool-call arguments, outgoing chat messages, and tool output — including inline document attachments — before they reach a tool, the model, or downstream consumers. See [Redacting Secrets](#redacting-secrets) below.   |
 | `code_mode_tools`           | boolean | ✗        | When `true`, replaces the agent's individual tools with a single tool that runs a JavaScript script calling as many of them as needed in one turn. See [Code Mode](../../features/code-mode/index.md). |
 | `max_iterations`            | int     | ✗        | Maximum number of tool-calling loops. Default: unlimited (0). Set this to prevent infinite loops.                                                                             |
 | `max_consecutive_tool_calls` | int     | ✗        | Maximum consecutive identical tool calls before the agent is terminated, preventing degenerate loops. Default: `5`.                                                          |
@@ -112,7 +111,8 @@ agents:
 | `max_tool_result_tokens`    | int     | ✗        | Maximum number of tokens to keep from each tool result when it is added to the session. Oversized results are truncated middle-out: the head and tail are kept and the removed middle is replaced with a truncation marker. Textual documents attached to the result share the same budget. Tokens are approximated as `len/4`. The cap is disabled by default; set a positive value to enable it. `0` and `-1` both leave tool results unbounded. |
 | `num_history_items`         | int     | ✗        | Limit the number of conversation history messages sent to the model. Useful for managing context window size with long conversations. Default: unlimited (all messages sent). |
 | `session_compaction`        | boolean | ✗        | When `false`, disables automatic session compaction for this agent: neither the proactive threshold trigger nor the post-overflow auto-recovery runs. The manual `/compact` command remains available. Default: `true`. See the [Context & Compaction guide](../../guides/compaction/index.md). |
-| `compaction_threshold`      | float   | ✗        | Fraction of the model's context window at which proactive auto-compaction triggers. Must be greater than `0` and at most `1`. A `compaction_threshold` set on the agent's model takes precedence. Default: `0.9`. See the [Context & Compaction guide](../../guides/compaction/index.md). |
+| `compaction_threshold`      | float   | ✗        | Fraction of the model's context window at which proactive auto-compaction triggers. Must be greater than `0` and at most `1`. Cannot be combined with `compaction_threshold_tokens` on the same agent. A threshold set on the agent's model takes precedence. Default: `0.9`. See the [Context & Compaction guide](../../guides/compaction/index.md). |
+| `compaction_threshold_tokens` | int   | ✗        | Absolute token count at which proactive auto-compaction triggers (capped at the model's context window). Must be greater than `0`. Cannot be combined with `compaction_threshold` on the same agent. A threshold set on the agent's model takes precedence. See the [Context & Compaction guide](../../guides/compaction/index.md). |
 | `compaction_model`          | string  | ✗        | Model used for session compaction (summary generation). Can be a named model or an inline `provider/model` string. This agent-level value takes precedence over a `compaction_model` set on the agent's model or provider; when none is set, the agent's own model compacts. See the [Context & Compaction guide](../../guides/compaction/index.md). |
 | `skills`                    | bool/array | ✗     | Enable automatic skill discovery. `true` loads all discovered local skills, `false` disables them. A list can mix skill sources (`local` or `https://…` URLs) and skill names to include — see [Skills](../../features/skills/index.md).                                                     |
 | `commands`                  | object  | ✗        | Named prompts that can be run with `docker agent run config.yaml /command_name`. Can be simple strings or objects with `instruction` and/or `agent` fields for agent switching, or a `url` field to open a link in the browser (TUI only). See [Named Commands](#named-commands) below. |
@@ -198,7 +198,7 @@ into `instruction`:
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: A helpful coding assistant
     instruction: You are an expert software developer.
     add_prompt_files:
@@ -222,7 +222,7 @@ listing of what it finds, paths only:
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: A coding assistant for a monorepo
     instruction: You are an expert software developer.
     add_prompt_files:
@@ -322,7 +322,7 @@ Secret redaction is enabled by default. The `redact_secrets` field controls scru
 
 1. A `tool_input_transform` built-in hook that scrubs detected secrets from the **arguments of every tool call**, before the tool sees them.
 2. A `before_llm_call` built-in hook that scrubs the same patterns from **outgoing chat messages** — message content, multi-part text content, prior reasoning content, and the JSON-encoded arguments of any tool call still in the conversation — before they reach the model provider.
-3. A `tool_response_transform` built-in hook that scrubs **tool output at the source**, so the secret never reaches event consumers, the persisted session file, the `post_tool_use` hook input, or the next LLM call.
+3. A `tool_response_transform` built-in hook that scrubs **tool output, its display metadata, and its inline document attachments at the source**, so the secret never reaches event consumers, the persisted session file, the `post_tool_use` hook input, or the next LLM call. When other `tool_response_transform` hooks are configured, the auto-injected redactor runs once **before** them — command hooks receive the whole hook input as JSON on stdin, so the first configured hook does not see the raw tool result — and once **after** them, so a later rewrite cannot reintroduce a secret into the emitted or persisted result. Hooks between an intermediate rewrite and the final pass still see that rewrite, so a transform can expose a secret it introduces to the hooks that follow it until the final scrub. Both automatic passes carry an internal identity that no YAML entry can reproduce, so the final scrub survives hook deduplication, including when you also wire `redact_secrets` explicitly.
 
 ```yaml
 agents:
@@ -381,12 +381,12 @@ agents:
 
 ## Deferred Tool Loading
 
-Toolsets support `defer` to load tools on-demand and speed up agent startup. See [Deferred Tool Loading](../tools/index.md#deferred-tool-loading) for details.
+Toolsets support `defer` to expose tool definitions to the model on demand and reduce prompt size. The underlying toolsets still start normally. See [Deferred Tool Loading](../tools/index.md#deferred-tool-loading) for details.
 
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Multi-purpose assistant
     instruction: You have access to many tools.
     toolsets:
@@ -414,7 +414,7 @@ Automatically switch to backup models when the primary fails:
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     fallback:
       models:
         - openai/gpt-5
@@ -461,7 +461,7 @@ You can also set `readonly: true` on an individual toolset to restrict only that
 agents:
   # Agent-level readonly: every toolset is restricted to read-only tools.
   inspector:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Read-only inspector that can explore but never modify.
     instruction: Explore the project. Do not make changes.
     readonly: true
@@ -472,7 +472,7 @@ agents:
   # Toolset-level readonly: only the filesystem toolset is restricted;
   # the shell toolset keeps all of its tools.
   mixed:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Read-only file access, full shell access.
     instruction: You can read files and run any shell command.
     toolsets:
@@ -486,7 +486,7 @@ See [`examples/readonly.yaml`](https://github.com/docker/docker-agent/blob/main/
 > [!NOTE]
 > **Which tools are read-only?**
 >
-> Whether a tool is read-only is determined by its `ReadOnlyHint` annotation. For built-in tools, read-only operations (list/read/search) carry the hint; mutating operations (write/delete/execute) do not. Custom and MCP tools expose the hint via their own annotations.
+> Whether a tool is read-only is determined by its `ReadOnlyHint` annotation. For built-in tools, read-only operations (list/read/search) carry the hint. Delegation wrappers (`transfer_task`, `handoff`, `run_skill`) also carry it for runtime approval because the wrapper only changes control flow or starts a sub-session; the calls that follow are gated separately. They are not advertised as read-only over MCP: an agent containing one is exposed with `readOnlyHint: false`, because the sub-session can write. Mutating operations (write/delete/execute) do not. Custom and MCP tools expose the hint via their own annotations.
 
 ## Complete Example
 
@@ -494,7 +494,7 @@ See [`examples/readonly.yaml`](https://github.com/docker/docker-agent/blob/main/
 models:
   claude:
     provider: anthropic
-    model: claude-sonnet-4-5
+    model: claude-sonnet-5-5
     max_tokens: 64000
 
 agents:

@@ -64,9 +64,9 @@ transfer_task(
 ```
 
 > [!NOTE]
-> **Auto-Approved**
+> **Approval rules still apply**
 >
-> Unlike other tools, `transfer_task` is always auto-approved — no user confirmation needed. This allows seamless delegation between agents.
+> `transfer_task` carries a read-only hint and normally runs without confirmation under the default policy. Strict mode, permission rules, and hooks can still require approval or block delegation. The delegated agent's own tool calls are checked separately.
 
 ## Handoffs Routing
 
@@ -109,7 +109,7 @@ Root ──→ Researcher ──→ Summarizer ──→ Root
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Coordinator that routes queries
     instruction: |
       Route research queries to the researcher.
@@ -149,14 +149,14 @@ With `handoffs`, the **model decides** whether to call the `handoff` tool — wh
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Extracts key facts from the input
     instruction: |
       Extract the key facts from the user's input as a bullet list.
     force_handoff: summarizer
 
   summarizer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Produces the final summary
     instruction: |
       Summarize the extracted facts for the user.
@@ -190,12 +190,24 @@ Add it to your coordinator's toolsets:
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Research coordinator
     sub_agents: [researcher, analyst, writer]
     toolsets:
       - type: think
       - type: background_agents
+  researcher:
+    model: anthropic/claude-sonnet-5-5
+    description: Finds relevant research
+    instruction: Research the assigned topic and report your findings.
+  analyst:
+    model: anthropic/claude-sonnet-5-5
+    description: Analyzes the project architecture
+    instruction: Analyze the assigned problem and explain your conclusions.
+  writer:
+    model: anthropic/claude-sonnet-5-5
+    description: Drafts reports
+    instruction: Write a clear report from the provided findings.
 ```
 
 The coordinator can then:
@@ -276,7 +288,7 @@ Sub-agents can be backed by external coding CLIs — Claude Code, Codex, opencod
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Orchestrator that plans and delegates
     instruction: |
       Break down coding tasks and delegate to the coding agents.
@@ -308,7 +320,7 @@ The orchestrator uses `transfer_task` to send work to a harness sub-agent just l
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Technical lead coordinating development
     instruction: |
       You are a technical lead managing a development team.
@@ -319,7 +331,7 @@ agents:
       - type: think
 
   developer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Expert software developer
     instruction: |
       You are an expert developer. Write clean, efficient code
@@ -354,7 +366,7 @@ agents:
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Research coordinator
     instruction: |
       Coordinate research tasks. Delegate web searches to
@@ -374,7 +386,7 @@ agents:
         path: ./research.db
 
   writer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Content writer
     instruction: Write clear, well-structured content.
     toolsets:
