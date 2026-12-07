@@ -12,11 +12,10 @@ These credential stores and authentication flows apply to local sandboxes.
 Cloud credentials require separate setup: see
 [Authenticate cloud agents](../cloud/credentials.md).
 
-Most agents need an API key for their model provider. An HTTP/HTTPS proxy on
-your host intercepts outbound requests from the sandbox, looks up the matching
-credential on the host, and overwrites the auth header on HTTPS requests before
-forwarding. The real credential stays on the host when proxy management is
-active; the sandbox sees only a sentinel value. See
+Most agents need an API key for their model provider. For outbound requests
+that qualify for credential injection, the host proxy looks up the matching
+credential and overwrites the auth header before forwarding the request. With
+proxy management, the sandbox sees only a sentinel value. See
 [Trust boundaries](../security/_index.md#trust-boundaries) for how credential isolation
 fits into the broader sandbox security model.
 
@@ -29,15 +28,20 @@ declares the match and the header; you provide the value on the host. For
 proxy-managed credentials, the real value never enters the sandbox — the agent
 sees only a sentinel like `proxy-managed`.
 
-Use HTTPS for external endpoints that rely on host-credential injection,
-including API keys, OAuth tokens, registry credentials, and custom secrets.
-Ordinary HTTP requests still follow network policy, but the proxy forwards them
-without substituting host credentials. Credentials supplied directly by the
-client aren't stripped from these requests.
+By default, credential injection for external endpoints requires HTTPS. When
+the proxy forwards a plaintext HTTP request without injecting a host
+credential, it preserves credentials the client supplied unless a credential
+binding denies access.
 
-Managed OAuth token exchanges also require HTTPS. The proxy rejects plaintext
-token exchanges with HTTP 403 before forwarding them, for both initial sign-in
-and token refresh. If your endpoint uses HTTP, switch its URL to HTTPS.
+For a service that uses plaintext HTTP, you can opt in to injection for
+eligible API keys, OAuth access tokens, and custom secrets. Network policy and
+credential bindings still apply. See
+[`secret.allowPlaintextHTTP`](settings.md#secretallowplaintexthttp) for the
+available modes and the risks of sending credentials without encryption.
+
+Registry credentials, Docker sign-in tokens, and managed OAuth token exchanges
+always require HTTPS. The proxy rejects plaintext OAuth token exchanges with
+HTTP 403 before forwarding them, for both initial sign-in and token refresh.
 
 A kit can set OAuth `passthrough: true` to opt out of sentinel masking. This
 sends the real token response into the sandbox and reduces credential isolation.
@@ -476,36 +480,52 @@ to enter the value at a prompt instead. `--value-stdin` can't be combined with
 > arguments. Use the prompt or standard input instead.
 
 Inside the sandbox, `API_KEY` is set to a generated placeholder (for example,
-`sbx-cs-<rand>`). When a sandboxed process sends a request to any of the
-configured hosts over HTTPS and the placeholder appears in a request header
-configured for that secret, the proxy replaces it with the real value.
-Replacement applies only to those request headers, not request bodies.
+`sbx-cs-<rand>`). When a sandboxed process sends an eligible request to a
+configured host, the proxy replaces the placeholder with the real value in the
+request headers bound to that secret. The proxy applies this replacement only
+to request headers.
 
 ### Choose request headers
 
 Use `--header` to name the header your service reads. Repeat the flag to bind
-the secret to more than one header. In other headers, the placeholder is sent
-unchanged.
+the secret to more than one header.
+
+When the proxy checks a request for custom secrets and finds a placeholder for
+the target host only in headers the secret isn't bound to, it returns
+`403 Forbidden` before the request reaches the service. The response identifies
+the placeholder and header and gives instructions for binding it. If the
+proxy substitutes the placeholder in a bound header, copies in other headers
+are forwarded unchanged.
 
 Without `--header`, local custom secrets, including existing secrets without
 header bindings, use the headers listed in
 [`secret.custom.defaultHeaders`](settings.md#secretcustomdefaultheaders).
 If your service uses another header, bind it explicitly.
 
-Cloud custom secrets use `Authorization` by default instead; see
+Cloud custom secrets use `Authorization` by default. See
 [cloud credentials](../cloud/credentials.md).
 
+The CLI can warn at daemon startup and during `sbx secret ls` about custom
+secrets stored before v0.55.0 that have no explicit header binding. These
+secrets use the default headers. If your service uses a different header,
+bind it using the procedure below.
+
 To change a secret's header bindings, find its placeholder with
-`sbx secret ls`, then update only its headers:
+`sbx secret ls`. Run `sbx secret set-custom` with that placeholder and a
+`--header` flag for every header the secret should use. For example, add
+`X-Custom-Key` to a secret in `my-sandbox` that already uses `Authorization`.
 
 ```console
-$ sbx secret set-custom --placeholder <PLACEHOLDER> --header X-Custom-Key
+$ sbx secret set-custom --sandbox my-sandbox --placeholder <PLACEHOLDER> \
+    --header Authorization --header X-Custom-Key
 ```
 
-For a sandbox-scoped secret, include `--sandbox <SANDBOX_NAME>`. This keeps
-the value, hosts, environment variable, and dynamic source unchanged. Setting
-the secret again without `--header` preserves its existing header bindings.
-Alternatively, change the default-header setting for all secrets that follow it.
+Use the secret's original scope. Pass `--sandbox` with its sandbox name, or omit
+the flag for a global secret. This updates the header list and keeps the
+original value or dynamic source, hosts, environment variable, and placeholder.
+Setting the secret again without `--header` preserves its existing header
+bindings. To change the headers for all secrets that use the defaults, update
+the default-header setting.
 
 Header names are case-insensitive. The CLI rejects invalid names and headers
 controlled by the proxy, such as `Host` and `Content-Length`.

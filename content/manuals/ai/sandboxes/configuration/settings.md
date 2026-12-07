@@ -551,6 +551,38 @@ timestamp from a timestamp authority instead of a transparency log timestamp.
 Leave this at `false` when your signing workflow uses the public transparency
 log. It has no effect on signatures verified with a public key.
 
+### Credential transport
+
+#### secret.allowPlaintextHTTP {.wrap-anywhere}
+
+{{< setting-metadata type="string" default="none" >}}
+
+Control whether the proxy can inject host credentials into plaintext HTTP
+requests from local sandboxes.
+
+- `none` (default) limits injection to HTTPS.
+- `localhost` also permits injection over HTTP to `localhost` and
+  `host.docker.internal`. Use one of these hostnames in the HTTP URL.
+  Plaintext HTTP requests to loopback IP addresses are outside this mode.
+- `all` also permits injection over HTTP to any host that matches the
+  credential's rules and passes network policy.
+
+For example, permit injection for a local service that uses HTTP.
+
+```console
+$ sbx settings set secret.allowPlaintextHTTP localhost
+```
+
+Anyone who can observe the plaintext HTTP request, including an upstream proxy
+on its route, can read the credential. Use the narrowest mode your service
+needs. Registry credentials, Docker sign-in tokens, and managed OAuth token
+exchanges require HTTPS in every mode.
+
+Changes apply to running local sandboxes without a restart. To restore
+HTTPS-only injection, set the value to `none` or run
+`sbx settings unset secret.allowPlaintextHTTP`. For more on allowed requests,
+see [how credential injection works](credentials.md#how-credential-injection-works).
+
 ### Custom secrets
 
 #### secret.custom.defaultHeaders {.wrap-anywhere}
