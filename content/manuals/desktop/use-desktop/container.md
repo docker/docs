@@ -8,14 +8,9 @@ weight: 10
 
 The **Containers** view lists all running and stopped containers and applications. It provides a clean interface to manage the lifecycle of your containers, interact with running applications, and inspect Docker objects—including Docker Compose apps.
 
-## Toolbar and grid
-
 Use the **Search** field to find a specific container or Compose project by name.
 
-The toolbar also lets you:
-
-- Toggle running containers to hide stopped containers from the grid.
-- Select multiple containers or Compose projects using the row checkboxes, then use the bulk actions toolbar to start, pause, stop, or delete everything selected at once.
+The toolbar also lets you show either all, running, or stopped containers.
 
 Compose apps are grouped in the grid with an expand/collapse control. Selecting a project's checkbox selects or deselects all of its containers together.
 
@@ -72,7 +67,7 @@ Select **Info** (**Inspect** in the classic UI) to view low-level information ab
 
 ### Stats
 
-the **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time.
+The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time.
 
 ### Shell
 
