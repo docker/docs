@@ -200,6 +200,32 @@ applies to running sandboxes without recreating them. Set it to `false` to
 withdraw that access. See [image paste](../faq.md#can-i-paste-images-into-an-agent)
 for supported behavior.
 
+#### clipboard.textCopy {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Turn this on from your host to let processes in local sandboxes copy text to
+your host clipboard.
+
+```console
+$ sbx settings set clipboard.textCopy true
+```
+
+For example, run this from your host with a sandbox that includes the Docker
+Sandboxes `xclip` command. On Linux, run it from a graphical session with a
+clipboard tool installed on the host, such as `wl-copy` for Wayland or `xclip`
+for X11.
+
+```console
+$ sbx exec --tty my-sandbox sh -c 'printf "%s" "Hello from sandbox" | xclip -selection clipboard'
+```
+
+Paste into a host application to verify that the command copied the text.
+Changes apply to running sandboxes within a few seconds. Set the value to
+`false` to block further writes. See
+[host clipboard isolation](../security/isolation.md#host-clipboard) for how
+this setting relates to copying and pasting in your terminal.
+
 #### claude.chrome {.wrap-anywhere}
 
 {{< setting-metadata type="boolean" default="false" >}}
