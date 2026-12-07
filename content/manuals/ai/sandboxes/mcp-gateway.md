@@ -180,6 +180,31 @@ commands to remove them. To remove the example secret:
 $ sbx secret rm mcp:acme:api-key
 ```
 
+#### Send sandbox identity headers
+
+To identify which sandbox is calling a remote MCP server, register its HTTP
+endpoint with `--sandbox-identity-headers`. This option applies to connections
+made by the local MCP gateway.
+
+```console
+$ sbx mcp add example --url https://mcp.example.com/mcp \
+  --sandbox-identity-headers
+```
+
+Replace the example URL with your MCP endpoint. On requests made for a
+sandbox, the gateway sends two headers using values from that sandbox.
+
+- `X-SBX-Sandbox-ID` contains the sandbox's runtime ID, the `id` field in
+  `sbx ls --json`.
+- `X-SBX-Sandbox-Name` contains the sandbox's name.
+
+Treat these headers as request metadata and configure server authentication
+separately. Registration and discovery probes that run without a sandbox
+omit both headers, so your server must support discovery without them.
+
+To clear the option, run `sbx mcp add` again with the same server name and
+registration settings, leaving out `--sandbox-identity-headers`.
+
 ### Local stdio server
 
 Some MCP servers communicate over stdio instead of exposing a remote HTTP
