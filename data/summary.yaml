@@ -105,7 +105,7 @@ Docker Offload:
   requires: Docker Desktop 4.97 or later
 Docker Offload Enterprise:
   subscription: [Docker Agentic Platform Docker Teams or Business]
-  requires: Docker Desktop 4.101 or later
+  requires: Docker Desktop 4.103 or later
 Docker Offload v1:
   subscription: [Docker Offload and Docker Teams or Business subscription]
   requires: Docker Desktop

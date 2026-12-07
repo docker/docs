@@ -46,6 +46,10 @@ Docker Offload usage reports sizes by name:
 
 A sandbox created without `--cpus` and `--memory` is Medium.
 
+Administrators of an organization can set a maximum size and a default size for
+its members with a settings policy. For more information, see [Manage settings
+policies](organizations.md#manage-settings-policies).
+
 These flags apply only when Docker Offload creates a sandbox. If a cloud sandbox is
 already running, they're ignored, and `docker offload create` tells you so.
 

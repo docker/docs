@@ -24,7 +24,7 @@ grid:
   icon: terminal
   link: /offload/sandboxes/
 - title: Offload for organizations
-  description: Learn how access, billing, usage, and settings policies work for organizations.
+  description: Learn how access, usage, and settings policies work for organizations.
   icon: building
   link: /offload/organizations/
 - title: Usage
@@ -80,7 +80,7 @@ virtualization.
 Docker Offload is included with a [Docker Agentic
 Platform](/manuals/subscription-billing/plans/docker-agentic-platform.md)
 subscription. Individual developers subscribe themselves, and organizations
-subscribe through Docker sales. The account that owns the sandbox pays for the
+subscribe through Docker Sales. The account that owns the sandbox pays for the
 time it runs. For organizations, see [Docker Offload for
 organizations](organizations.md).
 
@@ -91,10 +91,5 @@ organizations](organizations.md).
 > [Docker Offload v1](v1/_index.md). To use the latest version of Docker Offload,
 > see [Move to the current version of Docker
 > Offload](v1/configuration.md#move-to-the-current-version-of-docker-offload).
-
-## Explore the docs
-
-In the following topics, learn about Docker Offload, how to set it up, use it
-for your workflows, and troubleshoot common issues.
 
 {{< grid >}}

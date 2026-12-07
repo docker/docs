@@ -44,9 +44,9 @@ creates a sandbox and tells you what's missing:
 
 | You see | Cause | Fix |
 | --- | --- | --- |
-| Your org's AI Governance blocks all network access. Ask an admin to add a network policy. | AI Governance is on and the organization has no network policy | Ask an organization administrator to create a network policy that allows Docker Hub |
-| Your org's policy doesn't allow Docker Hub. Ask an admin to allow it. | The policy doesn't allow Docker Hub's hosts | Ask an administrator to allow Docker Hub, for your organization or your team |
-| Blocked by your org's policy: pypi.org | The policy blocks a host that your build or container needs | Ask an administrator to allow the host named in the message |
+| Your org's AI Governance policy blocks all network access. | AI Governance is on and the organization has no network policy | Ask an organization administrator to create a network policy that allows Docker Hub |
+| Your org's policy doesn't allow Docker Hub. | The policy doesn't allow Docker Hub's hosts | Ask an administrator to allow Docker Hub, for your organization or your team |
+| Blocked by your org's policy: <host-name> | The policy blocks a host that your build or container needs | Ask an administrator to allow the host named in the message |
 
 Administrators add these as allow rules under **AI Platform** > **Network
 access** in Docker Home. A running sandbox picks up the change within about 5
