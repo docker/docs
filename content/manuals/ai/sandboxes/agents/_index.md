@@ -19,5 +19,24 @@ Docker Sandboxes runs the following agents in local sandboxes:
 - [OpenCode](opencode/)
 - [Shell](shell/) — agent-less sandbox for manual setup or testing
 
-Want to pre-install tools or customize an agent's environment?
-See [Customize](../customize/).
+## What's included
+
+The built-in `claude`, `codex`, and `shell` sandboxes use Debian 13
+Docker Hardened Images and run as a non-root `agent` user with sudo access.
+They include:
+
+- Git and GitHub CLI (`gh`)
+- Docker Engine, Docker CLI, Compose, and Buildx
+- Python with pip and uv
+- Common command-line tools, including curl, jq, ripgrep, make, and SSH
+
+Node.js and npm aren't included. Add the tools your project needs with
+[mixins](../customize/use-kits.md#add-mixins) or install them inside the sandbox.
+
+For full package lists and image configuration, see the public DHI definitions
+for [Claude Code](https://github.com/docker-hardened-images/catalog/blob/main/image/claude/debian-13/claude-dev.yaml),
+[Codex](https://github.com/docker-hardened-images/catalog/blob/main/image/codex/debian-13/codex-dev.yaml),
+and [Shell](https://github.com/docker-hardened-images/catalog/blob/main/image/shell/debian-13/shell-dev.yaml).
+
+To pre-install tools or customize an agent's environment, see
+[Customize](../customize/).
