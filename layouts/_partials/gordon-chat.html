@@ -38,7 +38,7 @@
     // backend knows.
     assistantThreadId: $persist(null).using($gordonStorage).as('gordon-assistant-threadId'),
     includePageContext: $persist(true).using($gordonStorage).as('gordon-includePageContext'),
-    maxTurnsPerThread: 10,
+    maxTurnsPerThread: 50,
     isBrowserAssistant: window.GORDON_BACKEND === 'browser',
     assistantStatus: '',
     abortController: null,
