@@ -39,14 +39,23 @@ Create an OAT for the organization whose events you want to retrieve:
 For token expiration, rotation, and management instructions, see
 [Organization access tokens](/manuals/security/access-tokens/organization-access-tokens.md).
 
-Set variables for the examples:
+## Exchange the OAT for a bearer token
+
+Use the IAM [Create access token](/reference/api/hub/latest/operations/AuthCreateAccessToken/)
+endpoint to exchange the OAT for a short-lived JSON Web Token (JWT). Send your
+organization name as `identifier` and the OAT as `secret`.
 
 ```bash
 ORG="<YOUR_ORGANIZATION_NAME>"
 OAT="<YOUR_ORGANIZATION_ACCESS_TOKEN>"
+
+JWT=$(curl --fail --silent --show-error https://hub.docker.com/v2/auth/token \
+  --header "Content-Type: application/json" \
+  --data "{\"identifier\":\"$ORG\",\"secret\":\"$OAT\"}" | jq -er '.access_token')
 ```
 
-Pass the raw OAT in the bearer header. Don't exchange it for another token.
+Use the returned `access_token` in the `Authorization: Bearer` header for each
+Audit Logs API request. Exchange the OAT again when the JWT expires.
 
 ## List audit events
 
@@ -54,7 +63,7 @@ Request the first 25 events for your organization:
 
 ```console
 $ curl --get "https://api.docker.com/v2/auditlogs/governance/$ORG" \
-  --header "Authorization: Bearer $OAT" \
+  --header "Authorization: Bearer $JWT" \
   --data-urlencode "page_size=25" | jq .
 ```
 
@@ -110,7 +119,7 @@ For example, retrieve denied network events from a time range:
 
 ```console
 $ curl --get "https://api.docker.com/v2/auditlogs/governance/$ORG" \
-  --header "Authorization: Bearer $OAT" \
+  --header "Authorization: Bearer $JWT" \
   --data-urlencode "decision=AUDIT_DECISION_DENY" \
   --data-urlencode "action_type=network_egress" \
   --data-urlencode "from=2026-08-01T00:00:00Z" \
@@ -136,7 +145,7 @@ When `next_page_token` isn't empty, pass it unchanged as `page_token`:
 
 ```console
 $ curl --get "https://api.docker.com/v2/auditlogs/governance/$ORG" \
-  --header "Authorization: Bearer $OAT" \
+  --header "Authorization: Bearer $JWT" \
   --data-urlencode "page_size=25" \
   --data-urlencode "page_token=$NEXT_PAGE_TOKEN" | jq .
 ```
