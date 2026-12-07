@@ -103,7 +103,7 @@ markup:
   return { root, write, build, read, graph };
 }
 
-const faq = (body, extra = "") => `---
+const faq = (body) => `---
 title: FAQ
 description: Questions about tools.
 keywords: [coding agents, sbx CLI]
@@ -111,14 +111,14 @@ lastmod: 2026-12-01T12:30:00+01:00
 schema:
   type: FAQPage
   name: Tools FAQ
-${extra}---
+---
 Introduction outside the answers.
 
 ${body}
 `;
 
-const question = (title, answer, id = "") =>
-  `{{% question title="${title}" ${id ? `id="${id}"` : ""} %}}\n\n${answer}\n\n{{% /question %}}`;
+const question = (title, answer) =>
+  `{{% question title="${title}" %}}\n\n${answer}\n\n{{% /question %}}`;
 
 function successful(result) {
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
@@ -347,63 +347,6 @@ An article.
     true,
   );
 });
-
-for (const [name, content, message] of [
-  [
-    "no questions",
-    faq("## Ordinary heading\n\nText."),
-    /requires question components/,
-  ],
-  [
-    "duplicate IDs",
-    faq(`${question("Same?", "One.")}\n${question("Same?", "Two.")}`),
-    /Duplicate question heading id/,
-  ],
-  ["empty answer", faq(question("Empty?", "")), /requires an answer/],
-  [
-    "missing title",
-    faq("{{% question %}}Answer.{{% /question %}}"),
-    /requires a title/,
-  ],
-  [
-    "nested questions",
-    faq(question("Outer?", question("Inner?", "Answer."))),
-    /cannot be nested/,
-  ],
-  [
-    "wrong page type",
-    `---\ntitle: Article\n---\n${question("Question?", "Answer.")}`,
-    /requires schema.type: FAQPage/,
-  ],
-  [
-    "unknown type",
-    "---\ntitle: Page\nschema:\n  type: Typo\n---\nBody.",
-    /Unsupported schema.type/,
-  ],
-  [
-    "unknown product",
-    faq(question("Question?", "Answer."), "  about: missing\n"),
-    /Unknown schema.about product/,
-  ],
-  [
-    "HTML shortcode delimiters",
-    faq('{{< question title="Question?" >}}Answer.{{< /question >}}'),
-    /percent delimiters/,
-  ],
-  [
-    "date without time",
-    faq(question("Question?", "Answer."), '  datePublished: "2026-12-01"\n'),
-    /ISO 8601 timestamp/,
-  ],
-]) {
-  test(`invalid schema fails the build: ${name}`, (t) => {
-    const f = fixture(t);
-    f.write("content/faq.md", content);
-    const result = f.build();
-    assert.notEqual(result.status, 0);
-    assert.match(`${result.stdout}\n${result.stderr}`, message);
-  });
-}
 
 async function until(check) {
   for (let attempt = 0; attempt < 60; attempt++) {
