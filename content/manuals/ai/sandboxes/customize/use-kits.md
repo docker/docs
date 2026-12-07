@@ -295,10 +295,11 @@ relying on it to preserve your work.
 
 ### Choose directories for kit host mounts
 
-Some kits share a directory with your host. In local sandboxes, Docker
-Sandboxes manages this directory by default. Its contents survive sandbox
-removal and are shared across sandboxes using the same kit source and mount
-path.
+A kit can declare a host mount with `host-mount@1` to make a host directory
+available inside a local sandbox. By default, Docker Sandboxes manages that
+directory. Sandboxes using the same kit source and mount path share the host
+directory, and its files remain on the host after sandbox removal. For block
+volumes, see [Keep kit data when recreating a sandbox](#keep-kit-data-when-recreating-a-sandbox).
 
 You can choose your own host directory instead. Check the kit's documentation
 for the sandbox path, then pass `--mount HOST:SANDBOX_PATH` when creating the
@@ -322,18 +323,56 @@ Host-directory bindings are available only for local sandboxes.
 
 ### Keep kit data when recreating a sandbox
 
-Persistent kit volumes in local sandboxes survive kit updates and sandbox
-removal. To reuse their data, recreate the sandbox with the same name and kit
-source. You can change a published kit's tag or digest, provided the kit still
-uses the same storage paths. A different sandbox name or kit source gets
-separate storage.
+Starting with `sbx` v0.56.0, local block volumes declared by v3 kits with
+`volume@1` survive `sbx rm`. On the same local installation, recreating a
+sandbox with the same name reattaches retained volumes at the paths the kit
+requests, even if the kit comes from a different source. Sandbox names match
+regardless of letter case, and equivalent paths such as `/data` and `/data/`
+match. If the kit drops a path, its volume stays on disk for later reuse.
 
-This applies only to persistent kit volumes. Save any work you need from the
-container filesystem before removing the sandbox. Temporary kit storage is
-discarded when the sandbox stops.
+If a request at a retained path differs in `size`, `mode`, or `tmpfs`, `sbx`
+reports the path and the setting and refuses to create the sandbox. Use
+compatible volume settings to reuse the data. Choose a sandbox name with no
+retained volumes to try a kit with empty storage, including when you switch
+to a different workload or publisher.
 
-For how to preserve storage when changing a kit, see
-[Configure the volume](author/patterns.md#configure-the-volume).
+Tmpfs is temporary and loses its contents when the sandbox stops. Local
+block volumes stay on the host. Docker manages cloud volumes separately
+through `sbx --cloud volume`. See [Use persistent cloud volumes](../cloud/usage.md#use-persistent-volumes).
+
+Use `sbx cp` to save any files you need from the container filesystem before
+removing a sandbox. If you created the sandbox before v0.56.0, also copy any
+kit volume data you need. Depending on the local backend, an older kit volume
+can be deleted with the sandbox or left on disk without a way to reattach it
+through `sbx`. See [Copy files between the host and sandbox](../usage.md#copy-files-between-host-and-sandbox).
+
+### List and remove retained kit volumes
+
+List retained block volumes by sandbox name, including after you've removed
+the sandbox.
+
+```console
+$ sbx volume ls --sandbox <SANDBOX_NAME>
+```
+
+The list shows each volume's name, mount path, declared size and mode, and
+whether it's mounted. Use `--format json` for structured output or omit
+`--sandbox` to see all retained local volumes. To see the files, use
+`sbx exec` in a sandbox with the volume mounted. If you've already removed
+the sandbox, recreate it under the same name with compatible volume settings
+to access the files. The `sbx --cloud volume inspect` command applies to
+cloud volumes.
+
+To permanently delete a retained local volume, save any files you need, then
+remove the sandbox if it still exists, even if it's stopped. Use the volume
+name from `sbx volume ls` and confirm the deletion.
+
+```console
+$ sbx volume rm <VOLUME_NAME>
+```
+
+A later sandbox using that name and path starts with an empty volume and can
+request different storage settings.
 
 ### Preserve Claude Code and Codex conversations
 
