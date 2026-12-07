@@ -48,6 +48,8 @@ accounts don't show **Usage & billing** or compute prices in the Console.
 If your organization isn't available, ask an owner to
 [check your access](#check-account-access).
 
+The CLI [selects your cloud account automatically](/manuals/ai/sandboxes/cloud/_index.md#cloud-account-selection).
+
 ## Set up access for members
 
 If you own a Docker Business organization,
