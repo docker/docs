@@ -43,11 +43,10 @@ $ sbx run "git+https://github.com/<ORG>/<REPOSITORY>.git#ref=<COMMIT>&dir=my-age
 For private registries, see
 [Registry credentials](../configuration/credentials.md#registry-credentials).
 
-Kit selection with `--kit` applies at creation. Recreate the sandbox to change
-its kit set, except for the limited updates supported by
-[`sbx kit add`](#execution-order). That command restarts the sandbox while
-preserving packages, images, volumes, and agent history. Kits can't be
-removed from a running sandbox.
+`sbx kit add` is deprecated starting in v0.56.0. To change the mixins, create
+another sandbox with a different name. Pass the sandbox kit as the first
+argument to `sbx create` or `sbx run`, and repeat `--kit` for each mixin you
+want to use.
 
 ### Restrict kit sources
 
@@ -138,9 +137,9 @@ $ sbx policy allow network "*.example.com:443,example.com:443"
 
 ### `kind: mixin`
 
-A mixin layers capabilities onto an existing sandbox. It must not declare a
-`sandbox:` block, `extends:`, or `mixins:`. A mixin can declare `requires:` to
-pin the base agent it is designed for:
+A mixin adds tools or configuration when you create a sandbox. It must not
+declare a `sandbox:` block, `extends:`, or `mixins:`. A mixin can declare
+`requires:` to pin the base agent it is designed for:
 
 ```yaml
 schemaVersion: "2"
@@ -458,18 +457,9 @@ For stacked kits, entries in each stage are applied in `--kit` order. An install
 command can consume a bundled file from `files/home/`, but not one from
 `files/workspace/` or `setup.files`, because those files land later.
 
-`sbx kit add` recreates the sandbox rather than modifying it in place. It
-supports mixin kits limited to
-`environment.variables`, `setup.install`, `setup.startup`, and
-`permissions.network.allow`, which follow the same order as sandbox creation.
-Startup commands run after the kit is added and on each subsequent sandbox
-start. The command rejects kits that declare static files or `setup.files`.
-To use those fields, create the sandbox with the kit included.
-
 ### install
 
-Runs synchronously when a kit is applied, either during sandbox creation or
-through `sbx kit add`. Shell strings are passed to `sh -c`.
+Runs synchronously during sandbox creation. Shell strings are passed to `sh -c`.
 
 Kit install commands start in the template image's configured `WORKDIR`.
 Docker-provided templates use `/home/agent/workspace`, which isn't necessarily
@@ -584,8 +574,7 @@ Declare `volumes` as a list of mounts with these fields:
 | `size` | Optional byte-size string.                                          |
 | `mode` | Optional octal permissions.                                         |
 
-Volumes are applied only when a sandbox is created. `sbx kit add` cannot attach
-volumes to a running container.
+Include the kit when you create the sandbox to attach its volumes.
 
 ## Fork an existing agent
 

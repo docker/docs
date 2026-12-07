@@ -226,12 +226,7 @@ it keeps running until someone stops or removes it, including after you attach
 to it and disconnect. When a workload, mixin, or set declares the capability,
 it applies to the whole sandbox.
 
-A kit that declares the capability runs only where the runtime can provide it.
-If the kit also works when the sandbox stops after its sessions end, set
-`optional: true` on the entry. A runtime that can't provide the capability
-then skips it instead of refusing the kit. In `sbx`, two cases can't provide
-it:
-
-- Cloud sandboxes can't provide this capability. `sbx --cloud` refuses a kit
-  that requires it and skips an optional entry.
-- `sbx kit add` can't apply the capability to a running sandbox. Create the sandbox with the kit to apply it.
+Local sandboxes support this capability. If the kit also works when the
+sandbox stops after its sessions end, set `optional: true` on the entry.
+`sbx --cloud` skips an optional entry and refuses a kit that requires the
+capability.

@@ -116,8 +116,7 @@ $ sbx run --name codex-v3-kit
 
 You don't need to specify the kit reference again. To try a different workload,
 mixin combination, or argument value, create a sandbox with a different name
-or recreate the existing one. To add a mixin to an existing sandbox, see
-[Add mixins](#add-mixins).
+or recreate the existing one.
 
 ## Runtime access and instructions
 
@@ -188,11 +187,9 @@ names in a composition.
 
 ### Change a sandbox's mixins
 
-For v3 kits, you choose the mixins when you create the sandbox. To use a
-different combination, create another sandbox with a different name.
-Specify the workload and all the mixins you want to include.
-
-The `sbx kit add` command can't add mixins to an existing v3 sandbox.
+To use a different combination of v3 kits, create another sandbox with a
+different name. Pass the workload as the first argument to `sbx create` or
+`sbx run`, and repeat `--kit` for each mixin you want to use.
 
 The new sandbox doesn't inherit changes or kit volume data from the previous sandbox.
 

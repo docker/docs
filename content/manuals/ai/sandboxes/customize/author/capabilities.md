@@ -127,25 +127,6 @@ for syntax and composition rules.
 
 ## Capabilities that require sandbox creation
 
-Include kits that need the following settings when you create the sandbox.
-`sbx kit add` cannot apply these settings to an existing sandbox:
-
-| Capability | Settings that require creation |
-| --- | --- |
-| `credential@1` | Credential routing and authentication |
-| `kit-registry@1` | Access to the kit registry |
-| `long-running@1` | Keeping the sandbox running after sessions disconnect |
-| `port@1` | Published ports |
-| `resources@1` | CPU and memory allocation |
-| `volume@1` | Block storage and tmpfs mounts |
-| `lifecycle@1` | Generated `files` require sandbox creation. Install and startup hooks can be added with `sbx kit add`. |
-| `network-policy@1` and `network-policy@2` | Host-level deny rules require sandbox creation. Allow rules can be added with `sbx kit add`, as can HTTP method and path rules for `network-policy@2`. |
-
-`sbx kit add` rejects kits that declare credentials, published ports,
-resource settings, volumes, generated lifecycle files, or host-level deny
-rules. To use those kits, remove and recreate the sandbox with the kits
-included. Save any work you need from the sandbox before removing it.
-
-Skill discovery paths (`agent-skills@1`) and bundled skills (`agent-skill@1`)
-can be added with `sbx kit add`: the command replaces the sandbox container
-and applies the updated skill configuration.
+Docker Sandboxes uses the kits you select at creation to configure the
+sandbox. To test changes to a kit's capabilities or try a different mixin,
+[create a sandbox with the updated kits](../use-kits.md#add-mixins).
