@@ -15,14 +15,13 @@ The Kubernetes server runs as a single or multi-node cluster, within Docker cont
 
 ## Enable Kubernetes
 
-1. Open the Docker Desktop Dashboard and select the **Kubernetes** view. 
-2. Select **Create cluster**.
-3. Choose your cluster type:
+1. In **Settings** > **Kubernetes**, select **Enable Kubernetes**. 
+3. Choose your cluster provisioning method:
    - **Kubeadm** creates a single-node cluster and the version is set by Docker Desktop.
    - **kind** creates a multi-node cluster and you can set the version and number of nodes.
    For more detailed information on each cluster type, see [Cluster provisioning method](#cluster-provisioning-method).
 4. Optional: Select **Show system containers (advanced)** to view internal containers when using Docker commands.
-5. Select **Create**. 
+5. Select **Apply**. 
 
 This sets up the images required to run the Kubernetes server as containers, and installs the `kubectl` command-line tool on your system at `/usr/local/bin/kubectl` (Mac) or `C:\Program Files\Docker\Docker\resources\bin\kubectl.exe`(all-user installations) or `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin\kubectl.exe` (per-user installations) (Windows). If you installed `kubectl` using Homebrew, or by some other method, and experience conflicts, remove `/usr/local/bin/kubectl`.
 
@@ -74,7 +73,7 @@ making it more secure.
 When a Kubernetes cluster is enabled, the **Kubernetes** view displays a live dashboard view showing:
 
 - A namespace selector at the top
-- A real-time list of resources - pods, services, deployments - in the selected namespace
+- A real-time list of resources - nodes, pods, services, deployments - in the selected namespace
 - Automatic updates when resources are created, deleted, or modified
 
 ## Verify installation

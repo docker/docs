@@ -10,7 +10,9 @@ There are many ways you can provide feedback on Docker Desktop or Docker Desktop
 
 ### In-product feedback
 
-On each Docker Desktop Dashboard view, there is a **Give feedback** link. This opens a feedback form where you can share ideas directly with the Docker Team.
+From the left-hand sidebar in the new UI, select **Give feedback**. This opens a feedback form where you can share ideas directly with the Docker Team.
+
+If you're using the classic UI, on each Docker Desktop Dashboard view, there is a **Give feedback** link. 
 
 ### Feedback via Docker Community forums
 

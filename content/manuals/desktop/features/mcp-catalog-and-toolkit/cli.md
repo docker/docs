@@ -9,10 +9,6 @@ weight: 35
 
 {{< summary-bar feature_name="Docker MCP Toolkit" >}}
 
-> [!NOTE]
-> The `docker mcp` commands documented here are available in Docker Desktop
-> 4.62 and later. Earlier versions may not support all commands shown.
-
 The `docker mcp` commands let you manage MCP profiles, servers, OAuth
 credentials, and catalogs from the terminal. Use the CLI for scripting,
 automation, and headless environments.

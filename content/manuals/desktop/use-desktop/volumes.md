@@ -3,7 +3,7 @@ description: Understand what you can do with the Volumes view on Docker Dashboar
 keywords: Docker Desktop Dashboard, manage, containers, gui, dashboard, volumes, user manual
 title: Explore the Volumes view in Docker Desktop
 linkTitle: Volumes
-weight: 30
+weight: 40
 ---
 
 The **Volumes** view in Docker Desktop lets you create, inspect, delete, clone, empty, export, and import [Docker volumes](/manuals/engine/storage/volumes.md). You can also browse files and folders in volumes and see which containers are using them.
@@ -24,11 +24,9 @@ You can filter and sort volumes as well as modify which columns are displayed by
 doing the following:
 
 - Filter volumes by name: Use the **Search** field.
-- Filter volumes by status: To the right of the search bar, filter volumes by
+- In the classic UI, filter volumes by status: To the right of the search bar, filter volumes by
   **In use** or **Unused**.
 - Sort volumes: Select a column name to sort the volumes.
-- Customize columns: To the right of the search bar, choose what volume
-  information to display.
 
 ## Create a volume
 
@@ -58,6 +56,8 @@ The **Container in-use** tab displays the name of the container using the volume
 
 The **Stored data** tab displays the files and folders in the volume and their file size.
 
+In the classic UI:
+
 - Right-click a file or folder to save it, select **Save as...**, and then specify a location to download it to.
 - To delete a file or folder from the volume, right-click it, select **Delete**, and then confirm.
 - To edit a text file directly, double-click it to open it in the built-in editor. Unsaved changes are indicated in the editor, and you can save them back to the volume.
@@ -67,6 +67,10 @@ The **Stored data** tab displays the files and folders in the volume and their f
 The **Exports** tab lets you export the volume, view a log of past exports, and manage a scheduled export. See [export the volume](#export-a-volume).
 
 ## Clone a volume
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 Cloning a volume creates a new volume with a copy of all of the data from the
 cloned volume. When cloning a volume used by one or more running containers, the
@@ -102,6 +106,10 @@ To delete multiple volumes:
 3. In the **Delete volumes?** modal, select **Delete forever**.
 
 ## Empty a volume
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 Emptying a volume deletes all a volume's data, but doesn't delete the volume.
 When emptying a volume used by one or more running containers, the containers
@@ -209,6 +217,10 @@ You can either [export a volume now](#export-a-volume-now) or [schedule a recurr
 7. Select **Save**.
 
 ## Import a volume
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 You can import a local file, a local image, or an image from Docker Hub. Any
 existing data in the volume is replaced by the imported content. When importing

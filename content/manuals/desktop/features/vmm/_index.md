@@ -3,7 +3,7 @@ title: Virtual Machine Manager
 linkTitle: Virtual Machine Manager
 keywords: virtualization software, resource allocation, mac, windows, linux, docker desktop, vm performance, apple silicon, wsl, hyper-v, qemu
 description: Learn about Docker Desktop's Virtual Machine Manager options, including Docker VMM for Mac, Windows, and Linux
-weight: 110
+weight: 20
 params:
   sidebar:
     badge:
@@ -95,10 +95,10 @@ Docker VMM is available on Linux with Docker Desktop 4.98 and later.
 - A restart of Docker Desktop may be required after switching to Docker VMM.
 - On Windows, when a container bind mounts a directory that isn't shared, Docker
   Desktop asks you to share it. If you decline, you see a `not shared from the
-  host` error. To share the directory, go to **Settings** > **Resources** >
+  host` error. To share the directory, go to **Settings** >
   **File sharing** and add it.
 - On Mac and Linux, to use a directory outside the default shared directories in
-  a container, add it under **Settings** > **Resources** > **File sharing**.
+  a container, add it under **Settings** > **File sharing**.
 
 #### Mac only
 
@@ -164,7 +164,7 @@ The following table summarizes how Docker VMM differs from WSL 2 and Hyper-V:
 | Windows Home                       | Supported                                         | Not supported                                 | Supported                                     |
 | `docker-users` group membership    | Only if you turn on hosts file updates            | Required                                      | Not required                                  |
 | Runs the Linux VM with             | The WSL 2 utility VM                              | Hyper-V                                       | Windows Hypervisor Platform                   |
-| CPU, memory, and swap limits       | Set in `.wslconfig`                               | Set in **Settings** > **Resources**           | Set in **Settings** > **Resources**           |
+| CPU, memory, and swap limits       | Set in `.wslconfig`                               | Set in **Settings** > **VM resources**           | Set in **Settings** > **VM resources**           |
 | Docker in WSL distributions        | Full WSL integration                              | Not available                                 | Docker CLI only                               |
 | GPU passthrough (`--gpus`)         | Supported, with NVIDIA GPUs                       | Not supported                                 | Not supported                                 |
 
@@ -174,7 +174,7 @@ With the WSL 2 engine, Docker Desktop runs in the same WSL 2 VM as your other WS
 
 With Docker VMM, as with Hyper-V, Docker Desktop runs in its own VM, separate from WSL. If you also use WSL distributions, two Linux VMs run at the same time, each with its own limits:
 
-- Docker VMM uses the **CPU limit**, **Memory limit**, and **Swap** settings in **Settings** > **Resources** > **Advanced**.
+- Docker VMM uses the **CPU limit**, **Memory limit**, and **Swap** settings in **Settings** > **VM resources**.
 - Your WSL distributions keep using the limits in your `.wslconfig` file.
 
 When you set either one, allow for the other, so that both VMs and Windows itself have enough memory.
@@ -189,7 +189,7 @@ Docker VMM can't bind-mount files that are stored inside a WSL distribution, suc
 
 #### WSL distributions
 
-With Docker VMM, you can use the Docker CLI from your WSL 2 distributions, but not full WSL integration. `docker` and `docker compose` work without any setup, but there's no Docker socket in the distribution, and you can only bind-mount files that are stored on Windows drives. The **WSL integration** page in **Settings** > **Resources** applies only to the WSL 2 engine. For more information and the other limitations, see [Use Docker from WSL distributions with Docker VMM](/manuals/desktop/features/wsl/_index.md#use-docker-from-wsl-distributions-with-docker-vmm).
+With Docker VMM, you can use the Docker CLI from your WSL 2 distributions, but not full WSL integration. `docker` and `docker compose` work without any setup, but there's no Docker socket in the distribution, and you can only bind-mount files that are stored on Windows drives. The **WSL integration** page in **Settings** > **VM resources** applies only to the WSL 2 engine. For more information and the other limitations, see [Use Docker from WSL distributions with Docker VMM](/manuals/desktop/features/wsl/_index.md#use-docker-from-wsl-distributions-with-docker-vmm).
 
 #### Networking
 
@@ -203,4 +203,4 @@ GPU passthrough to containers with `--gpus` is available only with the WSL 2 eng
 
 Each VMM stores its data in a separate disk image. Images, containers, and volumes that you create with one VMM aren't available in another. When you switch VMMs, the data from the previous VMM stays on disk, and is available again if you switch back.
 
-By default, Docker VMM stores its disk image in `%LOCALAPPDATA%\Docker\vm-data`. To move it, go to **Settings** > **Resources** > **Advanced** and change **Disk image location**.
+By default, Docker VMM stores its disk image in `%LOCALAPPDATA%\Docker\vm-data`. To move it, go to **Settings** > **VM resources** and change **Disk image location**.

@@ -37,7 +37,7 @@ After creating a file share instance, any container using a bind mount that poin
 
 To create a file share instance:
 1. Sign in to Docker Desktop.
-2. In **Settings**, navigate to the **File sharing** tab within the **Resources** section. 
+2. In the classic UI, navigate to **Settings** then select **File sharing**. 
 3. In the **Synchronized file shares** section, select **Create share**.
 4. Select a host folder to share. The synchronized file share should initialize and be usable.
 

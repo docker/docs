@@ -13,6 +13,10 @@ You can enable DMR using Docker Desktop or Docker Engine. Follow the instruction
 
 ### Docker Desktop
 
+> [!IMPORTANT]
+>
+> DMR is only available in the classic UI.
+
 1. In the settings view, go to the **AI** tab.
 1. Select the **Enable Docker Model Runner** setting.
 1. If you use Windows with a supported NVIDIA GPU, you also see and can select

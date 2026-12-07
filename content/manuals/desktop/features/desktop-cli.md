@@ -1,7 +1,7 @@
 ---
 title: Use the Docker Desktop CLI
 linkTitle: Docker Desktop CLI
-weight: 100
+weight: 90
 description: How to use the Docker Desktop CLI
 keywords: cli, docker desktop, macos, windows, linux
 ---
