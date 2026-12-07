@@ -17,7 +17,7 @@ Customize Docker Desktop behavior and optimize performance and resource usage wi
 To open **Settings** either:
 
 - Select the Docker menu {{< inline-image src="../images/whale-x.svg" alt="whale menu" >}} and then **Settings**
-- In the new UI, select **Settings** in the left-hand sidebar of the Docker Desktop Dashboard.
+- In the new UI, available with version 4.103 and later, select **Settings** in the left-hand sidebar of the Docker Desktop Dashboard.
 - In the classic UI, select the **Settings** icon in the top-right corner of the Docker Desktop Dashboard.
 
 You can also locate the `settings-store.json` file at:

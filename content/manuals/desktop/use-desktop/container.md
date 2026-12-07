@@ -58,7 +58,7 @@ Select **Logs** to view output from the container in real time. While viewing lo
   your clipboard.
 - Show timestamps
 - Use the **Clear terminal** icon in the top right-hand corner to clear the
-  logs terminal. Ava
+  logs terminal. Available in the classic UI.
 - Select and view external links that may be in your logs. 
 
 You can refine your view by:

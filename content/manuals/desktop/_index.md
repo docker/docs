@@ -39,8 +39,8 @@ grid:
   description: Find commands and options for managing Docker Desktop from your terminal.
   icon: terminal
   link: /reference/cli/docker/desktop/
-- title: Docker Desktop for Enterprises
-  description: Deploy Docker Desktop at scale, secure your developer's environments, and enforce sign-in.
+- title: Docker Desktop for Enterprise
+  description: Deploy Docker Desktop at scale, secure your developers' environments, and enforce sign-in.
   icon: shield-check
   link: /desktop/enterprise/enterprise-deployment/
 - title: View the release notes

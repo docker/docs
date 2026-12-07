@@ -15,7 +15,7 @@ You can enable DMR using Docker Desktop or Docker Engine. Follow the instruction
 
 > [!IMPORTANT]
 >
-> DMR is only available in the classic UI.
+> Docker Model Runner is only available in the classic UI.
 
 1. In the settings view, go to the **AI** tab.
 1. Select the **Enable Docker Model Runner** setting.

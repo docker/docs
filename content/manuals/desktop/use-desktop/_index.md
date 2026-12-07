@@ -20,17 +20,12 @@ It provides a centralized interface to manage your [containers](container.md), [
 
 The Dashboard also gives you quick access to settings, and help, so you rarely need to leave Docker Desktop. Use Quick search in the top-left corner any time to jump straight to a container, image, volume, or setting.
 
-in the new UI, use the profile selector in the bottom-left corner of the Dashboard to access:
+In the new UI, use the profile selector in the bottom-left corner of the Dashboard to access:
 
 - Docker account settings
 - Usage & billing
-
-
-> [!TIP]
->
-> **Docker Desktop has a new look**
->
-> Docker Desktop version 4.103 and later introduces a faster, cleaner way to work. You can switch back to the classic UI at any time. Select the **Switch to classic UI** button in the top-right of the Dashboard header.
+- Support
+- Documentation
 
 ## Sign in
 
