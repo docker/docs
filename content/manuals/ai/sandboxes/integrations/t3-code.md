@@ -25,19 +25,12 @@ that tunnels back to the app.
 
 ## Prepare the sandbox
 
-Use the [`t3code` mixin](https://github.com/docker/sbx-kits-contrib/tree/v3/t3code)
-to provide the T3 server and install `libatomic1` when the workload lacks it.
-The mixin requires Node.js 18 or later on `PATH` and doesn't supply Node.js.
-The built-in `claude`, `codex`, and `shell` workloads don't include Node.js,
-so choose a workload with Node.js installed before adding the mixin.
-
-Replace `<WORKLOAD>` with that workload's kit reference:
+Add the [`t3code` mixin](https://github.com/docker/sbx-kits-contrib/tree/v3/t3code)
+when you create the sandbox to prepare it for T3 Code:
 
 ```console
-$ sbx run <WORKLOAD> --kit docker.io/sbx/t3code:latest --name demo
+$ sbx run claude --kit docker.io/sbx/t3code:latest --name demo
 ```
-
-See the kit's source for its dependencies and installation details.
 
 ## Connect
 
