@@ -1,16 +1,17 @@
 ---
 title: Configure a registry mirror
 linkTitle: Registry mirror
-description: Route Docker Hub template, kit, and in-sandbox Docker image pulls through an organization's registry mirror.
+description: Route Docker Hub pulls for sandbox templates, OCI kits, local source-kit builds, and Docker inside a sandbox through an organization's registry mirror.
 keywords: docker sandboxes, sbx, registry mirror, docker hub, templates, kits, image pulls
 weight: 50
 ---
 
 {{% include "sandboxes-local-scope.md" %}}
 
-A registry mirror routes Docker Hub pulls for sandbox templates and OCI kits
-through your organization's registry infrastructure. If the mirror meets
-Docker Engine's requirements, Docker inside the sandbox uses it too.
+A registry mirror routes Docker Hub pulls for sandbox templates, OCI kits,
+and local source kits built with host Docker through your organization's
+registry infrastructure. If the mirror meets Docker Engine's requirements,
+Docker inside the sandbox uses it too.
 
 ## Configure the mirror
 
@@ -32,14 +33,49 @@ Docker Sandboxes redirects image references that resolve to Docker Hub and
 preserves their repository path, tag, and digest. References that explicitly
 name another registry remain unchanged.
 
-If the mirror requires authentication, configure
-[registry credentials](credentials.md#registry-credentials) for the mirror
-host.
+### Transport and credentials for host-side pulls
+
+Docker Sandboxes connects to the mirror directly from the host for template
+pulls and OCI kit loads, including on the experimental Runtime backend.
+A non-loopback mirror must serve HTTPS with a certificate the host trusts.
+If the mirror requires authentication, use `sbx secret set --registry` to
+store credentials for the mirror host. See
+[Store registry credentials](credentials.md#store-registry-credentials).
+
+For `localhost` or a loopback IP address, template pulls and kit loads skip
+certificate verification and may use plain HTTP. When the registry requests
+authentication, Docker Sandboxes uses any stored registry credentials for that
+host. On a shared host, use a non-loopback HTTPS mirror with a trusted
+certificate. Another local user who takes over the loopback port can receive
+the credentials and serve their own images.
+
+For registry requests from inside a sandbox, the outbound proxy injects stored
+credentials only over HTTPS. See
+[How credential injection works](credentials.md#how-credential-injection-works).
+
+## Mirror pulls for local source-kit builds
+
+When Docker Sandboxes uses host Docker to build a local v3 source kit, it
+redirects pulls for the Docker Hub kit frontend and Docker Hub images that it
+can identify before the build. This includes base images in `FROM` instructions
+and images referenced by `COPY --from` or by the `from=` option of `RUN --mount`
+in stages the build uses.
+The build warns about references it can't redirect, such as image names that
+depend on values available only during the build.
+
+If the mirror requires authentication, run `docker login <MIRROR_HOST>` on the
+host. Buildx gets credentials for these pulls from the host's Docker
+configuration. `sbx secret set --registry` supplies credentials for template
+pulls and kit loads.
+
+Pulls made by Docker Engine in the builder sandbox follow the
+[rules for Docker pulls inside a sandbox](#mirror-docker-pulls-inside-the-sandbox).
 
 ## Mirror Docker pulls inside the sandbox
 
 Docker Sandboxes configures Docker Engine inside a sandbox to use the same
-mirror when the setting contains a non-loopback host without a path prefix.
+mirror when the setting contains a non-loopback, non-wildcard host without a
+path prefix.
 
 | Mirror setting                         | Template and OCI kit pulls | Docker pulls inside the sandbox |
 | -------------------------------------- | -------------------------- | ------------------------------- |
@@ -47,6 +83,7 @@ mirror when the setting contains a non-loopback host without a path prefix.
 | `registry.example.com:5000`            | Mirrored                   | Mirrored                        |
 | `registry.example.com/docker-remote`   | Mirrored                   | Not mirrored                    |
 | `localhost:5000` or `127.0.0.1`        | Mirrored                   | Not mirrored                    |
+{aria-label="Registry mirror support by host and path"}
 
 Loopback addresses refer to the sandbox itself from inside its network
 namespace, so Docker Sandboxes doesn't add them to the sandbox's Docker Engine
