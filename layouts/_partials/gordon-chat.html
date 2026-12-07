@@ -1,12 +1,6 @@
 <!-- Gordon AI Chat Panel -->
 <script>
-  window.GORDON_BASE_URL = {{ if eq hugo.Environment "production" -}}
-    'https://ai-backend-service.docker.com'
-  {{- else if getenv "HUGO_GORDON_URL" -}}
-    '{{ getenv "HUGO_GORDON_URL" }}'
-  {{- else -}}
-    'https://ai-backend-service-stage.docker.com'
-  {{- end }};
+  window.GORDON_BASE_URL = {{ site.Params.gordon.baseURL }};
   {{- $gordonCards := resources.Get "js/gordon-cards/index.js"
     | js.Build (dict "minify" true "targetPath" "gordon-cards.js")
   }}
@@ -17,25 +11,16 @@
     reader's browser: the page loads its script from the loader URL, and the assistant sends
     model requests to the proxy URL. The backend URL can still send a "browser" page view back
     to "legacy". */}}
-  {{- $backend := or (getenv "HUGO_GORDON_BACKEND") site.Params.gordon.backend "legacy" }}
+  {{- $backend := site.Params.gordon.backend }}
   {{- if not (in (slice "legacy" "browser") $backend) }}
     {{- errorf "Unknown Gordon backend %q: use \"legacy\" or \"browser\"" $backend }}
   {{- end }}
   window.GORDON_BACKEND = {{ $backend }};
   {{- if eq $backend "browser" }}
-    {{- $proxyURL := "https://ai-backend-service-stage.docker.com/proxy" }}
-    {{- $loaderURL := "" }}
-    {{- if eq hugo.Environment "production" }}
-      {{- $proxyURL = "https://ai-backend-service.docker.com/proxy" }}
-    {{- else }}
-      {{- with getenv "HUGO_GORDON_PROXY_URL" }}
-        {{- $proxyURL = . }}
-      {{- end }}
-      {{- $loaderURL = getenv "HUGO_GORDON_LOADER_URL" }}
-    {{- end }}
+    {{- $proxyURL := site.Params.gordon.proxyURL }}
     window.GORDON_PROXY_URL = {{ $proxyURL }};
     window.GORDON_BACKEND_URL = {{ printf "%s/gordon-web/backend" $proxyURL }};
-    window.GORDON_LOADER_URL = {{ or $loaderURL (printf "%s/web-assistant/loader.js" $proxyURL) }};
+    window.GORDON_LOADER_URL = {{ or site.Params.gordon.loaderURL (printf "%s/web-assistant/loader.js" $proxyURL) }};
   {{- end }}
 </script>
 <template id="gordon-code-copy">

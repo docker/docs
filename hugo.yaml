@@ -162,6 +162,8 @@ params:
   repo: https://github.com/docker/docs
 
   # Gordon chat
+  # Override endpoint and backend parameters with HUGO_PARAMS_GORDON_<KEY>, for example
+  # HUGO_PARAMS_GORDON_PROXYURL=https://example.com/proxy.
   gordon:
     # Show the floating question field on reading pages (chat button on mobile).
     ask_dock: true
@@ -169,9 +171,14 @@ params:
     # questions) in production builds. Always on in other environments.
     cards: true
     # Where Gordon gets its answers: "legacy" (the docs AI service) or
-    # "browser" (an assistant that runs in the reader's browser). Override
-    # with the HUGO_GORDON_BACKEND environment variable.
+    # "browser" (an assistant that runs in the reader's browser).
     backend: browser
+    # URL of the legacy docs AI service.
+    baseURL: https://ai-backend-service.docker.com
+    # Proxy for the browser assistant, used in every build environment.
+    proxyURL: https://ai-backend-service.docker.com/proxy
+    # Leave empty to load <proxyURL>/web-assistant/loader.js.
+    loaderURL: ""
 
   # === Example versions ===
   # The following parameters are used in various ways in content and templates.
