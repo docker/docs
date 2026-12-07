@@ -33,7 +33,7 @@ Configure startup behavior, UI appearance, terminal preferences, and feature def
 
 | Setting                                                           | Description                                                                | Default            | Platform     | Notes                                 |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------ | ------------ | ------------------------------------- |
-| **Switch to classic UI**                                          | Lets you choose which version of the UI you want to work in. ** New UI shows | All | Available with version 4.103 and later. |
+| **Switch to classic UI**                                          | Lets you choose which version of the UI you want to work in. | New UI shows | All | Available with version 4.103 and later. |
 | **Start Docker Desktop when you sign in to your computer**        | Automatically start Docker Desktop when you sign in to your machine.        | Disabled           | All          | Recommended for frequent users.        |
 | **Open Docker Dashboard when Docker Desktop starts**              | Automatically open the dashboard when starting Docker Desktop.              | Disabled           | All          |                                       |
 | **Dashboard theme**                               | Apply a **Light** or **Dark** theme to Docker Desktop. | **Use system settings**. | All |                                   |
