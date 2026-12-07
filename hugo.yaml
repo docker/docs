@@ -137,6 +137,7 @@ outputs:
 
 languages:
   en:
+    locale: en-US
     label: English
 
 # Site-wide parameters
