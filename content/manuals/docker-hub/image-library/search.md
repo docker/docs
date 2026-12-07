@@ -83,11 +83,11 @@ network rules, and startup commands. In the v2 format, kits have two kinds:
   entrypoint.
 - Mixin: Layers tools, credentials, or configuration onto an existing agent.
 
-For these kits, see the [v2 reference](/manuals/ai/sandboxes/customize/kits-v2.md).
-The experimental v3 format uses workloads and mixins, and adds sets for
-publishing a composition as one kit. See the
-[Kits overview](/manuals/ai/sandboxes/customize/_index.md) for the v3 model and
-version compatibility.
+Docker recommends the v3 format for new kits. V3 uses workloads and mixins,
+and supports publishing them together as a kit set. See the
+[Kits overview](/manuals/ai/sandboxes/customize/_index.md) for v3 and version
+compatibility. V2 remains supported. See the
+[v2 reference](/manuals/ai/sandboxes/customize/kits-v2.md) for details.
 
 #### Helm charts
 
