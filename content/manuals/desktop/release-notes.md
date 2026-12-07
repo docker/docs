@@ -28,7 +28,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 {{< release-date date="2026-12-07" >}}
 
-{{< desktop-install-v2 all=true win_arm_release="Early Access" version="4.102.0" build_path="/TODO/" >}}
+{{< desktop-install-v2 all=true win_arm_release="Early Access" version="4.102.0" build_path="/247973/" >}}
 
 ### Updates {#41020-updates}
 
