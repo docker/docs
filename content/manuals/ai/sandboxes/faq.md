@@ -140,20 +140,17 @@ raw error messages. These events can include fixed gateway tool names such as
 
 To turn off usage analytics for the local CLI and daemon, including the MCP
 gateway, save the [`telemetry.disabled`](configuration/settings.md#telemetrydisabled)
-preference and restart the daemon.
+preference. The CLI uses it on the next invocation. Restart the daemon to
+apply the setting there.
 
 ```console
 $ sbx settings set telemetry.disabled true
 $ sbx daemon restart
 ```
 
-The next CLI invocation uses the saved preference. A running daemon keeps its
-previous telemetry setting until you restart it.
-
-You can also set `SBX_NO_TELEMETRY=1` in the host shell. This applies to the
-CLI and daemon when they start with the variable in their environment. The
-following commands set it for the shell and restart the local daemon through
-`sbx`.
+You can also set `SBX_NO_TELEMETRY=1` in the host shell. It applies to CLI
+invocations and daemon processes that inherit the variable. In a POSIX shell,
+export it and restart the daemon from the same shell.
 
 ```console
 $ export SBX_NO_TELEMETRY=1
@@ -163,7 +160,7 @@ $ sbx daemon restart
 Setting `SBX_NO_TELEMETRY=0` leaves a saved opt-out in effect.
 
 AI Governance audit records capture policy decisions and sandbox session
-lifecycle events for governed users. After either analytics opt-out, audit
+lifecycle events for governed users. If you opt out of usage analytics, audit
 records continue to follow your organization's
 [audit configuration](../governance/organization/audit/_index.md).
 
@@ -171,7 +168,7 @@ records continue to follow your organization's
 
 {{% question title="How do I set custom environment variables inside a sandbox?" %}}
 
-Starting with `sbx` version 0.39.0, use `-e`/`--env` or `--env-file` with
+Use `-e`/`--env` or `--env-file` with
 `sbx run` and `sbx create`. See
 [Set environment variables](usage.md#set-environment-variables) for syntax,
 precedence rules, persistent configuration for an existing sandbox, and
