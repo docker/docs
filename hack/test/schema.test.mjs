@@ -32,6 +32,9 @@ function fixture(t) {
     "layouts/_partials/components/card.html",
     "layouts/_shortcodes/button.html",
     "layouts/_shortcodes/button.markdown.md",
+    "layouts/_shortcodes/tabs.html",
+    "layouts/_shortcodes/tab.html",
+    "layouts/_partials/components/tabs.html",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.cpSync(path.join(repo, name), path.join(root, name), {
@@ -256,6 +259,51 @@ More information.`,
     /<li><a href="#answer-details">Answer details<\/a>/,
   );
   assert.doesNotMatch(f.read("faq/index.md"), /{{[%<]/);
+});
+
+test("tabs in an FAQ answer keep their panels and preformatted text", (t) => {
+  const f = fixture(t);
+  f.write(
+    "content/faq.md",
+    faq(
+      question(
+        "Which commands do I run?",
+        `{{< tabs >}}
+{{< tab name="Mac" >}}
+
+\`\`\`text
+mac-first
+
+mac-second
+\`\`\`
+
+{{< /tab >}}
+{{< tab name="Windows" >}}
+
+Run the Windows installer.
+
+{{< /tab >}}
+{{< /tabs >}}`,
+      ),
+    ),
+  );
+  successful(f.build());
+  const html = f.read("faq/index.html");
+  assert.match(html, /<button[^>]+role=["']?tab["' ]/);
+  assert.match(html, /<div[^>]+role=["']?tabpanel["' ]/);
+  const doc = parse(html);
+  const findCode = (node) =>
+    node.tagName === "code"
+      ? node
+      : node.childNodes?.map(findCode).find(Boolean);
+  const text = (node) =>
+    node.value ?? node.childNodes?.map(text).join("") ?? "";
+  assert.equal(text(findCode(doc)).trim(), "mac-first\n\nmac-second");
+  const page = f.graph().find((node) => node["@type"] === "FAQPage");
+  assert.equal(
+    page.mainEntity[0].acceptedAnswer.text,
+    "mac-first mac-second Run the Windows installer.",
+  );
 });
 
 test("collection and article share product, image, publisher, and visible card order", (t) => {
