@@ -323,7 +323,7 @@ Host-directory bindings are available only for local sandboxes.
 
 ### Keep kit data when recreating a sandbox
 
-Starting with `sbx` v0.56.0, local block volumes declared by v3 kits with
+Local block volumes declared by v3 kits with
 `volume@1` survive `sbx rm`. On the same local installation, recreating a
 sandbox with the same name reattaches retained volumes at the paths the kit
 requests, even if the kit comes from a different source. Sandbox names match
@@ -331,20 +331,19 @@ regardless of letter case, and equivalent paths such as `/data` and `/data/`
 match. If the kit drops a path, its volume stays on disk for later reuse.
 
 If a request at a retained path differs in `size`, `mode`, or `tmpfs`, `sbx`
-reports the path and the conflicting settings and refuses to create the sandbox. Use
-compatible volume settings to reuse the data. Choose a sandbox name with no
-retained volumes to try a kit with empty storage, including when you switch
-to a different workload or publisher.
+reports the path and a conflicting setting and refuses to create the sandbox.
+Use compatible volume settings to reuse the data. To give a different workload
+or publisher fresh block storage, choose a sandbox name with no retained
+volumes.
 
 Tmpfs is temporary and loses its contents when the sandbox stops. Local
 block volumes stay on the host. Docker manages cloud volumes separately
 through `sbx --cloud volume`. See [Use persistent cloud volumes](../cloud/usage.md#use-persistent-volumes).
 
-Use `sbx cp` to save any files you need from the container filesystem before
-removing a sandbox. If you created the sandbox before v0.56.0, also copy any
-kit volume data you need. Depending on the local backend, an older kit volume
-can be deleted with the sandbox or left on disk without a way to reattach it
-through `sbx`. See [Copy files between the host and sandbox](../usage.md#copy-files-between-host-and-sandbox).
+Before removing a sandbox, use `sbx volume ls --sandbox <SANDBOX_NAME>` to
+check which kit volumes will be retained. Use `sbx cp` to save any files you
+need from the container filesystem and from kit volumes missing from the list.
+See [Copy files between the host and sandbox](../usage.md#copy-files-between-host-and-sandbox).
 
 ### List and remove retained kit volumes
 
@@ -359,9 +358,8 @@ The list shows each volume's name, mount path, declared size and mode, and
 whether it's mounted. Use `--format json` for structured output or omit
 `--sandbox` to see all retained local volumes. To see the files, use
 `sbx exec` in a sandbox with the volume mounted. If you've already removed
-the sandbox, recreate it under the same name with compatible volume settings
-to access the files. The `sbx --cloud volume inspect` command applies to
-cloud volumes.
+the sandbox, recreate it under the same name with a kit that declares the
+volume's mount path and compatible settings.
 
 To permanently delete a retained local volume, save any files you need, then
 remove the sandbox if it still exists, even if it's stopped. Use the volume

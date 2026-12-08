@@ -44,7 +44,9 @@ sandbox.
 
 ### Recreate a sandbox
 
-If you need a clean slate, remove the sandbox and run it again:
+To start with a fresh container filesystem, remove the sandbox and run it
+again. Reusing the name can reattach
+[retained kit volumes](customize/use-kits.md#keep-kit-data-when-recreating-a-sandbox).
 
 ```console
 $ sbx stop my-sandbox
