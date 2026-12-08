@@ -29070,8 +29070,8 @@
     {
       "authoredOverview": false,
       "connection": "hosted",
-      "description": "Retrieve Docker AI Governance audit events for an organization.\n\nThe API returns cloud-delivered governance records in reverse chronological\norder. Use filters to investigate policy decisions, principals, resources,\nsessions, and agents. Results use cursor-based pagination.\n\nSend an Organization Access Token (OAT) with the **View audit logs**\npermission as the bearer token. Personal Access Tokens (PATs) and Docker\naccount session tokens aren't supported. The organization in the request\npath must match the organization associated with the OAT.\n\nAn AI Governance subscription and Docker Cloud audit delivery are required.\n\nThe API and gateway each enforce a limit of 5 requests per second per\norganization. All clients and tokens in an organization share these limits,\nand each pagination request counts. The gateway also limits requests to\n600 per minute per source IP address. Gateway platform limits also apply.\nApplication rate-limit responses report the configured quota and window.\n",
-      "digest": "3202142af3feb8c0350e826109c168c50e1d9d41b51025ab4d08cfeb62bb9122",
+      "description": "Retrieve Docker AI Governance audit events for an organization.\n\nThe API returns cloud-delivered governance records in reverse chronological\norder. Use filters to investigate policy decisions, principals, resources,\nsessions, and agents. Results use cursor-based pagination.\n\nExchange an organization access token (OAT) with the **View audit logs**\npermission for a short-lived JWT. Use the JWT as the bearer token. The\norganization in the request path must match the organization associated\nwith the OAT.\n\nAn AI Governance subscription and Docker Cloud audit delivery are required.\n\nThe API and gateway each enforce a limit of 5 requests per second per\norganization. All clients and tokens in an organization share these limits,\nand each pagination request counts. The gateway also limits requests to\n600 per minute per source IP address. Gateway platform limits also apply.\nApplication rate-limit responses report the configured quota and window.\n",
+      "digest": "83ecca84ef4efd70e91091a4dde3f7601be9075bc7dab50c84626c99cf57f8d9",
       "exampleCount": 25,
       "experimental": false,
       "guides": [
@@ -29449,7 +29449,8 @@
           ],
           "securitySchemes": {
             "bearerAuth": {
-              "description": "A raw Organization Access Token with the **View audit logs** permission.\nPass the OAT in the `Authorization: Bearer \u003cOAT\u003e` header. Don't exchange\nthe OAT for a Docker account session token. PATs aren't supported.\n",
+              "bearerFormat": "JWT",
+              "description": "Exchange an OAT with **View audit logs** permission at\n`POST https://hub.docker.com/v2/auth/token`. Send the organization name\nas `identifier` and the OAT as `secret`. Pass the returned `access_token`\nin the `Authorization: Bearer \u003cJWT\u003e` header.\n",
               "scheme": "bearer",
               "type": "http"
             }
@@ -29532,7 +29533,7 @@
               "status": "400"
             },
             {
-              "description": "Missing, malformed, invalid, or expired OAT.",
+              "description": "Missing, malformed, invalid, or expired bearer token.",
               "direction": "Response",
               "examples": [
                 {
@@ -29554,7 +29555,7 @@
               "status": "401"
             },
             {
-              "description": "The OAT lacks permission, lacks organization identity, or belongs to another organization.",
+              "description": "The bearer token must identify the requested organization and come from\nan OAT with the required permission.\n",
               "direction": "Response",
               "examples": [
                 {
@@ -29880,7 +29881,8 @@
       ],
       "securitySchemes": {
         "bearerAuth": {
-          "description": "A raw Organization Access Token with the **View audit logs** permission.\nPass the OAT in the `Authorization: Bearer \u003cOAT\u003e` header. Don't exchange\nthe OAT for a Docker account session token. PATs aren't supported.\n",
+          "bearerFormat": "JWT",
+          "description": "Exchange an OAT with **View audit logs** permission at\n`POST https://hub.docker.com/v2/auth/token`. Send the organization name\nas `identifier` and the OAT as `secret`. Pass the returned `access_token`\nin the `Authorization: Bearer \u003cJWT\u003e` header.\n",
           "scheme": "bearer",
           "type": "http"
         }
