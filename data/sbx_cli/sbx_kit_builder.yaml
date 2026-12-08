@@ -6,7 +6,7 @@ description: |-
 
     Source-form kit builds (a local directory or git reference) run inside a
     shared builder sandbox named sbx-kit-builder, created on first
-    use. Its Docker engine store doubles as the kit build cache, so removing
+    use. Its Docker Engine store doubles as the kit build cache, so removing
     the builder is how the cache is reclaimed; the next source-form build
     recreates it.
 usage: sbx kit builder COMMAND
@@ -24,8 +24,12 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
 see_also:
     - sbx kit - (Experimental) Manage kit artifacts
-    - sbx kit builder history - Inspect kit build history in the builder sandbox
+    - sbx kit builder history - Show kit build history in the builder sandbox
     - sbx kit builder rm - Remove the kit builder sandbox and its build cache
     - sbx kit builder status - Show the kit builder sandbox and build-cache state

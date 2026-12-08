@@ -13,11 +13,11 @@ keywords: Docker, ai, mcp servers, ai agents, extension, docker desktop, llm, do
 grid:
   - title: Get started with MCP Toolkit
     description: Learn how to quickly install and use the MCP Toolkit to set up servers and clients.
-    icon: magnifying-glass-plus
+    icon: zoom-in
     link: /ai/mcp-catalog-and-toolkit/get-started/
   - title: MCP Catalog
     description: Browse Docker's curated collection of verified MCP servers
-    icon: globe-alt
+    icon: globe
     link: /ai/mcp-catalog-and-toolkit/catalog/
   - title: MCP Profiles
     description: Organize servers into profiles for different projects and share configurations
@@ -29,20 +29,20 @@ grid:
     link: /ai/mcp-catalog-and-toolkit/toolkit/
   - title: MCP Gateway
     description: Use the CLI and Gateway to run MCP servers with custom configurations
-    icon: cpu-chip
+    icon: cpu
     link: /ai/mcp-catalog-and-toolkit/mcp-gateway/
   - title: Dynamic MCP
     description: Discover and add MCP servers on-demand using natural language. This feature is experimental.
-    icon: magnifying-glass
+    icon: search
     link: /ai/mcp-catalog-and-toolkit/dynamic-mcp/
   - title: Security FAQs
     description: Common questions about MCP security, credentials, and server verification
     icon: shield-check
     link: /ai/mcp-catalog-and-toolkit/faqs/
-  - title: E2B sandboxes
-    description: Cloud sandboxes for AI agents with built-in MCP Catalog access
-    icon: cloud
-    link: /ai/mcp-catalog-and-toolkit/e2b-sandboxes/
+  - title: CLI reference
+    description: Find MCP commands and options for managing servers, clients, profiles, and catalogs.
+    icon: terminal
+    link: /reference/cli/docker/mcp/
 ---
 
 {{< summary-bar feature_name="Docker MCP Catalog and Toolkit" >}}
@@ -90,6 +90,6 @@ to the right server and handles authentication and lifecycle management.
 > [!NOTE]
 > MCP Gateway as part of Docker AI Governance is an invite-only feature. [Contact Docker Sales](https://www.docker.com/pricing/contact-sales/) to learn more.
 
-## Learn more
+## Explore the docs
 
 {{< grid >}}

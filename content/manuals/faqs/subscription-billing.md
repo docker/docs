@@ -105,6 +105,7 @@ Docker collects sales tax or VAT from the following customers:
   July 1, 2024.
 - For European customers, Docker began collecting VAT on March 1, 2025.
 - For United Kingdom customers, Docker began collecting VAT on May 1, 2025.
+- For customers based in Switzerland, Docker began collecting VAT on December 1, 2026.
 
 To help ensure correct tax assessments, keep your
 [billing information](/manuals/subscription-billing/manage/details.md) up to date. For details on

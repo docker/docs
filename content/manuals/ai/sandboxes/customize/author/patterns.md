@@ -24,6 +24,34 @@ The user still needs to supply the credential and approve access. See
 [Build a tool mixin](/manuals/ai/sandboxes/customize/author/tool-mixins.md)
 for a complete example.
 
+## Publish a development service
+
+For a kit that starts a development server in a local sandbox, request an
+automatically assigned host port so users can reach the service without
+approving each publication. Add this grant to the kit descriptor and include
+the kit when creating the sandbox:
+
+```yaml
+capabilities:
+  - type: com.docker.sandbox/api@1
+    config:
+      operation: ports.publish
+      approval: none
+```
+
+With the service listening on port 8080, run this request inside the sandbox:
+
+```console
+$ curl --noproxy '*' --max-time 60 --fail-with-body \
+    -H 'Content-Type: application/json' \
+    --data '[{"sandbox_port":8080}]' \
+    "${HTTP_PROXY%/}/_sbx/api/ports"
+```
+
+The response gives the assigned `host_ip` and `host_port`. The host binding
+is loopback-only and uses an ephemeral port because `host_port` is omitted.
+It disappears when the sandbox stops and isn't restored on the next start.
+
 ## Leave build tools out of the mixin
 
 Build a tool in one Dockerfile stage, then copy the executable into an empty
@@ -79,7 +107,7 @@ shell kit. The hook updates the workload's trust store as root, after all kit
 files are present and before the agent launches.
 
 ```console
-$ sbx run docker.io/docker/sbx-kit-shell:1.0.0 --kit ./internal-ca
+$ sbx run docker.io/sbx/shell:1.0.0 --kit ./internal-ca
 ```
 
 ## Seed storage after it is mounted
@@ -108,8 +136,8 @@ capabilities:
       install:
         - command: |
             set -eu
-            chown 1000:1000 /home/agent/.company-cli
             if [ ! -e /home/agent/.company-cli/config.json ]; then
+              chown 1000:1000 /home/agent/.company-cli
               install -o 1000 -g 1000 -m 0644 /usr/share/company-cli/defaults.json /home/agent/.company-cli/config.json
             fi
           user: "0"
@@ -122,13 +150,22 @@ volume already has a configuration file, the hook leaves its contents intact.
 
 ### Configure the volume
 
-The volume keeps the tool's data across sandbox restarts. A replacement
-sandbox gets its own volume. This example allocates `1g` of space. If you
-omit `size`, `sbx` allocates `512m`.
+In local sandboxes, persistent volumes (`volume@1` with `tmpfs: false`)
+keep data across restarts, kit updates, and sandbox removal. Docker Sandboxes
+reattaches a volume when the sandbox name, kit source, and volume path match.
+Changing a volume path gives it separate storage, so keep paths stable across
+kit releases when you want users to retain their data.
 
-Use an install hook to set ownership and permissions for persistent volumes,
-as this example does. The volume capability's `mode` setting applies only
-to tmpfs mounts. See the upstream
+For published kits, changing a tag or digest retains the same kit source.
+For Git sources, the repository and kit subdirectory must stay the same;
+for local sources, the source directory must stay the same. Tmpfs contents
+are discarded when the sandbox stops.
+
+This example allocates `1g` of space. If you omit `size`, `sbx` allocates `512m`.
+
+Use an install hook when your tool needs specific ownership or permissions,
+as this example does. Make initialization preserve existing files and permissions
+when the volume is reused. See the upstream
 [volume definition](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/capabilities/com.docker.sandbox/volume@1.md)
 for storage options.
 

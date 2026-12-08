@@ -12,19 +12,19 @@ params:
 grid:
   - title: Docker individual accounts
     description: Create and manage your Docker ID, email, and sign-in methods.
-    icon: user-circle
+    icon: circle-user
     link: /accounts/individual/
   - title: Organization accounts
     description: Manage members, teams, and organization settings.
-    icon: building-storefront
+    icon: store
     link: /accounts/organization/
   - title: Company accounts
     description: Group multiple organizations for centralized administration.
-    icon: building-office-2
+    icon: building-2
     link: /accounts/company/
   - title: Security
     description: Authentication, tokens, and roles for accounts and organizations.
-    icon: lock-closed
+    icon: lock
     link: /security/
   - title: Subscription and billing
     description: Plans, payments, and invoices for your account or organization.
@@ -32,25 +32,23 @@ grid:
     link: /subscription-billing/
   - title: FAQs
     description: Common questions about accounts, billing, and security.
-    icon: question-mark-circle
+    icon: circle-help
     link: /faqs/
 ---
 
 A Docker account identifies you and lets you access Docker products. You
-manage it in [Docker Home](https://app.docker.com/). Docker has two
-primary account types: individual and organization. A company groups
-multiple organizations.
+manage your Docker accounts in [Docker Home](https://app.docker.com/).
+Docker offers individual, organization, and company account types.
 
 | Account type | What it is | Who it's for |
 | --- | --- | --- |
 | Individual | A Docker ID with personal settings, Hub repositories, and sign-in methods | A person |
 | Organization | A shared workspace for members, teams, and repositories | Teams on Docker Team or Business |
-| Company | Multiple organizations under centralized administration | Docker Business subscribers |
+| Company | Shared sign-in and administration for organizations that keep their own members, repositories, and billing | Docker Business subscribers |
 
 You always sign in with your individual account, then work in the
-organizations you own or belong to. Those organizations sit under a
-company when you administer more than one.
+organizations or companies you own or belong to.
 
-## Next steps
+## Explore the docs
 
 {{< grid >}}

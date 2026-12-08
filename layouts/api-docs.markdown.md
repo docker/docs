@@ -1,3 +1,5 @@
+{{- partial "markdown/render.md" (dict "page" . "content" (partial "markdown/body/api-docs.md" .)) -}}
+{{ define "_partials/markdown/body/api-docs.md" -}}
 {{- $data := index hugo.Data "api-reference" -}}
 {{- $api := dict -}}{{- range $data.apis -}}{{- if eq .id $.Params.apiID -}}{{- $api = . -}}{{- end -}}{{- end -}}
 # {{ .Title }}
@@ -69,7 +71,7 @@ Deprecated operation.
 {{ end }}
 ## Connection and access
 
-[API connection and authentication guidance]({{ $api.url }}#authentication)
+[API connection and authentication guidance]({{ $api.url }}#{{ partial "api-reference/connection-id.html" $api }})
 {{ if and (eq $api.product "engine") (where .parameters "name" "X-Registry-Auth") }}
 `X-Registry-Auth` delegates registry credentials and does not authenticate the daemon caller.
 {{ end }}
@@ -190,3 +192,4 @@ Schema constraints and annotations:
 {{ end }}{{ end }}
 {{ end }}
 {{ end }}
+{{ end -}}

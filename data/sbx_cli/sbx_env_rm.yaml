@@ -13,23 +13,14 @@ description: |-
     in order (docker-compose `-f` semantics), so the same set used to create the
     environment resolves to the same sandbox on removal.
 
-    A directory resolves to the sbxenv.yaml in it and to no other name; any
-    other file is read only when a PATH names it. The hidden .sbxenv.yaml was once
-    read as a directory's own environment too, so a project still holding one now
-    reads as having none.
-
-    With no PATH, an existing .sbxenv.yaml in your home directory is merged
-    underneath as a base layer for defaults shared across projects; naming any
-    PATH skips the layer. It may not set "name:", which identifies a single
-    project, and its "workspace:" must be rooted at ${{ env.projectDir }} — for
-    the base that is always the directory the invocation runs from, since naming
-    any PATH skips it — so the base mounts each project's own directory rather
-    than one directory under all of them. Changing its "agent:"
-    changes the derived <agent>-<directory-basename> sandbox name, leaving
-    sandboxes created under the previous name for "sbx env rm" to miss.
-
-    A list such as "ports" or "mcp.servers" concatenates across layers rather
-    than overriding, so an entry declared in both appears twice.
+    A directory PATH selects sbxenv.yaml; a file PATH selects that file.
+    With no PATH, ~/.sbxenv.yaml supplies shared defaults when present.
+    Explicit PATHs skip those defaults. Later files override earlier values.
+    Ports with the same sandbox port and effective protocol, MCP servers with the
+    same name, and additional workspaces with the same container target use the
+    later entry, including repeated entries in one file.
+    Kit arguments merge by source. The entrypoint and cmd arrays replace earlier
+    values; other lists concatenate.
 usage: sbx env rm [PATH...] [flags]
 options:
     - name: env-arg
@@ -46,7 +37,7 @@ options:
       shorthand: f
       default_value: "false"
       usage: |
-        Skip confirmation prompts and delete even if in use (e.g. an open SSH connection)
+        Skip confirmation prompts and delete a running sandbox or one in use (e.g. an open SSH connection)
     - name: help
       shorthand: h
       default_value: "false"
@@ -60,7 +51,8 @@ options:
         Also remove this environment's bindings from the global credentials.yaml
     - name: skip-host-commands
       default_value: "false"
-      usage: Skip the host lifecycle commands the environment declares
+      usage: |
+        Skip host preRemove commands and disable owned host MCP commands; successful environment removal deletes their registrations
 inherited_options:
     - name: cloud
       default_value: "false"
@@ -70,5 +62,14 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
+example: |4-
+      sbx env rm
+
+      # Also remove the credential bindings the environment created
+      sbx env rm --force --prune-bindings ./project
 see_also:
     - sbx env - (Experimental) Manage sandboxes declaratively from an sbxenv.yaml file

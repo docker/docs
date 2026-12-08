@@ -9,7 +9,9 @@ This page describes local sandboxes. For cloud commands, file transfers, ports,
 and expiration, see [Use cloud sandboxes](cloud/usage.md).
 
 Use this page as a command-oriented guide to day-to-day `sbx` operations. For
-scenario-based recommendations, see [Workflow patterns](workflows/).
+scenario-based recommendations, see [Workflow patterns](workflows/). For script
+output and the v0.48.0 CLI migration, see
+[CI and headless use](workflows/automation.md#update-scripts-for-v0480).
 
 ## Sign in
 
@@ -36,13 +38,11 @@ $ sbx stop my-sandbox               # pause it
 $ sbx rm my-sandbox                 # delete it entirely
 ```
 
-`sbx rm` asks for confirmation before deleting a sandbox. Use `--force` to
-skip the prompt. This flag also permits removal when the sandbox has an active
-session — an open attach, SSH connection, or in-flight SFTP transfer:
+`sbx rm` asks for confirmation and requires the sandbox to be stopped. Use
+`sbx stop` first, or use `--force` to skip confirmation and remove a running
+sandbox.
 
-```console
-$ sbx rm --force my-sandbox
-```
+### Recreate a sandbox
 
 If you need a clean slate, remove the sandbox and run it again:
 
@@ -51,6 +51,8 @@ $ sbx stop my-sandbox
 $ sbx rm my-sandbox
 $ sbx run claude
 ```
+
+### Remove multiple sandboxes
 
 To remove all stopped local sandboxes, use `sbx prune`. Running sandboxes are
 never removed. Preview the sandboxes that would be removed, or filter out
@@ -66,6 +68,63 @@ such as `168h`, an RFC 3339 timestamp, or a Unix timestamp. The older
 `since=<duration>` filter remains supported.
 
 Run `sbx prune` without flags to confirm and remove all stopped sandboxes.
+
+To remove all local sandboxes, including running ones, and skip confirmation:
+
+```console
+$ sbx rm --all --force
+```
+
+### Remove a sandbox when the agent exits
+
+Pass `--rm` to `sbx run` for a throwaway session. The sandbox is removed when
+the agent exits, without a confirmation prompt:
+
+```console
+$ sbx run --rm claude
+```
+
+The sandbox is removed however the agent exits, and `sbx run` exits with the
+agent's exit status. If `sbx run` created the sandbox and the agent fails
+to start, the sandbox is also removed. If you reattach to an existing sandbox
+with `--rm`, that sandbox is removed only after its agent session finishes.
+
+`--rm` needs an attached agent session to know when to remove the sandbox, so
+you can't combine it with `--detach` or `--detach-keys`.
+
+## Pass arguments to an agent
+
+Put agent flags, prompts, and subcommands after `--`. Options before `--`
+configure the sandbox; arguments after it go to the agent:
+
+```console
+$ sbx run claude -- "explain this project"
+$ sbx run claude -- --model sonnet
+$ sbx run --name my-project -- --model sonnet
+```
+
+With no forwarded arguments, the agent uses its default startup command.
+If the first forwarded argument is a flag (begins with `-`), the launcher
+keeps the defaults and adds your arguments. To keep a default permission
+flag when passing a prompt, put the flag first:
+
+```console
+$ sbx run codex -- --dangerously-bypass-approvals-and-sandbox "fix the build"
+```
+
+If you start with a prompt or subcommand, it replaces the default command
+arguments (`CMD`), but keeps the image's entrypoint arguments (`ENTRYPOINT`).
+If the entrypoint includes a subcommand, pass your prompt without repeating
+that subcommand.
+
+To run a different subcommand without the agent's startup defaults, run the
+agent directly in a running sandbox with `sbx exec`. For example:
+
+```console
+$ sbx exec -it <sandbox-name> <agent> <subcommand>
+```
+
+See the [agent pages](agents/) for startup commands and agent-specific options.
 
 ## Choose a workspace
 
@@ -133,8 +192,8 @@ $ sbx run claude --name spike ~/my-project
 ## Create without attaching
 
 [`sbx run`](/reference/cli/sbx/run/) creates the sandbox and attaches you to the
-agent. To create a sandbox with the current directory mounted in the background
-without attaching:
+agent. To create a sandbox with the current directory mounted, without
+attaching to it:
 
 ```console
 $ sbx create --name my-project claude .
@@ -151,6 +210,25 @@ $ sbx run --name scratch
 After `sbx create` finishes, the local sandbox stops automatically when no
 sessions keep it running. Its files and configuration persist. Running
 `sbx run --name <sandbox-name>` starts it again and attaches you to the agent.
+
+### Keep a sandbox running in the background
+
+To keep a sandbox running after every session ends, for example to serve an
+application on a [published port](#publish-ports), start it with
+`sbx run --detach` (`-d`). The command starts the sandbox, prints its ID,
+and returns without opening an agent session:
+
+```console
+$ sbx run -d --name my-project claude .
+```
+
+A detached sandbox keeps running until you stop it with `sbx stop` or remove
+it with `sbx rm`. You can attach to it with `sbx run --name` or run commands
+with `sbx exec`, and it keeps running after those sessions end.
+
+Running `sbx run -d --name <sandbox-name>` against an existing sandbox, such
+as one created with `sbx create`, switches it to detached mode permanently. To
+return to the default behavior, remove the sandbox and create it again.
 
 ## Set environment variables
 
@@ -226,7 +304,8 @@ Without `--workdir`, the command starts in the sandbox's primary workspace. In
 a mountless sandbox, it starts in the container image's working directory.
 
 `sbx exec` runs commands in the foreground. Detached execution (`-d` or
-`--detach`) isn't supported.
+`--detach`) isn't supported. Both local and cloud `sbx exec` and
+`sbx env exec` reject `--detach-keys`. Omit this flag for exec sessions.
 
 ## Interactive mode
 
@@ -251,6 +330,9 @@ to switch between the sandboxes panel and the network panel.
 
 From the network panel you can browse connection logs, allow or block specific
 hosts, and add custom network rules. Press `?` to see all keyboard shortcuts.
+
+At selection and text prompts, Enter accepts the default. Ctrl-D cancels the
+prompt. Declining a required confirmation returns a non-zero exit status.
 
 ## Git workspace modes
 
@@ -306,13 +388,29 @@ The first path is the primary workspace — the agent starts here, and the
 sandbox's in-container Git clone is populated from this directory if you
 use `--clone`. Extra workspaces are always mounted directly.
 
-Each workspace path appears inside the sandbox at the same absolute path as on
-the host. Append `:ro` to mount an extra workspace read-only — useful for
+By default, each directly mounted workspace appears at the same absolute path
+as on the host. Append `:ro` to mount an extra workspace read-only — useful for
 reference material or shared libraries the agent shouldn't modify:
 
 ```console
 $ sbx run claude ~/project-a ~/shared-libs:ro ~/docs:ro
 ```
+
+To choose a sandbox path for an additional workspace, use
+`PATH:TARGET[:ro]` with `sbx run` or `sbx create`:
+
+```console
+$ sbx run claude ~/project-a ~/shared-libs:/workspace/libs:ro
+```
+
+This mounts `~/shared-libs` read-only at `/workspace/libs` inside the sandbox.
+The primary workspace doesn't accept a target.
+
+The target must be an absolute POSIX path other than `/`, without colons or
+NUL bytes. Choose a distinct target for each additional workspace. Targets
+must not match the primary workspace path or a reserved skills path. In clone
+mode, they must also stay outside the clone directory and must not match
+`/run/sandbox/source`.
 
 You can also run separate projects side-by-side. Remove unused sandboxes when
 you're done to reclaim disk space:
@@ -355,52 +453,59 @@ If you know which ports you need, publish them when you create the sandbox:
 $ sbx run --publish 8080:3000 --name my-sandbox claude
 ```
 
-For an existing sandbox, use [`sbx ports`](/reference/cli/sbx/ports/) to
-forward traffic from your host. Publishing a port on a stopped local sandbox
-starts it first:
+For an existing sandbox, keep the agent or `sbx exec` session running your
+service open, then use `sbx port publish` from another terminal to forward
+traffic from your host:
 
 ```console
-$ sbx ports my-sandbox --publish 8080:3000
+$ sbx port publish my-sandbox 8080:3000
 $ open http://localhost:8080
 ```
 
-To let the OS pick a free host port instead of choosing one yourself, specify
-only the sandbox port. Then use `sbx ports` to check which host port was
-assigned:
+Publishing a port saves the mapping but doesn't keep the sandbox running.
+If you publish on a stopped local sandbox, the command starts it and applies
+the mapping. Unless the sandbox is detached or another session attaches, it
+stops again shortly after the command exits.
 
-```console
-$ sbx ports my-sandbox --publish 3000
-$ sbx ports my-sandbox
-```
+Port mappings persist across stops and restarts. Forwarding stops while the
+sandbox is stopped and resumes when it starts again, without publishing again.
+Your server must also be running inside the sandbox. To keep a service
+accessible after agent and exec sessions end,
+[keep the sandbox running in the background](#keep-a-sandbox-running-in-the-background).
 
-`sbx ls` shows active port mappings alongside each sandbox. `sbx ports` lists
-them in detail.
+For OS-assigned host ports and port mappings across restarts, see
+[Local services](workflows/development.md#accessing-services-in-the-sandbox).
+
+`sbx ls` shows active port mappings alongside each sandbox:
 
 ```console
 $ sbx ls
-SANDBOX         AGENT   STATUS   PORTS                    WORKSPACE
-my-sandbox      claude  running  127.0.0.1:8080->3000/tcp4 /home/user/proj
+SANDBOX      AGENT    STATUS      PORTS                       WORKSPACE         CREATED
+my-sandbox   claude   ● running   127.0.0.1:8080->3000/tcp4    /home/user/proj    2m
 ```
 
 To stop forwarding a port:
 
 ```console
-$ sbx ports my-sandbox --unpublish 8080:3000
+$ sbx port unpublish my-sandbox 8080:3000
 ```
 
 When `sbx run` re-attaches to an existing sandbox, it ignores `--publish`. Use
-`sbx ports` to publish ports on that sandbox. For dev server and host-service
-recipes, see
-[Local services](workflows/development.md#local-services).
+`sbx port publish` to publish ports on that sandbox.
 
 ## What persists
 
 While a sandbox exists, installed packages, Docker images, configuration
 changes, command history, and mountless workspace files all persist across
-stops and restarts. When you remove a sandbox, everything inside is deleted.
+stops and restarts. Removing a sandbox deletes its container filesystem.
 Host workspace files, including repositories used as clone sources, and the
-[shared agent skills store](workflows/agent-skills.md) remain on your host. To
-capture changes in the container filesystem, [save a template](#saving-a-sandbox-as-a-template).
+[shared agent skills store](workflows/agent-skills.md) remain on your host.
+Persistent kit volumes in local sandboxes also survive removal. See
+[Keep kit data when recreating a sandbox](customize/use-kits.md#keep-kit-data-when-recreating-a-sandbox)
+for how to reattach them.
+
+To capture changes in the container filesystem,
+[save a template](#saving-a-sandbox-as-a-template).
 For a reproducible environment defined in source,
 [author a kit](/manuals/ai/sandboxes/customize/author/_index.md).
 
@@ -442,7 +547,7 @@ $ sbx run -t my-template:v1 claude
 
 ### List and remove templates
 
-List all saved templates:
+List tagged template images in the sandbox runtime's local image store:
 
 ```console
 $ sbx template ls
@@ -453,6 +558,28 @@ Remove a template you no longer need:
 ```console
 $ sbx template rm my-template:v1
 ```
+
+If a local image you want to remove doesn't appear in the default listing,
+it may have no tag. Include images without tags and show their digests:
+
+```console
+$ sbx template ls --all --digests
+```
+
+Remove the image using its image ID or repository digest from the listing:
+
+```console
+$ sbx template rm <IMAGE_ID>
+```
+
+```console
+$ sbx template rm <REPOSITORY>@sha256:<DIGEST>
+```
+
+You can use a prefix of an image ID as long as it uniquely identifies a template.
+The `--all` and `--digests` flags apply only to local templates. For all listing
+options, see the
+[`sbx template ls` reference](/reference/cli/sbx/template/ls/).
 
 ### Export and import
 
@@ -478,13 +605,9 @@ Changes to user-level agent configuration files, such as
 persist in saved templates.
 
 If the saved template was built for a different agent than the one you
-specify in `sbx run`, you get a warning. For example, saving a Claude
-sandbox and running it with `codex` produces:
-
-```text
-⚠ WARNING: template "my-template:v1" was built for the "claude" agent but you are using "codex".
-  The sandbox may not work correctly. Consider using: sbx run -t my-template:v1 claude
-```
+specify in `sbx run`, the CLI prints a warning to stderr with a suggested
+command. For example, saving a Claude sandbox and running it with `codex`
+suggests `sbx run -t my-template:v1 claude`.
 
 ## Load a template
 

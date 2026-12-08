@@ -2,7 +2,7 @@
 title: Troubleshooting
 weight: 130
 description: Resolve common issues when using Docker Sandboxes.
-keywords: docker sandboxes, sbx, troubleshooting, diagnostics, reset, network policy, git, ssh
+keywords: docker sandboxes, sbx, troubleshooting, diagnostics, reset, network policy, dns, git, ssh
 ---
 
 The following diagnostics and recovery steps apply to local sandboxes. Use
@@ -24,9 +24,115 @@ $ sbx diagnose
 ```
 
 The command prints a summary of checks that passed, warned, or failed, along
-with suggested fixes. Use `--output json` to get machine-readable output, or
-`--output github-issue` to generate a Markdown snippet suitable for pasting
+with suggested fixes. Use `--json` or `--format yaml` for machine-readable
+output, or `--format github-issue` to generate a Markdown snippet suitable for pasting
 into a GitHub issue.
+
+## Check sandbox disk usage
+
+If you're running low on disk space, check how much storage your local
+sandbox images, containers, and managed volumes use:
+
+```console
+$ sbx df
+```
+
+The summary shows the size and estimated reclaimable space for each resource
+type. To identify individual images, containers, or volumes taking up space,
+run:
+
+```console
+$ sbx df --verbose
+```
+
+Image totals count shared layers once and include image data retained by
+containers after you remove the image's tags. Host bind mounts, logs, and caches
+are excluded, so the report doesn't account for all disk space used on your host.
+A measurement shown as `unknown` couldn't be determined.
+
+To reclaim space, choose which unused resources to remove:
+
+- For stopped sandboxes, [preview the cleanup](usage.md#start-stop-and-remove)
+  with `sbx prune --dry-run`.
+- For unused local images, preview with `sbx template prune --dry-run`, then
+  run `sbx template prune` to remove them. Images used by running or stopped
+  sandboxes are protected.
+
+Image pruning selects digest-only and untagged images by default. Add `--all`
+to include unused tagged images, including saved templates. For age filters
+and other options, see the
+[`sbx template prune` reference](/reference/cli/sbx/template/prune/).
+
+The reclaimable estimate covers unused resources of each type. Shared storage
+and resources still in use can reduce or delay the space recovered.
+
+## Image pulls fail on eCryptfs
+
+On Linux, image pulls can fail with an I/O error when the sandbox state
+directory is on eCryptfs.
+
+If [`sbx diagnose`](#run-diagnostics) reports `state directory is on eCryptfs`,
+use a filesystem other than eCryptfs for sandbox state.
+
+## Builds fail because of unsupported memory page sizes
+
+If a build tool fails because it requires 4 KB memory pages, create a local
+sandbox with `--page-size 4k`. Some tools are incompatible with the larger
+pages used by default on arm64 hosts. Without an explicit page size, the guest
+matches the host's page size when the corresponding kernel is installed,
+and falls back to `4k` otherwise.
+
+Check the page size in bytes inside the affected sandbox:
+
+```console
+$ sbx exec <SANDBOX_NAME> getconf PAGESIZE
+```
+
+If the tool requires 4 KB pages and the sandbox reports a larger value,
+create another sandbox with 4 KB pages and retry the build there:
+
+```console
+$ sbx create --name <NEW_SANDBOX_NAME> --page-size 4k claude .
+```
+
+You can also pass `--page-size 4k` to `sbx run` when creating a sandbox.
+The page size persists across restarts. Passing the flag when reconnecting to
+an existing sandbox doesn't change its page size.
+
+## Sandbox is not responding
+
+If `sbx ls` shows `running (not responding)`, Docker Sandboxes has detected
+that the sandbox isn't responding to commands. Stop and start that sandbox,
+then retry your command:
+
+```console
+$ sbx stop <SANDBOX_NAME>
+$ sbx start <SANDBOX_NAME>
+```
+
+Files saved in the sandbox are kept when you stop and start it.
+
+## View daemon logs
+
+To investigate local daemon errors, show the last 100 lines of the daemon log:
+
+```console
+$ sbx daemon logs
+```
+
+Use `--tail` to change the number of recent lines shown:
+
+```console
+$ sbx daemon logs --tail 200
+```
+
+To keep printing log lines while you reproduce an issue, use `--follow`:
+
+```console
+$ sbx daemon logs --follow
+```
+
+Press Ctrl+C to stop following.
 
 ## Restart the sandbox daemon
 
@@ -72,12 +178,42 @@ reuse the name of an existing mountless sandbox, first
 then remove and recreate it with a workspace path:
 
 ```console
+$ sbx stop <sandbox-name>
 $ sbx rm <sandbox-name>
 $ sbx run --name <sandbox-name> <agent>
 ```
 
 See [Choose a workspace](usage.md#choose-a-workspace) for mountless, direct,
 and clone-mode behavior.
+
+## Sandbox reports a mount state error
+
+If a sandbox reports `saved mount metadata does not match the container`,
+remove and recreate the affected sandbox. Before removing it,
+[copy out any files you want to keep](usage.md#copy-files-between-host-and-sandbox)
+if the sandbox is still accessible. Removing a sandbox deletes its sandbox data.
+
+If the error says `a recorded mount source now resolves to a different path`,
+restore the original host source path, or remove and recreate the sandbox.
+This can happen if you replace the source directory or one of its parent
+directories with a symlink to a different location.
+
+Changing a host symlink to point elsewhere doesn't move an existing static
+mount. The sandbox retains the original source, and filesystem policy checks
+when you reuse the sandbox include that source.
+
+## Sandbox won't restart after a drive disconnects
+
+If an additional workspace uses a mapped SMB drive on Windows, restore the
+original drive mapping before restarting the sandbox. The saved mapped path
+must remain available for filesystem policy checks, even if the network share
+is still reachable. Remapping the drive doesn't change the saved workspace
+source.
+
+To use a different mapped path, remove and recreate the sandbox with the
+updated workspace path. Before removing the sandbox,
+[copy out any files you want to keep](usage.md#copy-files-between-host-and-sandbox)
+if it's still accessible. Removing a sandbox deletes its sandbox data.
 
 ## Kiro, Copilot, or Droid shorthand fails
 
@@ -95,32 +231,11 @@ $ sbx run docker.io/sbx/copilot-kit:latest
 $ sbx run docker.io/sbx/droid-kit:latest
 ```
 
-## Agent can't install packages or reach an API
+## Network access and policy
 
-Sandboxes use [network access rules](governance/access-controls/network.md) to
-control outbound traffic.
-If the agent fails to install packages or call an external API, the target
-domain is likely not in the allow list. Check which requests are being blocked:
-
-```console
-$ sbx policy log
-```
-
-Then allow the domains your workflow needs:
-
-```console
-$ sbx policy allow network "*.npmjs.org,*.pypi.org,files.pythonhosted.org"
-```
-
-To allow all outbound traffic instead:
-
-```console
-$ sbx policy allow network "**"
-```
-
-If `sbx policy allow` doesn't unblock the request, your organization may
-manage sandbox policies centrally and take precedence over local rules. See
-[Organization policies](governance/access-controls/organization.md).
+For problems caused by network rules, approvals, or organization governance,
+such as blocked requests, inactive allow rules, or missing audit records, see
+[Troubleshoot governance](../governance/troubleshooting.md).
 
 ## Kit fails to install: source not in allowlist
 
@@ -129,7 +244,6 @@ allowlist:
 
 ```console
 $ sbx run claude --kit "git+https://github.com/docker/sbx-kits-contrib.git#dir=vale"
-ERROR: resolve kits: kit "git+https://github.com/docker/sbx-kits-contrib.git#dir=vale" cannot be installed — its source is not in your allowlist.
 ```
 
 `sbx` restricts kit installs to an allowlist of sources, which defaults to
@@ -143,6 +257,23 @@ $ sbx settings set kit.allowedSources '["docker.io/","github.com/docker/"]'
 
 Then run the command again. For details, including how to allow local kits or
 any remote source, see [Restrict kit sources](/manuals/ai/sandboxes/customize/use-kits.md#restrict-kit-sources).
+
+## Kit install or startup command fails
+
+If `sbx create` or `sbx run` shows ✗ on a kit's install command, or warns that a
+startup command failed, the full output is inside the sandbox. Read it with
+`sbx exec`:
+
+```console
+$ sbx exec <sandbox-name> cat /var/log/sbx-kits/<kit>/install-<n>.log
+$ sbx exec <sandbox-name> cat /var/log/sbx-kit-startup.log
+```
+
+`<n>` is the install command's position in the kit's `install` list, starting
+at 0. To stream every install command's output and the startup log while the
+sandbox is created, run `sbx -D create` or `sbx -D run`. See
+[Debug a kit](/manuals/ai/sandboxes/customize/author/debug.md) for how to read
+the output and fix the common causes.
 
 ## SSH and other non-HTTP connections fail
 
@@ -162,7 +293,7 @@ can't be recovered. Use an address-based rule in that case:
 $ sbx policy allow network "10.1.2.3:22"
 ```
 
-UDP requires [experimental UDP egress](governance/access-controls/local.md#allow-outbound-udp)
+UDP requires [experimental UDP egress](../governance/local/network-rules.md#allow-outbound-udp)
 and UDP allow rules. ICMP is blocked and can't be unblocked with policy rules.
 
 For Git operations over SSH, you can either add an allow rule for the Git
@@ -171,6 +302,62 @@ server's hostname or IP address, or use HTTPS URLs instead:
 ```console
 $ git clone https://github.com/owner/repo.git
 ```
+
+## Short hostnames don't resolve
+
+If a short hostname such as `myhost` resolves on your host but not inside a
+sandbox, the sandbox isn't using your host's DNS search domains. License
+managers such as FlexLM can hit this when a license server returns an
+unqualified hostname.
+
+The sandbox's `/etc/resolv.conf` is read-only and lists only the sandbox's own
+search domain. For a short name, the resolver tries that domain first, then the
+name on its own. The sandbox checks every DNS lookup against your network
+policy, so unless the policy allows the bare name, the lookup is blocked.
+`sbx policy log` lists the short name as a blocked host.
+
+To add your organization's domain to the search list:
+
+1. Allow the full hostname. A rule without a port allows every port on that
+   host:
+
+   ```console
+   $ sbx policy allow network myhost.example.com
+   ```
+
+2. Open a shell in the sandbox:
+
+   ```console
+   $ sbx exec -it <sandbox-name> bash
+   ```
+
+3. Add a `LOCALDOMAIN` export to `/etc/sandbox-persistent.sh`, replacing
+   `example.com` with your domain:
+
+   ```bash
+   cat >> /etc/sandbox-persistent.sh <<'EOF'
+   export LOCALDOMAIN="$(awk '$1 == "search" { $1 = ""; print }' /etc/resolv.conf) example.com"
+   EOF
+   ```
+
+   Bash reads this file at startup, so the agent and the programs it starts
+   see the variable. The line keeps the sandbox's own domain first, which the
+   sandbox needs to resolve its own hostname, and rebuilds the value each time
+   instead of appending to it.
+
+4. Restart a running agent, or stop and start the sandbox, to pick up the
+   variable.
+
+This workaround has limits:
+
+- Only programs that use glibc's resolver read `LOCALDOMAIN`. Programs in
+  Alpine-based images and statically linked Go binaries ignore it.
+- Only processes started from Bash inherit the variable. A program run
+  directly with `sbx exec`, without a shell, doesn't.
+- The file belongs to the sandbox, so add the line again in each new sandbox.
+
+If you can, configure the license server to return fully qualified
+hostnames instead.
 
 ## Can't reach a service running on the host
 
@@ -200,7 +387,7 @@ If credentials are configured correctly but API calls still fail, check
 the `transparent` proxy don't get credential injection. This can happen when a
 client inside the sandbox (such as a process in a Docker container) isn't
 configured to use the forward proxy. See
-[Monitoring network activity](governance/monitor-and-enforce/monitoring.md)
+[View network activity](../governance/local/test-monitor.md#view-network-activity)
 for details.
 
 ## MCP server streams stall
@@ -227,10 +414,9 @@ SDKs trust certificates signed by the proxy. Certificate errors can stop a
 request before the credential proxy can inject credentials.
 
 For repeatable setup with a built-in agent, create a
-[v2 mixin kit](customize/kits-v2.md) that installs the CA when the
-sandbox is created. See
-[Install an internal CA certificate](customize/kits-v2.md#install-an-internal-ca-certificate)
-for an example kit.
+[mixin kit](customize/author/patterns.md#run-setup-after-combining-kits)
+that installs the CA when the sandbox is created. Save the example descriptor
+as `internal-ca/internal-ca.yaml` and place your certificate beside it.
 
 Use a PEM-encoded certificate with a `.crt` extension. If traffic can be signed
 by more than one internal proxy, install each proxy's root CA before running
@@ -362,7 +548,7 @@ though the directory is a valid Git repository:
 
 ```console
 > sbx run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
-ERROR: --clone requires a Git repository, but \\wsl.localhost\Ubuntu\home\you\repo is not in a Git repository
+error: --clone requires a Git repository, but \\wsl.localhost\Ubuntu\home\you\repo is not in a Git repository
 ```
 
 The cause is Git's dubious ownership check. When Git on Windows accesses a
@@ -380,7 +566,6 @@ the command again:
 ```console
 > git config --global --add safe.directory '%(prefix)///wsl.localhost/Ubuntu/home/you/repo'
 > sbx run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
-✓ Git repository detected: \\wsl.localhost\Ubuntu\home\you\repo
 ```
 
 ## SSH agent socket is missing
@@ -466,7 +651,7 @@ If you downgrade `sbx` to a version older than the one that last managed your
 local state, the daemon may fail to start with a database version mismatch:
 
 ```text
-ERROR: failed to start backend in-process: start backend: creating containerd
+error: failed to start backend in-process: start backend: creating containerd
 server: ... database is at major version 6, but this binary only supports up
 to major version 1
 ```
@@ -487,6 +672,11 @@ set so you don't have to reconfigure them.
 As a last resort, if `sbx reset` doesn't resolve your issue, you can remove the
 `sbx` state directory entirely. This deletes all sandbox data, configuration, and
 cached images. Stop all running sandboxes first with `sbx reset`.
+
+For root cleanup on macOS or Linux, replace `~` in these commands with root's
+registered home directory. Using `sudo` does not change how your shell expands
+`~`. See [Storage paths when running as root](faq.md#which-storage-paths-are-used-when-running-as-root)
+for the environment overrides that `sbx` ignores.
 
 {{< tabs >}}
 {{< tab name="macOS" >}}
@@ -514,9 +704,9 @@ $ rm -rf ~/.cache/sandboxes/
 $ rm -rf ~/.config/sandboxes/
 ```
 
-If you have set custom `XDG_STATE_HOME`, `XDG_CACHE_HOME`, or
-`XDG_CONFIG_HOME` environment variables, replace `~/.local/state`,
-`~/.cache`, and `~/.config` with the corresponding values.
+If you run `sbx` as an ordinary user and have set custom `XDG_STATE_HOME`,
+`XDG_CACHE_HOME`, or `XDG_CONFIG_HOME` environment variables, replace
+`~/.local/state`, `~/.cache`, and `~/.config` with the corresponding values.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -552,3 +742,7 @@ The bundle contains daemon logs, diagnostic check results, and basic system
 information. When `--upload` is confirmed, the bundle is uploaded to Docker
 support and the command prints a diagnostics ID. Include this ID in your
 issue so the team can correlate it with the uploaded bundle.
+
+Without terminal input, `sbx diagnose --upload` saves the bundle locally and
+skips the upload. Check for a diagnostics ID to confirm that the upload
+succeeded.

@@ -1,0 +1,21 @@
+{{- if ne .Page.Params.schema.type "FAQPage" -}}
+  {{- errorf "question requires schema.type: FAQPage: %s" .Position -}}
+{{- end -}}
+{{- with .Parent -}}
+  {{- if eq .Name "question" -}}
+    {{- errorf "question components cannot be nested: %s" .Position -}}
+  {{- end -}}
+{{- end -}}
+{{- $title := .Get "title" | default "" -}}
+{{- if or (not (strings.TrimSpace $title)) (strings.Contains $title "\n") -}}
+  {{- errorf "question requires a title on one line: %s" .Position -}}
+{{- end -}}
+{{- $name := .Page.RenderString $title | plainify | htmlUnescape -}}
+{{- $id := .Get "id" | default (anchorize $name) -}}
+{{- if not (findRE `^[a-zA-Z0-9_-]+$` $id) -}}
+  {{- errorf "question has an invalid heading id %q: %s" $id .Position -}}
+{{- end -}}
+{{- if not (strings.TrimSpace .Inner) -}}
+  {{- errorf "question requires an answer: %s" .Position -}}
+{{- end -}}
+{{- return (dict "title" $title "name" $name "id" $id) -}}

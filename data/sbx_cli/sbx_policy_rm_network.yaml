@@ -15,13 +15,22 @@ description: |-
     "sbx policy ls --json" for the filtered rules; network values are printed in
     the form the CLI accepts back.
 
+    Use --method to specify HTTP methods for a rule. It accepts comma-separated HTTP
+    methods or ANY; --path defaults to /**. Repeat --query name=value to require
+    query parameters.
+
+    HTTP paths, query parameter names, and query values match without regard to
+    ASCII letter case. For example, /API/** matches /api/items, and Tag=PROD
+    matches tag=prod.
+
     With --cloud:
     Remove a cloud network rule by pattern.
 
     Cloud rules have no IDs: --resource removes the pattern from both the allow
     and deny lists, and the output names each list it was removed from. The rule
     leaves the account policy by default; use --sandbox to scope the removal to one
-    sandbox. Use "sbx --cloud policy ls" to see the current rules.
+    sandbox. Add --method with the rule's --path and --query to remove an HTTP rule
+    from one sandbox instead. Use "sbx --cloud policy ls" to see the current rules.
 usage: sbx policy rm network [--sandbox SANDBOX] [flags]
 options:
     - name: force
@@ -34,6 +43,17 @@ options:
       usage: help for network
     - name: id
       usage: Remove by rule ID
+    - name: method
+      default_value: '[]'
+      usage: |
+        Restrict the rule to these HTTP methods (comma-separated); use ANY to match all methods
+    - name: path
+      usage: |
+        Restrict the rule to this HTTP path glob (e.g. /repos/**); defaults to /**
+    - name: query
+      default_value: '[]'
+      usage: |
+        Require an HTTP query parameter (name=value pattern); repeatable
     - name: resource
       usage: Remove by resource value(s), comma-separated
     - name: sandbox
@@ -48,6 +68,10 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
 example: |4-
       # List rules to find the ID or resource to remove
       sbx policy ls --wide
@@ -61,10 +85,16 @@ example: |4-
       # Remove a sandbox-scoped rule by resource
       sbx policy rm network --sandbox my-sandbox --resource api.example.com
 
+      # Remove an HTTP rule by resource, method, and path
+      sbx policy rm network --resource api.example.com --method GET --path '/v1/**'
+
       # Remove a cloud rule by pattern, from the allow or deny list it is in
       sbx --cloud policy rm network --resource api.example.com
 
       # Remove a pattern from one cloud sandbox's rules
       sbx --cloud policy rm network --sandbox my-sandbox --resource api.example.com
+
+      # Remove an HTTP rule from one cloud sandbox
+      sbx --cloud policy rm network --sandbox my-sandbox --resource api.example.com --method GET --path '/v1/**'
 see_also:
     - sbx policy rm - Remove a policy rule

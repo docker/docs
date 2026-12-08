@@ -30,7 +30,7 @@ loading, live updates, and organization governance.
 
 - Sign in with `sbx login`.
 - Use an agent integration that configures MCP at startup: Claude Code, Codex,
-  Devin, Gemini, Kiro, or OpenCode.
+  Devin, Kiro, or OpenCode.
 - For remote servers that require OAuth without Dynamic Client Registration,
   register an OAuth client with the server provider.
 - For `--local --url` registrations that resolve to OCI packages, use a host
@@ -50,9 +50,9 @@ the registration. After registration, verify that the server is registered:
 
 ```console
 $ sbx mcp ls
-NAME                 TYPE     URL/COMMAND
-notion               remote   https://mcp.notion.com/mcp
 ```
+
+The listing shows each server's transport, status, gateway, and details.
 
 Then start a sandbox and expose the registered server:
 
@@ -73,6 +73,8 @@ sandbox, or use [`sbx mcp load`](#add-a-server-to-a-running-sandbox) for a
 sandbox that's already running.
 
 Server names can contain letters, numbers, dots, hyphens, and underscores.
+The name `none` is reserved for
+[starting a sandbox without MCP servers](#start-without-mcp-servers).
 
 The `--url` flag can point to different kinds of input. The execution location
 depends on what you register:
@@ -241,6 +243,19 @@ development, private servers, or custom container flags.
 > and images, and avoid mounting host paths or passing credentials unless the
 > server needs them.
 
+### Docker Hardened Image
+
+For an MCP server packaged as a Docker Hardened Image, pass its `dhi.io`
+reference instead of a registry or manifest URL:
+
+```console
+$ sbx mcp add fetch --url dhi.io/fetch-mcp:latest
+```
+
+Use a tag or digest: `dhi.io/<IMAGE>:<TAG>` or
+`dhi.io/<IMAGE>@sha256:<DIGEST>`. For images from other registries, use a
+server-manifest URL or an [explicit command](#from-an-explicit-command).
+
 ## Authorize OAuth-backed servers
 
 If a registered remote server requires OAuth, `sbx mcp add` starts the
@@ -248,11 +263,6 @@ authorization flow by default:
 
 ```console
 $ sbx mcp add notion --url https://mcp.notion.com/mcp
-Resolving MCP server "notion"...
-Open this URL to authorize MCP server "notion":
-https://api.notion.com/v1/oauth/authorize?...
-MCP server "notion" authorized
-MCP server "notion" registered (type: remote)
 ```
 
 OAuth credentials stay on the host. In local gateway mode, `sbx` stores tokens
@@ -303,11 +313,25 @@ written to the MCP registration. If the server requires a confidential client
 and no secret is stored, registration succeeds but authorization is skipped.
 Store the secret, then run `sbx mcp auth <server>`.
 
-MCP OAuth client secrets use the name `mcp:<server>:client_secret`. The store
-also maintains a `mcp:<server>:client_secret:identity` record that binds the
-secret to the OAuth client. For secrets stored by a version that used
-`mcp:<server>.client_secret`, set the secret again using the colon-separated
-name.
+#### Change the OAuth client
+
+If you re-register a server name with a different client ID, issuer, or token
+endpoint, `sbx` refuses to use the secret bound to the previous client.
+After verifying that the registration points to the intended client and
+provider, store that client's secret, clear the old binding, and authorize:
+
+```console
+$ sbx secret set mcp:slack:client_secret
+$ sbx secret rm mcp:slack:client_secret:identity
+$ sbx mcp auth slack
+```
+
+Setting a secret alone doesn't clear the old binding. The `:identity` record
+is metadata that binds the stored secret to its OAuth client. Authorization
+records the binding for the new client.
+
+For secrets stored under the legacy name `mcp:<server>.client_secret`, set
+the secret again using `mcp:<server>:client_secret`.
 
 ### Set OAuth scopes
 
@@ -338,6 +362,14 @@ the following order:
 If none of these provide a scope set, `sbx` omits the OAuth `scope` parameter so
 the authorization server applies its default grant. Other advertised scopes
 aren't included in the fallback.
+
+When `sbx` uses recorded defaults or resource-required scopes, it also
+requests `offline_access` if the authorization server advertises it. The
+server can then issue a refresh token, so you don't have to authorize again
+when the access token expires. Scopes passed to `sbx mcp auth --scope` are
+requested exactly as given, without `offline_access`. Existing credentials
+issued without a refresh token aren't upgraded; run `sbx mcp auth` again to
+request a new grant.
 
 Pass `--no-scope` to suppress the recorded defaults, resource-required scopes,
 and advertised scope fallback for one authorization, without changing the
@@ -382,6 +414,28 @@ Use `--json` for machine-readable output:
 $ sbx mcp auth status notion --json
 ```
 
+### Override the OAuth resource indicator
+
+Use `--resource` when your OAuth provider requires a token audience that
+differs from the resource identifier discovered by `sbx`. By default, `sbx`
+uses the server's protected-resource metadata, or the endpoint URL if the
+metadata is absent. Check the value with `sbx mcp inspect <SERVER>` before
+setting an override:
+
+```console
+$ sbx mcp add serverx --url https://mcp.serverx.example/mcp \
+  --resource https://api.serverx.example/mcp
+```
+
+Use the resource URI supplied by your provider. It must have a scheme and host
+and no fragment. To change an existing registration's value, remove the
+registration and add it again.
+
+This override requires OAuth authorization on the host. The hosted gateway
+doesn't use it unless you also supply `--oauth-authorization-server` or
+`--client-id` to route authorization through the host. Without those flags,
+`sbx mcp add` warns that the hosted gateway won't use the override.
+
 ## Choose an MCP mode
 
 Every sandbox starts an MCP gateway. When the sandbox starts, supported agent
@@ -390,12 +444,25 @@ integrations read the gateway URL and register it with the agent.
 Whether you pass `--static-mcp` when you create the sandbox determines its MCP
 mode:
 
-- Static mode pre-loads the specified servers and doesn't expose dynamic
-  discovery tools to the agent.
+- Static mode loads only the servers you specify, or starts without servers
+  if you specify `none`. It doesn't expose dynamic discovery tools to the agent.
 - Dynamic mode pre-loads no servers and lets the agent find and attach
   registered servers.
 
-This choice persists across sandbox restarts.
+This choice persists across sandbox restarts unless you
+[unload every server in a named static set](#remove-a-server-from-a-running-sandbox).
+Sandboxes created with `--static-mcp none` remain static.
+
+To check a local sandbox's MCP mode and connected servers, run:
+
+```console
+$ sbx inspect <SANDBOX>
+```
+
+The `MCP mode` field reports `static` or `dynamic`. The `MCP servers` field
+lists connected servers, or `none` when no servers are connected. A dash (`-`)
+means the information is unavailable. These fields describe the sandbox's
+gateway; use [`sbx mcp ls`](#manage-registrations) to list host registrations.
 
 ### Use static mode
 
@@ -421,6 +488,20 @@ You can't replace the initial set by passing `--static-mcp` when reconnecting to
 an existing sandbox. To attach another server from the host, use
 [`sbx mcp load`](#add-a-server-to-a-running-sandbox).
 
+### Start without MCP servers
+
+Pass `--static-mcp none` to `sbx create` or `sbx run` to start a local sandbox
+with no MCP servers and no dynamic discovery tools:
+
+```console
+$ sbx run claude --name mcp-empty --static-mcp none
+```
+
+`none` is case-insensitive and can't be combined with server names. Cloud
+sandboxes don't support this value. You can load registered servers later with
+[`sbx mcp load`](#add-a-server-to-a-running-sandbox). The sandbox remains in
+static mode after loading or unloading servers and across restarts.
+
 ### Use dynamic mode
 
 Omit `--static-mcp` to use dynamic mode. The gateway pre-loads no servers and
@@ -440,12 +521,76 @@ To attach an already-registered server to a running sandbox, use
 ```console
 $ sbx mcp add linear --url https://mcp.linear.app/mcp
 $ sbx mcp load linear --sandbox my-session
-MCP server "linear" loaded into sandbox "my-session" (live)
 ```
 
 Connected agent sessions receive a tool-list update, so the added tools become
 visible without reconnecting. The loaded server remains attached across sandbox
 restarts.
+
+### Load registered servers when creating an environment
+
+To reuse host MCP registrations in an [environment file](configuration/environment-files.md),
+add a `postCreate` lifecycle command. This attaches the servers whenever you
+create a sandbox, without repeating their registration details in the file.
+
+Register and authorize the servers on your host first. Use `sbx mcp ls` to
+check their names, then add this block to your environment file, replacing the
+example names with your registrations:
+
+```yaml
+lifecycle:
+  postCreate:
+    - name: Connect host MCP registrations
+      command: |
+        set -eu
+        for server in grafana notion slack-keychain; do
+          sbx mcp load "$server" --sandbox "$SBX_SANDBOX_NAME"
+        done
+      timeout: 3m
+```
+
+The command runs on the host after sandbox creation and before `sbx env run`
+attaches to the agent. `SBX_SANDBOX_NAME` contains the sandbox name, including
+any `--name` override. Reconnecting to an existing sandbox skips `postCreate`;
+the loaded servers remain attached across restarts.
+
+Use this pattern when contributors manage their own host registrations under
+shared names. To define server registrations in the environment file instead,
+use [`mcp.servers`](configuration/environment-files.md#mcp). For host command
+approval and other lifecycle options, see
+[Lifecycle commands](configuration/environment-files.md#lifecycle).
+
+## Remove a server from a running sandbox
+
+In Docker Sandboxes v0.48.0 and later, use `sbx mcp unload` to detach a server
+from a running sandbox's local MCP gateway. This works in both static and
+dynamic modes. Cloud sandboxes and hosted MCP gateways don't support unloading
+servers.
+
+```console
+$ sbx mcp unload linear --sandbox my-session
+```
+
+Connected agent sessions receive a tool-list update, so the server's tools are
+removed without restarting the agent. The command also removes the saved
+attachment so the server isn't restored when the sandbox or daemon restarts.
+The server's host registration and credentials remain available, and other
+sandboxes that have loaded the server are unaffected.
+
+To attach the server again:
+
+```console
+$ sbx mcp load linear --sandbox my-session
+```
+
+In dynamic mode, the agent can also find and attach the registered server
+again. Unloading a server doesn't prevent the agent from reloading it.
+
+If you unload all servers from a sandbox created with a named static set, it
+stays in static mode for the current session. After restarting the Docker
+Sandboxes daemon and reconnecting, the agent can find and attach registered servers. A sandbox
+created with `--static-mcp none` keeps dynamic discovery disabled after unloading
+its last server and restarting.
 
 ## Built-in gateway tools
 
@@ -477,7 +622,7 @@ to the sandbox's gateway and disappears when the gateway is replaced or stops.
 In MCP access policies, built-in gateway tools are `MCP::Primordial` resources
 and use the `invokePrimordial` action. Tools from registered MCP servers are
 `MCP::Tool` resources and use the `invokeTool` action. For details, see the
-[MCP policy reference](governance/reference/mcp-policy.md).
+[MCP policy reference](../governance/reference/mcp-policy.md).
 
 ## Manage registrations
 
@@ -493,11 +638,27 @@ Inspect a registered server:
 $ sbx mcp inspect notion
 ```
 
+When multiple registrations share a name, inspection requires `--sandbox` to
+select the owning sandbox:
+
+```console
+$ sbx mcp inspect filesystem --sandbox my-sandbox
+```
+
+For environment-owned registrations, inspection shows the owning sandbox and
+environment in text, JSON, and YAML output. If only one registration has the
+name, you can inspect it without `--sandbox`.
+
 Remove a registered server:
 
 ```console
 $ sbx mcp rm notion
 ```
+
+Removing a registration doesn't detach the server from sandboxes that have
+already loaded it. Use
+[`sbx mcp unload`](#remove-a-server-from-a-running-sandbox) for each sandbox
+before removing the registration.
 
 For OAuth-backed servers, `sbx mcp rm` removes the OAuth access token before it
 removes the server registration. A client secret for a pre-registered OAuth
@@ -509,6 +670,7 @@ token, use `sbx mcp auth rm`.
 ## Governance
 
 Organizations with AI Governance can use
-[MCP access policies](governance/access-controls/mcp.md) to control MCP server
-registration, tool calls, gateway meta-tools, resources, prompts, and approval
-requirements. MCP access policies are organization policies written in Cedar.
+[Organization MCP access policies](../governance/organization/policies/mcp.md) to
+control MCP server registration, tool calls, gateway meta-tools, resources,
+prompts, and approval requirements. MCP access policies are organization
+policies written in Cedar.

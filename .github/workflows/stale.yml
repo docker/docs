@@ -157,7 +157,7 @@ jobs:
       actions: write  # required for actions/stale to delete its state cache between runs
 
     steps:
-      - uses: actions/stale@b5d41d4e1d5dceea10e7104786b73624c18a190f # v10.2.0
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
         with:
           ascending: false
           operations-per-run: 30
@@ -198,7 +198,7 @@ jobs:
           # days-before-pr-close, also update the hardcoded values in the
           # stale-issue-message and stale-pr-message above to match.
           days-before-issue-stale: 180  # 6 months
-          days-before-pr-stale: 180     # 6 months
+          days-before-pr-stale: 90      # 3 months
           days-before-issue-close: 14   # 2 weeks after stale
           days-before-pr-close: 30      # 1 month after stale
           

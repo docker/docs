@@ -6,8 +6,6 @@ description: Learn how to package, publish, and securely run Docker Compose appl
 keywords: cli, compose, oci, docker hub, artificats, publish, package, distribute, docker compose oci support
 ---
 
-{{< summary-bar feature_name="Compose OCI artifact" >}}
-
 Docker Compose supports working with [OCI artifacts](/manuals/docker-hub/repos/manage/hub-images/oci-artifacts.md), allowing you to package and distribute your Compose applications through container registries. This means you can store your Compose files alongside your container images, making it easier to version, share, and deploy your multi-container applications.
 
 ## Publish your Compose application as an OCI artifact

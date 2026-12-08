@@ -6,9 +6,9 @@ keywords: build policies, policy eval, docker buildx, policy development, debugg
 weight: 20
 ---
 
-Build policies validate inputs before builds execute. This guide covers how to
-develop policies iteratively and apply them to real builds with `docker buildx
-build` and `docker buildx bake`.
+Build policies validate build inputs and can check HTTP(S) requests during build
+steps. This guide covers how to develop policies iteratively and apply them to
+builds with `docker buildx build` and `docker buildx bake`.
 
 ## Prerequisites
 
@@ -223,6 +223,74 @@ Use only your specified policy:
 $ docker buildx build --policy reset=true,filename=strict.rego .
 ```
 
+## Block URLs in build steps
+
+To check HTTP(S) requests from `RUN` instructions, add
+`"caps": {"exec.proxy": true}` to the policy's `decision` object. This enables
+BuildKit's proxy, which checks requests against your `input.http` rules.
+By default, these rules only apply to `ADD` downloads.
+
+Save this policy as `Dockerfile.rego` alongside your Dockerfile to allow Debian
+package downloads and block requests to other hosts:
+
+```rego {title="Dockerfile.rego"}
+package docker
+
+default allow := false
+
+allow if input.local
+
+allow if {
+    input.image.repo == "debian"
+}
+
+allow if {
+    input.http.host == "deb.debian.org"
+}
+
+decision := {
+    "allow": allow,
+    "caps": {"exec.proxy": true},
+}
+```
+
+Test it with this Dockerfile:
+
+```dockerfile {title="Dockerfile"}
+FROM debian:trixie
+RUN apt-get update && apt-get install -y curl
+RUN curl -f http://example.com/
+```
+
+```console
+$ docker buildx build --no-cache --progress=plain .
+```
+
+The package downloads from `deb.debian.org` succeed. The proxy denies the request
+to `example.com` with HTTP 403, and `curl -f` fails the build. Use `--no-cache`
+when testing to run the steps again.
+
+To restrict individual URLs, use `input.http.url` or match both `input.http.host`
+and `input.http.path`. See the [HTTP input reference](./inputs.md#http-inputs).
+
+The proxy supports Linux build steps. Applications must use the injected proxy
+environment variables and trust BuildKit's certificate for HTTPS. BuildKit adds
+the certificate to the system trust store. Traffic that bypasses the proxy is
+blocked.
+
+### Enable the proxy for a CI builder
+
+For a dedicated CI builder, enable the proxy for all builds with
+`--buildkitd-flags '--proxy-network'`:
+
+```console
+$ docker buildx create --name ci-policy --driver docker-container \
+    --buildkitd-flags '--proxy-network' --use --bootstrap
+```
+
+This replaces the `exec.proxy` opt-in in each policy file. You still need a
+policy to restrict URLs.
+
 ## Using policies with bake
 
 [Bake](/build/bake/) supports automatic policy loading just like `docker buildx
@@ -285,8 +353,26 @@ $ docker buildx bake production   # Uses strict policies
 
 ### Bake with policy options
 
-Currently, bake doesn't support policy options (reset, strict, disabled) in the
-HCL file. Use command-line flags instead:
+Use objects in the `policy` list to configure policy loading and evaluation
+for a target. Each object supports `filename`, `reset`, `disabled`, `strict`,
+and `log-level`, with the same meanings as the
+[`docker buildx build --policy` options](#manual-policy-configuration).
+
+For example, load only the specified policy and require policy support from
+the builder:
+
+```hcl {title="docker-bake.hcl"}
+target "production" {
+  policy = [{
+    filename = "policies/production.rego"
+    reset    = true
+    strict   = true
+  }]
+}
+```
+
+Use `disabled = true` to disable policy evaluation for a target. For a
+per-invocation override across the selected targets, use the `--policy` flag:
 
 ```console
 $ docker buildx bake --policy disabled=true production
@@ -444,14 +530,14 @@ fetch specific metadata (see [above](#testing-policies-with-policy-eval)).
 
 #### Test with specific policy files
 
-The `--filename` flag specifies which policy file to load by providing the base
+The `--file` flag (`-f`) specifies which policy file to load by providing the base
 Dockerfile name (without the `.rego` extension). This is useful for testing
 sources against policies associated with different Dockerfiles.
 
 For example, to test a source against the policy for `app.Dockerfile`:
 
 ```console
-$ docker buildx policy eval --filename app.Dockerfile .
+$ docker buildx policy eval --file app.Dockerfile .
 ```
 
 This loads `app.Dockerfile.rego` and tests whether it allows the source `.`
@@ -460,8 +546,30 @@ This loads `app.Dockerfile.rego` and tests whether it allows the source `.`
 Test different sources against your policy:
 
 ```console
-$ docker buildx policy eval --filename app.Dockerfile https://github.com/org/repo.git
-$ docker buildx policy eval --filename app.Dockerfile docker-image://alpine:3.19
+$ docker buildx policy eval --file app.Dockerfile \
+    https://github.com/org/repo.git
+$ docker buildx policy eval --file app.Dockerfile docker-image://alpine:3.19
+```
+
+To read the policy from standard input instead, use `--file -`. Buildx reads
+the policy directly, without appending `.rego` to the filename:
+
+```console
+$ cat app.Dockerfile.rego | docker buildx policy eval --file - \
+    docker-image://alpine:3.19
+```
+
+#### Evaluate a specific platform
+
+Use `--platform` to choose the platform whose image metadata the policy
+evaluates. Without it, Buildx uses the first platform of the builder's first
+worker.
+
+```console
+$ docker buildx policy eval --platform linux/arm64 \
+    docker-image://alpine:3.19
+$ docker buildx policy eval --platform linux/arm64 --print \
+    --fields image.labels docker-image://alpine:3.19
 ```
 
 ### Reset automatic loading

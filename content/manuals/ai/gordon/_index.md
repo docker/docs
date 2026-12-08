@@ -9,6 +9,32 @@ params:
     group: AI and agents
 aliases:
   - /desktop/features/gordon/
+keywords: gordon, ai assistant, docker ai, docker desktop
+grid:
+  - title: "Docker Desktop"
+    description: "Use Gordon to work with containers from Docker Desktop."
+    link: /ai/gordon/how-to/docker-desktop/
+    icon: box
+  - title: "CLI"
+    description: "Use Gordon from your terminal with `docker ai`."
+    link: /ai/gordon/how-to/cli/
+    icon: terminal
+  - title: "Permissions"
+    description: "Configure approvals for the actions Gordon takes."
+    link: /ai/gordon/how-to/permissions/
+    icon: settings
+  - title: "Configure tools"
+    description: "Configure the tools Gordon can use."
+    link: /ai/gordon/how-to/configure-tools/
+    icon: settings
+  - title: "Use cases"
+    description: "Explore Docker tasks you can work on with Gordon."
+    link: /ai/gordon/use-cases/
+    icon: book-open
+  - title: "Usage limits"
+    description: "Understand plan limits for Gordon."
+    link: /ai/gordon/usage-limits/
+    icon: search
 ---
 
 {{< summary-bar feature_name="Gordon" >}}
@@ -16,6 +42,10 @@ aliases:
 Gordon is an AI-powered assistant that takes action on your Docker workflows.
 It analyzes your environment, proposes solutions, and executes commands with
 your permission.
+
+## Explore the docs
+
+{{< grid >}}
 
 ## What Gordon does
 
@@ -44,11 +74,14 @@ Gordon is available on four surfaces:
 - Select the Gordon icon on any page at
   [docs.docker.com](https://docs.docker.com) to ask Docker questions.
 
-Docker Desktop and the CLI count against your Gordon plan's [usage
-limits](./usage-limits.md). Gordon on Docker Hub and docs.docker.com is free
-and does not require a Docker account or a Docker Desktop install. It has
-its own shared public usage limit and does not access your Docker
-environment.
+Gordon is free to use with a usage quota. Docker Desktop and the CLI count
+against your Docker account's [usage limits](./usage-limits.md). Gordon on
+Docker Hub and docs.docker.com does not require a Docker account or a Docker
+Desktop install. It has its own shared public usage limit and does not access
+your Docker environment.
+
+Settings Management controls for Gordon apply to Docker Desktop and the CLI.
+They do not disable Gordon on Docker Hub or Docker Docs.
 
 ## Get started
 
@@ -60,9 +93,9 @@ Before you begin:
 - Sign in to your Docker account
 
 > [!NOTE]
-> Gordon is enabled by default for signed-in Docker users. If your account
-> belongs to an organization with a Business subscription, access requires two
-> additional steps:
+> Gordon is enabled by default for signed-in Docker Personal, Pro, and Team
+> users. For accounts that belong to a Docker Business organization, Gordon in
+> Docker Desktop and the CLI is disabled by default. Access requires two steps:
 >
 > 1. Contact Docker Support to activate Gordon for your organization. Docker
 >    will confirm when activation is complete.

@@ -30,7 +30,18 @@ There are two types of network policy:
 The launcher remembers your policy selections from the previous launch in the
 same browser. Without saved selections, it selects the account's policies
 marked **Always applied**. These policies can't be deselected in the launcher.
-You can select zero, one, or several additional user policies.
+You can select zero, one, or several additional user policies. By default,
+**Open** is marked **Always applied**, unlike local sandboxes where you choose a
+network preset.
+
+On **Policies**, use the **Always applied** switch in the user-policy table
+to change this account setting, including for read-only presets. The setting
+is saved and controls which policies are required for future sandbox launches.
+Turning it off makes the policy optional in the launcher. Review your saved
+selections before launching.
+
+To use a preset as an editable starting point, select **Duplicate** on its
+row, edit the copied name and rules, and save the custom policy.
 
 ## How policies combine
 
@@ -47,8 +58,11 @@ removed, and review the allow rules in the remaining policies and kit.
 If the combined allow list contains any rules, destinations outside that list
 are blocked. This default behavior isn't an explicit deny rule: adding an
 allow rule in another policy permits the matching destinations. If the
-combined allow list is empty or absent, the sandbox can reach any destination
-except those blocked by deny rules.
+combined allow list is empty or absent, your account's default network mode
+applies. The default is deny all, so the sandbox can't reach any destination
+until an allow rule permits it. Accounts created before deny all became the
+default have an explicit allow all default instead, so their sandboxes can
+reach any destination except those blocked by deny rules.
 
 ## Policy rules
 
@@ -74,9 +88,13 @@ as source control services, package registries, and model providers.
 ## Create a policy
 
 1. Open **Policies** and select **New policy**.
-2. Give the policy a name that describes what it's for.
-3. Add allow and deny rules for the required destinations.
-4. Review the rules and save the policy.
+2. Enter a **Name** that describes what the policy is for.
+3. For each rule, enter a **Rule name**, choose **allow** or **deny**, and
+   select **TCP**, **UDP**, or both. TCP is selected by default. To create a
+   UDP-only rule, select **UDP** and deselect **TCP**.
+4. Enter the destination patterns under **Targets**. Select **Add rule** to
+   configure another rule.
+5. Review the rules and save the policy.
 
 To apply the policy, select it under **Egress policy for this sandbox** when you
 create a sandbox.

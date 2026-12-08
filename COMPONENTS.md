@@ -2,7 +2,8 @@
 
 This guide explains how to use components, shortcodes, and special features
 when writing Docker documentation. For writing style and grammar, see
-[STYLE.md](STYLE.md).
+[STYLE.md](STYLE.md). For site layouts and navigation ownership, see
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Front matter
 
@@ -60,32 +61,6 @@ params:
 ---
 ```
 
-### Series (guide) pages
-
-Section pages under `content/guides/` automatically use the `series` layout
-(via a Hugo cascade in `hugo.yaml`). Series pages support additional front
-matter parameters for the metadata card:
-
-```yaml
----
-title: Getting started
-description: Learn the basics of Docker
-summary: |
-  A longer summary shown on the series landing page.
-params:
-  proficiencyLevel: Beginner
-  time: 15 minutes
-  prerequisites: None
----
-```
-
-| Field            | Description                              |
-| ---------------- | ---------------------------------------- |
-| summary          | Extended description for the series page |
-| proficiencyLevel | Skill level (Beginner, Intermediate)     |
-| time             | Estimated time to complete               |
-| prerequisites    | Prerequisites or "None"                  |
-
 ### Catalog navigation
 
 Set `params.sidebar.activeChildrenOnly: true` on a section to show only its
@@ -94,6 +69,88 @@ the sitemap. Sidebar group headings are omitted in this mode.
 
 For a recipe catalog, set `params.recipeCatalog: true` on the section to add
 a **Browse all recipes** link to each recipe page.
+
+### Structured metadata
+
+The templates generate one Schema.org JSON-LD graph per page. Ordinary pages
+include a `WebPage` and a `TechArticle`. The graph reuses the page description,
+keywords, canonical URL, share image, and visible breadcrumb trail.
+
+Use a YAML list for keywords to preserve phrases:
+
+```yaml
+keywords:
+  - Docker Sandboxes
+  - AI coding agents
+```
+
+Use `schema` to describe a page's role:
+
+```yaml
+schema:
+  type: CollectionPage
+  about: sandboxes
+  article: true
+  itemList:
+    source: grid
+    name: Explore the docs
+```
+
+| Field | Description |
+| --- | --- |
+| `type` | `WebPage` (default), `CollectionPage`, or `FAQPage` |
+| `name` | Schema name and article headline; defaults to the page title |
+| `about` | Product key from `data/schema/products.yaml` |
+| `article` | Include a `TechArticle`; defaults to `true` for `WebPage` and `false` for other types. Must be `false` or omitted for `FAQPage` |
+| `itemList` | For `CollectionPage`, use `source: grid` and a `name` to describe the cards rendered by `{{< grid >}}`. The list uses the existing `grid` front matter in display order |
+| `datePublished` | Verified first-publication time, as a quoted ISO 8601 timestamp with a timezone, such as `"2026-12-01T10:00:00Z"`. Omit when unknown |
+
+Modification times come from Hugo's last-modified date, backed by Git history.
+Hugo can infer publication times from modification times, so the templates emit
+`datePublished` only when `schema.datePublished` is set.
+
+Product definitions contain `page` (a Hugo source path), `name`, `description`,
+`sameAs` (a list of product URLs), `applicationCategory`, and `operatingSystem`.
+Templates derive the product URL and stable `#software` ID from its docs page.
+Every page with the same `about` key includes the same product definition.
+Organization details and the shared logo are in `data/schema/site.yaml`.
+
+### FAQ pages
+
+Declare an FAQ page in front matter:
+
+```yaml
+schema:
+  type: FAQPage
+  name: Docker Sandboxes FAQ
+  about: sandboxes
+```
+
+Wrap each question and answer in a `question` component. Use the `%` delimiters
+so its heading appears in the table of contents:
+
+```markdown
+{{%/* question title="Why do I need to sign in?" */%}}
+
+Signing in gives each sandbox a verified identity.
+
+{{%/* /question */%}}
+```
+
+The component renders an H2 and its Markdown answer. It also supplies a
+`Question` and `acceptedAnswer` to the page's graph. Answers can contain links,
+lists, tables, and code. Schema answers contain the rendered answer's text,
+without interface controls or HTML tags. Write the answer once in the component;
+do not duplicate it in front matter.
+
+The heading ID defaults to the question title's anchor. Set `id="existing-anchor"`
+to preserve a link when changing a title. IDs must contain only letters, digits,
+hyphens, or underscores. Introductory text and ordinary headings outside question
+components do not become questions in the graph.
+
+The build fails for question components outside an `FAQPage`, missing titles or
+answers, nested questions, duplicate question IDs, and FAQ pages without question
+components. Existing FAQ pages keep their generic article schema until migrated.
 
 ## Shortcodes
 
@@ -336,6 +393,18 @@ Create styled buttons for calls to action.
 {{</* button text="Download Docker Desktop" url="/get-docker/" */>}}
 ```
 
+### Copy as prompt
+
+Wrap a section with `copy-as-prompt` to add a **Copy as prompt** button. The
+button copies the instruction followed by the section's source Markdown.
+The section remains visible and appears in the page's Markdown output.
+
+```markdown
+{{</* copy-as-prompt instruction="Update this project using the migration reference below." */>}}
+Migration reference content
+{{</* /copy-as-prompt */>}}
+```
+
 ### Cards
 
 Create card layouts for organizing content.
@@ -346,9 +415,13 @@ Create card layouts for organizing content.
 {{</* card
   title="Get started"
   description="Learn Docker basics"
-  link="/get-started/"
+  link="https://docs.docker.com/learn/"
 */>}}
 ```
+
+Card headings default to level three. Set `level="2"` for a card directly under
+the page title, or another level that fits the surrounding outline. The `grid`
+shortcode also defaults to level three and accepts the same `level` option.
 
 ### Recipe lists
 
@@ -364,16 +437,23 @@ screens. The Markdown output includes the same links and descriptions.
 
 ### Icons
 
-Use Material Symbols icons in your content.
+Cards and accordions accept an `icon` field. Use a canonical name from the
+vendored Trident/Lucide set in `assets/icons/trident/`, without the `.svg`
+extension:
 
-**Syntax:**
-
-```markdown
-{{</* icon name="check_circle" */>}}
+```yaml
+icon: settings
 ```
 
-Browse available icons at
-[Material Symbols](https://fonts.google.com/icons).
+For product logos or other local artwork, use an explicit SVG asset path:
+
+```yaml
+icon: /icons/dhi.svg
+```
+
+Templates render interface icons with `ui-icon.html`. The `icon.html` partial
+supports both canonical interface names and explicit SVG paths. To add an
+interface icon, follow the [vendoring instructions](hack/redesign/README.md#theme-and-assets).
 
 ## Callouts
 
@@ -566,7 +646,7 @@ with source filenames.
 **Internal link (different section):**
 
 ```markdown
-[Get started](/get-started/overview.md)
+[Docker Engine](/manuals/engine/_index.md)
 ```
 
 **Link to heading:**
@@ -615,7 +695,9 @@ with source filenames.
 
 ## Tables
 
-Use standard Markdown table syntax with sentence case for headings.
+Use standard Markdown table syntax with sentence case for headings. Give each
+table an accessible name that describes its purpose. Add an `aria-label` block
+attribute after the table, or use HTML with a caption for a complex table.
 
 **Example:**
 
@@ -625,6 +707,7 @@ Use standard Markdown table syntax with sentence case for headings.
 | Docker Compose | Multi-container orchestration   | All          |
 | Docker Scout   | Security vulnerability scanning | Business     |
 | Build Cloud    | Remote build service            | Pro, Team    |
+{aria-label="Docker product availability by subscription"}
 ```
 
 **Best practices:**
@@ -644,7 +727,6 @@ content/
 │   ├── docker-desktop/
 │   ├── docker-hub/
 │   └── ...
-├── guides/               # Learning guides
 ├── reference/            # API and CLI reference
 └── includes/             # Reusable content snippets
 ```

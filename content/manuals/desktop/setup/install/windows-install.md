@@ -30,29 +30,13 @@ This page provides download links, system requirements, and step-by-step install
 
 _For checksums, see [Release notes](/manuals/desktop/release-notes.md)_
 
-## Installation modes
- 
-Docker Desktop supports two installation modes. Per-user installation is recommended for most users and is selected by default in the installer. It does not require administrator privileges to install or update, and the WSL 2 backend it uses covers the needs of the vast majority of Docker Desktop users.
- 
-| | Per-user (recommended) | All users |
-|---|---|---|
-| Install location | `%LOCALAPPDATA%\Programs\DockerDesktop` | `C:\Program Files\Docker\Docker` |
-| Registry keys | Current User (HKCU) | Local Machine (HKLM) |
-| Admin rights to install | Not required | Required |
-| Admin rights to update | Not required | Required |
-| Linux containers backend | WSL 2 or Docker VMM | WSL 2, Hyper-V, or Docker VMM |
-| Windows containers | Not supported | Supported |
-| Security | Smaller attack surface; no privileged system service installed | Requires privileged system service; broader access to host resources |
-
-For more information, see [Understand permission requirements for Windows](./windows-permission-requirements.md).
-
 ## System requirements
 
 > [!TIP]
 >
 > **Which backend should I use?**
 >
-> Docker Desktop for Windows supports three backends: WSL 2, Hyper-V, and Docker VMM (Beta). WSL 2 is the default and works for most users without administrator privileges. Hyper-V is only available with all-users installation. Docker VMM is a container-optimized hypervisor that reclaims idle memory and improves file I/O. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm.md).
+> Docker Desktop for Windows supports three backends: WSL 2, Hyper-V, and Docker VMM. WSL 2 is the default and works for most users without administrator privileges. Hyper-V is only available with all-users installation. Docker VMM is a container-optimized hypervisor that reclaims idle memory and improves file I/O. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
 
 {{< tabs >}}
 {{< tab name="WSL 2 backend, x86_64" >}}
@@ -108,6 +92,21 @@ For more information on setting up WSL 2 with Docker Desktop, see [WSL](/manuals
 > Windows Home or Education editions only allow you to run Linux containers.
 
 {{< /tab >}}
+{{< tab name="Docker VMM backend, x86_64" >}}
+
+- The same Windows versions as the WSL 2 backend.
+- The **Windows Hypervisor Platform** and **Virtual Machine Platform** Windows
+  features turned on. The all-users installer turns them on for you, and might
+  ask you to restart Windows. A per-user installation can't turn on Windows
+  Hypervisor Platform, so an administrator must turn it on first.
+- Hardware virtualization enabled in BIOS/UEFI. Inside a virtual machine, the
+  host must expose nested virtualization.
+- Docker VMM doesn't require the Hyper-V feature, and isn't supported on Arm. On
+  Arm, the installer uses WSL 2 instead.
+
+For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
+
+{{< /tab >}}
 {{< tab name="WSL 2 backend, Arm (Early Access)" >}}
 
 - WSL version 2.1.5 or later. To check your version, see [WSL: Verification and setup](#wsl-verification-and-setup)
@@ -140,6 +139,23 @@ For more information, see [Running Docker Desktop in a VM or VDI environment](/m
 
 ## Install Docker Desktop on Windows
 
+## Installation modes
+ 
+Docker Desktop supports two installation modes, per-user and all users. Per-user installation is recommended for most users and is selected by default in the installer. It does not require administrator privileges to install or update, and the WSL 2 backend it uses covers the needs of the vast majority of Docker Desktop users.
+ 
+| | Per-user (recommended) | All users |
+|---|---|---|
+| Install location | `%LOCALAPPDATA%\Programs\DockerDesktop` | `C:\Program Files\Docker\Docker` |
+| Registry keys | Current User (HKCU) | Local Machine (HKLM) |
+| Admin rights to install | Not required | Required |
+| Admin rights to update | Not required | Required |
+| Linux containers backend | WSL 2 or Docker VMM | WSL 2, Hyper-V, or Docker VMM |
+| Windows containers | Not supported | Supported |
+| Security | Smaller attack surface; no privileged system service installed | Requires privileged system service; broader access to host resources |
+
+For more information, see [Understand permission requirements for Windows](./windows-permission-requirements.md).
+
+
 ### Install interactively
 
 1. Download the installer using the download button at the top of the page, or from the [release notes](/manuals/desktop/release-notes.md).
@@ -150,7 +166,9 @@ For more information, see [Running Docker Desktop in a VM or VDI environment](/m
    >
    >If you want to switch installation mode at a later date, you need to uninstall and reinstall Docker Desktop.
 
-1. When prompted, select your backend on the Configuration page: **Use WSL 2 instead of Hyper-V** for WSL 2, or leave it unselected for Hyper-V. You can switch to Docker VMM after installation from **Settings** > **General**.
+1. When prompted, select your backend on the **Configuration page**: **Use WSL 2 instead of Hyper-V** for WSL 2, or leave it unselected for Hyper-V. You can switch to Docker VMM after installation from **Settings** > **General**.
+
+    With version 4.97 and later, the **Configuration** page lists the backends as options. Per-user installation offers WSL 2 and Docker VMM. All-users installation offers WSL 2, Hyper-V, and Docker VMM.
 
     On systems that support only one backend, Docker Desktop automatically selects the available option.
 
@@ -287,15 +305,15 @@ If Microsoft Store access is blocked due to security policies:
 - `--quiet`: Suppresses information output when running the installer 
 - `--accept-license`: Accepts the [Docker Subscription Service Agreement](https://www.docker.com/legal/docker-subscription-service-agreement) now, rather than requiring it to be accepted when the application is first run
 - `--installation-dir=<path>`: Changes the default installation location (`C:\Program Files\Docker\Docker`)
-- `--backend=<backend name>`: Selects the default backend to use for Docker Desktop: `wsl-2` (default), `hyper-v`, `windows`, or `docker-vmm`.
+- `--backend=<backend name>`: Selects the default backend to use for Docker Desktop: `wsl-2` (default), `hyper-v`, `windows`, or `docker-vmm` (x86_64 only). With version 4.97 and later, `docker-vmm` can be combined with the `--user` flag. `hyper-v` and `windows` can't be combined with `--user`.
 - `--always-run-service`: After installation completes, starts `com.docker.service` and sets the service startup type to Automatic. This circumvents the need for administrator privileges, which are otherwise necessary to start `com.docker.service`. `com.docker.service` is required by Windows containers and Hyper-V backend.
 
 #### Security and access control
 
-- `--allowed-org=<org name>`: Requires the user to sign in and be part of the specified Docker Hub organization when running the application
+- `--allowed-org=<org namespace>`: Requires the user to sign in and be a member of the specified Docker Hub [organization namespace](/manuals/accounts/organization/setup/_index.md#names-versus-namespaces) when running the application. Use the namespace, not the organization display name. For configuration details, see [Configure sign-in enforcement](/manuals/desktop/enterprise/enforce-sign-in/methods.md).
 - `--admin-settings`: Automatically creates an `admin-settings.json` file which is used by admins to control certain Docker Desktop settings on client machines within their organization. For more information, see [Settings Management](/manuals/desktop/enterprise/hardened-desktop/settings-management/_index.md).
-  - It must be used together with the `--allowed-org=<org name>` flag. 
-  - For example:`--allowed-org=<org name> --admin-settings="{'configurationFileVersion': 2, 'enhancedContainerIsolation': {'value': true, 'locked': false}}"`
+  - It must be used together with the `--allowed-org=<org namespace>` flag.
+  - For example: `--allowed-org=<org namespace> --admin-settings="{'configurationFileVersion': 2, 'enhancedContainerIsolation': {'value': true, 'locked': false}}"`
 - `--no-windows-containers`: Disables the Windows containers integration. This can improve security.  Can't be combined with `--backend=windows`. For more information, see [Windows containers](/manuals/desktop/setup/install/windows-permission-requirements.md#windows-containers).
 
 #### Proxy configuration
@@ -375,7 +393,7 @@ again when you switch back.
 ## Where to go next
 
 - Explore [Docker's subscriptions](https://www.docker.com/pricing?ref=Docs&refAction=DocsDesktopWindowsInstall) to see what Docker can offer you.
-- [Build and share a containerized application](/get-started/tutorials/run-an-app.md).
+- [Build and share a containerized application](https://docs.docker.com/learn/paths/get-started-with-docker-containers/).
 - [Explore Docker Desktop](/manuals/desktop/use-desktop/_index.md) and all its features.
 - [Troubleshooting](/manuals/desktop/troubleshoot-and-support/troubleshoot/_index.md) describes common problems, workarounds, and
   how to get support.

@@ -10,7 +10,12 @@
 # in its help output, which can be redirected to elsewhere in the documentation.
 "/learn/":
   - /learn
-"/security/access-tokens/personal-access-tokens/":
+  - /get-started/
+  - /guides/
+  - /guides/language/
+  - /language/
+  - /learning-paths/
+"/security/access-tokens/":
   - /go/access-tokens/
 "/agentic-platform/":
   - /go/dap/
@@ -122,6 +127,13 @@
 "/reference/api/hub/dvp/":
   - /docker-hub/api/dvp/
 
+# Docker Agent Community is published on GitHub Pages.
+"https://docker.github.io/docker-agent/community/contributing/":
+  - /ai/docker-agent/community/contributing/
+  - /ai/docker-agent/community/
+"https://docker.github.io/docker-agent/community/resources/":
+  - /ai/docker-agent/community/resources/
+
 # feedback
 "https://docs.google.com/forms/d/e/1FAIpQLSenjK8KiBiOrwCpq06u_iVEZGv4tfTEpfmY_cQDmsqJrHL9Gw/viewform":
   - /feedback/extension/
@@ -132,12 +144,52 @@
 "https://docker.qualtrics.com/jfe/form/SV_3F9hnsKdzmlIr6m":
   - /feedback/gha-build-summary/
 
+# Removed product-tour guides
+"/build-cloud/setup/":
+  - /guides/docker-build-cloud/
+  - /learning-paths/docker-build-cloud/
+"/build-cloud/ci/":
+  - /guides/docker-build-cloud/ci/
+"/build-cloud/usage/":
+  - /guides/docker-build-cloud/dev/
+"/build-cloud/":
+  - /guides/docker-build-cloud/common-questions/
+  - /guides/docker-build-cloud/why/
+"/compose/gettingstarted/":
+  - /guides/docker-compose/
+  - /learning-paths/docker-compose/
+  - /guides/docker-compose/setup/
+"/compose/support-and-feedback/faq/":
+  - /guides/docker-compose/common-questions/
+"/compose/intro/features-uses/":
+  - /guides/docker-compose/why/
+"/scout/how-tos/view-create-sboms/":
+  - /guides/docker-scout/sbom/
+  - /scout/concepts/sbom/
+"/build/metadata/attestations/":
+  - /guides/docker-scout/attestations/
+"/scout/explore/image-details-view/#remediation-recommendations":
+  - /guides/docker-scout/remediation/
+"https://testcontainers.com/cloud/docs/":
+  - /guides/testcontainers-cloud/
+  - /guides/testcontainers-cloud/common-questions/
+  - /guides/testcontainers-cloud/demo-ci/
+  - /guides/testcontainers-cloud/demo-local/
+  - /guides/testcontainers-cloud/why/
+
 # Docker Scout
 "/scout/":
   - /go/scout/
   - /go/docker-scout/
+  - /guides/docker-scout/why/
+  - /guides/docker-scout/s3c/
+  - /scout/concepts/s3c/
 "/scout/quickstart/":
   - /go/scout-quickstart/
+  - /guides/docker-scout/
+  - /learning-paths/docker-scout/
+  - /guides/docker-scout/common-questions/
+  - /guides/docker-scout/demo/
 "/scout/explore/dashboard/":
   - /go/scout-dashboard/
 "/scout/policy/":
@@ -258,6 +310,10 @@
   - /go/docker-build-cloud/
 
 # Run Cloud links & Docker Cloud & Docker Offload
+"https://www.docker.com/products/docker-offload/":
+  - /go/offload/
+"https://app.docker.com/billing/subscription/dap/compute?returnTo=https://docs.docker.com/offload/quickstart/&ref=cli&refAction=NotEntitled":
+  - /go/get-offload/
 "/":
   - /go/run-cloud-eap/
 "/offload/":
@@ -269,6 +325,9 @@
 "/offload/about/#session-management-and-idle-state":
   - /go/offload-idle-inactivity/
   - /go/offload-idle-long-session/
+"/offload/install":
+  # Docker CLI --cloud flag when Offload is not installed
+  - /go/cloud-flag/
 "/ai/compose/models-and-compose/":
   # Onboarding - enable GPU - compose for agents
   - /go/compose-for-agents/
@@ -290,8 +349,59 @@
   - /go/dockerfile-reference/
   - /engine/reference/builder/
   - /reference/builder/
-"/get-started/tutorials/run-an-app/":
+"/learn/paths/get-started-with-docker-containers/":
+  - /go/dotnet-guide/
+  - /go/golang-guide/
+  - /go/java-guide/
+  - /go/nodejs-guide/
+  - /go/python-guide/
+  - /go/rust-guide/
   - /go/get-started-sharing/
+  - /get-started/02_our_app/
+  - /get-started/03_updating_app/
+  - /get-started/04_sharing_app/
+  - /get-started/05_persisting_data/
+  - /get-started/06_bind_mounts/
+  - /get-started/07_multi_container/
+  - /get-started/08_using_compose/
+  - /get-started/09_image_best/
+  - /get-started/11_what_next/
+  - /get-started/hands-on-overview/
+  - /get-started/introduction/
+  - /get-started/introduction/build-and-push-first-image/
+  - /get-started/introduction/develop-with-containers/
+  - /get-started/introduction/whats-next/
+  - /get-started/part2/
+  - /get-started/part3/
+  - /get-started/run-an-app/
+  - /get-started/tutorials/run-an-app/
+  - /get-started/workshop/
+  - /get-started/workshop/02_our_app/
+  - /get-started/workshop/03_updating_app/
+  - /get-started/workshop/04_sharing_app/
+  - /get-started/workshop/05_persisting_data/
+  - /get-started/workshop/06_bind_mounts/
+  - /get-started/workshop/07_multi_container/
+  - /get-started/workshop/08_using_compose/
+  - /get-started/workshop/09_image_best/
+  - /get-started/workshop/10_what_next/
+  - /guides/get-started/
+  - /guides/getting-started/
+  - /guides/getting-started/build-and-push-first-image/
+  - /guides/getting-started/develop-with-containers/
+  - /guides/getting-started/whats-next/
+  - /guides/walkthroughs/access-local-folder/
+  - /guides/walkthroughs/containerize-your-app/
+  - /guides/workshop/
+  - /guides/workshop/02_our_app/
+  - /guides/workshop/03_updating_app/
+  - /guides/workshop/04_sharing_app/
+  - /guides/workshop/05_persisting_data/
+  - /guides/workshop/06_bind_mounts/
+  - /guides/workshop/07_multi_container/
+  - /guides/workshop/08_using_compose/
+  - /guides/workshop/09_image_best/
+  - /guides/workshop/10_what_next/
 
 # Docker Debug
 "/reference/cli/docker/debug/":
@@ -325,14 +435,15 @@
 "/docker-hub/usage/pulls/":
   - /go/hub-pull-limits/
 
-
 # Links in Desktop
 
 # Docker Sandboxes
-"/ai/sandboxes/governance/access-controls/mcp/":
+"/ai/governance/organization/policies/mcp/":
   - /go/mcp-policy/
 "/ai/sandboxes/mcp-gateway/":
   - /go/sbx-mcp-gateway/
+"https://www.docker.com/blog/harbor-docker-sandboxes-run-safe-reproducible-agent-evals/":
+  - /ai/sandboxes/harbor/
 
 # Desktop MCP Toolkit
 "/ai/mcp-catalog-and-toolkit/toolkit/":
@@ -354,9 +465,24 @@
 "/ai/mcp-catalog-and-toolkit/catalog/#custom-catalogs":
   - /go/mcp-custom-catalogs/
 
- # Desktop DMR
+  # Desktop DMR
 "/ai/model-runner/":
   - /go/model-runner/
+  - /guides/genai-pdf-bot/
+  - /guides/use-case/genai-pdf-bot/
+  - /guides/genai-pdf-bot/containerize/
+  - /guides/genai-pdf-bot/develop/
+  - /guides/rag-ollama/
+  - /guides/use-case/rag-ollama/
+  - /guides/rag-ollama/containerize/
+  - /guides/rag-ollama/develop/
+"/ai/sandboxes/":
+  - /guides/github-sonarqube-sandbox/
+  - /guides/github-sonarqube-sandbox/customize/
+  - /guides/github-sonarqube-sandbox/troubleshoot/
+  - /guides/github-sonarqube-sandbox/workflow/
+  - /ai/mcp-catalog-and-toolkit/e2b-sandboxes/
+  - /ai/mcp-catalog-and-toolkit/sandboxes/
 
 # Docker Desktop - volumes cloud backup
 "/desktop/use-desktop/volumes/#export-a-volume":
@@ -371,6 +497,8 @@
   - /go/windows-linux-vmm/
 "/desktop/setup/install/linux/":
   - /go/linux-credentials/
+"/desktop/enterprise/enforce-sign-in/":
+  - /go/enforce-sign-in/
 "/desktop/use-desktop/pause/":
   - /go/mac-desktop-pause/
   - /go/win-desktop-pause/
@@ -405,6 +533,10 @@
   - /engine/reference/commandline/dockerd/
 "/ai/gordon/":
   - /go/gordon/
+"/ai/gordon/faq/":
+  - /go/gordon-faq/
+"/ai/gordon/usage-limits/":
+  - /go/gordon-usage-limits/
 "/desktop/features/wasm/":
   - /go/wasm/
 "/compose/bridge/":
@@ -461,25 +593,25 @@
   - /go/compose-file/
 "/reference/compose-file/services/":
   - /go/compose-file-services/
-"/reference/compose-file/services/#build":
+"/reference/compose-file/workload-spec/#build":
   - /go/compose-file-services-build/
-"/reference/compose-file/services/#depends_on":
+"/reference/compose-file/workload-spec/#depends_on":
   - /go/compose-file-services-depends_on/
 "/reference/compose-file/services/#develop":
   - /go/compose-file-services-develop/
-"/reference/compose-file/services/#env_file":
+"/reference/compose-file/container-spec/#env_file":
   - /go/compose-file-services-env-file/
-"/reference/compose-file/services/#environment":
+"/reference/compose-file/container-spec/#environment":
   - /go/compose-file-services-environment/
-"/reference/compose-file/services/#healthcheck":
+"/reference/compose-file/workload-spec/#healthcheck":
   - /go/compose-file-services-healthcheck/
-"/reference/compose-file/services/#networks":
+"/reference/compose-file/container-spec/#networks":
   - /go/compose-file-services-networks/
-"/reference/compose-file/services/#ports":
+"/reference/compose-file/workload-spec/#ports":
   - /go/compose-file-services-ports/
-"/reference/compose-file/services/#secrets":
+"/reference/compose-file/container-spec/#secrets":
   - /go/compose-file-services-secrets/
-"/reference/compose-file/services/#volumes":
+"/reference/compose-file/container-spec/#volumes":
   - /go/compose-file-services-volumes/
 "/reference/compose-file/networks/":
   - /go/compose-file-networks/
@@ -509,20 +641,6 @@
 "/engine/storage/volumes/":
   - /go/engine-volumes/
 
-"/guides/nodejs/":
-  - /go/nodejs-guide/
-"/guides/python/":
-  - /go/python-guide/
-"/guides/golang/":
-  - /go/golang-guide/
-"/guides/java/":
-  - /go/java-guide/
-"/guides/dotnet/":
-  - /go/dotnet-guide/
-"/guides/rust/":
-  - /go/rust-guide/
-
-# Docker Hardened Images (DHI)
 "/dhi/how-to/customize/":
   - /go/dhi-customization/
 "/dhi/how-to/scan/#scan-a-dhi-using-grype":
@@ -545,6 +663,7 @@
 
 # Compose release notes
 "https://github.com/docker/compose/releases":
+  - /compose/release-notes/
   - /compose/releases/release-notes/
   - /compose/releases/prior-releases/
   - /release-notes/docker-compose/
@@ -558,6 +677,13 @@
 # Scout CLI release notes
 "https://github.com/docker/scout-cli/releases":
   - /scout/release-notes/cli/
+
+# DHI release notes
+"https://github.com/docker-hardened-images/dhictl/releases":
+  - /dhi/release-notes/cli/
+
+"https://github.com/docker-hardened-images/terraform-provider-dhi/releases":
+  - /dhi/release-notes/terraform/
 
 # CLI reference redirects (migrated from front matter aliases)
 "/reference/cli/docker/":
@@ -1386,3 +1512,80 @@
   - /engine/reference/commandline/volume_rm/
 "/reference/cli/docker/volume/update/":
   - /engine/reference/commandline/volume_update/
+
+"/reference/cli/sbx/create/":
+  - /reference/cli/sbx/create/claude/
+  - /reference/cli/sbx/create/codex/
+  - /reference/cli/sbx/create/cursor/
+  - /reference/cli/sbx/create/devin/
+  - /reference/cli/sbx/create/docker-agent/
+  - /reference/cli/sbx/create/gemini/
+  - /reference/cli/sbx/create/opencode/
+  - /reference/cli/sbx/create/shell/
+
+# Learning content is served by github.com/docker/learn.
+# Verified against commit 6ae7522d1affcec49e6aea13a892f5130e78ad5c.
+"/learn/content/dhi-backstage/":
+  - /guides/dhi-backstage/
+"/learn/content/dhi-openshift/":
+  - /guides/dhi-openshift/
+"/learn/content/firecrawl-sandbox-kit/":
+  - /guides/firecrawl-sandbox-kit/
+"/learn/content/how-image-layers-and-the-build-cache-work/":
+  - /get-started/docker-concepts/building-images/understanding-image-layers/
+  - /get-started/docker-concepts/building-images/using-the-build-cache/
+  - /guides/docker-concepts/building-images/understanding-image-layers/
+  - /guides/docker-concepts/building-images/using-the-build-cache/
+"/learn/content/keep-data-with-volumes-and-bind-mounts/":
+  - /get-started/docker-concepts/running-containers/persisting-container-data/
+  - /get-started/docker-concepts/running-containers/sharing-local-files/
+  - /guides/docker-concepts/running-containers/persisting-container-data/
+  - /guides/docker-concepts/running-containers/sharing-local-files/
+  - /guides/walkthroughs/persist-data/
+"/learn/content/mistral-vibe-sandbox/":
+  - /guides/mistral-vibe-sandbox/
+"/learn/content/run-a-multi-container-app-with-compose/":
+  - /get-started/docker-concepts/running-containers/multi-container-applications/
+  - /get-started/docker-concepts/the-basics/what-is-docker-compose/
+  - /guides/docker-concepts/running-containers/multi-container-applications/
+  - /guides/docker-concepts/the-basics/what-is-docker-compose/
+  - /guides/walkthroughs/multi-container-apps/
+"/learn/content/run-your-first-sandbox/":
+  - /get-started/run-an-agent/
+  - /get-started/tutorials/run-an-agent/
+"/learn/content/share-your-image-on-docker-hub/":
+  - /get-started/docker-concepts/building-images/build-tag-and-publish-an-image/
+  - /guides/docker-concepts/building-images/build-tag-and-publish-an-image/
+"/learn/content/shrink-your-image-with-multi-stage-builds/":
+  - /get-started/docker-concepts/building-images/multi-stage-builds/
+  - /guides/docker-concepts/building-images/multi-stage-builds/
+"/learn/content/what-is-a-container/":
+  - /engine/docker-overview/
+  - /engine/introduction/understanding-docker/
+  - /engine/understanding-docker/
+  - /engine/userguide/basics/
+  - /get-started/docker-concepts/the-basics/what-is-a-container/
+  - /get-started/docker-concepts/the-basics/what-is-a-registry/
+  - /get-started/docker-concepts/the-basics/what-is-an-image/
+  - /get-started/docker-overview/
+  - /get-started/overview/
+  - /get-started/run-docker-hub-images/
+  - /get-started/run-your-own-container/
+  - /get-started/what-is-a-container/
+  - /guides/docker-concepts/the-basics/what-is-a-container/
+  - /guides/docker-concepts/the-basics/what-is-a-registry/
+  - /guides/docker-concepts/the-basics/what-is-an-image/
+  - /guides/docker-overview/
+  - /guides/walkthroughs/
+  - /guides/walkthroughs/publish-your-image/
+  - /guides/walkthroughs/run-a-container/
+  - /guides/walkthroughs/run-hub-images/
+  - /guides/walkthroughs/what-is-a-container/
+  - /introduction/understanding-docker/
+"/learn/content/write-your-first-dockerfile/":
+  - /get-started/docker-concepts/building-images/writing-a-dockerfile/
+  - /guides/docker-concepts/building-images/writing-a-dockerfile/
+"/learn/content/zscaler/":
+  - /guides/zscaler/
+"/learn/paths/build-and-share-your-own-images/":
+  - /get-started/docker-concepts/building-images/

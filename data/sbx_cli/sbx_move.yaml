@@ -25,21 +25,25 @@ description: |-
       - The workspace bind mount and other host mounts. Files moved to local
         stay inside the sandbox at the image's working directory; copy them out
         with 'sbx cp'.
-      - Secrets managed by sbx. The destination picks its own secrets, so
-        you may need to sign in again. Credentials saved in copied files
-        still travel.
+      - Secrets managed by sbx. The destination uses its own secrets. If a kit
+        requires Docker login for inference, the Cloud sandbox uses its owner's
+        Docker login for that host. If the kit lock records an inference login,
+        even an optional one, move must verify the original kit. If it can't,
+        it fails before stopping the local sandbox. Credentials saved in copied
+        files still travel.
       - Volumes and environment variables attached to a cloud sandbox, when
         moving to local. A local sandbox's environment is part of its image
         and travels to the cloud.
-      - Network policies. Moving to cloud uses cloud policies; moving to local
-        starts with the host's default policy. Active local L7 (HTTP) rules
-        prompt before a move to cloud; --force skips the prompt but keeps
-        the warning.
+      - Network rules you added locally. Moving to cloud applies the kit's
+        network rules when possible. If move can't apply them, it warns and
+        uses the account's cloud network policy. Moving to local starts with
+        the host's default policy. Active local L7 (HTTP) rules prompt before
+        a move to cloud; --force skips the prompt but keeps the warning.
       - Cloud URLs and host port bindings. Moving to cloud republishes TCP
         ports under new cloud URLs; a port the cloud refuses is skipped with a
         warning. Moving to local saves the published TCP ports and binds them
         on loopback while the sandbox runs. Host ports can change on restart;
-        'sbx ports SANDBOX' shows them. A cloud port published with an
+        'sbx port ls SANDBOX' shows them. A cloud port published with an
         explicit host binding stops a move to local.
 
     Sizing and disk:
@@ -55,7 +59,8 @@ description: |-
 
     The cloud sandbox a move creates expires. The default is the server's TTL,
     typically 1h: stopped in place on expiry when the account and sandbox
-    support it, deleted otherwise. Choose with --ttl and --on-timeout.
+    support it, deleted otherwise. Choose with --ttl and --on-timeout;
+    '--on-timeout restart' keeps the destination running instead of expiring.
     Extend later with 'sbx --cloud ttl'.
 usage: sbx move SANDBOX [flags]
 options:
@@ -69,17 +74,16 @@ options:
       usage: help for move
     - name: name
       usage: |
-        Name for the destination sandbox (default: 'moved-' + the source name; a cloud destination always adds a short unique suffix, a local one only when that name is already taken)
+        Name for the destination sandbox (default: 'moved-' + the source name, with a short unique suffix for cloud destinations or when the local name is taken; an explicit name is used unchanged)
     - name: on-timeout
       usage: |
-        What happens to the destination cloud sandbox when its TTL lapses: 'stop' stops it in place so it can be started again later, or 'delete' removes it. Not every sandbox supports 'stop', and an explicit request the server refuses fails the move. Default: stop when the sandbox supports it, else the server default (delete). Only with --to cloud
+        What happens to the destination cloud sandbox when its TTL lapses: 'stop' stops it in place so it can be started again later, 'restart' keeps it running by stopping and immediately starting it, or 'delete' removes it. Not every sandbox supports 'stop', and an explicit request the server refuses fails the move after the source has been stopped and uploaded, so the sandbox is restored but the transfer is spent. With 'restart' a supplied --ttl must be at least 1h. Default: stop when the sandbox supports it, else the server default (delete). Only with --to cloud
     - name: to
       usage: |
         Destination of the move: 'local' (cloud to local) or 'cloud' (local to cloud)
     - name: ttl
-      default_value: 0s
       usage: |
-        Time-to-live for the destination cloud sandbox (15s to 24h, e.g. 30m, 2h; only with --to cloud; default: server-side)
+        Time-to-live for the destination cloud sandbox (15s to 24h, e.g. 30m, 2h; units are case-insensitive; only with --to cloud; default: server-side)
 inherited_options:
     - name: cloud
       default_value: "false"
@@ -89,6 +93,10 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
 example: |4-
       # Move a cloud sandbox down to the local host
       sbx move sbx_abc123 --to local

@@ -1,6 +1,7 @@
 ---
 title: Docker Hardened Images
 description: Secure, minimal, and production-ready base images
+keywords: docker hardened images, dhi, secure images, containers
 weight: 8
 aliases:
   - /dhi/features/
@@ -16,11 +17,11 @@ params:
   grid_sections:
     - title: Quickstart
       description: Follow a step-by-step guide to explore and run a Docker Hardened Image.
-      icon: rocket-launch
+      icon: rocket
       link: /dhi/get-started/
     - title: Explore
       description: Learn what Docker Hardened Images are, how they're built, and what sets them apart from typical base images.
-      icon: information-circle
+      icon: info
       link: /dhi/explore/
     - title: How-tos
       description: Step-by-step guides for using, verifying, scanning, and migrating to Docker Hardened Images.
@@ -28,11 +29,11 @@ params:
       link: /dhi/how-to/
     - title: Security concepts
       description: Understand the secure supply chain principles that make Docker Hardened Images production-ready.
-      icon: clipboard-document-check
+      icon: clipboard-check
       link: /dhi/explore/security-concepts/
     - title: Tools
       description: Browse and manage Docker Hardened Images using Docker Hub, the CLI, MCP server, or Terraform.
-      icon: wrench-screwdriver
+      icon: wrench
       link: /dhi/tools/
     - title: Resources and feedback
       description: Guides, GitHub repositories, community channels, and how to give feedback.
@@ -42,6 +43,10 @@ params:
       description: New features, improvements, and changes in Docker Hardened Images.
       icon: newspaper
       link: /dhi/release-notes/platform/
+    - title: CLI reference
+      description: Find commands and options for browsing, mirroring, and customizing Docker Hardened Images.
+      icon: terminal
+      link: /reference/cli/docker/dhi/
 ---
 
 Docker Hardened Images (DHI) provide minimal, secure, and production-ready
@@ -111,7 +116,7 @@ For organizations with strict security or compliance requirements:
 - Extended Lifecycle Support: post-EOL security patches, updated SBOMs,
   provenance, and signing (Enterprise add-on)
 
-## Get started
+## Explore the docs
 
 Explore the sections below to get started with Docker Hardened Images, integrate
 them into your workflow, and learn what makes them secure and enterprise-ready.

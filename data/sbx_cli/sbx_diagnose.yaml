@@ -1,20 +1,20 @@
 name: sbx diagnose
 synopsis: Diagnose common issues with your sbx installation
-usage: sbx diagnose
+usage: sbx diagnose [flags]
 options:
+    - name: format
+      usage: 'Output format: table, json, yaml or github-issue'
     - name: help
       shorthand: h
       default_value: "false"
       usage: help for diagnose
     - name: json
       default_value: "false"
-      usage: Output in JSON format (alias for --output json)
-    - name: output
-      shorthand: o
-      usage: 'Output format: "json" or "github-issue"'
+      usage: Output in JSON format
     - name: upload
       default_value: "false"
-      usage: Upload diagnostics to Docker support
+      usage: |
+        Save a bundle that includes available local diagnostics, even with --cloud, then ask to upload it to Docker support (table format only)
 inherited_options:
     - name: cloud
       default_value: "false"
@@ -24,5 +24,17 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
+example: |4-
+      sbx diagnose
+
+      # Print the report as JSON
+      sbx diagnose --format json
+
+      # Upload the report to Docker support
+      sbx diagnose --upload
 see_also:
     - sbx - Manage AI coding agent sandboxes.

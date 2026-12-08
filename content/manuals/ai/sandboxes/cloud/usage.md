@@ -19,20 +19,13 @@ before creating it.
 Credentials saved for local sandboxes aren't available in cloud sandboxes.
 [Configure a cloud credential](credentials.md) before launching an agent.
 
-Create a sandbox and attach to its agent, or reuse the named sandbox if it
-already exists:
+Create a sandbox and attach to its agent:
 
 ```console
-$ sbx --cloud run claude --name cloud-project
+$ sbx --cloud run --new claude --name cloud-project
 ```
 
-Without `--name`, an interactive run offers existing sandboxes for that agent
-and an option to create another. Pass `--new` to create a fresh sandbox.
 Launches that bake a kit template also create a fresh sandbox.
-
-Reusing a sandbox keeps its creation settings. Flags such as `--cpus`,
-`--memory`, `--platform`, `--ttl`, `--env`, and `--allow-network` are rejected
-when resuming. Use `--new` to create a sandbox with different settings.
 
 To create the sandbox without opening an agent session, use `create`:
 
@@ -40,15 +33,12 @@ To create the sandbox without opening an agent session, use `create`:
 $ sbx --cloud create --name cloud-project claude
 ```
 
-The command prints the cloud sandbox ID. Attach by ID or name:
+The command prints the cloud sandbox ID.
 
-```console
-$ sbx --cloud attach cloud-project
-```
-
-Cloud sandbox names must have at least two characters, start with a letter or
-number, and contain only letters, numbers, and hyphens. The name `default` is
-reserved. Periods accepted in local sandbox names aren't accepted in the cloud.
+Cloud sandbox names must be 2–63 characters long, contain only ASCII letters,
+numbers, and hyphens, and start and end with a letter or number. The name
+`default` is reserved. Periods accepted in local sandbox names aren't accepted
+in the cloud.
 
 Cloud creation doesn't accept workspace paths. For example,
 `sbx --cloud run claude .` returns an error because `.` refers to the local
@@ -80,13 +70,36 @@ Use `--platform linux/amd64` or `--platform linux/arm64` to select an
 architecture supported by your account. This matters when you plan to
 [move the sandbox to your machine](move.md): the architectures must match.
 
+## Reuse a sandbox
+
+Attach to an existing sandbox by ID or name:
+
+```console
+$ sbx --cloud attach cloud-project
+```
+
+Run the agent with `--name` to reuse an existing sandbox. If the sandbox
+doesn't exist, the command creates it:
+
+```console
+$ sbx --cloud run claude --name cloud-project
+```
+
+Without `--name`, an interactive run offers existing sandboxes for that agent
+and an option to create another.
+
+Reusing a sandbox keeps its creation settings. Flags such as `--cpus`,
+`--memory`, `--platform`, `--ttl`, `--env`, and `--allow-network` are rejected
+when resuming. Use `--new` to create a sandbox with different settings. If you
+also pass `--name`, choose an unused name to avoid a name conflict.
+
 ## Run without attaching
 
 For scripts or terminals without interactive input, start the sandbox without
 opening an agent session:
 
 ```console
-$ sbx --cloud run --detached claude --name cloud-task
+$ sbx --cloud run --detach claude --name cloud-task
 ```
 
 A detached run with `--name` reuses the named sandbox and starts it if stopped.
@@ -111,6 +124,20 @@ $ sbx --cloud ls
 Most cloud commands accept either the sandbox name or the `sbx_`-prefixed ID
 shown in the output.
 
+Inspect a sandbox's state, template, resources, timeout settings, and
+published port URLs:
+
+```console
+$ sbx --cloud inspect cloud-project
+```
+
+Use `--format json` or `--format yaml` for structured output. For example,
+retrieve the published port URLs in a script:
+
+```console
+$ sbx --cloud inspect cloud-project --format json | jq -r '.ports[]? | .url // empty'
+```
+
 ## Run commands
 
 Run a command inside a cloud sandbox:
@@ -131,6 +158,12 @@ $ ssh sbx_01abc123@sbx_cloud
 Replace the example with `ssh <sandbox-id>@sbx_cloud`, using the
 `sbx_`-prefixed ID from `sbx --cloud ls`.
 
+After upgrading the CLI, rerun `sbx --cloud setup ssh` to refresh the
+generated cloud SSH configuration.
+
+Cloud SSH honors your host's configured upstream proxy. If the proxy refuses
+SSH connections, see [Cloud SSH proxy configuration](../configuration/upstream-proxy.md#cloud-ssh).
+
 ## Transfer files
 
 Use `sbx --cloud cp` to copy files or directories between the client machine
@@ -140,6 +173,18 @@ and a cloud sandbox. Use absolute sandbox paths:
 $ sbx --cloud cp ./src cloud-project:/home/agent/workspace/src
 $ sbx --cloud cp cloud-project:/home/agent/workspace/result.json ./result.json
 ```
+
+Cloud copies don't preserve permissions or timestamps. Set executable
+permissions after downloading a program.
+
+Cloud copies don't preserve empty directories or symbolic links themselves.
+Symbolic links are handled differently depending on the transfer:
+
+- Uploading a symbolic link as the source copies its target automatically.
+- Uploading a directory skips symbolic links inside it unless you pass
+  `-L` (`--follow-link`) to copy their targets.
+- Downloading a symbolic link to a file requires `-L` to copy its target.
+- Downloading a directory skips symbolic links, even with `-L`.
 
 Copying creates a point-in-time transfer. It doesn't mount or synchronize the
 local path. For source control workflows, you can also clone a remote
@@ -153,7 +198,7 @@ public repository example.
 Expose a TCP service by specifying its sandbox port:
 
 ```console
-$ sbx --cloud ports cloud-project --publish 8080
+$ sbx --cloud port publish cloud-project 8080
 ```
 
 The command returns a public HTTPS URL assigned by the cloud control plane.
@@ -164,8 +209,8 @@ rejected.
 List or remove exposed ports:
 
 ```console
-$ sbx --cloud ports cloud-project
-$ sbx --cloud ports cloud-project --unpublish 8080
+$ sbx --cloud port ls cloud-project
+$ sbx --cloud port unpublish cloud-project 8080
 ```
 
 Treat an exposed URL as a public endpoint. Apply authentication in the service
@@ -201,6 +246,12 @@ $ sbx --cloud ttl cloud-project
 $ sbx --cloud ttl +30m cloud-project
 ```
 
+A stopped sandbox has no running time-to-live, so `sbx --cloud ttl` reports
+that it is stopped instead of showing an expiration time. Its time-to-live
+starts again when the sandbox resumes. In `--json` output, `stopped` and
+`ttl_paused` are `true`, and the expiry fields still hold the previous
+deadline. While the sandbox is resuming, only `ttl_paused` is `true`.
+
 ## Stop or remove a sandbox
 
 Stop a cloud sandbox while preserving its memory and filesystem:
@@ -220,11 +271,12 @@ $ sbx --cloud attach cloud-project
 ```
 
 You can also use `sbx --cloud run claude --name cloud-project`, or run the agent
-without `--name` and select the sandbox when prompted. Add `--detached` to a
+without `--name` and select the sandbox when prompted. Add `--detach` to a
 named run to resume without attaching.
 
-Resuming keeps the sandbox ID and state. Check its expiration with
-`sbx --cloud ttl cloud-project` after resuming.
+Resuming keeps the sandbox ID and state, and starts a new time-to-live
+period. Check its expiration with `sbx --cloud ttl cloud-project` after
+resuming.
 
 If stop or resume reports that an existing sandbox was not found, the operation
 may be disabled for your account.
@@ -241,9 +293,26 @@ $ sbx --cloud rm cloud-project
 Removal asks for confirmation, deletes the cloud sandbox, and can't be undone.
 Use `--force` to skip the prompt in scripts.
 
+### Remove a sandbox when the agent exits
+
+Pass `--rm` to an interactive `run` to remove the sandbox when the agent
+session ends:
+
+```console
+$ sbx --cloud run --rm claude
+```
+
+The detach gesture is turned off for that session, and you can't combine
+`--rm` with `--detach`. If the session ends without completing, for example
+because the connection drops, the sandbox is kept and the CLI prints the
+command to remove it.
+
 ## Use persistent volumes
 
 Cloud volumes are experimental and preserve data independently of a sandbox.
+Each sandbox supports one volume, and each volume can be attached to one sandbox
+at a time.
+
 Create a volume, then attach it at sandbox creation:
 
 ```console
@@ -251,6 +320,9 @@ $ sbx --cloud volume create dependency-cache
 $ sbx --cloud create --name cloud-project \
     --volume dependency-cache:/workspace/cache claude
 ```
+
+Use an absolute mount path without `..` components or a trailing slash, such
+as `/workspace/cache`.
 
 The root directory of a newly created volume is owned by `root`. Change its
 ownership after attaching it so the agent can write to it:
@@ -260,28 +332,49 @@ $ sbx --cloud exec cloud-project \
     sudo chown agent:agent /workspace/cache
 ```
 
-Volume data is saved as a snapshot when a sandbox exits, not continuously. If
-multiple sandboxes mount the same volume at the same time, the last sandbox to
-exit overwrites the stored snapshot.
+Volume data is saved as a snapshot when a sandbox exits, not continuously.
+Remove the sandbox to end it and save the snapshot.
 
 ## Customize a cloud sandbox
 
-Cloud templates have their own store. A local template is not available to
-`sbx --cloud` until you transfer it. To capture a running cloud sandbox and
-create another sandbox from that template:
+### Save and reuse a template
+
+Save a running cloud sandbox as a template to reuse its configured filesystem.
+Before saving, remove credentials written to the sandbox filesystem: snapshots
+include those files. Managed cloud secrets stay in the secret store. See
+[Authenticate cloud agents](credentials.md).
 
 ```console
 $ sbx --cloud template save cloud-project cloud-template
 $ sbx --cloud create --name cloud-copy --template cloud-template
 ```
 
+By default, saving a template captures disk state, and sandboxes created from
+it cold-boot from that filesystem. To resume from the running sandbox's state
+instead, add `--capture-mode all` to `template save`. This captures memory,
+disk, and the microVM checkpoint, and takes longer to load.
+
 The template supplies its CPU and memory configuration. Do not combine
 `--template` with an agent name, `--cpus`, or `--memory`. To launch an OCI image
 directly instead, use `--image-ref` with explicit CPU and memory values.
 
-Snapshots include credentials written to the sandbox filesystem. Remove those
-credentials before saving a template. Managed cloud secrets stay in the secret
-store. See [Authenticate cloud agents](credentials.md).
+### Import a local template
+
+Cloud templates have a separate store. To use a local template in the cloud,
+upload its tar file with a name that is unique in your account:
+
+```console
+$ sbx --cloud template load my-template.tar cloud-template \
+  --cpus 2 --memory-mib 4096
+```
+
+Both resource flags are required and must match a
+[cloud size](#choose-resources-and-platform). Like `template save`,
+`template load` uses disk capture by default and accepts `--capture-mode all` to capture
+memory and checkpoint state as well. Uploading or saving large templates can
+take several minutes.
+
+### Customize with kits
 
 Cloud sandboxes also support sandbox kits and `--kit` mixins. See
 [Kits](../customize/_index.md) for customization and
@@ -290,7 +383,7 @@ Configure [cloud credentials](credentials.md) before adapting a local kit.
 
 Use `--kit-arg` or `--kit-args-file` with `sbx --cloud create` to pass
 arguments to kits supplied with `--kit`.
-For example, configure a v2 mixin that declares a `version` argument:
+For example, configure a mixin that declares a `version` argument:
 
 ```console
 $ sbx --cloud create --name cloud-tools claude \
@@ -300,14 +393,14 @@ $ sbx --cloud create --name cloud-tools claude \
 
 Replace the kit reference and argument with those from your kit's
 documentation. The `company-cli` prefix targets the kit by its repository
-name. Built-in agents such as `claude` require v2 mixins.
+name.
 
 To load arguments from a file, pass `--kit-args-file <FILE>` with one
 `name=value` entry per line, such as `company-cli.version=1.2`. Values passed
 with `--kit-arg` override values from the file.
 
 To declare reusable cloud configuration in a file, see
-[Use a cloud environment](../configuration/environment-files.md#use-a-cloud-environment).
+[Use environment files in the cloud](environment-files.md).
 
 ## Load an MCP server
 

@@ -2,7 +2,9 @@
 title: Account FAQs
 linkTitle: Accounts
 weight: 10
-description: FAQs about Docker IDs, account creation, organizations, companies, seats, and members
+description: >-
+  FAQs about Docker IDs, account creation, organizations, companies, seats,
+  members, and Insights
 keywords:
   - docker ID
   - docker account FAQ
@@ -23,6 +25,12 @@ keywords:
   - convert Docker account
   - sign in after convert
   - organization owner
+  - Insights
+  - Desktop insights
+  - analyticsEnabled
+  - personal access token
+  - auto-generated token
+  - incorrect authentication credentials
 tags: [FAQ]
 toc_max: 2
 aliases:
@@ -77,8 +85,48 @@ All Docker IDs are first-come, first-served except for companies that have a
 U.S. Trademark on a username.
 
 If you have a trademark for your Docker ID,
-[Docker Support](https://hub.docker.com/support/contact/) can retrieve the
+[Docker Support](https://app.docker.com/support/contact/) can retrieve the
 Docker ID for you.
+
+### Why did one of my personal access tokens disappear?
+
+Signing in to Docker Desktop creates an auto-generated personal access
+token for CLI authentication. An account can have five of these tokens.
+When Docker Desktop creates another one, it deletes the least recently
+used auto-generated token. A token that has never been used is ranked
+by when it was created. The deleted token is removed from your token
+list.
+
+Tokens you create yourself are not deleted this way. They stay in the
+list until you delete them. A revoked token stays in the list with a
+status of **Revoked**.
+
+For how these tokens are created and how to tell them apart, see
+[Auto-generated PATs](/manuals/security/access-tokens/personal-access-tokens.md#auto-generated-tokens).
+
+### Why does sign-in fail with "Incorrect authentication credentials"?
+
+`docker login` returns `Incorrect authentication credentials` when the
+username and secret don't match a credential that can sign in. The
+message is the same when a personal access token is wrong, expired,
+inactive, or revoked, and when the username is not the account that
+owns the token.
+
+Check the following:
+
+1. The username is the Docker ID of the account that owns the token.
+   Use an organization name only with an
+   [organization access token](/manuals/security/access-tokens/organization-access-tokens.md).
+1. You pasted the full token, with no spaces or line breaks. Docker
+   shows a token only once. If you no longer have it,
+   [create a new personal access token](/manuals/security/access-tokens/personal-access-tokens.md#create).
+1. On the **Personal access tokens** page, find the token and use its
+   status:
+   - **Expired:** Create a new token. You can't change the expiration
+     date.
+   - **Inactive:** Select **Activate**.
+   - **Revoked:** The token can't be used again. Delete it and create
+     a new one.
 
 ## Organizations
 
@@ -115,6 +163,10 @@ assign them to a team during the invite process.
 
 Yes. You can
 [enforce sign-in](/manuals/desktop/enterprise/enforce-sign-in/_index.md).
+When you configure enforcement, use your
+[organization namespace](/manuals/accounts/organization/setup/_index.md#names-versus-namespaces),
+not the organization display name. See
+[Configure sign-in enforcement](/manuals/desktop/enterprise/enforce-sign-in/methods.md).
 
 Some benefits of enforcing sign-in are:
 
@@ -152,7 +204,7 @@ for the full explanation.
 ### Do organization invitees take up seats?
 
 Yes. A user invited to an organization will take up one of the provisioned
-seats, even if that user hasn’t accepted their invitation yet.
+seats, even if that user hasn't accepted their invitation yet.
 
 To manage invites, see [Manage organization members](/manuals/accounts/organization/manage/members.md).
 
@@ -175,19 +227,53 @@ Yes. Organization owners occupy a seat.
 Yes. In a scenario where a user belongs to two organizations, they take up one
 seat in each organization.
 
+### Why is Insights data missing for some users?
+
+Older versions of Docker Desktop may omit some metrics. Update those users to
+the latest Docker Desktop release.
+
+For prerequisites and how to open Insights, see
+[Insights](/manuals/accounts/organization/insights.md).
+
+### Why are opted-out users missing from Insights?
+
+Insights includes a user only when **Send usage statistics**
+(`analyticsEnabled`) is on. Turn the setting on for users who opted out. At
+scale, use
+[Settings
+Management](/manuals/desktop/enterprise/hardened-desktop/settings-management/_index.md)
+and set `analyticsEnabled` to `true`.
+
+### Why is Docker Engine usage missing from Insights?
+
+Only Docker Desktop sends Insights data. A standalone Docker Engine install
+sends none.
+
+### Why are some users excluded from Insights?
+
+Insights includes users who sign in with an account associated with your
+organization. To include the rest,
+[enforce sign-in](/manuals/desktop/enterprise/enforce-sign-in/_index.md).
+
+### Why does Insights show no data?
+
+Insights may show no data until you verify your organization's domain.
+[Verify the
+domain](/manuals/security/provisioning/domain-management.md).
+
 ### Companies
 
-#### Can I use a parent company if some of my organizations don’t have a Docker Business subscription?
+#### Can I use a parent company if some of my organizations don't have a Docker Business subscription?
 
 Yes, but you can only add organizations with a Docker Business subscription
-to a company. For more details, see [Add more organizations](/manuals/accounts/company/manage.md#add-more-organizations).
+to a company. For more details, see [Add more organizations](/manuals/accounts/company/new-company.md#add-more-organizations).
 
 #### What happens if one of my organizations downgrades from Docker Business, but I still need access as a company owner?
 
 To access and manage a nested organization, it must have a Docker Business
 subscription. If an organization downgrades from Docker Business, its owner must
 manage it outside of the company. For more details, see
-[Add more organizations](/manuals/accounts/company/manage.md#add-more-organizations).
+[Add more organizations](/manuals/accounts/company/new-company.md#add-more-organizations).
 
 #### Do company owners occupy a subscription seat?
 
@@ -200,7 +286,7 @@ Company owners don't occupy a seat unless one of the following is true:
 When you first create a company, your account is both a company owner and an
 organization owner, so it occupies a seat as long as you remain an organization
 owner. To free up that seat,
-[assign another user as the organization owner](/manuals/accounts/organization/manage/members.md#update-a-member-role)
+[assign another user as the organization owner](/manuals/accounts/organization/manage/members.md#update-member-role)
 and remove yourself from the organization. You keep full administrative access
 as a company owner without using a subscription seat.
 

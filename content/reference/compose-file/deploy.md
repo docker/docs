@@ -4,8 +4,12 @@ description: Learn about the Compose Deploy Specification
 keywords: compose, compose specification, compose file reference, compose deploy specification
 aliases: 
  - /compose/compose-file/deploy/
-weight: 140
+weight: 150
 ---
+
+> [!NOTE] 
+>
+> This is an optional part of the Compose Specification.
 
 {{% include "compose/deploy.md" %}}
 

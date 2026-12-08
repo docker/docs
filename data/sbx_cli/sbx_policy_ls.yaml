@@ -16,6 +16,15 @@ description: |-
     Use --include-inactive to show inactive rules for troubleshooting.
     Use "sbx policy inspect <policy-or-rule>" for full detail on a selected policy or
     rule.
+
+    With --cloud:
+    List the cloud network policy's default mode, allow and deny patterns, and
+    HTTP rules.
+
+    Without SANDBOX, show the account policy. Specify a sandbox name or ID to show
+    its policy. Cloud rules have no rule IDs; use "sbx --cloud policy rm network"
+    with --resource to remove a pattern, adding --method, --path, and --query for
+    an HTTP rule. -q prints only the allow and deny patterns, without HTTP rules.
 usage: sbx policy ls [SANDBOX] [flags]
 options:
     - name: created-via
@@ -23,6 +32,8 @@ options:
         Filter policies by how they were created: "default", "added", "provisioned", or "approval"
     - name: decision
       usage: 'Filter policies by decision: "allow" or "deny"'
+    - name: format
+      usage: 'Output format: table, json or yaml'
     - name: help
       shorthand: h
       default_value: "false"
@@ -32,15 +43,19 @@ options:
       usage: Show inactive policy rules hidden by remote governance
     - name: json
       default_value: "false"
-      usage: Output filtered policy rules as JSON
+      usage: Output in JSON format
     - name: protocol
       usage: 'Filter network rules by protocol: tcp or udp'
+    - name: quiet
+      shorthand: q
+      default_value: "false"
+      usage: Only display rule IDs (network patterns with --cloud)
     - name: source
       usage: 'Filter policies by source: "local", "org", or "kit"'
     - name: type
       default_value: all
       usage: |
-        Filter policies by type: "all", "network", "filesystem" (default "all")
+        Filter policies by type: "all", "network", "http", "filesystem" (default "all")
     - name: wide
       default_value: "false"
       usage: Show detailed rule-level output with rule IDs and resources
@@ -53,6 +68,10 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
 example: |4-
       # List all policies
       sbx policy ls
@@ -66,6 +85,9 @@ example: |4-
       # Output filtered rules as JSON
       sbx policy ls --json
 
+      # List only rule IDs
+      sbx policy ls -q
+
       # List only network policies
       sbx policy ls --type network
 
@@ -77,5 +99,17 @@ example: |4-
 
       # Include inactive rules hidden by remote governance
       sbx policy ls --include-inactive
+
+      # Show the account policy
+      sbx --cloud policy ls
+
+      # Show one sandbox's policy
+      sbx --cloud policy ls my-sandbox
+
+      # Output the policy as JSON
+      sbx --cloud policy ls --format json
+
+      # List only the allow and deny patterns
+      sbx --cloud policy ls -q
 see_also:
     - sbx policy - Manage sandbox policies

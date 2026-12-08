@@ -6,8 +6,6 @@ description: Learn how to use Docker Compose lifecycle hooks like pre_start, pos
 keywords: docker compose lifecycle hooks, post_start, pre_stop, pre_start, docker compose entrypoint, docker container stop hooks, compose hook commands
 ---
 
-{{< summary-bar feature_name="Compose lifecycle hooks" >}}
-
 ## Services lifecycle hooks
 
 When Docker Compose runs a container, it uses two elements, 

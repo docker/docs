@@ -19,20 +19,29 @@
     "@alpinejs/persist": "3.15.8",
     "@docker/marlin-sdk-web-public": "0.6.0",
     "@floating-ui/dom": "1.7.6",
+    "@openuidev/lang-core": "1.0.1",
     "@tailwindcss/cli": "4.2.1",
     "@tailwindcss/typography": "0.5.19",
     "alpinejs": "3.15.8",
-    "heroicons": "2.2.0",
+    "dompurify": "3.5.1",
     "highlight.js": "11.11.1",
     "marked": "17.0.4",
     "mermaid": "11.15.0",
     "micromark": "4.0.2",
-    "tailwindcss": "4.2.1"
+    "micromark-util-decode-string": "2.0.1",
+    "parse5": "8.0.0",
+    "tailwindcss": "4.2.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "axe-core": "4.14.1",
     "prettier": "3.8.1",
     "prettier-plugin-go-template": "0.0.15",
     "prettier-plugin-tailwindcss": "0.7.2",
     "rumdl": "0.2.49"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=10000 hack/test/*.test.mjs hack/api-docs/output-checks.test.mjs && playwright test --config hack/test/playwright.config.mjs"
   }
 }

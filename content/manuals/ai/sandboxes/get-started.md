@@ -53,27 +53,15 @@ $ cd ~/my-project
 $ sbx run --name my-sandbox claude
 ```
 
-The first time you run a sandbox, the CLI prompts you to choose a default
-network preset:
+In an interactive terminal, the CLI prompts you to choose a preset if the
+global network policy hasn't been initialized. Select **Balanced** to permit traffic to common development
+services while blocking other destinations unless you approve them. If a policy
+is already configured, the CLI uses it without prompting.
 
-```plaintext
-Initialize the global network policy for your sandboxes:
-
-  Applies to all sandboxes, current and future — change it later with
-  "sbx policy allow/deny/rm". Kits, including built-in agent kits, may
-  also add per-sandbox rules.
-
-     1. Open         — All network traffic allowed, no restrictions.
-  ❯  2. Balanced     — Default deny, with common dev sites allowed.
-     3. Locked Down  — All network traffic blocked unless you allow it.
-
-  Use ↑/↓ or 1–3 to navigate, Enter to confirm, Esc to cancel.
-```
-
-**Balanced** is a good starting point — it permits traffic to common
-development services while blocking everything else. You can adjust individual
-rules later. See [Local policy](governance/access-controls/local.md) for a full
-description of each option.
+To initialize the policy without an interactive prompt, run
+`sbx policy init balanced` before `sbx run`. See
+[Start from a preset](../governance/local/_index.md#start-from-a-preset) for the
+available presets and how to change an existing policy.
 
 Replace `claude` with the agent you want to use — see [Agents](agents/) for the
 full list.
@@ -93,14 +81,14 @@ From another terminal, list your sandboxes:
 
 ```console
 $ sbx ls
-SANDBOX       AGENT    STATUS    PORTS   WORKSPACE
-my-sandbox    claude   running           ~/my-project
+SANDBOX      AGENT    STATUS      PORTS   WORKSPACE      CREATED
+my-sandbox   claude   ● running           ~/my-project   2m
 ```
 
-Each row shows a sandbox's name, the agent running in it, its status, any
-[published ports](usage.md#publish-ports), and its
-workspace — the host directory shared into the sandbox. That workspace is the
-one part of your machine the agent can see.
+Each row shows a sandbox's name, agent, status,
+[published ports](usage.md#publish-ports), workspace, and age. The workspace is
+the host directory shared into the sandbox and the one part of your machine
+the agent can see.
 
 When you run `sbx run` from a project directory without passing a workspace
 path, the current directory is mounted read-write. The agent and your host see
@@ -122,8 +110,8 @@ when running several agents on one repository — use
 ## Control what the agent can reach
 
 Isolation isn't only about the filesystem. You also control what the sandbox
-can reach on the network. You chose a default policy before the sandbox
-started, and you can inspect or adjust it at any time.
+can reach on the network. You can inspect or adjust the active policy at any
+time.
 
 Check which rules are in effect:
 
@@ -137,10 +125,10 @@ To allow a specific host:
 $ sbx policy allow network registry.npmjs.org
 ```
 
-With **Locked Down**, even your model provider API is blocked unless you
-explicitly allow it. With **Balanced**, common development services are
-permitted by default. See
-[local policy](governance/access-controls/local.md) for the full rule set
+With Balanced, common development services are permitted by default. With
+Locked Down, destinations need an allow rule from you or a kit. Built-in agent
+kits can add rules for their model providers. See
+[local policy](../governance/local/_index.md) for the full rule set
 and how to customize it.
 
 ## Clean up
@@ -187,5 +175,5 @@ Then explore:
   network rules into a reusable definition you launch with a single flag.
 - [Agents](agents/) — the full list of supported agents and how to configure
   each one.
-- [Governance](governance/) — centrally manage network, filesystem, and MCP
+- [Sandbox governance](../governance/) — centrally manage network, filesystem, and MCP
   policies across a team.

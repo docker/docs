@@ -10,30 +10,42 @@ title: Compose file reference
 toc_max: 4
 toc_min: 1
 grid:
-  - title: Version and name top-level element
-    description: Understand version and name attributes for Compose.
-    icon: document-text
-    link: /reference/compose-file/version-and-name/
   - title: Services top-level element
     description: Explore all services attributes for Compose.
-    icon: wrench-screwdriver
+    icon: wrench
     link: /reference/compose-file/services/
+  - title: Container specification
+    description: Find the attributes shared by services, jobs, and init containers.
+    icon: container
+    link: /reference/compose-file/container-spec/
+  - title: Workload specification
+    description: Find the attributes shared by services and jobs.
+    icon: layers
+    link: /reference/compose-file/workload-spec/
   - title: Networks top-level element
     description: Find all networks attributes for Compose.
-    icon: server-stack
+    icon: server
     link: /reference/compose-file/networks/
   - title: Volumes top-level element
     description: Explore all volumes attributes for Compose.
-    icon: circle-stack
+    icon: database
     link: /reference/compose-file/volumes/
+  - title: Include top-level element
+    description: Reuse and modularize Compose configurations by including other Compose files.
+    icon: file-text
+    link: /reference/compose-file/include/
   - title: Configs top-level element
     description: Find out about configs in Compose.
-    icon: cog-6-tooth
+    icon: settings
     link: /reference/compose-file/configs/
   - title: Secrets top-level element
     description: Learn about secrets in Compose.
-    icon: lock-closed
+    icon: lock
     link: /reference/compose-file/secrets/
+  - title: Jobs top-level element
+    description: Run containers to completion, on demand or on a schedule.
+    icon: clock
+    link: /reference/compose-file/jobs/
 aliases:
   - /compose/compose-file/
   - /compose/reference/overview/
@@ -51,9 +63,4 @@ The Compose Specification on Docker Docs is the Docker Compose implementation. I
 
 Use the following links to navigate key sections of the Compose Specification.
 
-> [!TIP]
->
-> Want a better editing experience for Compose files in VS Code?
-> Check out the [Docker DX](https://marketplace.visualstudio.com/items?itemName=docker.docker) extension for linting, code navigation, and vulnerability scanning.
-
-{{< grid >}}
+{{< grid level="2" >}}

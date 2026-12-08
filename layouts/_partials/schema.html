@@ -1,126 +1,76 @@
+{{- $config := .Params.schema | default dict -}}
+{{- range $key, $value := $config -}}
+  {{- if not (in (slice "type" "name" "about" "article" "itemlist" "datepublished") $key) -}}
+    {{- errorf "Unknown schema field %q on %s" $key $.Path -}}
+  {{- end -}}
+{{- end -}}
+{{- $type := $config.type | default "WebPage" -}}
+{{- if not (in (slice "WebPage" "FAQPage" "CollectionPage") $type) -}}
+  {{- errorf "Unsupported schema.type %q on %s" $type .Path -}}
+{{- end -}}
+{{- $article := eq $type "WebPage" -}}
+{{- if isset $config "article" -}}
+  {{- if ne (printf "%T" $config.article) "bool" -}}
+    {{- errorf "schema.article must be a boolean on %s" .Path -}}
+  {{- end -}}
+  {{- $article = $config.article -}}
+{{- end -}}
+{{- if and (eq $type "FAQPage") $article -}}
+  {{- errorf "FAQPage cannot also emit a TechArticle on %s" .Path -}}
+{{- end -}}
+{{- $url := .Permalink -}}
+{{- $pageID := printf "%s#webpage" $url -}}
+{{- $imageID := printf "%s#primaryimage" $url -}}
+{{- $orgID := hugo.Data.schema.site.organization.id -}}
 {{- $description := partial "utils/description.html" . -}}
-{{- $keywords := partialCached "utils/keywords.html" . . -}}
-
-{{- /* Build TechArticle schema for content pages */ -}}
-{{- $schema := dict
-  "@context" "https://schema.org"
-  "@type" "TechArticle"
-  "headline" (truncate 110 .Title)
-  "description" $description
-  "url" .Permalink
+{{- $name := $config.name | default .Title | plainify | htmlUnescape -}}
+{{- $page := dict "@type" $type "@id" $pageID "url" $url "name" $name
+  "description" $description "inLanguage" site.Language.Locale
+  "isPartOf" (dict "@id" (printf "%s#website" site.Home.Permalink))
+  "publisher" (dict "@id" $orgID) "primaryImageOfPage" (dict "@id" $imageID)
 -}}
-
-{{- /* Add dates (from Git via enableGitInfo) */ -}}
-{{- with .PublishDate -}}
-  {{- $schema = merge $schema (dict "datePublished" (time.Format "2006-01-02T15:04:05Z07:00" .)) -}}
+{{- $dates := partial "schema/dates.html" . -}}
+{{- $page = merge $page $dates -}}
+{{- $nodes := partialCached "schema/shared.html" "schema" -}}
+{{- with $config.about -}}
+  {{- $product := partial "schema/product.html" . -}}
+  {{- $nodes = $nodes | append $product -}}
+  {{- $page = merge $page (dict "about" (dict "@id" (index $product "@id"))) -}}
 {{- end -}}
-{{- with .Lastmod -}}
-  {{- $schema = merge $schema (dict "dateModified" (time.Format "2006-01-02T15:04:05Z07:00" .)) -}}
-{{- end -}}
-
-{{- /* Add mainEntityOfPage and language */ -}}
-{{- $schema = merge $schema (dict
-  "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
-  "inLanguage" site.Language.Lang
-  )
+{{- $image := (resources.Get "images/thumbnail.png").Permalink -}}
+{{- $nodes = $nodes | append (dict "@type" "ImageObject" "@id" $imageID
+  "url" $image "contentUrl" $image "inLanguage" site.Language.Locale)
 -}}
-
-{{- /* Add author and publisher */ -}}
-{{- $logoUrl := printf "%sassets/images/docker-logo.png" (strings.TrimSuffix "/" site.BaseURL | printf "%s/") -}}
-{{- $org := dict
-  "@type" "Organization"
-  "name" "Docker Inc"
-  "url" "https://www.docker.com"
--}}
-{{- $schema = merge $schema (dict "author" $org "publisher" (merge $org (dict "logo" (dict "@type" "ImageObject" "url" $logoUrl)))) -}}
-
-{{- /* Add article section (from Hugo section) */ -}}
-{{- with .Section -}}
-  {{- $schema = merge $schema (dict "articleSection" .) -}}
-{{- end -}}
-
-{{- /* Add keywords if present */ -}}
-{{- with $keywords -}}
-  {{- $schema = merge $schema (dict "keywords" .) -}}
-{{- end -}}
-
-{{- /* Add proficiency level if specified in frontmatter */ -}}
-{{- with .Params.proficiencyLevel -}}
-  {{- $schema = merge $schema (dict "proficiencyLevel" .) -}}
-{{- end -}}
-
-{{- /* Add prerequisites if specified in frontmatter */ -}}
-{{- with .Params.prerequisites -}}
-  {{- $schema = merge $schema (dict "dependencies" .) -}}
-{{- end -}}
-
-{{- /* Add time required if specified in frontmatter */ -}}
-{{- with .Params.time -}}
-  {{- /* Convert "20 minutes" to ISO 8601 duration "PT20M" */ -}}
-  {{- $duration := . -}}
-  {{- $isoDuration := "" -}}
-  {{- if findRE `(\d+)\s*minutes?` $duration -}}
-    {{- $mins := index (findRE `\d+` $duration) 0 -}}
-    {{- $isoDuration = printf "PT%sM" $mins -}}
-  {{- else if findRE `(\d+)\s*hours?` $duration -}}
-    {{- $hours := index (findRE `\d+` $duration) 0 -}}
-    {{- $isoDuration = printf "PT%sH" $hours -}}
+{{- $trail := partialCached "navigation/breadcrumbs.html" . .Path -}}
+{{- if gt (len $trail) 1 -}}
+  {{- $items := slice -}}
+  {{- range $index, $item := $trail -}}
+    {{- $entry := dict "@type" "ListItem" "position" (add $index 1) "name" .label -}}
+    {{- if lt $index (sub (len $trail) 1) -}}
+      {{- $entry = merge $entry (dict "item" (.url | absURL)) -}}
+    {{- end -}}
+    {{- $items = $items | append $entry -}}
   {{- end -}}
-  {{- with $isoDuration -}}
-    {{- $schema = merge $schema (dict "timeRequired" .) -}}
+  {{- $id := printf "%s#breadcrumb" $url -}}
+  {{- $nodes = $nodes | append (dict "@type" "BreadcrumbList" "@id" $id "itemListElement" $items) -}}
+  {{- $page = merge $page (dict "breadcrumb" (dict "@id" $id)) -}}
+{{- end -}}
+{{- if eq $type "FAQPage" -}}
+  {{- $questions := partial "schema/faq.html" . -}}
+  {{- $entities := slice -}}
+  {{- range $questions -}}
+    {{- $entities = $entities | append (dict "@id" (index . "@id")) -}}
   {{- end -}}
+  {{- $nodes = $nodes | append $questions -}}
+  {{- $page = merge $page (dict "mainEntity" $entities) -}}
 {{- end -}}
-
-{{- /* Add isPartOf relationship to parent section */ -}}
-{{- with .Parent -}}
-  {{- if and (not .IsHome) .Permalink -}}
-    {{- $isPartOf := dict
-      "@type" "WebPage"
-      "@id" .Permalink
-      "name" (truncate 110 .LinkTitle)
-    -}}
-    {{- $schema = merge $schema (dict "isPartOf" $isPartOf) -}}
-  {{- end -}}
+{{- with $config.itemlist -}}
+  {{- $list := partial "schema/item-list.html" $ -}}
+  {{- $nodes = $nodes | append $list -}}
+  {{- $page = merge $page (dict "mainEntity" (dict "@id" (index $list "@id"))) -}}
 {{- end -}}
-
-{{- /* Output the schema as JSON-LD */ -}}
-<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
-{{- /* Add BreadcrumbList schema */ -}}
-{{- $breadcrumbs := slice -}}
-{{- $position := 1 -}}
-{{- range .Ancestors.Reverse -}}
-  {{- if and (not .IsHome) .Permalink -}}
-    {{- $item := dict
-      "@type" "ListItem"
-      "position" $position
-      "item" (dict
-      "@id" .Permalink
-      "name" (truncate 110 .LinkTitle)
-      )
-    -}}
-    {{- $breadcrumbs = $breadcrumbs | append $item -}}
-    {{- $position = add $position 1 -}}
-  {{- end -}}
+{{- if $article -}}
+  {{- $nodes = $nodes | append (partial "schema/article.html" (dict "page" . "node" $page)) -}}
 {{- end -}}
-
-{{- /* Add current page to breadcrumbs */ -}}
-{{- $currentItem := dict
-  "@type" "ListItem"
-  "position" $position
-  "item" (dict
-  "@id" .Permalink
-  "name" (truncate 110 .Title)
-  )
--}}
-{{- $breadcrumbs = $breadcrumbs | append $currentItem -}}
-
-{{- /* Only output breadcrumbs if there's more than just the current page */ -}}
-{{- if gt (len $breadcrumbs) 1 -}}
-<script type="application/ld+json">
-{{- dict
-  "@context" "https://schema.org"
-  "@type" "BreadcrumbList"
-  "itemListElement" $breadcrumbs
-| jsonify | safeJS -}}
-</script>
-{{- end -}}
+{{- $nodes = $nodes | append $page -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $nodes | jsonify | safeJS }}</script>

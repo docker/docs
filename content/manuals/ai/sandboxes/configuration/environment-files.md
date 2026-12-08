@@ -24,6 +24,13 @@ A sandbox environment file captures the setup for a local or cloud sandbox in a
 same agent, tools, resources, and credentials without reproducing CLI flags and
 setup steps.
 
+Kits package software and declare what it needs to run. An environment file
+selects those kits and configures the sandbox that uses them, including its
+workspace, resources, credentials, and lifecycle commands. You can change or
+share that configuration without repackaging the tools. See
+[Kits](/manuals/ai/sandboxes/customize/_index.md) for how kits supply agents,
+tools, and their runtime requirements.
+
 > [!NOTE]
 > `sbx env` is experimental. The command interface and file format may change.
 
@@ -54,7 +61,7 @@ agent: claude
 workspace: ./web-app
 
 kits:
-  - docker.io/sbx/playwright-kit:latest
+  - docker.io/sbx/playwright:1.61.1
 
 env:
   NODE_ENV: test
@@ -77,19 +84,33 @@ named `web-app`, installs Playwright and Chromium, and publishes sandbox port
 `3000` on the host. It then attaches to the agent. Later runs attach to the
 existing sandbox.
 
-This placement keeps the environment file outside the agent's writable
-workspace. If you later add `additionalWorkspaces`, keep `sbxenv.yaml`
-outside those directories too. See the [`workspace` guidance](#workspace)
-for details.
+
+
+### Protect the environment file
+
+Environment files can declare lifecycle, secret, and MCP commands that run on
+your host. Keep them outside writable sandbox mounts so the agent cannot change
+what a later invocation runs. This applies to both the primary workspace and
+`additionalWorkspaces`.
+
+If you need to keep an environment file in a direct-mounted workspace, place
+it directly in the workspace root. `sbx` mounts the file read-only by default,
+but a file in a subdirectory can still be replaced by renaming its parent
+directory.
+
+For a local environment where you intend the agent to edit the file, set
+`sandboxOptions.writableEnvFiles: true`. The plan reports that the file is
+writable. Use this option only when you trust the agent to change commands
+that future invocations run on your host.
 
 ## Commands
 
 | Command                                                                       | Description                                                                          |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `sbx env plan [PATH...]`                                                       | Shows what applying the environment would change without changing or approving it    |
-| [`sbx env run`](/reference/cli/sbx/env/run/) `[PATH...]`                      | Applies the approved plan, creates the environment if needed, and attaches            |
+| [`sbx env run`](/reference/cli/sbx/env/run/) `[PATH...] [-- ARG...]`          | Applies the approved plan, creates the environment if needed, and attaches            |
 | [`sbx env create`](/reference/cli/sbx/env/create/) `[PATH...]`                | Applies the approved plan and creates the environment without attaching              |
-| [`sbx env exec`](/reference/cli/sbx/env/exec/) `[PATH...] -- COMMAND [ARG...]` | Runs a command in an existing environment without running lifecycle commands         |
+| [`sbx env exec`](/reference/cli/sbx/env/exec/) `[PATH...] -- COMMAND [ARG...]` | Runs a command in the environment, offering to create a missing sandbox interactively |
 | [`sbx env rm`](/reference/cli/sbx/env/rm/) `[PATH...]`                        | Shows a destroy plan, then removes the sandbox and resources named in the plan        |
 
 To use an environment file, pass its path to `sbx env`. If you pass a
@@ -109,6 +130,31 @@ $ sbx env rm --name web-app-test
 
 Use the same file paths for each command. If you set `--name`, use that same
 name for every command that manages the sandbox.
+
+### Create an environment sandbox
+
+Create the sandbox without attaching:
+
+```console
+$ sbx env create
+```
+
+To create the sandbox and attach to the agent, use `sbx env run` instead:
+
+```console
+$ sbx env run
+```
+
+Both commands follow the [plan approval process](#review-an-environment-plan)
+and run `initialize` [lifecycle commands](#lifecycle). After creating a sandbox,
+they run `postCreate` commands before returning or attaching.
+
+To run a command in the sandbox, use `sbx env exec`. If the sandbox is missing,
+`exec` offers to create it when stdin is interactive. Creation follows the same
+approval and lifecycle process before running your command. For an existing
+sandbox, `exec` skips lifecycle commands. With noninteractive stdin or
+`--no-input`, create the sandbox first with `sbx env create`. See
+[Reuse an environment in automation](#reuse-an-environment-in-automation).
 
 ### Set user defaults
 
@@ -134,9 +180,11 @@ from `/projects/api`, and it mounts `/projects/api` instead. You don't need a
 separate `sbxenv.yaml` in either project.
 
 If the project has a `sbxenv.yaml`, `sbx` combines it with your user defaults.
-Project settings override individual default values. Lists such as `ports`
-and `mcp.servers` combine entries from both files. If you pass a file or
-directory path to the command, `sbx` skips `~/.sbxenv.yaml`.
+Project settings override individual default values. Lists combine entries
+from both files, with matching ports, MCP server names, and additional workspace
+targets using the project entry. See the
+[merge rules](#combine-team-defaults-and-personal-settings) for details. If you
+pass a file or directory path to the command, `sbx` skips `~/.sbxenv.yaml`.
 
 In `~/.sbxenv.yaml`, you can set `workspace` to `${{ env.projectDir }}` or a
 subdirectory such as `${{ env.projectDir }}/src`. Other workspace paths
@@ -272,6 +320,75 @@ second time.
 The following examples combine environment file fields into configurations you
 can adapt for a project.
 
+### Add v3 kits
+
+To add mixins to a built-in agent, list the mixins in `kits` and use the
+built-in name in `agent`.
+
+For example, save this as `web-app-env/v3.sbxenv.yaml` to use a Claude Code
+workload with the Playwright mixin:
+
+```yaml
+schemaVersion: "1"
+name: web-app-v3
+agent: claude
+workspace: ./web-app
+
+kits:
+  - docker.io/sbx/playwright:1.61.1
+```
+
+From `web-app-env`, run:
+
+```console
+$ sbx env run v3.sbxenv.yaml
+```
+
+The `agent` value selects the built-in Claude Code workload.
+The `web-app-v3` name creates a separate sandbox.
+For other agents, see the
+[published v3 workloads](/manuals/ai/sandboxes/customize/use-kits.md#published-v3-workloads).
+
+### Set the launch command
+
+Set `entrypoint` and `cmd` to choose what `sbx env run` executes inside the
+sandbox. For example, add these fields to your environment file to print two
+arguments:
+
+```yaml
+entrypoint: [/usr/bin/printf, '%s\n']
+cmd: [default, 'two words']
+```
+
+```console
+$ sbx env run
+default
+two words
+```
+
+Each field is a list of strings. `sbx` appends `cmd` to `entrypoint`, preserving
+each item as one argument, including spaces and empty strings. Arguments aren't
+interpreted as shell expressions. To run a shell expression, explicitly use a
+shell such as `entrypoint: [/bin/sh, -c]`.
+
+Arguments after `--` replace `cmd` for that run and preserve `entrypoint`:
+
+```console
+$ sbx env run -- 'replacement argument'
+replacement argument
+```
+
+Omit a field or set it to `null` to inherit its value from an earlier environment
+file, or from the agent's defaults if no file sets it. Set a field to `[]` to
+clear it. The combined command must still start with a non-empty executable.
+When you combine files, later `entrypoint` and `cmd` lists replace earlier lists
+instead of adding to them.
+
+These settings apply only to `sbx env run`. They don't change the published kit,
+its saved launcher, `sbx env exec`, or the sandbox's PID 1. With `--detach`, `run`
+starts only the sandbox and doesn't execute the launch command. You can't combine
+`--detach` with arguments after `--`.
+
 ### Combine team defaults and personal settings
 
 Keep the shared configuration in a version-controlled environment directory
@@ -309,10 +426,72 @@ Pass both files in merge order:
 $ sbx env run base.sbxenv.yaml local.sbxenv.yaml
 ```
 
-Nested mappings merge by key, lists concatenate, and values from later files
-replace earlier scalar values. In this example, the sandbox has four CPUs,
-12 GB of memory, and both environment variables. Each relative workspace path
-resolves from the directory of the file that declares it.
+In this example, the sandbox has four CPUs, 12 GB of memory, and both
+environment variables. Each relative workspace path resolves from the directory
+of the file that declares it.
+
+#### Merge rules
+
+Files merge in the order you pass them. Later scalar values override earlier
+values, while nested mappings combine by key. Most lists append entries from each file.
+The exceptions are:
+
+- `ports`, `mcp.servers`, and `additionalWorkspaces`: matching entries use the
+  last entry, as described in [Override a list entry](#override-a-list-entry).
+- `kits`: entries with the same source merge their arguments by key. Later
+  argument values take precedence; other arguments are preserved.
+- `entrypoint` and `cmd`: later lists replace earlier lists. See
+  [Set the launch command](#set-the-launch-command) for inheritance and clearing.
+
+#### Override a list entry
+
+To override a port, MCP server, or additional workspace, declare a matching
+entry later in the file or in a later file. The last entry replaces the whole
+earlier entry and keeps its first position in the list. Entries that don't
+match are kept as separate entries.
+
+For example, change the host port for sandbox port `8080` in your personal
+settings:
+
+```yaml
+# base.sbxenv.yaml
+ports:
+  - sandbox: 8080
+    host: 3000
+```
+
+```yaml
+# local.sbxenv.yaml
+ports:
+  - sandbox: 8080
+    host: 4000
+```
+
+With `base.sbxenv.yaml` loaded first, the result is one port entry that publishes
+sandbox port `8080` on host port `4000`.
+
+Include every field you want to keep in the replacement. Omitted fields use
+their defaults: omitting `host` in this example selects an ephemeral host port.
+Similarly, omitting `readOnly` from a replacement workspace makes it writable.
+
+`sbx` uses these fields to decide whether entries match:
+
+| List | Matching fields |
+| --- | --- |
+| `ports` | Sandbox port and effective protocol |
+| `mcp.servers` | Exact server name |
+| `additionalWorkspaces` | Container target: the explicit `target`, or the resolved host path when `target` is omitted |
+
+Port protocol names are case-insensitive. An omitted protocol uses `tcp4`, or
+`tcp6` for an IPv6 `hostIP`. Different protocols, such as `tcp` and `tcp4`,
+remain separate.
+
+On macOS, an implicit workspace target uses the stored host-path casing when
+available. Explicit targets remain case-sensitive.
+
+Each source file must contain valid fields and values before merging. A later
+override can't repair an invalid value in an earlier file. This also applies
+to [user defaults](#set-user-defaults) loaded from `~/.sbxenv.yaml`.
 
 ### Work across multiple repositories
 
@@ -352,98 +531,36 @@ Automation can create the sandbox without attaching, run commands in it, and
 remove it afterward:
 
 ```console
-$ sbx env create --auto-approve
+$ sbx env create --force
 $ sbx env exec -- npm test
 $ sbx env rm --force
 ```
 
-`--auto-approve` approves the plan for that invocation without recording
-consent for later invocations. Use the flag for each unattended `create` or
-`run`. The `--force` flag approves the destroy plan and removes the sandbox even
+For `create` and `run`, `--force` approves the plan for that invocation without
+recording consent for later invocations. Use the flag for each unattended `create` or
+`run`. For `rm`, `--force` approves the destroy plan and removes the sandbox even
 when it is in use.
 
 Commands and vault references under `secrets` resolve on the host, so the
 automation runner must provide the referenced tools and authentication. The
 secret values remain outside the environment file.
 
-### Use a cloud environment
+## Use a cloud environment
 
-Use `sbx --cloud env` to manage a cloud sandbox from an environment file. For
-account and CLI requirements, see [Cloud sandboxes](../cloud/_index.md).
+Use `sbx --cloud env` to create a sandbox on Docker-managed infrastructure from
+an environment file. Cloud sandboxes don't mount or synchronize local project
+files, and local credentials aren't available to them. You copy files into the
+sandbox or clone a repository there, then retrieve your work before removing it.
 
-Save this as `cloud.sbxenv.yaml`:
-
-```yaml
-schemaVersion: "1"
-name: cloud-project
-agent: shell
-
-env:
-  PROJECT_NAME: example
-
-sandboxOptions:
-  cpus: 2
-  memory: 4g
-```
-
-Review the plan, create the sandbox without attaching, and run a command:
-
-```console
-$ sbx --cloud env plan ./cloud.sbxenv.yaml
-$ sbx --cloud env run --detached ./cloud.sbxenv.yaml
-$ sbx --cloud env exec ./cloud.sbxenv.yaml -- printenv PROJECT_NAME
-```
-
-Cloud environments support agents and kits, environment variables, CPU and
-memory limits, credentials for supported providers, and host lifecycle commands.
-Resource limits must match a [cloud size](../cloud/usage.md#choose-resources-and-platform).
-Lifecycle commands still run on your machine with your privileges.
-
-Remove `workspace`, `additionalWorkspaces`, clone options, `ports`, `registries`,
-and MCP server definitions from a local file before using it in cloud mode.
-Cloud environments also reject local sandbox options such as GPU, USB,
-display, shared skills, templates, and governance profiles. These checks run
-before host commands or provisioning. Transfer project files with
-[`sbx --cloud cp`](../cloud/usage.md#transfer-files) or clone a repository inside
-the sandbox.
-
-The plan shows inherited cloud credentials. Sandbox-scoped credentials override
-account defaults, and credentials declared in `secrets` override both. Declare
-literal values or use [`snapshot: true`](#secrets) to resolve a host command or
-vault reference once. Dynamic secret sources and custom credential providers
-aren't supported. Credential bindings require cloud support for kit credentials
-and explicit approval of the kit's injection domains.
-
-Changes to secrets and bindings require recreating the sandbox. Updated `env`
-values apply to subsequent sessions. Rejoining a running agent keeps that
-process's environment.
-
-Use the same machine, Docker identity, cloud endpoint, and ordered file paths
-for later commands. `sbx login` keeps environment state associated with your
-Docker identity. With `DOCKER_ACCESS_TOKEN`, changing the token starts a separate
-state scope.
-
-Remove the environment when you're finished:
-
-```console
-$ sbx --cloud env rm ./cloud.sbxenv.yaml
-```
-
-Removal deletes the sandbox and only the secrets provisioned by this
-environment. Inherited secrets remain. Global bindings remain unless you pass
-`--prune-bindings`. For unattended runs, use `--auto-approve` with `create` or
-`run`, and `--force` with `rm`.
-
-If creation is interrupted, retry the same command and unchanged declaration
-within 23 hours. Unresolved requests prevent removal. Follow the recovery
-message and retain its journal until the original requests are resolved.
+For a walkthrough, supported settings, and lifecycle differences, see
+[Use environment files in the cloud](../cloud/environment-files.md).
 
 ## Review an environment plan
 
 `sbx env create`, `sbx env run`, and `sbx env rm` show the changes an
 environment makes outside its sandbox and ask for approval before applying
-them. The plan includes host commands, credentials, bindings, MCP
-registrations, directories, kits, published ports, sandbox options, and
+them. The plan includes host commands, credentials, bindings,
+MCP registrations, directories, kits, published ports, sandbox options, and
 environment variables.
 
 Run `sbx env plan` to inspect the apply plan without changing, approving, or
@@ -459,32 +576,105 @@ already approved. Literal secret values appear as SHA-256 digests. Secret
 references, host commands, environment variables, ports, paths, and binding
 domains remain visible so you can review them.
 
+Changes appear under the same keys and nesting as the environment file.
+For example, this plan changes `GOFLAGS` from `-mod=mod` to `-mod=readonly`:
+
+```text
+   env:
+~    GOFLAGS: -mod=mod -> -mod=readonly
+```
+
+Read the symbol beside each entry before approving the plan:
+
+| Symbol | Effect of applying the entry |
+| ------ | ---------------------------- |
+| `+` | Add a resource |
+| `~` | Change a resource |
+| `-` | Destroy a resource |
+| `>` | Run a host command again |
+| `!` | Stop tracking a resource that is no longer declared, without deleting it |
+
 Interactive approval is recorded for the environment under the `sbx` state
 directory. Plans without host commands apply silently on later invocations until
 the environment changes or a resource is missing. An approval provided with
-`--auto-approve` applies only to that invocation.
+`--force` applies only to that invocation.
+
+### Approve or skip host commands
+
+Plans containing lifecycle commands, credential `command` sources, or local MCP
+commands require approval for every invocation by default, even when the command
+text hasn't changed. Approve one invocation with `--force`, skip lifecycle and
+MCP commands with `--skip-host-commands`, or turn on
+[`env.rememberHostCommands`](settings.md#envrememberhostcommands) to remember
+approval until the commands change:
+
+```console
+$ sbx settings set env.rememberHostCommands true
+```
+
+To run an environment without lifecycle or local MCP commands, use:
+
+```console
+$ sbx env run --skip-host-commands
+```
+
+The flag also disables previously approved MCP commands before asking you to
+approve the plan. They remain disabled even if you cancel the plan or restart
+the daemon. To enable them again, run `sbx env run` without the flag and approve
+the plan. Credential `command` sources still run when their secrets are needed.
+
+## Recover after losing environment state
+
+If `sbx env run` reports that a local sandbox "agrees with everything this
+environment declares" but "nothing was done", the sandbox still exists, but
+`sbx` cannot verify that it belongs to this environment. This can happen after
+an upgrade or state reset loses the environment's records.
+
+To keep using that sandbox without deleting and recreating it, run
+`sbx env run` in an interactive terminal with the same environment file paths
+and sandbox name. The command asks whether to adopt the sandbox. Confirm only
+if this is the sandbox you want the environment to manage, then review and
+approve the environment plan. Later runs recognize that sandbox, and
+`sbx env rm` can remove it.
+
+For an automated run that fails with this error, complete this recovery
+interactively before retrying the automation. `--force` approves the plan but
+doesn't confirm adoption. Only `sbx env run` offers adoption, and only when the
+sandbox matches the environment's declarations.
 
 ## Update an environment
 
 For an existing sandbox, `sbx env run` applies updated `env` values to the new
-agent session and reconciles declared MCP servers. Changes to workspaces, kits,
-ports, secrets, bindings, and `sandboxOptions` take effect only when the
-sandbox is next created. Remove the environment with `sbx env rm`, then create
+agent session and reconciles declared MCP servers. Changes to workspaces, kit
+host mounts, kits, ports, secrets, bindings, and `sandboxOptions` take effect
+only when the sandbox is next created. Remove the environment with `sbx env rm`, then create
 it again to apply those changes.
+
+Changes to `entrypoint` and `cmd` take effect on each `sbx env run` without
+recreating the sandbox. If you also change `agent`, recreate the environment
+before using a partial launch override that inherits defaults from that agent.
+Equivalent agent names and aliases don't require recreation.
 
 ## Remove an environment
 
 Secrets and registry credentials are sandbox-scoped. Credential bindings and
-MCP server registrations are host-global and can be shared by multiple
-sandboxes.
+remote MCP server registrations are host-global and can be shared by multiple
+sandboxes. Local MCP commands declared by the environment belong to that
+environment and sandbox.
+
+For a local environment, stop its sandbox with `sbx stop <SANDBOX_NAME>` before
+running `sbx env rm`. If the sandbox is running, removal is refused before
+plan approval or cleanup. To remove it while running and skip approval, use
+`sbx env rm --force`.
 
 `sbx env rm` builds a destroy plan from the resources on the host. The plan
 includes all credentials stored at the sandbox's scope, including credentials
 that the environment file no longer declares. After approval, `sbx` removes
 only the resources named in the plan.
 
-Global credential bindings remain unless you pass `--prune-bindings`. MCP
-registrations remain available to other sandboxes.
+Global credential bindings remain unless you pass `--prune-bindings`. Remote
+MCP registrations remain available to other sandboxes. Removing a local
+environment revokes and removes the MCP commands it registered.
 
 ### Clean up after a failed create
 
@@ -492,8 +682,9 @@ Secret provisioning, binding updates, and MCP server registration occur before
 the sandbox is created. If sandbox creation fails, scoped secrets remain, and
 bindings and MCP registrations may also remain. Run `sbx env rm` with the same
 paths to remove the scoped secrets. Pass `--prune-bindings` if you also want to
-remove the declared global bindings. MCP registrations are host-global and
-remain after cleanup.
+remove the declared global bindings. Remote MCP registrations remain after
+cleanup. If an environment MCP command registration cannot be removed, follow
+[Recover a conflicting MCP registration](#recover-a-conflicting-mcp-registration).
 
 ## File reference
 
@@ -504,10 +695,13 @@ remain after cleanup.
 | `schemaVersion`        | string           | Yes      | None                           | Schema version. The supported value is `"1"`                                   |
 | `name`                 | string           | No       | `<agent>-<workspace-basename>` | Sandbox name, overridden by `--name`                                                                    |
 | `agent`                | string           | Yes      | None                           | Built-in agent or the name of an agent kit                                      |
+| `entrypoint` | list of strings | No | Agent default | Launch executable and fixed arguments for `run`. See [Set the launch command](#set-the-launch-command) |
+| `cmd` | list of strings | No | Agent default | Default arguments appended to `entrypoint`; arguments after `--` replace this list |
 | `args`                 | map              | No       | None                           | Environment arguments. See [`args`](#args)                                      |
 | `kits`                 | list             | No       | None                           | Kits to install at creation. See [`kits`](#kits)                                 |
 | `workspace`            | string or object | No       | No host mount                  | Primary workspace. See [`workspace`](#workspace)                                |
 | `additionalWorkspaces` | list             | No       | None                           | Extra directories to mount. See [`additionalWorkspaces`](#additionalworkspaces) |
+| `mounts` | map of strings | No | None | Host directories for kit-declared mounts. See [`mounts`](#mounts) |
 | `env`                  | map of strings   | No       | None                           | Environment variables for the sandbox                                           |
 | `sandboxOptions`       | object           | No       | None                           | Creation options. See [`sandboxOptions`](#sandboxoptions)                        |
 | `secrets`              | map              | No       | None                           | Service credentials. See [`secrets`](#secrets)                                  |
@@ -539,10 +733,8 @@ true`.
 `kits` accepts local directories, ZIP archives, OCI registry references, and
 Git URLs prefixed with `git+https://` or `git+ssh://`. Kits can install tools,
 configure the sandbox, and give the agent project-specific instructions.
-The examples on this page pair built-in agents with v2 mixins. See
-[Kits v2](/manuals/ai/sandboxes/customize/kits-v2.md) for that format, or
-[Version compatibility](/manuals/ai/sandboxes/customize/_index.md#version-compatibility)
-when selecting v3 kits.
+To add mixins to built-in agents, see
+[Add v3 kits](#add-v3-kits).
 
 An environment file selects kits and configures a sandbox's host resources.
 A kit descriptor defines the package itself. The environment file's
@@ -583,8 +775,15 @@ clone mode. Omit `workspace` to create a sandbox without a host bind mount. Set
 `workspace: .` to mount the directory that contains the environment file
 that declares it.
 
-`sbx` mounts the environment file read-only inside the sandbox. Keep the file
-outside direct-mounted workspaces or directly in a workspace root.
+For local sandboxes, workspace paths must satisfy the
+[host mount restrictions](settings.md#mountsallowsensitivestate) and any
+[organization filesystem policy](../../governance/organization/policies/filesystem.md).
+A policy can block a mount based on its host path and whether it needs read or
+write access. These checks also apply to `additionalWorkspaces`, including
+read-only mounts, and explicit kit `mounts` bindings.
+
+For environment file placement and write protection, see
+[Protect the environment file](#protect-the-environment-file).
 
 | Field   | Type    | Required | Default | Description                                                     |
 | ------- | ------- | -------- | ------- | --------------------------------------------------------------- |
@@ -599,10 +798,41 @@ You can override `workspace.clone` for one `create` or `run` invocation with
 Each additional workspace is mounted after the primary workspace. Relative
 paths resolve from the directory of the environment file that declares them.
 
-| Field      | Type    | Required | Default | Description                   |
-| ---------- | ------- | -------- | ------- | ----------------------------- |
-| `path`     | string  | Yes      | None    | Directory to mount            |
-| `readOnly` | boolean | No       | `false` | Mount the directory read-only |
+| Field      | Type    | Required | Default                      | Description                            |
+| ---------- | ------- | -------- | ---------------------------- | -------------------------------------- |
+| `path`     | string  | Yes      | None                         | Directory to mount                     |
+| `target`   | string  | No       | Host path inside the sandbox | Absolute POSIX path inside the sandbox |
+| `readOnly` | boolean | No       | `false`                      | Mount the directory read-only          |
+
+For example, mount a shared library directory read-only at a chosen path:
+
+```yaml
+workspace: .
+additionalWorkspaces:
+  - path: ../shared-libs
+    target: /workspace/libs
+    readOnly: true
+```
+
+Omit `target` to use the host path inside the sandbox. The same
+[target restrictions](../usage.md#multiple-workspaces) apply as with
+`sbx create` and `sbx run`.
+
+### `mounts`
+
+`mounts` selects host directories for
+[kit-declared host mounts](../customize/use-kits.md#choose-directories-for-kit-host-mounts)
+in local sandboxes. Map each kit-declared sandbox path to an existing host
+directory. Relative host paths resolve from the environment file that declares
+them:
+
+```yaml
+mounts:
+  /home/agent/history: ./history
+```
+
+The target must match a `host-mount@1` path declared by one of the selected
+kits. Bindings take effect when the sandbox is created.
 
 ### `sandboxOptions`
 
@@ -615,8 +845,10 @@ paths resolve from the directory of the environment file that declares them.
 | `profile`     | string          | None     | Governance profile name                               |
 | `skills`      | string          | Daemon default | Shared agent skills store access: `off`, `readonly`, or `readwrite` |
 | `display`     | boolean         | `false`  | Provision a display socket for graphical applications |
+| `fuse`        | boolean         | `sandbox.fuse` setting | Mount FUSE filesystems; local only |
 | `gpu`         | boolean         | `false`  | Pass the host GPU through to the sandbox               |
 | `usb`         | list of strings | None     | USB device selectors to pass through to the sandbox   |
+| `writableEnvFiles` | boolean     | `false`  | Let the sandbox write to shared environment files; local only |
 
 For local sandboxes, `cpus: 0` allocates all host CPUs, except on Linux arm64
 hosts, where the default is capped at 16. Set `cpus` to an explicit count to
@@ -628,6 +860,10 @@ limits must match a [cloud size](../cloud/usage.md#choose-resources-and-platform
 store. Set it to `off` to omit the mount, `readonly` to mount the store read-only,
 or `readwrite` to let the sandbox modify shared skills. If omitted, it uses the
 daemon's default, which is `readonly` unless your organization overrides it.
+
+Set `fuse` to `false` to disable FUSE access for this sandbox. See the
+[`sandbox.fuse` setting](settings.md#sandboxfuse) for defaults and when changes
+take effect.
 
 ### `lifecycle`
 
@@ -656,9 +892,11 @@ Lifecycle phases run at the following points:
 | `postCreate` | After a new sandbox is created. For `run`, before attachment. Does not run when attaching to an existing sandbox   |
 | `preRemove`  | After you approve removal and before `sbx` deletes resources. A failure produces a warning and removal continues  |
 
-`sbx env exec` doesn't run lifecycle commands. Commands within a phase run in
-order and stop at the first failure. Make `initialize` commands safe to run
-more than once.
+For lifecycle behavior with `sbx env exec`, see
+[Create an environment sandbox](#create-an-environment-sandbox).
+
+Commands within a phase run in order and stop at the first failure. Make
+`initialize` commands safe to run more than once.
 
 After `preRemove` commands finish, `sbx` generates the destroy plan again.
 Removal stops if the commands introduced changes that weren't included in the
@@ -676,26 +914,22 @@ Each command requires `command` and accepts the following fields:
 Commands inherit the environment of the `sbx` process and receive the following
 variables:
 
-- `SBX_LIFECYCLE_PHASE`
-- `SBX_ENV_FILE` and `SBX_ENV_FILES`
-- `SBX_ENV_DIR`
-- `SBX_SANDBOX_NAME`
-- `SBX_AGENT`
-- `SBX_WORKSPACE`
+| Variable | Value |
+| -------- | ----- |
+| `SBX_LIFECYCLE_PHASE` | Phase running the command: `initialize`, `postCreate`, or `preRemove` |
+| `SBX_ENV_FILE` | Absolute path to the last environment file in merge order |
+| `SBX_ENV_FILES` | Absolute paths to all environment files in merge order, separated by `:` on macOS and Linux or `;` on Windows |
+| `SBX_ENV_DIR` | [Project directory](#project-directory), used as the default host working directory |
+| `SBX_SANDBOX_NAME` | Resolved sandbox name, including any `--name` override |
+| `SBX_AGENT` | Resolved agent name |
+| `SBX_WORKSPACE` | Primary workspace path on the host. Empty when no workspace is declared, including cloud environments |
+
+For cloud environments, `sbx` commands run by lifecycle commands inherit cloud
+mode and the selected endpoint. For example, `sbx cp` in a lifecycle command
+targets the cloud even without `--cloud`.
 
 The environment file's `env` values and resolved secrets aren't passed to host
 commands.
-
-Plans containing lifecycle commands or credential `command` sources require
-approval for every invocation by default, even when the command text hasn't
-changed. Approve one invocation with `--auto-approve`, skip lifecycle commands
-with `--skip-host-commands`, or turn on
-[`env.rememberHostCommands`](settings.md#envrememberhostcommands) to remember
-approval until the commands change:
-
-```console
-$ sbx settings set env.rememberHostCommands true
-```
 
 ### `secrets`
 
@@ -731,6 +965,11 @@ helper paths resolve from that directory. Keep helpers and their dependencies
 outside writable sandbox mounts. Use an absolute path, an absolute host
 `PATH` entry, or an explicit change to the helper's private directory. See
 [dynamic secret sources](credentials.md#use-a-dynamic-secret-source).
+
+Built-in 1Password and AWS Secrets Manager references also run from a temporary
+directory and require provider tools in absolute host `PATH` directories. See
+[dynamic secret sources](credentials.md#use-a-dynamic-secret-source) for provider
+configuration requirements.
 
 For a cloud environment, set `snapshot: true` on a `ref` or `command` source:
 
@@ -789,8 +1028,10 @@ registries:
 ### `mcp`
 
 The `mcp.servers` list registers servers with the built-in
-[MCP gateway](../mcp-gateway.md) and adds them to the sandbox. MCP registrations
-are host-global and remain after `sbx env rm`.
+[MCP gateway](../mcp-gateway.md) and adds them to the sandbox. Remote servers
+registered with `url` remain host-global and survive `sbx env rm`. In local
+environments, servers registered with `command` belong to the environment
+and can run only for its sandbox.
 
 | Field     | Type            | Required | Default | Description                                                     |
 | --------- | --------------- | -------- | ------- | --------------------------------------------------------------- |
@@ -800,6 +1041,59 @@ are host-global and remain after `sbx env rm`.
 | `args`    | list of strings | No       | None    | Arguments passed to `command`                                   |
 
 Each server must set exactly one of `url` or `command`.
+
+To reuse servers already registered on the host, see
+[Load registered servers when creating an environment](../mcp-gateway.md#load-registered-servers-when-creating-an-environment)
+for a `postCreate` lifecycle example.
+
+#### Approve local MCP commands
+
+A `command` server runs on your host with your privileges whenever the
+sandbox's MCP gateway starts, including after restarts. The environment plan
+shows the resolved executable and arguments before registration. Approval
+pins the executable path, not the contents of executables, scripts, or
+packages they load. Keep these files outside writable sandbox mounts.
+
+If an `initialize` command creates the executable or changes its resolved
+path, `sbx` asks you to approve the resolved MCP command after initialization.
+Declining that approval leaves the completed initialization work in place
+but does not register the command. `--force` approves both stages for that
+invocation.
+
+Removing a command from the file and applying the environment revokes its
+registration. `sbx env rm` removes the environment's command registrations.
+
+#### Recover a conflicting MCP registration
+
+An environment cannot take over a command registered manually or by another
+environment, even when its executable and arguments match. Choose a different
+server name, or remove the conflicting registration before applying the file.
+
+For a legacy or damaged registration, stop the daemon before removing only
+its saved registration:
+
+```console
+$ sbx daemon stop
+$ sbx mcp rm --registration-only -- <SERVER_NAME>
+```
+
+When the name is shared by multiple sandbox-owned registrations, select the
+owning sandbox with `--sandbox`:
+
+```console
+$ sbx daemon stop
+$ sbx mcp rm --registration-only --sandbox <SANDBOX_NAME> -- <SERVER_NAME>
+```
+
+This removes only the selected sandbox's registration, including a damaged
+sandbox-scoped record, and preserves other owners' registrations. Sandbox
+selection requires valid, readable ownership metadata for an unscoped record;
+`--sandbox` cannot recover a damaged unscoped record.
+
+Stopping the daemon interrupts its sandbox gateways. Registration-only removal
+does not delete saved credentials or stop MCP processes that are already
+running. Apply the environment again to register and approve the command for
+its sandbox.
 
 ### `ports`
 

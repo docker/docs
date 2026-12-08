@@ -11,6 +11,27 @@ This page contains information about the new features, improvements, and changes
 in the Docker Hardened Images (DHI) platform. Release notes are aggregated by
 quarter and include only notable product changes.
 
+## Q4 2026
+
+New features and enhancements released in the fourth quarter of 2026.
+
+- Docker Hardened Images on AWS: Docker Hardened Images are available as
+  premium content in the [Amazon ECR Public
+  Gallery](https://gallery.ecr.aws/docker). You can buy images with your AWS
+  account and pull them directly from Amazon ECR. Helm charts, ELS images, and
+  customizations in Docker Hub aren't available through Amazon ECR.
+- DHI advisory feed: Docker publishes vulnerability data for DHI OS packages
+  as an OSV feed. Docker moves images to the feed in phases, and images that
+  use the feed report `ID=dhi` in `/etc/os-release`. Scanners that read the
+  feed, such as Docker Scout and Grype, don't need to apply VEX to report OS
+  package vulnerabilities. Images that don't report `ID=dhi` continue to use
+  VEX. For more information, see [DHI advisory
+  feed](../explore/scanner-integrations.md#dhi-advisory-feed).
+- EU data residency (early access): Docker can provision your DHI
+  subscription in the EU region. When your subscription is in the EU region,
+  Docker stores your mirrored and customized images in the EU. For more
+  information, see [EU data residency](../explore/eu-region.md).
+
 ## Q3 2026
 
 New features and enhancements released in the third quarter of 2026.

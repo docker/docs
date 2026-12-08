@@ -28,10 +28,15 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
 see_also:
     - sbx - Manage AI coding agent sandboxes.
-    - sbx template inspect - Show full metadata for a single template
+    - sbx template inspect - Show template details
     - sbx template load - Load an image from a tar file into the sandbox runtime
     - sbx template ls - List template images
+    - sbx template prune - Remove unused template images
     - sbx template rm - Remove a template image
     - sbx template save - Save a snapshot of the sandbox as a template

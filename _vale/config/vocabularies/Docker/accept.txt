@@ -8,6 +8,7 @@ exfiltration
 sandboxing
 Adreno
 Aleksandrov
+AlmaLinux
 Awaitility
 Amazon
 Anchore
@@ -211,6 +212,7 @@ Sonoma
 Splunk
 SQLite
 stargz
+eStargz
 stdin
 stdout
 subfolder

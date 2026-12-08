@@ -1,9 +1,9 @@
 2FA:
   subscription: [Personal, Pro]
   for: Individuals
-AI Governance Audit Logs:
+AI Governance:
   subscription: [AI Governance]
-  requires: Docker Sandboxes [0.39.0](/manuals/ai/sandboxes/release-notes.md) or later
+  for: Administrators
 Activity logs:
   subscription: [Team, Business]
   for: Administrators
@@ -30,25 +30,15 @@ Automated builds:
   subscription: [Pro, Team, Business]
 Azure blob:
   availability: Experimental
-Build additional contexts:
-  requires: Docker Compose [2.17.0](https://github.com/docker/compose/releases/tag/v2.17.0) and later
 Build checks:
   availability: Beta
   requires: Docker Buildx [0.15.0](https://github.com/docker/buildx/releases/tag/v0.15.0) and later
-Build dockerfile inline:
-  requires: Docker Compose [2.17.0](https://github.com/docker/compose/releases/tag/v2.17.0) and later
-Build entitlements:
-  requires: Docker Compose [2.27.1](https://github.com/docker/compose/releases/tag/v2.27.1) and later
 Build multiple exporters:
   requires: Docker Buildx [0.13.0](https://github.com/docker/buildx/releases/tag/v0.13.0) and later
 Build URL Queries:
   requires: Docker Buildx [0.28.0](https://github.com/docker/buildx/releases/tag/v0.28.0) and later, Dockerfile [1.18.0](https://github.com/moby/buildkit/releases/tag/dockerfile%2F1.18.0) and later, and Docker Desktop [4.46.0](/manuals/desktop/release-notes.md#4460) and later
 Buildkit host:
   requires: Docker Buildx [0.9.0](https://github.com/docker/buildx/releases/tag/v0.9.0) and later
-Build privileged:
-  requires: Docker Compose [2.15.0](https://github.com/docker/compose/releases/tag/v2.15.0) and later
-Build ulimits:
-  requires: Docker Compose [2.23.1](https://github.com/docker/compose/releases/tag/v2.23.1) and later
 Buildx bake file:
   requires: Docker Buildx [0.26.0](https://github.com/docker/buildx/releases/tag/v0.26.0) and later
 Buildx bake file separator:
@@ -85,74 +75,19 @@ Compliance reporting:
   for: Administrators
   requires: Docker Desktop 4.40 and later
   availability: Early Access
-Compose attach:
-  requires: Docker Compose [2.20.0](https://github.com/docker/compose/releases/tag/v2.20.0) and later
 Compose bridge:
   requires: Docker Desktop 4.43.0 and later
-Compose dependent images:
-  requires: Docker Compose [2.22.0](https://github.com/docker/compose/releases/tag/v2.22.0) and later
-Compose cgroup:
-  requires: Docker Compose [2.15.0](https://github.com/docker/compose/releases/tag/v2.15.0) and later
-Compose develop:
-  requires: Docker Compose [2.22.0](https://github.com/docker/compose/releases/tag/v2.22.0) and later
-Compose driver opts:
-  requires: Docker Compose [2.27.1](https://github.com/docker/compose/releases/tag/v2.27.1) and later
-Compose exec:
-  requires: Docker Compose [2.32.2](https://github.com/docker/compose/releases/tag/v2.32.2) and later
 Compose experimental:
   requires: Docker Compose [2.26.0](https://github.com/docker/compose/releases/tag/v2.26.0) and later
-Compose enable ipv4:
-  requires: Docker Compose [2.33.1](https://github.com/docker/compose/releases/tag/v2.33.1) and later
-Compose file watch:
-  requires: Docker Compose [2.22.0](https://github.com/docker/compose/releases/tag/v2.22.0) and later
-Compose format:
-  requires: Docker Compose [2.30.0](https://github.com/docker/compose/releases/tag/v2.30.0) and later
-Compose gpus:
-  requires: Docker Compose [2.30.0](https://github.com/docker/compose/releases/tag/v2.30.0) and later
-Compose gw priority:
-  requires: Docker Compose [2.33.1](https://github.com/docker/compose/releases/tag/v2.33.1) and later
-Compose include:
-  requires: Docker Compose [2.20.3](https://github.com/docker/compose/releases/tag/v2.20.3) and later
-Compose interface-name:
-  requires: Docker Compose [2.36.0](https://github.com/docker/compose/releases/tag/v2.36.0) and later
-Compose label file:
-  requires: Docker Compose [2.32.2](https://github.com/docker/compose/releases/tag/v2.32.2) and later
-Compose lifecycle hooks:
-  requires: Docker Compose [2.30.0](https://github.com/docker/compose/releases/tag/v2.30.0) and later
+Compose jobs:
+  availability: Experimental
+  requires: Docker Compose 5.8.0 and later, and Docker Engine [29.10.0](/manuals/engine/release-notes/29.md#29100) and later with the [jobs extension](/manuals/engine/daemon/jobs.md#turn-on-the-jobs-extension) turned on
 Compose pre_start:
   requires: Docker Compose [5.3.0](https://github.com/docker/compose/releases/tag/v5.3.0) and later
-Compose mac address:
-  requires: Docker Compose [2.23.2](https://github.com/docker/compose/releases/tag/v2.23.2) and later
-Compose menu:
-  requires: Docker Compose [2.26.0](https://github.com/docker/compose/releases/tag/v2.26.0) and later
-Compose models:
-  requires: Docker Compose [2.38.0](https://github.com/docker/compose/releases/tag/v2.38.0) and later
-Compose model runner:
-  requires: Docker Compose [2.38.0](https://github.com/docker/compose/releases/tag/v2.38.0) and later, and Docker Desktop 4.43 and later
-Compose OCI artifact:
-  requires: Docker Compose [2.34.0](https://github.com/docker/compose/releases/tag/v2.34.0) and later
-Compose provider services:
-  requires: Docker Compose [2.36.0](https://github.com/docker/compose/releases/tag/v2.36.0) and later
-Compose progress:
-  requires: Docker Compose [2.36.0](https://github.com/docker/compose/releases/tag/v2.36.0) and later
-Compose replace file:
-  requires: Docker Compose [2.24.4](https://github.com/docker/compose/releases/tag/v2.24.4) and later
-Compose required:
-  requires: Docker Compose [2.24.0](https://github.com/docker/compose/releases/tag/v2.24.0) and later
-Compose post start:
-  requires: Docker Compose [2.30.0](https://github.com/docker/compose/releases/tag/v2.30.0) and later
-Compose pre stop:
-  requires: Docker Compose [2.30.0](https://github.com/docker/compose/releases/tag/v2.30.0) and later
-Compose provenance:
-  requires: Docker Compose [2.39.0](https://github.com/docker/compose/releases/tag/v2.39.0) and later
-Compose uts:
-  requires: Docker Compose [2.15.1](https://github.com/docker/compose/releases/tag/v2.15.1) and later
-Composefile include:
-  requires: Docker Compose [2.20.0](https://github.com/docker/compose/releases/tag/v2.20.0) and later
-Compose sbom:
-  requires: Docker Compose [2.39.0](https://github.com/docker/compose/releases/tag/v2.39.0) and later
 Compose SDK:
   requires: Docker Compose [5.0.0](https://github.com/docker/compose/releases/tag/v5.0.0) and later
+Compose use service name alias:
+  requires: Docker Compose [5.7.0](https://github.com/docker/compose/releases/tag/v5.7.0) and later
 Custom roles:
   subscription: [Business]
   for: Administrators
@@ -162,9 +97,17 @@ Docker Build Cloud:
   subscription: [Pro, Team, Business]
 Docker CLI OpenTelemetry:
   requires: Docker Engine [26.1.0](/manuals/engine/release-notes/26.1.md#2610) and later
+Docker Engine jobs:
+  availability: Experimental
+  requires: Docker Engine 29.10.0 and later
 Docker Offload:
-  subscription: [Docker Offload]
-  requires: Docker Desktop 4.68 or later
+  subscription: [Docker Agentic Platform]
+  requires: Docker Desktop 4.97 or later
+Docker Offload plugin:
+  subscription: [Docker Agentic Platform]
+Docker Offload v1:
+  subscription: [Docker Offload and Docker Teams or Business subscription]
+  requires: Docker Desktop
 docker compose alpha:
   availability: Experimental
 Docker Debug:
@@ -177,6 +120,9 @@ Docker Hardened Images:
   subscription: [Docker Hardened Images Select or Enterprise]
 Docker Hardened Images Enterprise:
   subscription: [Docker Hardened Images Enterprise]
+Docker Hardened Images EU data residency:
+  availability: Early Access
+  subscription: [Docker Hardened Images Select or Enterprise]
 Docker Init:
   requires: Docker Desktop [4.27](/manuals/desktop/release-notes.md#4270) and later
 Docker Model Runner:
@@ -294,7 +240,6 @@ Unassociated machines:
 USB/IP support:
   for: Docker Desktop for Mac, Linux, and Windows with the Hyper-V backend
 VMM:
-  availability: Beta
   requires: "Docker Desktop 4.86 or later"
 Wasm workloads:
   availability: Beta

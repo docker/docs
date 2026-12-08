@@ -76,14 +76,14 @@ Preview the skills that `sbx` finds without copying them:
 $ sbx skills import --dry-run
 ```
 
-The command scans the following directories in order and copies each skill
-subdirectory into the shared store. When the sandbox starts, `sbx` mounts the
-store at the path the agent reads inside the sandbox.
+The preview scans the host sources in the following order. The table also
+shows where supported agents read the shared store inside the sandbox:
 
 | Agent       | Host source         | Sandbox mount target          |
 | ----------- | ------------------- | ----------------------------- |
-| Claude Code | `~/.claude/skills`  | `/home/agent/.claude/skills`  |
 | Codex and Devin | `~/.agents/skills` | `/home/agent/.agents/skills` |
+| Claude Code | `~/.claude/skills`  | `/home/agent/.claude/skills`  |
+| OpenCode | `~/.config/opencode/skills` | `/home/agent/.config/opencode/skills` |
 | Copilot     | `~/.copilot/skills` | `/home/agent/.copilot/skills` |
 | Cursor      | `~/.cursor/skills`  | `/home/agent/.cursor/skills`  |
 | Droid       | `~/.factory/skills` | `/home/agent/.factory/skills` |
@@ -92,11 +92,16 @@ All imported skills go into the same store, regardless of their source. If
 more than one source contains a skill with the same directory name, the skill
 from the first source in the table wins and `sbx` warns about the others.
 
-Import the skills:
+Copy the skills into the shared store:
 
 ```console
 $ sbx skills import
 ```
+
+Import copies each skill directory, including directories reached through a
+symlink at the top level of a source. It skips symlinks inside skill directories
+and loose files in the source directory. If a skill depends on linked files,
+replace those links with files before importing it.
 
 The final output reports the shared store path. The default locations are:
 
@@ -107,7 +112,9 @@ The final output reports the shared store path. The default locations are:
 | Windows  | `%LOCALAPPDATA%\DockerSandboxes\sandboxes\state\agent-skills`               |
 
 On Linux, `sbx` uses `$XDG_STATE_HOME/sandboxes/sandboxes/agent-skills` when
-`XDG_STATE_HOME` is set.
+`XDG_STATE_HOME` is set and you run it as an ordinary user. When running as
+root on Unix, `sbx` uses the default path under root's registered home directory.
+See [Storage paths when running as root](../faq.md#which-storage-paths-are-used-when-running-as-root).
 
 When a skill already exists in the store, `sbx` prompts before replacing it.
 Use `--force` to replace existing skills without prompts. Importing replaces

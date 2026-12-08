@@ -28,7 +28,7 @@ volumes inside it are deleted with it.
 This pattern works well for tasks where the agent needs to run the project's
 test suite or inspect a service it started. If you need to reach that service
 from your host, publish the port when you create the sandbox, or publish it
-later with `sbx ports`.
+later with `sbx port publish`.
 
 ## Local services
 
@@ -47,40 +47,42 @@ If you know which ports you need, publish them when you create the sandbox:
 $ sbx run --publish 8080:3000 --name my-sandbox claude
 ```
 
-For an existing sandbox, use [`sbx ports`](/reference/cli/sbx/ports/) to
+For an existing sandbox, use `sbx port publish` to
 forward traffic from your host. Publishing a port on a stopped local sandbox
 starts it first.
+
+Unless the sandbox is detached or another session keeps it running, it stops
+shortly after the command exits. See [port publishing and sandbox lifecycle](../usage.md#publish-ports).
 
 The common case: an agent has started a dev server or API, and you want to open
 it in your browser or run tests against it.
 
 ```console
-$ sbx ports my-sandbox --publish 8080:3000
+$ sbx port publish my-sandbox 8080:3000
 $ open http://localhost:8080
 ```
 
 To let the OS pick a free host port instead of choosing one yourself, specify
-only the sandbox port. Then use `sbx ports` to check which host port was
-assigned:
+only the sandbox port. While the sandbox is running, use `sbx port ls` to
+check which host port was assigned:
 
 ```console
-$ sbx ports my-sandbox --publish 3000
-$ sbx ports my-sandbox
+$ sbx port publish my-sandbox 3000
+$ sbx port ls my-sandbox
 ```
 
-`sbx ls` shows active port mappings alongside each sandbox, and `sbx ports`
-lists them in detail:
+`sbx ls` shows active port mappings alongside each sandbox:
 
 ```console
 $ sbx ls
-SANDBOX         AGENT   STATUS   PORTS                    WORKSPACE
-my-sandbox      claude  running  127.0.0.1:8080->3000/tcp4 /home/user/proj
+SANDBOX      AGENT    STATUS      PORTS                       WORKSPACE         CREATED
+my-sandbox   claude   ● running   127.0.0.1:8080->3000/tcp4    /home/user/proj    2m
 ```
 
 To stop forwarding a port:
 
 ```console
-$ sbx ports my-sandbox --unpublish 8080:3000
+$ sbx port unpublish my-sandbox 8080:3000
 ```
 
 For a service to be reachable, it must listen on all interfaces inside the
@@ -97,16 +99,18 @@ those require the sandboxed service to listen on IPv6 as well — bind it to
 `[::]` — or a client arriving over `::1` has its connection accepted and then
 reset.
 
-Published ports survive restarts: `sbx` re-publishes them when the sandbox or
-the daemon restarts. Explicit host ports are reused, while a port published with
-an OS-assigned host port, such as `--publish 3000`, gets a different host port
-on each start. Check `sbx ports my-sandbox` to find it. If an explicit host port
+Stopped sandboxes keep their port mappings, listed as `inactive` by
+`sbx port ls`, but forward no traffic. `sbx` re-publishes them when you start
+the sandbox again. Explicit host ports are reused, while a port published
+with an OS-assigned host port, such as `--publish 3000`, gets a different host port
+on each start. Check `sbx port ls my-sandbox` to find it. If an explicit host port
 is already in use at restart, the CLI or the dashboard prompts you to choose
 another. Removing the sandbox releases its ports.
 
 When `sbx run` re-attaches to an existing sandbox, it ignores `--publish`. Use
-`sbx ports` to publish ports on that sandbox. To stop forwarding,
-`--unpublish 8080:3000` removes a single mapping, and `--unpublish 3000`
+`sbx port publish` to publish ports on that sandbox. To stop forwarding,
+`sbx port unpublish my-sandbox 8080:3000` removes a single mapping, and
+`sbx port unpublish my-sandbox 3000`
 removes every host port mapped to sandbox port 3000.
 
 ### Accessing host services from a sandbox

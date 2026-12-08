@@ -1,10 +1,13 @@
 ---
 title: Manage licenses
 linkTitle: Licenses
-description: View your organization's license inventory and assign licenses to
-  teams or individual members, including invite-time and automatic assignment.
-keywords: licenses, organization, teams, members, invite, Docker Core, Docker
-  Offload, AI Governance, license assignment, team assignment, docker home
+description: >-
+  View your organization's license inventory and assign licenses to teams or
+  members by team, invitation, or automatic assignment for Docker Team or
+  Business, AI Governance, and Offload.
+keywords: licenses, organization, teams, members, invite, Docker Team, Docker
+  Business, Docker Offload, AI Governance, license assignment, team assignment,
+  docker home, automatic license assignment, SSO, SCIM, Sandboxes
 weight: 40
 aliases:
   - /admin/organization/manage/manage-licenses/
@@ -59,8 +62,6 @@ Docker grants the license only to team members who don't already have it.
 
 - If a member already holds that license, they keep access and the extra
   assignment does not consume another license.
-- A product can be selected for the team only when enough licenses are
-  available for every member of the team.
 
 ### Members
 
@@ -114,21 +115,29 @@ card.
 
 When the toggle is on:
 
-- Docker Core: members receive a license when they sign in to Docker Desktop.
-- AI Governance: members receive a license when they sign in to
-  [Docker Sandboxes](/manuals/ai/sandboxes/_index.md). The `sbx login` command
-  provisions licenses on a first-come, first-served basis.
+- Docker Team or Business: members receive a license when they use
+  Docker Desktop.
+- AI Governance: members receive a license when they use
+  [Docker Sandboxes](/manuals/ai/sandboxes/_index.md).
+- Licenses are provisioned on a first-come, first-served basis.
 - Licenses are assigned until exhausted.
   - Once the available licenses are exhausted, automatic license assignment
     stops until more licenses are available.
-  - Members can still use Docker Sandboxes or Docker Desktop, but
-    organization policies for those products won't affect their usage.
+  - Members can still use Docker Desktop, but organization policies for
+    Docker Desktop won't affect their usage.
+  - Unless you
+    [block Docker Sandboxes for members without an AI Governance license](/manuals/ai/governance/organization/policies/create-manage.md#block-members-without-a-license),
+    members can still use Docker Sandboxes. Organization policies for
+    Docker Sandboxes won't affect their usage. Only the
+    [local policies](/manuals/ai/governance/local/_index.md) on their own
+    machines apply.
 
-AI Governance licenses include single sign-on (SSO) and provisioning features
-regardless of your Docker Core subscription. With automatic assignment on,
-Docker assigns a license when a member uses Docker Sandboxes, whether they
-joined by invitation or through SSO with System for Cross-domain Identity
-Management (SCIM) or Just-in-Time (JIT) provisioning.
+AI Governance licenses include single sign-on (SSO) and provisioning with
+System for Cross-domain Identity Management (SCIM) or Just-in-Time (JIT),
+even if your organization doesn't have a Docker Business subscription.
+Members who join through SSO can receive an automatically assigned license
+when they use Docker Sandboxes, the same as members you invite. See
+[Authentication](/manuals/security/authentication/_index.md).
 
 ## View licenses
 

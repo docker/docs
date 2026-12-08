@@ -1,5 +1,5 @@
 name: sbx kit builder history logs
-synopsis: Print a kit build's logs
+synopsis: Show a kit build's logs
 experimental: true
 usage: sbx kit builder history logs [ARGS...] [flags]
 options:
@@ -16,5 +16,12 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
+example: |4-
+      sbx kit builder history logs
+      sbx kit builder history logs 3b6l9x
 see_also:
-    - sbx kit builder history - Inspect kit build history in the builder sandbox
+    - sbx kit builder history - Show kit build history in the builder sandbox

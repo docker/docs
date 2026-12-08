@@ -11,6 +11,8 @@
 
 /content/manuals/desktop/ @aevesdocker
 
+/content/manuals/desktop/release-notes.md @aevesdocker @docker/desktop-release-approvers
+
 /content/manuals/extensions/ @aevesdocker
 
 /content/manuals/extensions-sdk/ @aevesdocker
@@ -39,10 +41,14 @@
 
 /content/manuals/ai/ @dvdksn
 
-/content/manuals/ai/sandboxes/governance/ @craig-osterhout
+/content/manuals/ai/governance/ @craig-osterhout
+
+/content/reference/api/ai-governance/ @craig-osterhout
+
+/content/reference/api/ai-governance-audit-logs/ @craig-osterhout
 
 /_vendor @dvdksn
 
-/content/manuals/offload/ @craig-osterhout
+/content/manuals/offload/ @aevesdocker
 
 /content/manuals/dhi/ @craig-osterhout

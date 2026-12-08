@@ -13,23 +13,66 @@ settings. You run kits you build yourself or get from another publisher in the
 same way: give `sbx` a reference, and Docker Sandboxes prepares the environment
 and applies the kit's settings.
 
-This page shows how to run published kits, combine them with mixins, and
-customize their settings.
+Built-in agent references such as `claude` and `codex` use v3 kits.
+V2 remains supported for existing kits.
 
 ## Run a kit
 
-The built-in agent names are shortcuts for kit references. To run another kit,
-replace the agent name with that kit's reference. For example, run Docker's
-published v3 Codex workload:
+Built-in names such as `claude` and `codex` resolve to kits published on
+Docker Hub under `docker.io/sbx/<NAME>:latest`. For example, `codex` resolves
+to `docker.io/sbx/codex:latest`. These references differ from the versioned
+v3 workloads listed below.
+
+To run another kit, replace the agent name with that kit's reference. For
+example, run Docker's published v3 Codex workload:
 
 ```console
-$ sbx run docker.io/docker/sbx-kit-codex:0.155.1 --name codex-v3-kit
+$ sbx run docker.io/sbx/codex:0.155.1 --name codex-v3-kit
 ```
 
-This starts Codex using a v3 kit from Docker Hub. The built-in `codex`
-shortcut uses a v2 kit to preserve compatibility with existing customizations.
+### Published v3 workloads
+
+Built-in shortcuts accept v3 mixins with `sbx run` or `sbx create`. You can
+also select one of these versioned workloads to pin an agent version.
+
+A workload's agent name comes from the last component of its repository name.
+For example, `sbx/claude` registers `claude`.
+Changing the sandbox's `--name` doesn't change the agent name.
+
+| Built-in agent | V3 workload OCI reference |
+| --- | --- |
+| `claude` | `docker.io/sbx/claude:2.1.267` |
+| `codex` | `docker.io/sbx/codex:0.155.1` |
+| `copilot` | `docker.io/sbx/copilot:1.0.86` |
+| `cursor` | `docker.io/sbx/cursor:2026.09.18-9a7762b` |
+| `devin` | `docker.io/sbx/devin:3000.10.31` |
+| `docker-agent` | `docker.io/sbx/docker-agent:1.141.0` |
+| `droid` | `docker.io/sbx/droid:0.223.0` |
+| `kiro` | `docker.io/sbx/kiro:1.0.0` |
+| `opencode` | `docker.io/sbx/opencode:1.18.31` |
+| `shell` | `docker.io/sbx/shell:1.0.0` |
+
+For a [sandbox environment file](/manuals/ai/sandboxes/configuration/environment-files.md),
+list the workload reference under `kits` and set `agent` to its repository
+name, such as `claude`.
+
+Published `sbx/*` mixins, such as `sbx/playwright` and `sbx/codex-mixin`, can
+be combined with these workloads. Their sources are on the
+[v3 branch of docker/sbx-kits-contrib](https://github.com/docker/sbx-kits-contrib/tree/v3).
+For more source examples, see
+[sandbox-kit-spec](https://github.com/docker/sandbox-kit-spec/tree/main/examples).
+
+Use a version tag to select a kit release, or a digest to identify exact
+content. A `latest` tag can move to a kit that needs a later `sbx` release.
+V3 format support starts at v0.45, but a kit's capabilities can require a
+later version or a local sandbox. Check
+[Kit capability support](/manuals/ai/sandboxes/customize/author/capabilities.md)
+and the publisher's requirements before choosing a kit.
 
 ### Choose a kit source
+
+Browse [sandbox kits from verified publishers](https://hub.docker.com/search?type=sbx_kit&badges=verified_publisher)
+on Docker Hub for published workloads and mixins.
 
 The previous example uses a published image from Docker Hub. You can also
 run a kit from a local directory or a Git repository. The same source types
@@ -50,7 +93,12 @@ $ sbx run "git+https://github.com/<ORG>/<REPOSITORY>.git#ref=<COMMIT>&dir=my-age
 
 `sbx` pulls published images and builds local or Git sources when creating
 the sandbox. Builds with unchanged source content and supplied kit arguments
-reuse cached results.
+reuse cached results while they remain available.
+
+Unused source-kit build images are eligible for automatic cleanup after seven
+days without references. Images referenced by existing sandboxes or saved
+templates are kept. On later use, a collected build may need to be restored
+or rebuilt, even if its sources and arguments are unchanged.
 
 By default, remote kit sources are limited to Docker Hub. To use a Git
 source or another registry, see [Restrict kit sources](#restrict-kit-sources).
@@ -92,22 +140,24 @@ Network requests must also meet your sandbox's network policy. Kit allow rules
 can't grant access beyond your organization's policy. If a connection fails,
 check the [policy log](#debug-kits) to see which rule blocked it.
 
-Kits can also give the agent instructions for using their tools. The workload
-chooses the instruction file, and mixins add their guidance to it. Docker
-Sandboxes writes that file outside your workspace, leaving your project's
-instructions intact.
+Kits can also give the agent instructions for using their tools. These
+instructions are stored in context files inside the sandbox. Files packaged
+with a kit live under `/usr/share/sandbox/kit/`, for example
+`/usr/share/sandbox/kit/git-signing/git-signing-context.md`. Docker Sandboxes
+adds a list of kits and their context file paths to the agent's instructions,
+such as `AGENTS.md` or `CLAUDE.md`, so the agent can read each file when needed.
+This keeps kit guidance separate from your project's instructions.
 
 ## Add mixins
 
 Mixins add tools and configuration to a workload. Use `--kit` to add a mixin
-when creating a sandbox. For v3 kits, both the workload and the mixin must
-use v3.
+when creating a sandbox.
 
 For example, an internal CLI mixin can package your company's executable
 along with network rules and a credential request for its API:
 
 ```console
-$ sbx run docker.io/docker/sbx-kit-codex:0.155.1 --name codex-tools \
+$ sbx run codex --name codex-tools \
     --kit docker.io/<NAMESPACE>/company-cli:1.0.0
 ```
 
@@ -119,11 +169,6 @@ when prompted.
 
 Codex starts with `company-cli` available to use. Docker Sandboxes
 applies the files and settings from both the workload and the mixin.
-
-Built-in shortcuts such as `claude` and `codex` use v2 kits and require
-[v2 mixins](/manuals/ai/sandboxes/customize/kits-v2.md).
-See [Version compatibility](/manuals/ai/sandboxes/customize/_index.md#version-compatibility)
-for details.
 
 ### Combine multiple mixins
 
@@ -241,6 +286,90 @@ Other component arguments are fixed when the set is published.
 Settings chosen during the image build, such as a tool's version, require
 rebuilding the image.
 
+## Kit data and host directories
+
+Kits can provide storage for tool settings, history, and other data. The kit
+chooses which directories to use and whether their contents are persistent,
+temporary, or shared with other sandboxes. Check the kit's documentation before
+relying on it to preserve your work.
+
+### Choose directories for kit host mounts
+
+Some kits share a directory with your host. In local sandboxes, Docker
+Sandboxes manages this directory by default. Its contents survive sandbox
+removal and are shared across sandboxes using the same kit source and mount
+path.
+
+You can choose your own host directory instead. Check the kit's documentation
+for the sandbox path, then pass `--mount HOST:SANDBOX_PATH` when creating the
+sandbox with `sbx create` or `sbx run`. For example, if a published kit uses
+`/home/agent/history`:
+
+```console
+$ mkdir -p ./history
+$ sbx run docker.io/<NAMESPACE>/my-agent:1.0.0 --name my-agent \
+    --mount ./history:/home/agent/history
+```
+
+The host directory must exist, and the sandbox path must exactly match a host
+mount declared by the kit. You can't add other mount paths this way. Repeat
+`--mount` for additional declared paths. These choices are fixed when the
+sandbox is created. Use `sbx inspect <SANDBOX>` to see the host directories.
+
+For an environment file, use
+[`mounts`](../configuration/environment-files.md#mounts).
+Host-directory bindings are available only for local sandboxes.
+
+### Keep kit data when recreating a sandbox
+
+Persistent kit volumes in local sandboxes survive kit updates and sandbox
+removal. To reuse their data, recreate the sandbox with the same name and kit
+source. You can change a published kit's tag or digest, provided the kit still
+uses the same storage paths. A different sandbox name or kit source gets
+separate storage.
+
+This applies only to persistent kit volumes. Save any work you need from the
+container filesystem before removing the sandbox. Temporary kit storage is
+discarded when the sandbox stops.
+
+For how to preserve storage when changing a kit, see
+[Configure the volume](author/patterns.md#configure-the-volume).
+
+### Preserve Claude Code and Codex conversations
+
+For local sandboxes, add a session mixin to keep conversations after removing
+and recreating the sandbox, including when you use `--rm`. Choose the mixin
+that matches your agent:
+
+{{< tabs >}}
+{{< tab name="Claude Code" >}}
+
+```console
+$ sbx run --rm claude --kit sbx/claude-sessions:1.0.0
+```
+
+{{< /tab >}}
+{{< tab name="Codex" >}}
+
+```console
+$ sbx run --rm codex --kit sbx/codex-sessions:1.0.0
+```
+
+{{< /tab >}}
+{{< /tabs >}}
+
+Start a conversation, then enter `/exit`. Run the same command again from the
+same project directory and enter `/resume` inside the agent to select the saved
+conversation.
+
+The mixins use host directories managed by Docker Sandboxes to store session
+state. They don't share conversations with Claude Code or Codex running directly
+on your host. Include the session mixin each time you recreate the sandbox.
+
+To choose a host directory, see [Choose directories for kit host mounts](#choose-directories-for-kit-host-mounts).
+The sandbox mount paths are `/home/agent/claude-history` for Claude Code and
+`/home/agent/codex-history` for Codex.
+
 ## Restrict kit sources
 
 [`kit.allowedSources`](../configuration/settings.md#kitallowedsources) controls
@@ -259,7 +388,7 @@ controlled separately by `kit.allowLocalKits`, which defaults to `true`:
 $ sbx settings set kit.allowLocalKits false
 ```
 
-For defaults and environment variable equivalents, see the
+For defaults, see the
 [kit settings reference](../configuration/settings.md#kits).
 
 ## Verify kit signatures

@@ -2,6 +2,7 @@
 title: Data privacy and Gordon
 linkTitle: Data privacy
 description: How Gordon handles your data and what information is collected
+keywords: Gordon, data privacy, data retention, security
 weight: 30
 ---
 
@@ -41,22 +42,22 @@ Gordon has access to your Docker daemon's state, including:
 
 ## Data retention policy
 
-Gordon's data retention differs based on your subscription tier:
+Gordon's data retention differs based on your Docker subscription:
 
-### Paid subscriptions
+### Docker Pro, Team, and Business
 
 Docker and its AI providers do not retain any inputs or outputs from your
 Gordon sessions. Your queries, Gordon's responses, and any code or files
-processed are not stored. This applies to all paid subscriptions: Docker
-Desktop plans (Pro, Team, Business) and Gordon plans (Plus, Max, Ultra).
+processed are not stored. This applies to Docker Pro, Team, and Business
+subscriptions.
 
-### Personal (free) subscription
+### Docker Personal
 
 Anonymized conversation threads are stored for 5 days to help guarantee
 quality of service and fight abuse. Individual queries and responses are
 retained as part of your conversation history.
 
-### All subscriptions
+### All Docker subscriptions
 
 Data is never used for training AI models or shared with third parties. All
 data transferred to Gordon's backend is encrypted in transit. Docker's
@@ -81,13 +82,9 @@ processed.
 
 ## Data security
 
-Your data is protected through encryption in transit. For paid subscriptions,
-no persistent storage occurs—Gordon processes your requests and discards the
-data immediately.
-
-For questions about privacy terms and conditions, review [Gordon's
-Supplemental
-Terms](https://www.docker.com/legal/docker-ai-supplemental-terms/).
+Your data is protected through encryption in transit. For Docker Pro, Team,
+and Business subscriptions, no persistent storage occurs—Gordon processes your
+requests and discards the data immediately.
 
 ## Organizational data policies
 
@@ -120,5 +117,5 @@ for details.
 For questions about Docker's privacy practices:
 
 - Review the [Docker Privacy Policy](https://www.docker.com/legal/privacy/)
-- Read [Gordon's Supplemental Terms](https://www.docker.com/legal/docker-ai-supplemental-terms/)
+- Read the [Docker Subscription Service Agreement](https://www.docker.com/legal/docker-subscription-service-agreement/)
 - Contact Docker Support for specific concerns

@@ -4,7 +4,7 @@ description: Learn about the Compose Build Specification
 keywords: compose, compose specification, compose file reference, compose build specification
 aliases:
   - /compose/compose-file/build/
-weight: 130
+weight: 140
 ---
 
 {{% include "compose/build.md" %}}
@@ -23,7 +23,7 @@ Compose displays a warning.
 
 ## Using `build` and `image`
 
-When Compose is confronted with both a `build` subsection for a service and an `image` attribute, it follows the rules defined by the [`pull_policy`](services.md#pull_policy) attribute.
+When Compose is confronted with both a `build` subsection for a service and an `image` attribute, it follows the rules defined by the [`pull_policy`](container-spec.md#pull_policy) attribute.
 
 If `pull_policy` is missing from the service definition, Compose attempts to pull the image first and then builds from source if the image isn't found in the registry or platform cache.
 
@@ -87,8 +87,6 @@ Using the string syntax, only the build context can be configured as either:
 Alternatively `build` can be an object with fields defined as follows:
 
 ### `additional_contexts`
-
-{{< summary-bar feature_name="Build additional contexts" >}}
 
 `additional_contexts` defines a list of named contexts the image builder should use during image build.
 
@@ -255,8 +253,6 @@ build:
 
 ### `dockerfile_inline`
 
-{{< summary-bar feature_name="Build dockerfile inline" >}}
-
 `dockerfile_inline` defines the Dockerfile content as an inlined string in a Compose file. When set, the `dockerfile`
 attribute is not allowed and Compose rejects any Compose file having both set.
 
@@ -272,8 +268,6 @@ build:
 
 ### `entitlements`
 
-{{< summary-bar feature_name="Build entitlements" >}}
-
 `entitlements` defines extra privileged entitlements to be allowed during the build.
 
 ```yaml
@@ -284,7 +278,7 @@ entitlements:
 
 ### `extra_hosts`
 
-`extra_hosts` adds hostname mappings at build-time. Use the same syntax as [`extra_hosts`](services.md#extra_hosts).
+`extra_hosts` adds hostname mappings at build-time. Use the same syntax as [`extra_hosts`](container-spec.md#extra_hosts).
 
 ```yml
 extra_hosts:
@@ -319,7 +313,7 @@ configuration, which means for Linux `/etc/hosts` will get extra lines:
 
 ### `isolation`
 
-`isolation` specifies a build’s container isolation technology. Like [isolation](services.md#isolation), supported values
+`isolation` specifies a build’s container isolation technology. Like [isolation](container-spec.md#isolation), supported values
 are platform specific.
 
 ### `labels`
@@ -376,7 +370,7 @@ has been updated on registry (see [pull](#pull)).
 
 ### `platforms`
 
-`platforms` defines a list of target [platforms](services.md#platform).
+`platforms` defines a list of target [platforms](container-spec.md#platform).
 
 ```yml
 build:
@@ -419,8 +413,6 @@ Composes reports an error in the following cases:
 
 ### `privileged`
 
-{{< summary-bar feature_name="Build privileged" >}}
-
 `privileged` configures the service image to build with elevated privileges. Support and actual impacts are platform specific.
 
 ```yml
@@ -430,8 +422,6 @@ build:
 ```
 
 ### `provenance`
-
-{{< summary-bar feature_name="Compose provenance" >}}
 
 `provenance` configures the builder to add a [provenance attestation](https://slsa.dev/provenance/v0.2#schema) to the published image.
 
@@ -457,8 +447,6 @@ available in the local image store.
 
 ### `sbom`
 
-{{< summary-bar feature_name="Compose sbom" >}}
-
 `sbom` configures the builder to add a [provenance attestation](https://slsa.dev/provenance/v0.2#schema) to the published image.
 The value can be either a boolean to enable/disable sbom attestation, or a key=value string to set SBOM generator configuration. This let you
 select an alternative SBOM generator image (see https://github.com/moby/buildkit/blob/master/docs/attestations/sbom-protocol.md)
@@ -477,7 +465,7 @@ build:
 
 ### `secrets`
 
-`secrets` grants access to sensitive data defined by [secrets](services.md#secrets) on a per-service build basis. Two
+`secrets` grants access to sensitive data defined by [secrets](container-spec.md#secrets) on a per-service build basis. Two
 different syntax variants are supported: the short syntax and the long syntax.
 
 Compose reports an error if the secret isn't defined in the
@@ -549,7 +537,7 @@ RUN --mount=type=secret,id=cert,required=true,target=/root/cert ...
 
 Service builds may be granted access to multiple secrets. Long and short syntax for secrets may be used in the
 same Compose file. Defining a secret in the top-level `secrets` must not imply granting any service build access to it.
-Such grant must be explicit within service specification as [secrets](services.md#secrets) service element.
+Such grant must be explicit within service specification as [secrets](container-spec.md#secrets) service element.
 
 ### `ssh`
 
@@ -612,7 +600,7 @@ build:
 ### `tags`
 
 `tags` defines a list of tag mappings that must be associated to the build image. This list comes in addition to
-the `image` [property defined in the service section](services.md#image)
+the `image` [property defined in the service section](container-spec.md#image)
 
 ```yml
 tags:
@@ -631,8 +619,6 @@ build:
 ```
 
 ### `ulimits`
-
-{{< summary-bar feature_name="Build ulimits" >}}
 
 `ulimits` overrides the default `ulimits` for a container. It's specified either as an integer for a single limit
 or as mapping for soft/hard limits.

@@ -17,6 +17,105 @@ aliases:
 
 [Subscribe to security RSS feed](/security/security-announcements/index.xml)
 
+## Docker Sandboxes 0.55.0 security update: CVE-2026-136998
+
+Docker Sandboxes 0.55.0 fixes a credential disclosure vulnerability affecting
+versions 0.43.0 up to, but not including, 0.55.0.
+
+A modified third-party kit could reuse a previously approved service binding
+while changing its credential injection destination, causing the host proxy to
+send a stored provider credential to an attacker-controlled host. Exploitation
+required the user to have previously approved the service and subsequently
+launch the modified kit.
+
+Upgrade to Docker Sandboxes
+[0.55.0](/manuals/ai/sandboxes/release-notes.md#0550) or later.
+
+## Docker Desktop 4.97.0 security update: CVE-2026-114409
+
+A vulnerability in Docker Desktop was fixed on October 26 in the
+[4.97.0](/manuals/desktop/release-notes.md#4970) release:
+
+- Addressed [CVE-2026-114409](https://www.cve.org/cverecord?id=CVE-2026-114409),
+  where Docker Desktop could write third-party API keys and OAuth access tokens
+  in cleartext to local application logs and diagnostics bundles. This affected
+  Docker Desktop versions before 4.97.0 and was caused by insufficient IPC
+  payload redaction. An attacker with read access to these files could obtain
+  the credentials. These OAuth tokens are not Docker account tokens.
+
+  Docker Desktop 4.94.0 and 4.95.0 addressed the known logging paths, but logs
+  containing credentials can remain after upgrading. Docker Desktop 4.97.0 fixes
+  the issue and includes cleanup of existing host logs and crash dumps.
+
+  If you've generated or shared diagnostics bundles with Docker Desktop 4.96.x
+  or earlier, or kept copies of Docker Desktop logs elsewhere, delete or
+  sanitize them.
+
+Update to Docker Desktop
+[4.97.0](/manuals/desktop/release-notes.md#4970).
+
+## Docker Desktop 4.97.0 security update: CVE-2026-99999
+
+A vulnerability in Docker Desktop was fixed on October 26 in the
+[4.97.0](/manuals/desktop/release-notes.md#4970) release:
+
+- Addressed [CVE-2026-99999](https://www.cve.org/cverecord?id=CVE-2026-99999),
+  a kernel vulnerability where a container could exploit bad IPv4 checksum
+  metadata via TUN or `AF_PACKET` to corrupt the VM's network stack.
+
+## Docker Sandboxes response to eMudhra CA compromise
+
+_Last updated October 21, 2026_
+
+Following the eMudhra certificate authority compromise, Docker rebuilt the
+sandbox template images for all built-in kits with updated CA certificates.
+Refresh cached images and update existing sandboxes to receive this protection.
+
+On October 20, 2026, researchers disclosed the compromise of private keys for
+eight eMudhra intermediate certificate authorities. An attacker with these keys
+could impersonate websites or services to clients that still trust the
+compromised certificates. See the
+[incident report](https://emudhra.we-have-a-problem.com/) for details.
+
+Updating the `sbx` CLI alone doesn't update existing sandboxes.
+
+### Recreate sandboxes with updated images
+
+Recreate each sandbox using `--pull always` to fetch the updated images instead
+of reusing cached copies. For example, for a Codex sandbox, run these commands
+on your host:
+
+```console
+$ sbx stop <sandbox-name>
+$ sbx rm <sandbox-name>
+$ sbx create --name <sandbox-name> --pull always codex <workspace-path>
+```
+
+Replace `codex` with your agent and restore any options you used to create the
+sandbox, such as `--clone` or additional kits. Before removing a sandbox, save
+any files you need from inside it, including unpushed commits in clone mode.
+Removing a sandbox deletes its filesystem.
+
+Use `--pull always` when creating additional sandboxes from built-in kits.
+Pulling updated images doesn't change sandboxes that already exist.
+
+### Update CA certificates in existing sandboxes
+
+If you need to keep an existing sandbox, update its `ca-certificates` package.
+For Ubuntu-based Docker templates, run these commands on your host while the
+sandbox is running:
+
+```console
+$ sbx exec <sandbox-name> -- sudo apt-get update
+$ sbx exec <sandbox-name> -- sudo apt-get install --only-upgrade -y ca-certificates
+```
+
+Restart applications in the sandbox after updating. Tools that bundle their
+own CA certificates may also need updates. See the incident report's
+[patched software versions](https://emudhra.we-have-a-problem.com/#developers).
+For custom templates, update the trust store using the base distribution's
+security updates and rebuild the images before creating more sandboxes.
+
 ## Docker Sandboxes 0.42.0 security update: CVE-2026-77179 and CVE-2026-79994
 
 Two vulnerabilities in Docker Sandboxes were fixed on September 7 in the

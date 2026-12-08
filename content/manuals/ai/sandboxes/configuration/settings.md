@@ -19,11 +19,11 @@ necessary. Overrides persist across CLI invocations and daemon restarts.
 List settings with their effective value, type, source, and description:
 
 ```console
-$ sbx settings list
+$ sbx settings ls
 ```
 
 Long values and descriptions are truncated in the table. Use
-`sbx settings list --no-trunc` for complete text, or `sbx settings list --json`
+`sbx settings ls --no-trunc` for complete text, or `sbx settings ls --json`
 for JSON output. The JSON records also include defaults and environment
 variable names where available.
 
@@ -35,8 +35,8 @@ false
 $ sbx settings get clipboard.imagePaste --json
 ```
 
-Without `--json`, `get` prints only the effective value. With `--json`, it
-prints the complete setting record, including the source and default.
+By default, `get` prints only the effective value. Use `--json` or
+`--format yaml` for the complete setting record, including the source and default.
 
 ## Change a setting
 
@@ -74,7 +74,7 @@ For each setting, the first available value wins:
 2. A user override written with `sbx settings set`
 3. The built-in default
 
-The `SOURCE` column in `sbx settings list` identifies the selected source as
+The `SOURCE` column in `sbx settings ls` identifies the selected source as
 `envvar`, `override`, or `default`. If an environment variable takes precedence,
 `set` still updates the stored override and reports why the effective value
 hasn't changed. `unset` removes only the stored override, not the environment
@@ -106,9 +106,9 @@ before the first `sbx` command, or restart an existing daemon from the shell
 where you set it. For example:
 
 ```console
-$ export DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE=true
+$ export DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL=true
 $ sbx daemon restart
-$ sbx settings get clipboard.imagePaste
+$ sbx settings get tls.allowNegativeSerial
 true
 ```
 
@@ -117,7 +117,7 @@ daemon, even for settings that normally take effect without a restart. To
 return to a stored override or default, remove the variable and restart:
 
 ```console
-$ unset DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE
+$ unset DOCKER_SANDBOXES_TLS_ALLOW_NEGATIVE_SERIAL
 $ sbx daemon restart
 ```
 
@@ -126,18 +126,67 @@ invocation. Keep the CLI and daemon environments consistent when using these
 variables. A persistent override with `sbx settings set` avoids needing to
 export a variable in each shell.
 
+### Migrate retired environment overrides
+
+Docker Sandboxes v0.55 ignores the environment overrides in the following table.
+Before upgrading, save any values you need with `sbx settings set`. For example,
+in a Bash or Zsh shell where the variable is still set:
+
+```console
+$ sbx settings set clipboard.imagePaste "$DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE"
+```
+
+Quote the value to preserve JSON arrays and objects as one argument. Remove the
+retired exports from your shell startup files or service configuration after
+saving their values.
+
+| Retired environment variable | Setting key |
+| --- | --- |
+| `DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE` | `clipboard.imagePaste` |
+| `DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES` | `kit.allowedSources` |
+| `DOCKER_SANDBOXES_KIT_ALLOW_LOCAL` | `kit.allowLocalKits` |
+| `DOCKER_SANDBOXES_KIT_IGNORE_TLOG` | `kit.ignoreTransparencyLog` |
+| `DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE` | `kit.requireSignature` |
+| `DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS` | `kit.trustedSigners` |
+| `DOCKER_SANDBOXES_MODEL_PROVIDERS` | `model.providers` |
+| `DOCKER_SANDBOXES_SSH_AUTO_CREATE` | `ssh.autoCreate` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_AGENT` | `ssh.defaultAgent` |
+| `DOCKER_SANDBOXES_SSH_DEFAULT_TEMPLATE` | `ssh.defaultTemplate` |
+| `DOCKER_SANDBOXES_SSH_WORKSPACE_ROOT` | `ssh.workspaceRoot` |
+{aria-label="Retired environment variables and replacement setting keys"}
+
+Preserve any kit source restrictions, trusted signers, and signature
+requirements before upgrading. Without saved settings or administrator policy,
+local kits are allowed and signatures are optional. Administrator constraints
+remain in effect.
+
+Restart the daemon after changing SSH settings with `sbx daemon restart`.
+Other supported environment bindings are unchanged.
+
 ## Settings reference
 
 Each entry lists its built-in default, before overrides. An environment
 variable appears only when the setting has a direct equivalent. Use
-`sbx settings list` to inspect the values supported by your installed version.
+`sbx settings ls` to inspect the values supported by your installed version.
 
 ### Agents and host access
 
+#### browser.enabled {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="true" >}}
+
+Set this to `false` to prevent sandboxed processes from opening URLs in your
+host browser:
+
+```console
+$ sbx settings set browser.enabled false
+```
+
+This also prevents in-sandbox OAuth logins that redirect to localhost.
+
 #### clipboard.imagePaste {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_CLIPBOARD_IMAGE_PASTE" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to paste screenshots and other host clipboard images into agents
 such as Claude Code and Codex with `Ctrl+V`. Text paste doesn't need this setting.
@@ -151,10 +200,26 @@ applies to running sandboxes without recreating them. Set it to `false` to
 withdraw that access. See [image paste](../faq.md#can-i-paste-images-into-an-agent)
 for supported behavior.
 
+#### claude.chrome {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Turn this on to let sandboxed Claude Code access host browser tabs through
+Claude in Chrome:
+
+```console
+$ sbx settings set claude.chrome true
+```
+
+Changes apply to new browser connections from running sandboxes. Set it to
+`false` to block further connections; established connections stay active until
+you end the Claude browser sessions. See
+[Claude in Chrome](../agents/claude-code.md#claude-in-chrome) for authentication
+requirements and setup.
+
 #### claude.remoteControl {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_CLAUDE_REMOTE_CONTROL" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on before using Claude Code's `/remote-control` command inside a
 sandbox:
@@ -163,11 +228,15 @@ sandbox:
 $ sbx settings set claude.remoteControl true
 ```
 
-The remote-control connection must authenticate with its own session token.
-This setting lets it do so instead of having the sandbox proxy replace that
-token with the host credential. Set it to `false` to restore credential
-replacement on that connection. Changes apply to requests from running
-sandboxes. See [Claude Code remote control](../agents/claude-code.md#remote-control).
+Docker Sandboxes keeps Remote Control environment and session credentials on
+the host. The sandbox receives placeholders, and the proxy supplies the real
+credentials only for the environment or session they belong to while this
+setting is enabled. Remotely supplied environment variables and MCP
+configuration aren't passed into the sandbox.
+
+Set this to `false` to stop the proxy from supplying Remote Control credentials.
+Changes apply to requests from running sandboxes. See
+[Claude Code remote control](../agents/claude-code.md#remote-control).
 
 #### env.rememberHostCommands {.wrap-anywhere}
 
@@ -182,8 +251,57 @@ $ sbx settings set env.rememberHostCommands true
 
 The first approval is still required. Commands run on your host with your
 permissions, outside the sandbox. Leave the setting at `false` to require
-approval on every invocation, or use `--auto-approve` to approve only one
+approval on every invocation, or use `--force` to approve only one
 invocation. See [environment lifecycle commands](environment-files.md#lifecycle).
+
+#### mounts.allowSensitiveState {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Local sandboxes reject host mounts whose resolved paths overlap Docker Sandboxes
+configuration, state, or filesystem credential directories. This includes
+read-only mounts and broad workspaces, such as a home directory that contains
+protected directories. Choose a narrower host source to avoid exposing this data.
+
+If you intend to grant that access, enable the setting before creating the
+sandbox, adding the mount, or introducing a protected mount through a kit change:
+
+```console
+$ sbx settings set mounts.allowSensitiveState true
+```
+
+[Organization filesystem policy](../../governance/organization/policies/filesystem.md)
+still applies and can block a mount even when this setting is enabled.
+Enabling this setting can expose sensitive host data to sandboxed processes.
+
+Set it to `false` to block further mounts that overlap protected directories:
+
+```console
+$ sbx settings set mounts.allowSensitiveState false
+```
+
+Disabling the setting doesn't revoke access through mounts already admitted.
+Remove those mounts or remove the sandbox to withdraw that access. Creating or
+recreating a sandbox with protected mounts requires the setting to be enabled
+again.
+
+#### sandbox.fuse {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="true" >}}
+
+Expose `/dev/fuse` and grant the `SYS_ADMIN` capability so processes can mount
+FUSE filesystems in local sandboxes. Set this to `false` to disable FUSE access
+for sandboxes you create:
+
+```console
+$ sbx settings set sandbox.fuse false
+```
+
+Changes apply only to newly created sandboxes. Existing sandboxes retain their
+FUSE configuration, including after restarts. To disable access for one sandbox,
+set [`sandboxOptions.fuse`](environment-files.md#sandboxoptions) to `false`
+in its environment file. When this setting is `false`, environment files cannot
+enable FUSE access. Cloud sandboxes do not support FUSE.
 
 #### ssh.agentForwardingEnabled {.wrap-anywhere}
 
@@ -214,10 +332,59 @@ $ sbx daemon restart
 ```
 
 Run this from a shell whose `SSH_AUTH_SOCK` points to the intended agent. The
-command stores that path, not a reference to the variable. With an empty value,
-Docker Sandboxes uses the socket supplied by each client instead. Remove the
-fixed path with `sbx settings unset ssh.agentSocketPath` and restart the daemon
-to update existing forwarders.
+command stores that path, not a reference to the variable.
+
+When this setting is empty, Docker Sandboxes uses the `SSH_AUTH_SOCK` value
+supplied by each client. On Windows, if `SSH_AUTH_SOCK` is also unset, it uses
+the `\\.\pipe\openssh-ssh-agent` named pipe. This works with Windows OpenSSH
+and with 1Password's SSH agent when it provides that pipe. The host agent must
+be running. Set `SSH_AUTH_SOCK` or configure `ssh.agentSocketPath` to use a
+different agent.
+
+Remove the fixed path with `sbx settings unset ssh.agentSocketPath` and restart
+the daemon to update existing forwarders.
+
+### Clone-mode Git remote
+
+#### clone.originFromSource {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Set this to `true` on the host to point `origin` in local clone-mode sandboxes
+at the read-only host repository at `/run/sandbox/source`:
+
+```console
+$ sbx settings set clone.originFromSource true
+```
+
+By default, the sandbox inherits the host's `origin` URL. This setting changes
+only `origin`; other propagated remotes stay unchanged. Inside the sandbox,
+`git fetch origin` retrieves committed host changes for you to merge or rebase.
+The sandbox can't push to the read-only host repository.
+
+Changes apply the next time the sandbox starts. Set this to `false` and restart
+the sandbox to restore the inherited host `origin` URL. This setting has no
+environment variable override.
+
+#### clone.legacyTcpRemote {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Set this to `true` only for Git clients that ignore the remote's `uploadpack`
+setting and cannot use the default daemon socket transport:
+
+```console
+$ sbx settings set clone.legacyTcpRemote true
+```
+
+Changes take effect the next time the sandbox starts. This setting has no
+environment variable override and is excluded from `sbx settings ls`. Use
+`sbx settings get clone.legacyTcpRemote` to inspect its value.
+
+The TCP compatibility mode exposes the repository and its history through an
+unauthenticated localhost Git port that other local accounts on the host can
+access. Leave this at `false` to use the daemon socket. See
+[Sandbox remote behavior](../workflows/git.md#sandbox-remote-behavior).
 
 ### Images and storage
 
@@ -244,8 +411,7 @@ requirements, and how to apply changes to existing sandboxes.
 
 #### platform.images.useDHI {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_USE_DHI" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to use Docker Hardened Image variants when creating sandboxes
 with default agent templates:
@@ -288,8 +454,7 @@ reported by `sbx settings get sandbox.disk.dockerVolume`.
 
 #### kit.allowedSources {.wrap-anywhere}
 
-{{< setting-metadata type="JSON" default="[\"docker.io/\"]"
-  env="DOCKER_SANDBOXES_KIT_ALLOWED_SOURCES" >}}
+{{< setting-metadata type="JSON" default="[\"docker.io/\"]" >}}
 
 Add a publisher here before installing its kits from a remote registry or Git
 repository. The value replaces the entire allowlist, so retain any sources you
@@ -302,16 +467,14 @@ $ sbx settings set kit.allowedSources '["docker.io/","github.com/myorg/"]'
 Prefixes match on a path-segment boundary: `github.com/myorg/` permits that
 organization's repositories, but not `github.com/myorg-other/`. The value
 `["*"]` permits any remote source. Local directories and ZIP files are controlled
-by [kit.allowLocalKits](#kitallowlocalkits), and pinned agent kits have the
-[kit.allowExtractedAgents](#kitallowextractedagents) exception.
+by [kit.allowLocalKits](#kitallowlocalkits).
 
 See [restrict kit sources](../customize/use-kits.md#restrict-kit-sources) for source
 formats and examples.
 
 #### kit.allowLocalKits {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="true"
-  env="DOCKER_SANDBOXES_KIT_ALLOW_LOCAL" >}}
+{{< setting-metadata type="boolean" default="true" >}}
 
 Set this to `false` to require kits to come from a remote source instead of a
 local directory or ZIP file:
@@ -325,31 +488,9 @@ Keep this enabled while developing kits locally. Allowing local kits doesn't
 exempt them from signature requirements when
 [kit.requireSignature](#kitrequiresignature) is enabled.
 
-#### kit.allowExtractedAgents {.wrap-anywhere}
-
-{{< setting-metadata type="boolean" default="true"
-  env="DOCKER_SANDBOXES_KIT_ALLOW_EXTRACTED_AGENTS" >}}
-
-Some agents that previously shipped inside Docker Sandboxes are distributed
-as kits. By default, Docker Sandboxes permits the exact pinned references it
-uses for those agents even if their sources aren't in `kit.allowedSources`,
-and exempts them from `kit.requireSignature`.
-
-To apply your source and signature requirements to those kits too:
-
-```console
-$ sbx settings set kit.allowExtractedAgents false
-```
-
-After this change, launching one of those agents can fail unless you allow its
-source and, when signatures are required, it has a signature from a trusted
-signer. The default exception applies only to the pinned references, not to
-other kits from the same publisher.
-
 #### kit.requireSignature {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_KIT_REQUIRE_SIGNATURE" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Turn this on to reject unsigned kits and kits whose signatures don't match
 your trusted signers. Configure [kit.trustedSigners](#kittrustedsigners) first,
@@ -361,8 +502,6 @@ $ sbx settings set kit.requireSignature true
 
 The check applies when installing kits from local directories, Git, or OCI
 registries. ZIP kits can't carry verifiable signatures and are rejected.
-Pinned agent kits remain exempt while
-[kit.allowExtractedAgents](#kitallowextractedagents) is `true`.
 
 A signature covers the kit's `spec.yaml` and `files/` content. It doesn't pin
 image tags or verify downloads performed by the kit's commands. See
@@ -370,8 +509,7 @@ image tags or verify downloads performed by the kit's commands. See
 
 #### kit.trustedSigners {.wrap-anywhere}
 
-{{< setting-metadata type="JSON" default="Docker employee identities"
-  env="DOCKER_SANDBOXES_KIT_TRUSTED_SIGNERS" >}}
+{{< setting-metadata type="JSON" default="Docker employee identities" >}}
 
 Set the identities or public keys whose kit signatures you trust. The value is
 a JSON array. Each entry describes either a keyless signer or a public key, and
@@ -398,8 +536,7 @@ doesn't require signatures: also enable
 
 #### kit.ignoreTransparencyLog {.wrap-anywhere}
 
-{{< setting-metadata type="boolean" default="false"
-  env="DOCKER_SANDBOXES_KIT_IGNORE_TLOG" >}}
+{{< setting-metadata type="boolean" default="false" >}}
 
 Use this for private kits whose keyless signatures were created with
 `--tlog-upload=false`, so verification doesn't require a public Rekor
@@ -413,6 +550,44 @@ Signature and signer verification still apply. These signatures must provide a
 timestamp from a timestamp authority instead of a transparency log timestamp.
 Leave this at `false` when your signing workflow uses the public transparency
 log. It has no effect on signatures verified with a public key.
+
+### Custom secrets
+
+#### secret.custom.defaultHeaders {.wrap-anywhere}
+
+{{< setting-metadata type="JSON"
+  default="[\"Authorization\",\"X-Api-Key\",\"Api-Key\",\"X-Auth-Token\",\"Private-Token\",\"X-Goog-Api-Key\",\"DD-API-KEY\"]" >}}
+
+Choose the request headers into which the proxy substitutes local custom
+secrets stored without explicit header bindings. The value is a JSON array of
+HTTP header names. For example, restrict these secrets to `Authorization`:
+
+```console
+$ sbx settings set secret.custom.defaultHeaders '["Authorization"]'
+```
+
+The array replaces the whole list. Set it to `[]` to require explicit
+`sbx secret set-custom --header` bindings: secrets that follow the defaults
+aren't substituted into any header. Explicit bindings and cloud custom secrets
+aren't affected. See [choose request headers](credentials.md#choose-request-headers)
+for binding commands and headers the proxy rejects.
+
+Changes apply to existing local sandboxes without a restart. If the setting
+can't be read or contains an invalid list, secrets that depend on it aren't
+substituted until a valid setting can be read again.
+
+### Model server
+
+#### model.server.enabled {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="true" >}}
+
+Set this to `false` to turn off the bundled model service and skip its runtime
+download. Changes require a daemon restart. This setting has no environment
+variable override.
+
+See [Disable the bundled service](models.md#disable-the-bundled-service) for
+commands and how this affects your model choices.
 
 ### MCP gateway
 
@@ -432,6 +607,72 @@ The daemon caches its gateway selection, so a restart is required after changing
 this setting. It doesn't override a gateway selected by organization governance.
 Set it back to `false` and restart to return to automatic selection. See
 [MCP gateway](../mcp-gateway.md) for server registration and agent setup.
+
+### Daemon logging
+
+These settings control rotation of `daemon.log`, not logs written by the CLI
+or processes inside a sandbox. Changes take effect after `sbx daemon restart`.
+The backup count and age limits apply together: a rotated log is removed when
+it exceeds either limit.
+
+#### daemon.log.maxSizeMB {.wrap-anywhere}
+
+{{< setting-metadata type="integer" default="50" >}}
+
+Set the size in MB at which the daemon log rotates. The minimum is `1`:
+
+```console
+$ sbx settings set daemon.log.maxSizeMB 100
+$ sbx daemon restart
+```
+
+#### daemon.log.maxBackups {.wrap-anywhere}
+
+{{< setting-metadata type="integer" default="3" >}}
+
+Set the maximum number of rotated daemon logs to keep. The value must be zero
+or greater. A value of `0` removes the count limit, but the age limit still
+applies:
+
+```console
+$ sbx settings set daemon.log.maxBackups 5
+$ sbx daemon restart
+```
+
+#### daemon.log.maxAgeDays {.wrap-anywhere}
+
+{{< setting-metadata type="integer" default="0" >}}
+
+Set how many days to keep rotated daemon logs, from `0` to `3650`. A value of
+`0` removes the age limit, but the backup count limit still applies:
+
+```console
+$ sbx settings set daemon.log.maxAgeDays 30
+$ sbx daemon restart
+```
+
+### Telemetry
+
+#### telemetry.disabled {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Set this to `true` to persistently disable telemetry for the local CLI and
+daemon:
+
+```console
+$ sbx settings set telemetry.disabled true
+$ sbx daemon restart
+```
+
+The next CLI invocation uses the saved preference. A running daemon keeps its
+previous telemetry setting until you restart it.
+
+`SBX_NO_TELEMETRY` is a separate opt-out, rather than an environment variable
+equivalent for this setting. A value of `1` disables telemetry regardless of
+the saved preference. Other values, including `0`, don't override a saved
+opt-out. See [telemetry collection](../faq.md#does-the-cli-collect-telemetry)
+for what the CLI collects.
 
 ### Diagnostics
 
@@ -472,6 +713,33 @@ $ sbx settings set diagnostics.autoUploadErrorCooldownInDays 7
 The cooldown applies across all eligible errors, not separately to each error
 type. Values below one are treated as one day. This setting doesn't grant
 upload consent: [diagnostics.autoUpload](#diagnosticsautoupload) must be `yes`.
+
+### Outbound connections
+
+#### egress.stalledConnectionTimeoutSeconds {.wrap-anywhere}
+
+{{< setting-metadata type="integer" default="30" >}}
+
+Set how many seconds an outbound TCP connection from a local sandbox can go
+without the remote end acknowledging data before the connection closes. This
+bounds how long a connection stranded by a host network change, such as a VPN
+connecting, can hang.
+
+Use a value from `0` to `3600`. Set `0` to disable the timeout. For example,
+increase the timeout to tolerate longer network interruptions:
+
+```console
+$ sbx settings set egress.stalledConnectionTimeoutSeconds 90
+$ sbx daemon restart
+```
+
+Changes apply to sandboxes created after the change. For existing sandboxes,
+restart the daemon to rebuild their network proxies with the updated value.
+
+A network outage longer than the timeout can close long-lived connections,
+including streams and uploads. On Linux, the timeout also closes a connection
+if the remote end stops reading data for longer than the timeout. Increase the
+value or disable the timeout if you need connections to survive these pauses.
 
 ### Upstream proxies and TLS
 
@@ -527,8 +795,8 @@ updated value; existing sandbox proxies require a daemon restart.
 {{< setting-metadata type="string" default="Empty string" >}}
 
 Use this to route the daemon's requests, such as image pulls, separately from
-sandbox traffic. Supported host CLI requests, including `sbx login` and
-`sbx diagnose --upload`, also use this scope.
+sandbox traffic. Host CLI connections, including connections to cloud sandboxes,
+also use this scope. See [traffic scopes](upstream-proxy.md).
 
 For example, keep a shared proxy for sandbox traffic while letting the daemon
 connect directly:
@@ -540,6 +808,15 @@ $ sbx daemon restart
 
 Unset this setting to inherit `proxy`. Supported CLI requests use changes on
 the next invocation; the daemon's own requests require a restart.
+
+#### proxy.sshDirect {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Set this to `true` to bypass the upstream proxy for cloud SSH connections.
+Other host CLI requests keep using the configured proxy. Changes apply on the
+next SSH connection without a daemon restart. For setup, see
+[Cloud SSH](upstream-proxy.md#cloud-ssh).
 
 #### no_proxy {.wrap-anywhere}
 
@@ -556,7 +833,8 @@ $ sbx daemon restart
 This shared list applies to sandbox and daemon traffic unless a scope-specific
 list replaces it. A value of `*` bypasses the upstream proxy for all destinations.
 Proxy exclusions don't grant network access: sandbox requests must still pass
-[network policy](../governance/access-controls/network.md).
+network policy. For how network policy is set, see
+[Sandbox governance](../../governance/_index.md).
 
 #### no_proxy.sandbox {.wrap-anywhere}
 
@@ -629,6 +907,23 @@ make an untrusted certificate authority trusted or resolve other certificate
 errors. For an untrusted internal CA, see
 [certificate troubleshooting](../troubleshooting.md#api-calls-fail-with-a-certificate-error).
 
+#### tls.postQuantumKeyExchange {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="true" >}}
+
+Set this to `false` if a firewall or TLS-inspecting proxy drops or stalls
+Docker Sandboxes HTTPS connections because it can't handle post-quantum key
+exchange:
+
+```console
+$ sbx settings set tls.postQuantumKeyExchange false
+$ sbx daemon restart
+```
+
+This disables post-quantum key exchange for TLS connections made by the host
+CLI and daemon. Changes apply on the next CLI invocation and require a daemon
+restart. Set it back to `true` and restart the daemon to restore the default.
+
 ### Shared agent skills
 
 Shared agent skills are experimental.
@@ -657,9 +952,9 @@ and the consequences of sharing a writable store.
 
 ## Command reference
 
-### sbx settings list
+### sbx settings ls
 
-List settings. Alias: `sbx settings ls`.
+List settings. Alias: `sbx settings list`.
 
 Use `--json` for complete records as JSON, or `--no-trunc` for full text. These
 options are mutually exclusive.

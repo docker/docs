@@ -15,10 +15,15 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
 see_also:
     - sbx - Manage AI coding agent sandboxes.
-    - sbx daemon log-level - Inspect or change sandboxd's per-category log levels
+    - sbx daemon log-level - Show or change sandboxd's per-category log levels
+    - sbx daemon logs - Show the sandboxd daemon log
     - sbx daemon restart - Restart the sandboxd daemon
     - sbx daemon start - Start the sandboxd daemon
-    - sbx daemon status - Check sandboxd daemon status
+    - sbx daemon status - Show sandboxd daemon status
     - sbx daemon stop - Stop the sandboxd daemon

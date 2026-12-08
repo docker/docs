@@ -161,7 +161,7 @@ For more control over networking, build a custom BuildKit image with your own
 CNI configuration and plugins.
 
 The following Dockerfile example shows a custom BuildKit image with CNI support.
-It uses the [CNI config for integration tests](https://github.com/moby/buildkit/blob/master//hack/fixtures/cni.json)
+It uses the [CNI config for integration tests](https://github.com/moby/buildkit/blob/master/hack/fixtures/cni.json)
 in BuildKit as an example. Feel free to include your own CNI configuration.
 
 ```dockerfile
@@ -196,6 +196,16 @@ $ docker buildx create --use --bootstrap \
   --driver-opt "image=buildkit-cni:local" \
   --buildkitd-flags "--oci-worker-net=cni"
 ```
+
+## Proxy networking
+
+You can route Linux build steps through a BuildKit-managed HTTP(S) proxy. The
+proxy can check requests against source policies and record downloaded
+dependencies in provenance attestations.
+`RUN --network=none` remains offline.
+
+For setup instructions, application requirements, and an example policy, see
+[Block URLs in build steps](../policies/usage.md#block-urls-in-build-steps).
 
 ## Resource limiting
 

@@ -3,7 +3,7 @@ synopsis: Create (if needed) and attach to a sandbox environment
 experimental: true
 description: |-
     Read the environment file from PATH (default: current directory)
-    and drop into the sandbox shell. If the sandbox already exists it is started
+    and launch its agent. If the sandbox already exists it is started
     and re-attached without re-provisioning; otherwise it is created first
     (provisioning secrets and bindings) and then attached.
 
@@ -14,34 +14,31 @@ description: |-
     supplied by --env-arg, plus ${{ env.projectDir }} and ${{ env.fileDir }}.
     Nothing else is expanded, so a "$" is literal text.
 
-    A directory resolves to the sbxenv.yaml in it and to no other name; any
-    other file is read only when a PATH names it. The hidden .sbxenv.yaml was once
-    read as a directory's own environment too, so a project still holding one now
-    reads as having none.
+    Optional entrypoint and cmd arrays override the agent launch for this environment
+    only. Omitted or null fields inherit defaults; empty arrays clear
+    them. Later files replace these arrays rather than concatenate them. Arguments
+    after -- replace cmd when an override is configured; otherwise they are forwarded
+    to the agent's saved launcher. No shell expansion is performed on array elements.
+    Overrides bypass the saved launcher, apply on each env run, and leave env exec,
+    plain sbx run, the published kit, and the sandbox's PID 1 unchanged. A detached
+    run starts only the sandbox, not the configured command. Inheriting launch
+    defaults may require resolving the environment's workload kit again.
 
-    With no PATH, an existing .sbxenv.yaml in your home directory is merged
-    underneath as a base layer for defaults shared across projects; naming any
-    PATH skips the layer. It may not set "name:", which identifies a single
-    project, and its "workspace:" must be rooted at ${{ env.projectDir }} — for
-    the base that is always the directory the invocation runs from, since naming
-    any PATH skips it — so the base mounts each project's own directory rather
-    than one directory under all of them. Changing its "agent:"
-    changes the derived <agent>-<directory-basename> sandbox name, leaving
-    sandboxes created under the previous name for "sbx env rm" to miss.
-
-    A list such as "ports" or "mcp.servers" concatenates across layers rather
-    than overriding, so an entry declared in both appears twice.
-usage: sbx env run [PATH...] [flags]
+    A directory PATH selects sbxenv.yaml; a file PATH selects that file.
+    With no PATH, ~/.sbxenv.yaml supplies shared defaults when present.
+    Explicit PATHs skip those defaults. Later files override earlier values.
+    Ports with the same sandbox port and effective protocol, MCP servers with the
+    same name, and additional workspaces with the same container target use the
+    later entry, including repeated entries in one file.
+    Kit arguments merge by source. The entrypoint and cmd arrays replace earlier
+    values; other lists concatenate.
+usage: sbx env run [PATH...] [-- ARG...] [flags]
 options:
-    - name: auto-approve
-      shorthand: "y"
-      default_value: "false"
-      usage: Apply the environment plan without asking
     - name: clone
       default_value: "false"
       usage: |
-        Override workspace.clone in sbxenv.yaml (see 'sbx create --clone')
-    - name: detached
+        Override workspace.clone in sbxenv.yaml (--clone=true is local only)
+    - name: detach
       shorthand: d
       default_value: "false"
       usage: Create/start the sandbox without attaching
@@ -55,6 +52,10 @@ options:
       experimental: true
       usage: |
         File of name=value environment arguments, one per line (can be repeated); --env-arg overrides
+    - name: force
+      shorthand: f
+      default_value: "false"
+      usage: Apply the environment plan without asking
     - name: help
       shorthand: h
       default_value: "false"
@@ -72,9 +73,16 @@ options:
     - name: name
       usage: |
         Name for the sandbox, overriding 'name:' in sbxenv.yaml and the derived <agent>-<directory> (every 'sbx env' command addressing this environment needs the same value)
+    - name: on-timeout
+      usage: |
+        What happens when --ttl lapses: 'stop' stops the sandbox in place so it can be started again later, 'restart' keeps it running by stopping and immediately starting it, or 'delete' removes it. Omit the flag and the server stops the sandbox when it can be started again later, and deletes it otherwise. With 'restart' a supplied --ttl must be at least 1h (cloud only). Only applies when the sandbox is created; 'sbx --cloud env run' refuses it when attaching to an existing one.
     - name: skip-host-commands
       default_value: "false"
-      usage: Skip the host lifecycle commands the environment declares
+      usage: |
+        Skip host lifecycle commands and disable environment MCP commands until a later env run without this flag
+    - name: ttl
+      usage: |
+        Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side). Only applies when the sandbox is created; 'sbx --cloud env run' refuses it when attaching to an existing one
 inherited_options:
     - name: cloud
       default_value: "false"
@@ -84,5 +92,20 @@ inherited_options:
       shorthand: D
       default_value: "false"
       usage: Enable debug logging
+    - name: no-input
+      default_value: "false"
+      usage: |
+        Never prompt; commands that need an answer fail with the command to run instead
+example: |4-
+      sbx env run
+
+      # Start without attaching
+      sbx env run --detach ./project
+
+      # Replace cmd while keeping the configured entrypoint
+      sbx env run . -- --base HEAD
+
+      sbx --cloud env run
+      sbx --cloud env run --detach ./project
 see_also:
     - sbx env - (Experimental) Manage sandboxes declaratively from an sbxenv.yaml file
