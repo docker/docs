@@ -84,13 +84,11 @@ The store backing `sbx secret set` depends on your operating system and session.
 If your Windows session has no access to Credential Manager, as can happen
 with OpenSSH, `sbx login` and `sbx secret set` use a file store under
 `%APPDATA%\com.docker.sandboxes`. The store relies on the permissions it
-inherits from `%APPDATA%`. The desktop and OpenSSH stores are separate. To
-rotate a credential, sign out with `sbx logout`, or remove a secret with
-`sbx secret rm`, use the same type of session you used to save the credential.
-
-On Ubuntu, a standard `docker-sbx` installation skips the suggested
-`gnome-keyring` package. If no Secret Service is running, install
-`gnome-keyring` separately.
+inherits from `%APPDATA%`. The desktop and OpenSSH stores are separate. Use
+the same Windows account and type of session to manage the credentials you
+saved. To replace a service secret, run `sbx secret set <SERVICE>`. To remove
+it, run `sbx secret rm <SERVICE>`. The `sbx logout` command signs out of
+Docker in the store available to that session.
 
 On Linux hosts without a running Secret Service — headless servers and some WSL
 setups — `sbx` falls back to a file under your user config directory
@@ -101,11 +99,8 @@ is automatic and needs no configuration. When running as root, `sbx` ignores
 registered home directory. See
 [Storage paths when running as root](../faq.md#which-storage-paths-are-used-when-running-as-root).
 
-When you store a secret this way, `sbx` prints a notice:
-
-```text
-No keychain detected - this secret will be stored on disk, protected by file permissions rather than a password
-```
+When you store a secret this way, `sbx` reports that file permissions protect
+it on disk.
 
 `sbx` stores the file in a directory with `0700` permissions, the same
 file-permission model used for `~/.docker/config.json`. Any user or process that
@@ -113,8 +108,10 @@ can read the file can retrieve the stored credentials, so treat the directory as
 sensitive. Where available, prefer a keychain, which mediates access per
 application.
 
-If you start a Secret Service on the host later, `sbx` stores new secrets in the
-keychain again. For more on running sandboxes without a desktop keyring, see
+If you start a Secret Service on the host later, `sbx` uses it when you store
+secrets. On Ubuntu, install `gnome-keyring` separately if you want to use it.
+The `docker-sbx` package lists it as a suggested dependency. For more on
+running sandboxes without a desktop keyring, see
 [Can I use Docker Sandboxes on headless Linux?](../faq.md#can-i-use-docker-sandboxes-on-headless-linux)
 
 ### Store a secret
