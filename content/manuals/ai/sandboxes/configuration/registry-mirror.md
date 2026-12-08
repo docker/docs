@@ -42,9 +42,9 @@ If the mirror requires authentication, use `sbx secret set --registry` to
 store credentials for the mirror host. See
 [Store registry credentials](credentials.md#store-registry-credentials).
 
-For mirrors on `localhost` or a loopback IP address, host-side pulls can skip
-certificate verification or use plaintext HTTP. The `sbx kit pull` command
-requires trusted HTTPS, including for loopback mirrors. On a shared host, use a
+For mirrors on `localhost` or a loopback IP address, template pulls can skip
+certificate verification or use plaintext HTTP. OCI kit loads, including
+`sbx kit pull`, require trusted HTTPS for every mirror. On a shared host, use a
 non-loopback HTTPS mirror with a trusted certificate. Another local user who
 takes over the loopback port can receive stored registry credentials and
 serve their own images.
@@ -56,23 +56,25 @@ redirects pulls for the Docker Hub kit frontend and Docker Hub images that it
 can identify before the build. This includes base images in `FROM` instructions
 and images referenced by `COPY --from` or by the `from=` option of `RUN --mount`
 in stages the build uses.
-The build warns about references it can't redirect, such as image names that
-depend on values available only during the build.
+The build warns when an image name depends on a value available only during the
+build, such as a platform argument.
 
 If the mirror requires authentication, run `docker login <MIRROR_HOST>` on the
 host. Buildx gets credentials for these pulls from the host's Docker
 configuration. `sbx secret set --registry` supplies credentials for template
 pulls and kit loads.
 
-Pulls made by Docker Engine in the builder sandbox follow the
+By default, when `docker` isn't on the host's `PATH`, Docker Sandboxes builds
+the kit in a builder sandbox. On this path, Docker Engine handles the frontend
+and image pulls using the
 [rules for Docker pulls inside a sandbox](#mirror-docker-pulls-inside-the-sandbox).
 
 ## Mirror Docker pulls inside the sandbox
 
-Docker Sandboxes configures Docker Engine inside a sandbox to use the same
-mirror when the setting contains a non-loopback, non-wildcard host without a
-path prefix. Docker Engine tries the configured mirror and can fall back to
-Docker Hub.
+Docker Sandboxes configures the mirror for Docker Engine inside a sandbox when
+the setting specifies a host without a path prefix. It skips loopback addresses
+and unspecified addresses such as `0.0.0.0` and `::`. Docker Engine tries the
+configured mirror and can fall back to Docker Hub.
 
 | Mirror setting                         | Template and OCI kit pulls | Docker pulls inside the sandbox |
 | -------------------------------------- | -------------------------- | ------------------------------- |
@@ -93,9 +95,11 @@ certificate authority, add the CA to the sandbox's system trust store. See
 [Run setup after combining kits](../customize/author/patterns.md#run-setup-after-combining-kits).
 
 If the mirror requires authentication for pulls from a sandbox, use
-`sbx secret set --sandbox SANDBOX --registry HOST` to store credentials for the
-mirror. Include the port in `HOST` if the mirror uses one. The outbound proxy
-injects these credentials over HTTPS.
+`sbx secret set --sandbox SANDBOX --registry HOST` to store credentials for one
+sandbox. To make the credentials available to every new sandbox, use
+`--all-sandboxes` in place of `--sandbox SANDBOX` before creating the sandbox.
+Include the port in `HOST` if the mirror uses one. The outbound proxy injects
+these credentials over HTTPS.
 See [registry credential scopes](credentials.md#registry-credentials).
 
 Template and kit pulls use the changed setting immediately. Existing sandboxes
