@@ -182,7 +182,7 @@ $ sbx secret rm mcp:acme:api-key
 
 #### Send sandbox identity headers
 
-To identify which sandbox is calling a remote MCP server, register its HTTP
+To identify which sandbox is calling a remote MCP server, register that server's HTTP
 endpoint with `--sandbox-identity-headers`. This option applies to connections
 made by the local MCP gateway.
 
