@@ -62,12 +62,10 @@ You can create customizations using either the DHI CLI or the Docker Hub web int
    1. In the packages drop-down, select the packages you want to add to the
       image.
 
-      The packages available in the drop-down are OS system packages for the
-      selected image variant. For version 3.23 and later Alpine-based images,
-      these are hardened packages that have been built from source by Docker with
-      cryptographic signatures and full supply chain security. For version 3.22
-      Alpine-based images and Debian-based images, these are standard system
-      packages.
+      The available packages depend on the image variants you select. Variants
+      based on Debian 13 (Trixie), Alpine 3.23, or Alpine 3.24 can offer hardened
+      system packages that Docker builds from source and signs. If you select
+      multiple variants, the list shows only packages available for all of them.
 
    1. In the **OCI artifacts** drop-down, first, select the repository that
       contains the OCI artifact image. Then, select the tag you want to use from
