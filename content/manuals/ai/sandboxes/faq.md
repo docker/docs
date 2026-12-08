@@ -148,17 +148,6 @@ $ sbx settings set telemetry.disabled true
 $ sbx daemon restart
 ```
 
-You can also set `SBX_NO_TELEMETRY=1` in the host shell. It applies to CLI
-invocations and daemon processes that inherit the variable. In a POSIX shell,
-export it and restart the daemon from the same shell.
-
-```console
-$ export SBX_NO_TELEMETRY=1
-$ sbx daemon restart
-```
-
-Setting `SBX_NO_TELEMETRY=0` leaves a saved opt-out in effect.
-
 AI Governance audit records capture policy decisions and sandbox session
 lifecycle events for governed users. If you opt out of usage analytics, audit
 records continue to follow your organization's
