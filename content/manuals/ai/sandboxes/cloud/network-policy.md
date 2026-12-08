@@ -12,9 +12,9 @@ an individual sandbox, and check which rules the sandbox enforces.
 
 > [!IMPORTANT]
 >
-> After a move to the cloud, the sandbox uses the destination's network policy.
-> Configure any sandbox-specific rules for the cloud and verify access with
-> connection checks and policy logs.
+> After you move a sandbox to the cloud, the cloud account's network policy
+> applies. Set any sandbox-specific rules you need for the cloud, then verify
+> access with connection checks and policy logs.
 
 ## Understand policy scope
 
@@ -22,17 +22,18 @@ an individual sandbox, and check which rules the sandbox enforces.
   cloud network policy in Docker governance. You can also use Docker Home if
   your account has access to the policy editor. Configure
   [local sandbox rules](/manuals/ai/governance/local/_index.md) separately.
-- In an organization account, administrators edit shared network policies in
+- In an organization account, owners and members with Governance permissions
+  edit shared network policies in
   [Docker Home](https://app.docker.com). Select the organization, then go to
   **AI Platform** > **Network access**. See
   [Edit or delete a policy](/manuals/ai/governance/organization/policies/create-manage.md#edit-or-delete-a-policy).
-- For an individual sandbox, you can set rules at creation. Agents and kits can
-  also supply rules. An allow rule you add can't override an applicable
-  organization restriction. Matching deny rules take precedence over allow rules.
+- For an individual sandbox, you can [set rules at creation](#create-a-sandbox-with-network-rules)
+  and [edit those rules](#edit-a-sandboxs-network-rules). Agents and kits can
+  also supply rules. Matching deny rules take precedence over allow rules
+  across applicable policies.
 
-The governed cloud CLI supports destination patterns, such as hostnames and
-ports. HTTP method and path rules, `--protocol`, and governance profiles
-require local sandbox policy.
+For cloud network policy managed by Docker Governance, use destination
+patterns such as hostnames and ports in the CLI.
 
 For accounts that still use legacy cloud network policy, see
 [Resolve migration problems](#resolve-migration-problems).
@@ -65,11 +66,9 @@ $ sbx --cloud policy allow network api.github.com:443
 
 ### Create a sandbox with network rules
 
-Starting with `sbx` 0.56.0, you can create a sandbox with editable network rules
-if your personal cloud network policy is in Docker governance or you sign in as
-a member of an organization that supports governed cloud network rules. Use
-`--allow-network` or `--deny-network` when you create the sandbox. This example
-allows GitHub API access and denies `example.com`.
+If Docker Governance manages your cloud network policy, use `--allow-network`
+or `--deny-network` when you create a sandbox to set rules you can edit later
+from the CLI. This example allows GitHub API access and denies `example.com`.
 
 ```console
 $ sbx --cloud create --name cloud-project \
@@ -77,15 +76,16 @@ $ sbx --cloud create --name cloud-project \
     --deny-network example.com claude
 ```
 
-Cloud Sandboxes creates a policy for these rules, and `sbx` marks it so that it
-can find the policy for later edits. If the CLI warns that it couldn't mark the
-policy, the sandbox keeps its rules. The warning directs you to Docker Home,
-where editing options depend on your account.
+If `sbx` warns that it couldn't make the rules editable, the rules still apply.
+Follow the Docker Home link in the warning to check your editing options.
 
 ### Edit a sandbox's network rules
 
-Use `--sandbox` with the sandbox name or ID to allow, deny, or remove a
-destination in the policy `sbx` marked at creation.
+To edit rules you set when creating the sandbox, pass its name or ID with
+`--sandbox`. Use `allow` to permit a destination and `deny` to block it. Use
+`rm --resource` to remove a pattern from the sandbox's allow and deny lists.
+After removal, access depends on the other applicable rules and the default
+policy.
 
 ```console
 $ sbx --cloud policy allow network --sandbox cloud-project registry.npmjs.org:443
@@ -96,9 +96,8 @@ $ sbx --cloud policy rm network --sandbox cloud-project --resource example.com
 Keep at least one rule in the policy. To replace the last rule, add its
 replacement first. Use presets and resets for personal account policy.
 
-Editing requires a marked policy. If the sandbox was created with an earlier
-CLI, through another client, or without `--allow-network` or `--deny-network`,
-create a sandbox with those flags to manage its rules from `sbx`.
+If the sandbox has no rules you can edit from the CLI, create another sandbox
+with `--allow-network` or `--deny-network`.
 
 A running sandbox picks up edits within a few minutes. Start a stopped sandbox
 before checking its policy.
@@ -114,8 +113,8 @@ $ sbx --cloud policy ls
 $ sbx --cloud policy ls cloud-project
 ```
 
-To verify that the changes have taken effect, test an allowed and a blocked
-destination from the sandbox, then review the connection decisions.
+To verify that the changes have taken effect, test a destination you expect
+to reach and one you expect to be blocked. Then review the connection decisions.
 
 ```console
 $ sbx --cloud exec cloud-project curl -I --max-time 10 https://registry.npmjs.org
