@@ -502,7 +502,8 @@ changes, command history, and mountless workspace files all persist across
 stops and restarts. Removing a sandbox deletes its container filesystem.
 Host workspace files, including repositories used as clone sources, and the
 [shared agent skills store](workflows/agent-skills.md) remain on your host.
-Persistent kit volumes in local sandboxes also survive removal. See
+Block volumes declared by v3 kits with `volume@1` also survive local sandbox
+removal. See
 [Keep kit data when recreating a sandbox](customize/use-kits.md#keep-kit-data-when-recreating-a-sandbox)
 for how to reattach them.
 
