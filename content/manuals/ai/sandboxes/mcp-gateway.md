@@ -189,13 +189,12 @@ made by the local MCP gateway.
 ```console
 $ sbx mcp add <SERVER_NAME> --url https://mcp.example.com/mcp \
   --sandbox-identity-headers
-  --sandbox-identity-headers
 ```
 
-Replace the example URL with your MCP endpoint. On requests made for a
-sandbox, the gateway sends two headers using values from that sandbox.
+Replace `<SERVER_NAME>` and the example URL with your server name and
+endpoint. On requests from a sandbox, the gateway sends two headers.
 
-- `X-SBX-Sandbox-ID` contains the sandbox's runtime ID, the `id` field in
+- `X-SBX-Sandbox-ID` contains the sandbox ID, the `id` field in
   `sbx ls --json`.
 - `X-SBX-Sandbox-Name` contains the sandbox's name.
 
@@ -203,8 +202,11 @@ Treat these headers as request metadata and configure server authentication
 separately. Registration and discovery probes that run without a sandbox
 omit both headers, so your server must support discovery without them.
 
-To clear the option, run `sbx mcp add` again with the same server name and
-registration settings, leaving out `--sandbox-identity-headers`.
+Running `sbx mcp add` again with the same server name replaces the registration.
+To clear the option, repeat the registration with the same settings and omit
+`--sandbox-identity-headers`. If a sandbox already has the server loaded,
+[unload it](#remove-a-server-from-a-running-sandbox) and
+[load it again](#add-a-server-to-a-running-sandbox) to apply the updated setting.
 
 ### Local stdio server
 
