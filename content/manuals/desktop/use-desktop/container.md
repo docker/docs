@@ -61,7 +61,7 @@ Select **Info** (**Inspect** in the classic UI) to view low-level information ab
 
 ### Stats
 
-The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time.
+The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time. This can also be viewed from the **Resources** view in the left-hand sidebar.
 
 ### Shell
 
