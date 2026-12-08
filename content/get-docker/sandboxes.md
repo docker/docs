@@ -1,4 +1,4 @@
----
+---vin
 title: Quick install Docker Sandboxes
 linkTitle: Docker Sandboxes
 description: Install the sbx CLI, sign in, and prepare to run an AI coding agent in a Docker Sandbox.
