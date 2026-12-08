@@ -124,9 +124,3 @@ Availability also depends on the host: Git identity requires configured
 agent with forwarding enabled. See the upstream
 [capability group definition](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md#711-capability-groups)
 for syntax and composition rules.
-
-## Capabilities that require sandbox creation
-
-Docker Sandboxes uses the kits you select at creation to configure the
-sandbox. To test changes to a kit's capabilities or try a different mixin,
-[create a sandbox with the updated kits](../use-kits.md#add-mixins).

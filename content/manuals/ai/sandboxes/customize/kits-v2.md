@@ -43,8 +43,8 @@ $ sbx run "git+https://github.com/<ORG>/<REPOSITORY>.git#ref=<COMMIT>&dir=my-age
 For private registries, see
 [Registry credentials](../configuration/credentials.md#registry-credentials).
 
-`sbx kit add` is deprecated starting in v0.56.0. To change the mixins, create
-another sandbox with a different name. Pass the sandbox kit as the first
+To change the mixins, create another sandbox and pass an unused name with
+`--name`. Pass the sandbox kit as the first
 argument to `sbx create` or `sbx run`, and repeat `--kit` for each mixin you
 want to use.
 

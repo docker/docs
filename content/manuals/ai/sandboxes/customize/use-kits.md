@@ -191,7 +191,8 @@ To use a different combination of v3 kits, create another sandbox with a
 different name. Pass the workload as the first argument to `sbx create` or
 `sbx run`, and repeat `--kit` for each mixin you want to use.
 
-The new sandbox doesn't inherit changes or kit volume data from the previous sandbox.
+The new sandbox uses a separate container filesystem. To start with empty
+block storage, choose a [name with no retained volumes](#keep-kit-data-when-recreating-a-sandbox).
 
 ## Compose kits
 
