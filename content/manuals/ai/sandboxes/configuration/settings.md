@@ -575,8 +575,9 @@ $ sbx settings set secret.allowPlaintextHTTP localhost
 
 Anyone who can observe the plaintext HTTP request, including an upstream proxy
 on its route, can read the credential. Use the narrowest mode your service
-needs. Registry credentials, Docker sign-in tokens, and managed OAuth token
-exchanges require HTTPS in every mode.
+needs. For requests from a sandbox, the proxy requires HTTPS to inject registry
+credentials and Docker sign-in tokens in every mode. Managed OAuth token
+exchanges also require HTTPS.
 
 Changes apply to running local sandboxes without a restart. To restore
 HTTPS-only injection, set the value to `none` or run

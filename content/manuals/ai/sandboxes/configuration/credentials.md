@@ -30,8 +30,9 @@ sees only a sentinel like `proxy-managed`.
 
 By default, credential injection for external endpoints requires HTTPS. When
 the proxy forwards a plaintext HTTP request without injecting a host
-credential, it preserves credentials the client supplied unless a credential
-binding denies access.
+credential, it preserves credentials the client supplied. If a credential
+binding forbids authentication to the destination, the proxy removes
+recognized authentication headers before forwarding.
 
 For a service that uses plaintext HTTP, you can opt in to injection for
 eligible API keys, OAuth access tokens, and custom secrets. Network policy and
@@ -39,9 +40,11 @@ credential bindings still apply. See
 [`secret.allowPlaintextHTTP`](settings.md#secretallowplaintexthttp) for the
 available modes and the risks of sending credentials without encryption.
 
-Registry credentials, Docker sign-in tokens, and managed OAuth token exchanges
-always require HTTPS. The proxy rejects plaintext OAuth token exchanges with
-HTTP 403 before forwarding them, for both initial sign-in and token refresh.
+For requests from a sandbox, the proxy requires HTTPS to inject registry
+credentials and Docker sign-in tokens. Managed OAuth token exchanges also
+require HTTPS. The proxy rejects plaintext exchanges with HTTP 403, both at
+initial sign-in and during token refresh. Host-side pulls use separate
+[registry mirror settings](registry-mirror.md).
 
 A kit can set OAuth `passthrough: true` to opt out of sentinel masking. This
 sends the real token response into the sandbox and reduces credential isolation.
@@ -490,13 +493,6 @@ to request headers.
 Use `--header` to name the header your service reads. Repeat the flag to bind
 the secret to more than one header.
 
-When the proxy checks a request for custom secrets and finds a placeholder for
-the target host only in headers the secret isn't bound to, it returns
-`403 Forbidden` before the request reaches the service. The response identifies
-the placeholder and header and gives instructions for binding it. If the
-proxy substitutes the placeholder in a bound header, copies in other headers
-are forwarded unchanged.
-
 Without `--header`, local custom secrets, including existing secrets without
 header bindings, use the headers listed in
 [`secret.custom.defaultHeaders`](settings.md#secretcustomdefaultheaders).
@@ -505,12 +501,16 @@ If your service uses another header, bind it explicitly.
 Cloud custom secrets use `Authorization` by default. See
 [cloud credentials](../cloud/credentials.md).
 
-The CLI warns at daemon startup and during `sbx secret ls` about custom
-secrets stored before v0.55.0 that have no explicit header binding. These
-secrets use the default headers. If your service uses a different header,
-bind it using the procedure below.
+For requests eligible for credential injection, the proxy returns
+`403 Forbidden` if a placeholder for the target host appears only in headers
+the secret isn't bound to. The response names the placeholder and header and
+explains how to fix the request. If the proxy substitutes the placeholder in a
+bound header, it forwards copies in other headers unchanged.
 
-To change a secret's header bindings, find its placeholder with
+If `sbx secret ls` warns about a secret without a header binding, use one of
+the default headers or bind the header your service reads.
+
+To change a secret's header bindings, find its placeholder on the host with
 `sbx secret ls`. Run `sbx secret set-custom` with that placeholder and a
 `--header` flag for every header the secret should use. For example, add
 `X-Custom-Key` to a secret in `my-sandbox` that already uses `Authorization`.
