@@ -505,7 +505,7 @@ how many times they run.
 
 ### files
 
-Files written at sandbox start, with runtime substitution.
+Docker Sandboxes writes these files when it creates the sandbox.
 
 | Field           | Default  | Description                                               |
 | --------------- | -------- | --------------------------------------------------------- |
