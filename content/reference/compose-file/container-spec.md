@@ -1411,6 +1411,9 @@ tmpfs:
 - `path`: The path inside the container where the tmpfs will be mounted.
 - `options`: Comma-separated list of options for the tmpfs mount.
 
+Docker Engine mounts tmpfs file systems with the `noexec`, `nosuid`, and `nodev` options by default.
+To override a default, set the opposite option (`exec`, `suid`, or `dev`). 
+
 For the full list of supported options, see [tmpfs mounts](/engine/storage/tmpfs/#options-for---tmpfs).
 
 
