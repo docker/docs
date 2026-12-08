@@ -191,6 +191,58 @@ test("Gordon cards preserve text and reject unsafe links", async ({ page }) => {
   }
 });
 
+test("Ask Docker renders prompts as text and limits answer links", async ({
+  page,
+}) => {
+  const prompt = "Check [this link](/build/)\nand <b>this example</b>";
+  const answer = [
+    "[Build docs](/build/) and [Engine docs](https://docs.docker.com/engine/)",
+    "[Example](http://example.com/) and [Section](#overview)",
+    "[File transfer](FTP://example.com/file) and [Contact](mailto:docs@example.com)",
+    "<b>Literal HTML</b>",
+  ].join("\n\n");
+  await page.route("**/public/ask", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "text/event-stream",
+      body: `data: ${JSON.stringify({ choices: [{ delta: { content: answer } }] })}\r\n\r\ndata: [DONE]\r\n\r\n`,
+    }),
+  );
+  await page.goto("/build/");
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  const input = page.locator("#question");
+  await input.fill(prompt);
+  await input.press("Enter");
+
+  const chat = page.locator("#gordon-chat");
+  const question = chat.locator('[data-message-role="user"]');
+  await expect(question).toHaveText(prompt);
+  await expect(question.locator("a, b")).toHaveCount(0);
+
+  const reply = chat.locator('[data-message-role="assistant"]');
+  await expect(reply.getByRole("link", { name: "Build docs" })).toHaveAttribute(
+    "href",
+    "/build/",
+  );
+  await expect(
+    reply.getByRole("link", { name: "Engine docs" }),
+  ).toHaveAttribute("href", "https://docs.docker.com/engine/");
+  await expect(reply.getByRole("link", { name: "Example" })).toHaveAttribute(
+    "href",
+    "http://example.com/",
+  );
+  await expect(reply.getByRole("link", { name: "Section" })).toHaveAttribute(
+    "href",
+    "#overview",
+  );
+  await expect(reply.getByRole("link")).toHaveCount(4);
+  await expect(reply).toContainText("File transfer and Contact");
+  await expect(reply).toContainText("<b>Literal HTML</b>");
+});
+
 test("chat draws a card whose fence follows a sentence", async ({
   page,
   context,

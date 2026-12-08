@@ -4,6 +4,7 @@ import Alpine from "alpinejs";
 import collapse from "@alpinejs/collapse";
 import persist from "@alpinejs/persist";
 import focus from "@alpinejs/focus";
+import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { separateCardFences } from "../gordon-cards/fences.mjs";
 import hljs from "highlight.js/lib/core";
@@ -73,6 +74,28 @@ marked.use({
     }
   },
 });
+
+DOMPurify.addHook("uponSanitizeAttribute", (_node, attribute) => {
+  if (attribute.attrName !== "href" && attribute.attrName !== "src") return;
+  try {
+    const url = new URL(attribute.attrValue, document.baseURI);
+    attribute.keepAttr = url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    attribute.keepAttr = false;
+  }
+});
+
+function renderChatMarkdown(content) {
+  const div = document.createElement("div");
+  div.append(
+    DOMPurify.sanitize(marked(separateCardFences(content)), {
+      USE_PROFILES: { html: true },
+      ALLOW_DATA_ATTR: false,
+      RETURN_DOM_FRAGMENT: true,
+    }),
+  );
+  return div;
+}
 
 // Gordon's answers can contain ```openui-lang cards. The code that draws them is a separate
 // bundle (assets/js/gordon-cards), loaded the first time a card shows up.
@@ -203,8 +226,7 @@ function gordonCardPlaceholder() {
 }
 
 Alpine.magic("markdownText", () => (content) => {
-  const div = document.createElement("div");
-  div.innerHTML = marked(separateCardFences(content));
+  const div = renderChatMarkdown(content);
   if (Alpine.store("gordonCards").ready) {
     replaceGordonCards(div, { streaming: false });
   } else {
@@ -226,11 +248,7 @@ Alpine.magic("markdownText", () => (content) => {
 Alpine.magic("markdown", () => {
   return (content, { streaming = false, tableLabel } = {}) => {
     if (!content) return "";
-    const html = marked(separateCardFences(content));
-
-    // Parse and highlight code blocks
-    const div = document.createElement("div");
-    div.innerHTML = html;
+    const div = renderChatMarkdown(content);
 
     // Answers are sections of the chat, whose title is an h2.
     const headings = [...div.querySelectorAll("h1, h2, h3, h4, h5, h6")];

@@ -677,7 +677,15 @@
                     ></span>
                   </div>
                 </template>
-                <template x-if="message.content">
+                <template x-if="message.content && message.role === 'user'">
+                  <p
+                    class="wrap-anywhere whitespace-pre-wrap"
+                    x-text="message.content"
+                  ></p>
+                </template>
+                <template
+                  x-if="message.content && message.role === 'assistant'"
+                >
                   <div x-html="formatMessageContent(message)"></div>
                 </template>
               </div>
