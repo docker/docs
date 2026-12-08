@@ -168,8 +168,8 @@ the server's endpoint, follow the CLI guidance to set the secret again for
 that endpoint.
 
 To rotate a header secret, run `sbx secret set` with the same name. After
-setting, changing, or removing a header secret, stop and restart the sandbox
-or restart `sandboxd` to apply the change to an existing gateway. An existing
+setting, changing, or removing a header secret, run `sbx daemon restart` to
+apply the change to an existing gateway. An existing
 connection keeps its previous value, and a server skipped because its secret
 was missing isn't retried automatically.
 
@@ -590,7 +590,7 @@ approval and other lifecycle options, see
 
 ## Remove a server from a running sandbox
 
-In Docker Sandboxes v0.48.0 and later, use `sbx mcp unload` to detach a server
+Use `sbx mcp unload` to detach a server
 from a running sandbox's local MCP gateway. This works in both static and
 dynamic modes. Cloud sandboxes and hosted MCP gateways don't support unloading
 servers.
