@@ -23,6 +23,7 @@
     "@tailwindcss/cli": "4.2.1",
     "@tailwindcss/typography": "0.5.19",
     "alpinejs": "3.15.8",
+    "dompurify": "3.5.1",
     "highlight.js": "11.11.1",
     "marked": "17.0.4",
     "mermaid": "11.15.0",
