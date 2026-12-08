@@ -198,7 +198,9 @@ test("Ask Docker renders prompts as text and limits answer links", async ({
   const answer = [
     "[Build docs](/build/) and [Engine docs](https://docs.docker.com/engine/)",
     "[Example](http://example.com/) and [Section](#overview)",
+    "[Local guide](guides/start.html) and ![Diagram](images/diagram.png)",
     "[File transfer](FTP://example.com/file) and [Contact](mailto:docs@example.com)",
+    "[File URL](file:///docs/guide.html)",
     "<b>Literal HTML</b>",
   ].join("\n\n");
   await page.route("**/public/ask", (route) =>
@@ -209,6 +211,11 @@ test("Ask Docker renders prompts as text and limits answer links", async ({
     }),
   );
   await page.goto("/build/");
+  await page.evaluate(() => {
+    const base = document.createElement("base");
+    base.href = "file:///docs/build/index.html";
+    document.head.prepend(base);
+  });
   await page
     .locator(".page-actions")
     .getByRole("button", { name: "Ask Docker", exact: true })
@@ -238,8 +245,16 @@ test("Ask Docker renders prompts as text and limits answer links", async ({
     "href",
     "#overview",
   );
-  await expect(reply.getByRole("link")).toHaveCount(4);
+  await expect(
+    reply.getByRole("link", { name: "Local guide" }),
+  ).toHaveAttribute("href", "guides/start.html");
+  await expect(reply.getByRole("img", { name: "Diagram" })).toHaveAttribute(
+    "src",
+    "images/diagram.png",
+  );
+  await expect(reply.getByRole("link")).toHaveCount(5);
   await expect(reply).toContainText("File transfer and Contact");
+  await expect(reply).toContainText("File URL");
   await expect(reply).toContainText("<b>Literal HTML</b>");
 });
 

@@ -78,7 +78,8 @@ marked.use({
 DOMPurify.addHook("uponSanitizeAttribute", (_node, attribute) => {
   if (attribute.attrName !== "href" && attribute.attrName !== "src") return;
   try {
-    const url = new URL(attribute.attrValue, document.baseURI);
+    // Validate relative URLs independently of the page's scheme.
+    const url = new URL(attribute.attrValue, "https://docs.docker.com/");
     attribute.keepAttr = url.protocol === "http:" || url.protocol === "https:";
   } catch {
     attribute.keepAttr = false;
