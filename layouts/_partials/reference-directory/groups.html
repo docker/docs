@@ -3,6 +3,7 @@
   (dict "id" "cli" "title" "CLI references" "icon" "terminal")
   (dict "id" "api" "title" "APIs" "icon" "code")
   (dict "id" "formats" "title" "File formats and build checks" "icon" "file-text")
+  (dict "id" "security" "title" "Security" "icon" "shield-check")
 -}}
   {{- $group := . -}}
   {{- $items := slice -}}
@@ -15,6 +16,9 @@
       {{- $kind = "cli" -}}
     {{- else if strings.HasPrefix .root "/reference/api/" -}}
       {{- $kind = "api" -}}
+    {{- end -}}
+    {{- with .group -}}
+      {{- $kind = . -}}
     {{- end -}}
     {{- if eq $kind $group.id -}}
       {{- $root := .root -}}
