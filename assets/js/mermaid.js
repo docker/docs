@@ -28,10 +28,30 @@ let generation = 0;
 let nextId = 0;
 let renderedDark;
 
+// Reject a render that takes longer than this. Covers the case where a single
+// mermaid.render() promise hangs forever, which would otherwise keep every
+// later diagram in the sequential loop hidden.
+const RENDER_TIMEOUT_MS = 15_000;
+
+const renderWithTimeout = (id, source) => {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(
+          new Error(`Mermaid render timed out after ${RENDER_TIMEOUT_MS}ms`),
+        ),
+      RENDER_TIMEOUT_MS,
+    );
+  });
+  return Promise.race([mermaid.render(id, source), timeout]).finally(() =>
+    clearTimeout(timer),
+  );
+};
+
 const render = async () => {
   const current = ++generation;
   const dark = isDark();
-  renderedDark = dark;
 
   const elements = Array.from(document.querySelectorAll(SELECTOR));
   if (elements.length === 0) return;
@@ -46,10 +66,12 @@ const render = async () => {
       // element shows its source instead (see the catch below).
       suppressErrorRendering: true,
     });
+    // Only record the theme as rendered once initialize succeeds, so a failed
+    // toggle doesn't convince the MutationObserver it has nothing to redo.
+    renderedDark = dark;
   } catch (error) {
-    if (current !== generation) return;
     for (const el of elements) el.dataset.error = "";
-    console.error("Docs site: Mermaid initialization failed", error);
+    console.error("Mermaid: initialization failed", error);
     return;
   }
 
@@ -59,7 +81,7 @@ const render = async () => {
       // mermaid.render() returns the SVG as a string instead of writing it
       // into the element, so an existing diagram stays on screen until its
       // replacement is ready.
-      const { svg, bindFunctions } = await mermaid.render(
+      const { svg, bindFunctions } = await renderWithTimeout(
         `mermaid-${nextId++}`,
         source,
       );
@@ -72,7 +94,7 @@ const render = async () => {
       // Unhide the element so the source and the console error can be
       // matched up.
       el.dataset.error = "";
-      console.error("Mermaid failed to render a diagram", error);
+      console.error("Mermaid: render failed", error);
     }
   }
 };
@@ -82,7 +104,7 @@ const render = async () => {
 const renderGuarded = () =>
   render().catch((error) => {
     for (const el of document.querySelectorAll(SELECTOR)) el.dataset.error = "";
-    console.error("Mermaid failed to render a diagram", error);
+    console.error("Mermaid: unexpected render failure", error);
   });
 
 if (document.readyState === "loading") {

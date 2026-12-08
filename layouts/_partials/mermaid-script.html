@@ -4,5 +4,5 @@
 <script
   defer
   src="{{ $mermaid.Permalink }}"
-  onerror="document.querySelectorAll('pre.mermaid').forEach(function (e) { e.dataset.error = ''; })"
+  onerror="console.error('Mermaid: bundle failed to load'); document.querySelectorAll('pre.mermaid').forEach(function (e) { e.dataset.error = ''; })"
 ></script>
