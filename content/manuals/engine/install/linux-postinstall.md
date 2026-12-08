@@ -257,8 +257,8 @@ Docker runtime files, or other customizations. For an example, see
 
 ### Start Docker on demand
 
-On a desktop or laptop with a `docker.socket` unit, you can start Docker on
-the first client connection.
+If your graphical desktop waits for Docker at boot, use `docker.socket` to
+start Docker on the first client connection.
 
 ```console
 $ sudo systemctl enable --now docker.socket
