@@ -55,7 +55,8 @@ JWT=$(curl --fail --silent --show-error https://hub.docker.com/v2/auth/token \
 ```
 
 Use the returned `access_token` in the `Authorization: Bearer` header for each
-Audit Logs API request. Exchange the OAT again when the JWT expires.
+Audit Logs API request. The JWT expires after 10 minutes. Exchange the OAT
+again to get a fresh JWT.
 
 ## List audit events
 
