@@ -255,6 +255,19 @@ for example to add an HTTP proxy, set a different directory or partition for the
 Docker runtime files, or other customizations. For an example, see
 [Configure the daemon to use a proxy](/manuals/engine/daemon/proxy.md#systemd-unit-file).
 
+### Start Docker on demand
+
+On a desktop or laptop with a `docker.socket` unit, you can start Docker on
+the first client connection.
+
+```console
+$ sudo systemctl enable --now docker.socket
+$ sudo systemctl disable docker.service
+```
+
+Containers with restart policies wait until the Docker daemon starts. If
+containers must start at boot, keep `docker.service` enabled.
+
 ## Configure default logging driver
 
 Docker provides [logging drivers](/manuals/engine/logging/_index.md) for
