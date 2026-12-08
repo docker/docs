@@ -77,20 +77,22 @@ Static archives are available for macOS, Linux, and Windows on `amd64` and
 {{< /tab >}}
 {{< tab name="macOS (Homebrew)" >}}
 
-1. Install the Docker Offload plugin from Docker's Homebrew tap:
+Install the Docker Offload plugin from Docker's Homebrew tap:
 
-   ```console
-   $ brew install --cask docker/tap/docker-offload
-   ```
+```console
+$ brew install --cask docker/tap/docker-offload
+```
 
-   The cask links the plugin into `~/.docker/cli-plugins`. If a plugin is
-   already there, for example from Docker Desktop or a manual install, the cask
-   replaces it if it's older. If it's newer, the install stops: delete
-   `~/.docker/cli-plugins/docker-offload`, then install again.
+The cask links the plugin into `~/.docker/cli-plugins`. If a plugin is already
+there, for example from Docker Desktop or a manual install, the cask replaces it
+if it's older. If it's newer, the install stops: delete
+`~/.docker/cli-plugins/docker-offload`, then install again.
 
-2. If `DOCKER_CONFIG` is set, Docker doesn't look in `~/.docker/cli-plugins`.
-   Run `brew info --cask docker-offload` and follow its caveats to link the
-   plugin into `$DOCKER_CONFIG/cli-plugins`.
+> [!NOTE]
+>
+> If `DOCKER_CONFIG` is set, Docker doesn't look in `~/.docker/cli-plugins`.
+> Run `brew info --cask docker-offload` and follow its caveats to link the
+> plugin into `$DOCKER_CONFIG/cli-plugins`.
 
 > [!NOTE]
 >
@@ -223,10 +225,15 @@ $ sudo dnf remove docker-offload-plugin
 
 Use the command for your package manager.
 
-If you installed the plugin with Homebrew, update or remove it with `brew`:
+If you installed the plugin with Homebrew, update it with:
 
 ```console
 $ brew upgrade --cask docker-offload
+```
+
+To remove it:
+
+```console
 $ brew uninstall --cask docker-offload
 ```
 
