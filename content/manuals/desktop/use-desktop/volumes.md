@@ -125,6 +125,10 @@ To empty a volume:
 
 ## Export a volume
 
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
+
 You can export the content of a volume to a local file, a local image, and to an
 image in Docker Hub, or to a supported cloud provider. When exporting content
 from a volume used by one or more running containers, the containers are
