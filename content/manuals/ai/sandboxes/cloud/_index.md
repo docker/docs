@@ -24,8 +24,8 @@ workflow.
 
 ## Cloud account selection
 
-Starting with Docker Sandboxes v0.56.0, the CLI automatically selects the cloud
-account for commands such as `sbx --cloud create`, `sbx --cloud ls`, and
+The CLI automatically selects the cloud account for commands such as
+`sbx --cloud create`, `sbx --cloud ls`, and
 `sbx move --to cloud`. If Docker Hub returns no organization memberships,
 the CLI targets your personal account. If it returns one membership with a
 valid organization ID, the CLI targets that organization.
@@ -36,13 +36,15 @@ organization ID, giving preference to matches in your device's
 The command fails if Docker Hub returns memberships and none have a valid
 organization ID.
 
+Switching accounts in the Console changes the account for the Console session.
+
 Cloud schedule commands use your personal account, including when other cloud
 commands target an organization. See [Run tasks on a schedule](schedules.md).
 
 ## Prerequisites
 
-Install the [`sbx` CLI](../install.md), version 0.45.0 or later.
-The account the CLI selects needs cloud access through an active personal
+Install the current [`sbx` CLI](../install.md).
+The account the CLI selects needs cloud access through an active individual
 subscription or through your organization. See
 [Account setup](/manuals/agentic-platform/signup.md).
 
@@ -60,7 +62,8 @@ Check cloud connectivity and account access:
 $ sbx --cloud diagnose
 ```
 
-If the check reports that your account doesn't have access, follow
+Look for `Cloud entitlement — subscribed` to confirm that the selected account
+has cloud access. If the check reports that your account doesn't have access, follow
 [Check account access](/manuals/agentic-platform/signup.md#check-account-access).
 
 ### Sign in without a browser
@@ -77,13 +80,11 @@ $ echo "$DOCKER_PAT" | sbx login --username <your-docker-id> --password-stdin
 
 For local sandbox automation, see [CI and headless use](../workflows/automation.md).
 
-If Docker Hub returns a `403 Forbidden` because it rejects a PAT-derived token
-at the start of the organization lookup, the CLI uses your personal account
-when sign-in enforcement is inactive. If the device has a nonempty
-`allowedOrgs` list, the command fails because the PAT can't verify the
-required membership. Other errors during automatic account selection stop
-the command. To verify membership, unset `DOCKER_ACCESS_TOKEN` if set and run
-`sbx login` interactively with a Docker account in an allowed organization.
+If Docker Hub rejects the PAT for organization lookup, the CLI uses your
+personal account when sign-in enforcement is inactive. On a device that
+requires organization membership, sign in interactively with a Docker account
+in an allowed organization. If `DOCKER_ACCESS_TOKEN` is set, unset it before
+running `sbx login`.
 
 ## Get started
 

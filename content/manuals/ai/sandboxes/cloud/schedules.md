@@ -33,12 +33,11 @@ the task needs and accept a prompt or command without interactive input.
 Kits whose v3 capability config reads `kit.env` can't be scheduled. Run those
 kits directly with `sbx --cloud run <KIT>` instead.
 
-Schedule creation and updates look for secrets and Docker MCP credentials
-in your personal account. For example, an issue-summary task needs an
-Anthropic API key and a GitHub token with permission to read issues and post
-comments. Use the following commands to save them when the CLI targets
-your personal account. See
-[Cloud account selection](_index.md#cloud-account-selection).
+When you create a schedule or replace its run configuration, the CLI looks
+for [cloud secrets](credentials.md) in your personal account. For example, an
+issue-summary task needs an Anthropic API key and a GitHub token with permission
+to read issues and post comments. Use the following commands when the CLI
+[selects your personal account](_index.md#cloud-account-selection).
 
 ```console
 $ sbx --cloud secret set anthropic

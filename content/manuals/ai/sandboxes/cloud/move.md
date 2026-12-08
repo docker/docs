@@ -40,6 +40,9 @@ transfer:
 
 ## Before you move
 
+The CLI uses the [selected account](_index.md#cloud-account-selection) for
+the cloud side of the move.
+
 ### Check platform compatibility
 
 The snapshot retains the source sandbox's platform. The destination must
@@ -76,9 +79,6 @@ $ sbx move local-project --to cloud
 ```
 
 The `move` command spans both backends, so don't add the global `--cloud` flag.
-The cloud destination goes into the account selected by the CLI. See
-[Cloud account selection](_index.md#cloud-account-selection).
-
 Without `--name`, the cloud destination gets an automatically generated name
 with a short unique suffix. Use `--name` to set the exact destination name:
 
