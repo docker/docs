@@ -187,7 +187,8 @@ endpoint with `--sandbox-identity-headers`. This option applies to connections
 made by the local MCP gateway.
 
 ```console
-$ sbx mcp add example --url https://mcp.example.com/mcp \
+$ sbx mcp add <SERVER_NAME> --url https://mcp.example.com/mcp \
+  --sandbox-identity-headers
   --sandbox-identity-headers
 ```
 
