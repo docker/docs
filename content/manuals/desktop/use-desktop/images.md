@@ -90,7 +90,7 @@ To remove an individual image, select the bin icon on its row. To remove several
 
 > [!IMPORTANT]
 >
-> Only available in the classic UI.
+> This tab is only available in the classic UI. In the new UI, Hub and local images appear together.
 
 The **Local** and **My Hub** tabs near the top toggles between viewing images in your local image store,
 and images in remote Docker Hub repositories that you have access to.

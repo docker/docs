@@ -18,7 +18,7 @@ When you open Docker Desktop, the Docker Desktop Dashboard is the first thing yo
 
 It provides a centralized interface to manage your [containers](container.md), [images](images.md), [volumes](volumes.md), [builds](builds.md), and [Kubernetes resources](kubernetes.md).
 
-The Dashboard also gives you quick access to settings, and help, so you rarely need to leave Docker Desktop. Use Quick search in the top-left corner any time to jump straight to a container, image, volume, or setting.
+The Dashboard also gives you quick access to settings and help, so you rarely need to leave Docker Desktop. Use Quick search in the top-left corner any time to jump straight to a container, image, volume, or setting.
 
 In the new UI, use the profile selector in the bottom-left corner of the Dashboard to access:
 
