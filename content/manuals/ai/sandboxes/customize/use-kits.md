@@ -331,7 +331,7 @@ regardless of letter case, and equivalent paths such as `/data` and `/data/`
 match. If the kit drops a path, its volume stays on disk for later reuse.
 
 If a request at a retained path differs in `size`, `mode`, or `tmpfs`, `sbx`
-reports the path and the setting and refuses to create the sandbox. Use
+reports the path and the conflicting settings and refuses to create the sandbox. Use
 compatible volume settings to reuse the data. Choose a sandbox name with no
 retained volumes to try a kit with empty storage, including when you switch
 to a different workload or publisher.
