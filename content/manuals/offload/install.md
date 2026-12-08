@@ -88,7 +88,8 @@ Static archives are available for macOS, Linux, and Windows on `amd64` and
    first.
 
 2. If `DOCKER_CONFIG` is set, Docker doesn't look in `~/.docker/cli-plugins`.
-   Use the macOS archive instead.
+   Run `brew info --cask docker-offload` and follow its caveats to link the
+   plugin into `$DOCKER_CONFIG/cli-plugins`.
 
 > [!NOTE]
 >
