@@ -92,9 +92,10 @@ certificate that the mirror presents. For a mirror that uses an internal
 certificate authority, add the CA to the sandbox's system trust store. See
 [Run setup after combining kits](../customize/author/patterns.md#run-setup-after-combining-kits).
 
-If the mirror requires authentication for pulls from a sandbox, store the
-mirror host and port, if present, with `sbx secret set --sandbox SANDBOX
---registry HOST`. The outbound proxy injects these credentials over HTTPS.
+If the mirror requires authentication for pulls from a sandbox, use
+`sbx secret set --sandbox SANDBOX --registry HOST` to store credentials for the
+mirror. Include the port in `HOST` if the mirror uses one. The outbound proxy
+injects these credentials over HTTPS.
 See [registry credential scopes](credentials.md#registry-credentials).
 
 Template and kit pulls use the changed setting immediately. Existing sandboxes
