@@ -36,19 +36,26 @@ const render = async () => {
   const elements = Array.from(document.querySelectorAll(SELECTOR));
   if (elements.length === 0) return;
 
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: "strict",
-    theme: dark ? "dark" : "default",
-    // On a syntax error, render() would otherwise leave Mermaid's error
-    // graphic in a temporary element at the end of <body>. The failing
-    // element shows its source instead (see the catch below).
-    suppressErrorRendering: true,
-  });
+  try {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: dark ? "dark" : "default",
+      // On a syntax error, render() would otherwise leave Mermaid's error
+      // graphic in a temporary element at the end of <body>. The failing
+      // element shows its source instead (see the catch below).
+      suppressErrorRendering: true,
+    });
+  } catch (error) {
+    if (current !== generation) return;
+    for (const el of elements) el.dataset.error = "";
+    console.error("Docs site: Mermaid initialization failed", error);
+    return;
+  }
 
   for (const el of elements) {
-    const source = getSource(el);
     try {
+      const source = getSource(el);
       // mermaid.render() returns the SVG as a string instead of writing it
       // into the element, so an existing diagram stays on screen until its
       // replacement is ready.
@@ -70,16 +77,24 @@ const render = async () => {
   }
 };
 
+// render() handles its own failures. This guard covers anything unexpected
+// that still rejects, so a diagram never fails silently.
+const renderGuarded = () =>
+  render().catch((error) => {
+    for (const el of document.querySelectorAll(SELECTOR)) el.dataset.error = "";
+    console.error("Mermaid failed to render a diagram", error);
+  });
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("DOMContentLoaded", renderGuarded);
 } else {
-  render();
+  renderGuarded();
 }
 
 // theme.js and the header theme button both set the light/dark class on
 // <html>. Redraw with the matching Mermaid theme whenever it changes.
 new MutationObserver(() => {
-  if (isDark() !== renderedDark) render();
+  if (isDark() !== renderedDark) renderGuarded();
 }).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ["class"],

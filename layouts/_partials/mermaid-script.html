@@ -1,4 +1,8 @@
 {{ $mermaid := resources.Get "js/mermaid.js"
   | js.Build (dict "minify" true "targetPath" "mermaid.js")
 }}
-<script defer src="{{ $mermaid.Permalink }}"></script>
+<script
+  defer
+  src="{{ $mermaid.Permalink }}"
+  onerror="document.querySelectorAll('pre.mermaid').forEach(function (e) { e.dataset.error = ''; })"
+></script>
