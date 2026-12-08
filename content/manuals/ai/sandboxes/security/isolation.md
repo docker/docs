@@ -45,9 +45,9 @@ If you run untrusted code with this setting on, check the clipboard contents
 before pasting on the host.
 
 Sandboxed processes can't read your host clipboard text directly.
-When you paste text into your host terminal, the terminal sends that text to the sandbox as input.
-as input. You can also select and copy sandbox output in the terminal with the
-setting off. For clipboard images, see
+When you paste text into your host terminal, the terminal sends it to the
+sandbox as input. You can also select and copy sandbox output in the terminal
+with the setting off. For clipboard images, see
 [image paste](../faq.md#can-i-paste-images-into-an-agent).
 
 ## Network isolation

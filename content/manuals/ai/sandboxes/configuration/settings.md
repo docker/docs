@@ -211,10 +211,9 @@ your host clipboard.
 $ sbx settings set clipboard.textCopy true
 ```
 
-For example, run this from your host with a sandbox that includes the Docker
-Sandboxes `xclip` command. On Linux, run it from a graphical session with a
-clipboard tool installed on the host, such as `wl-copy` for Wayland or `xclip`
-for X11.
+Run this example from your host with a sandbox that includes the `xclip`
+command Docker Sandboxes provides. On Linux, the host also needs a graphical
+session and a clipboard tool such as `wl-copy` for Wayland or `xclip` for X11.
 
 ```console
 $ sbx exec --tty my-sandbox sh -c 'printf "%s" "Hello from sandbox" | xclip -selection clipboard'
