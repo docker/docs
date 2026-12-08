@@ -11,6 +11,10 @@ grid:
   description: Get up and running with Docker Offload in just a few steps.
   icon: rocket
   link: /offload/quickstart/
+- title: Install without Docker Desktop
+  description: Install the Docker Offload plugin on Linux, macOS, or Windows hosts that don't run Docker Desktop.
+  icon: download
+  link: /offload/install/
 - title: How Offload works
   description: Learn about Docker Offload and how it works.
   icon: info
