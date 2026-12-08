@@ -505,7 +505,7 @@ If your service uses another header, bind it explicitly.
 Cloud custom secrets use `Authorization` by default. See
 [cloud credentials](../cloud/credentials.md).
 
-The CLI can warn at daemon startup and during `sbx secret ls` about custom
+The CLI warns at daemon startup and during `sbx secret ls` about custom
 secrets stored before v0.55.0 that have no explicit header binding. These
 secrets use the default headers. If your service uses a different header,
 bind it using the procedure below.
