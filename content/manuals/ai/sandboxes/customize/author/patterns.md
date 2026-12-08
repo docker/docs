@@ -159,7 +159,7 @@ volume keeps its contents and permissions when it reattaches.
 
 If you change a mount path, the old volume stays on the host and remains
 associated with the original mount path. To change the storage settings at
-an existing path, users can choose a different sandbox name or remove the
+an existing path, choose a different sandbox name or remove the
 retained volume after saving any data they need. See [List and remove retained kit volumes](../use-kits.md#list-and-remove-retained-kit-volumes).
 
 This example sets a capacity limit of `1g`. If you omit `size`, the limit is
