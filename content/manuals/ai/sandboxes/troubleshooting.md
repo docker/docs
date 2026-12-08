@@ -155,8 +155,8 @@ data. Create fresh sandboxes afterwards.
 
 ## Sandbox doesn't contain my project files
 
-Starting with `sbx` version 0.42.0, the workspace path is optional for
-`sbx create`. When you omit it, the command creates a mountless sandbox. For
+The workspace path is optional for `sbx create`. When you omit it, the
+command creates a mountless sandbox. For
 example, these commands create and attach to a sandbox without mounting your
 host project files:
 
@@ -585,9 +585,9 @@ workspace, so it skips this confirmation.
 
 ## Clone mode reports "not in a Git repository" on WSL
 
-On Windows, running [`sbx.exe run --clone`](usage.md#clone-mode) against a
-repository on a WSL filesystem (a `\\wsl.localhost\...` path) can fail even
-though the directory is a valid Git repository:
+After you confirm the cross-filesystem path,
+[`sbx.exe run --clone`](usage.md#clone-mode) can still report this error for
+a valid Git repository on the WSL filesystem:
 
 ```console
 > sbx.exe run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
