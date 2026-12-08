@@ -766,8 +766,7 @@ immutable.
 
 ## Schema versions
 
-Schema v2 is supported starting with Docker Sandboxes version 0.36. Use
-`schemaVersion: "2"` for the syntax on this page. Version `"1"` also remains
+Use `schemaVersion: "2"` for the syntax on this page. Version `"1"` remains
 accepted. V3 is a separate format for environments built entirely
 with v3 workloads and mixins. V3 kits can't compose with v1 or v2 kits.
 See [Kits v3](/manuals/ai/sandboxes/customize/_index.md) for that workflow.
