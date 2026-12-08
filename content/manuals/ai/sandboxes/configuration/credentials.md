@@ -89,8 +89,8 @@ rotate a credential, sign out with `sbx logout`, or remove a secret with
 `sbx secret rm`, use the same type of session you used to save the credential.
 
 On Ubuntu, a standard `docker-sbx` installation skips the suggested
-`gnome-keyring` package. To use GNOME Keyring on a host without a Secret
-Service, install `gnome-keyring` separately.
+`gnome-keyring` package. If no Secret Service is running, install
+`gnome-keyring` separately.
 
 On Linux hosts without a running Secret Service — headless servers and some WSL
 setups — `sbx` falls back to a file under your user config directory
