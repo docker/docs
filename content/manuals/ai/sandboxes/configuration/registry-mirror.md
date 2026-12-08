@@ -36,22 +36,18 @@ name another registry remain unchanged.
 ### Transport and credentials for host-side pulls
 
 Docker Sandboxes connects to the mirror directly from the host for template
-pulls and OCI kit loads, including on the experimental Runtime backend.
+pulls and OCI kit loads.
 A non-loopback mirror must serve HTTPS with a certificate the host trusts.
 If the mirror requires authentication, use `sbx secret set --registry` to
 store credentials for the mirror host. See
 [Store registry credentials](credentials.md#store-registry-credentials).
 
-For `localhost` or a loopback IP address, template pulls and kit loads skip
-certificate verification and may use plain HTTP. When the registry requests
-authentication, Docker Sandboxes uses any stored registry credentials for that
-host. On a shared host, use a non-loopback HTTPS mirror with a trusted
-certificate. Another local user who takes over the loopback port can receive
-the credentials and serve their own images.
-
-For registry requests from inside a sandbox, the outbound proxy injects stored
-credentials only over HTTPS. See
-[How credential injection works](credentials.md#how-credential-injection-works).
+For mirrors on `localhost` or a loopback IP address, host-side pulls can skip
+certificate verification or use plaintext HTTP. The `sbx kit pull` command
+requires trusted HTTPS, including for loopback mirrors. On a shared host, use a
+non-loopback HTTPS mirror with a trusted certificate. Another local user who
+takes over the loopback port can receive stored registry credentials and
+serve their own images.
 
 ## Mirror pulls for local source-kit builds
 
@@ -75,12 +71,13 @@ Pulls made by Docker Engine in the builder sandbox follow the
 
 Docker Sandboxes configures Docker Engine inside a sandbox to use the same
 mirror when the setting contains a non-loopback, non-wildcard host without a
-path prefix.
+path prefix. Docker Engine tries the configured mirror and can fall back to
+Docker Hub.
 
 | Mirror setting                         | Template and OCI kit pulls | Docker pulls inside the sandbox |
 | -------------------------------------- | -------------------------- | ------------------------------- |
-| `registry.example.com`                 | Mirrored                   | Mirrored                        |
-| `registry.example.com:5000`            | Mirrored                   | Mirrored                        |
+| `registry.example.com`                 | Mirrored                   | Mirror configured               |
+| `registry.example.com:5000`            | Mirrored                   | Mirror configured               |
 | `registry.example.com/docker-remote`   | Mirrored                   | Not mirrored                    |
 | `localhost:5000` or `127.0.0.1`        | Mirrored                   | Not mirrored                    |
 {aria-label="Registry mirror support by host and path"}
@@ -94,6 +91,11 @@ Docker Engine connects to the mirror over HTTPS, so the sandbox must trust the
 certificate that the mirror presents. For a mirror that uses an internal
 certificate authority, add the CA to the sandbox's system trust store. See
 [Run setup after combining kits](../customize/author/patterns.md#run-setup-after-combining-kits).
+
+If the mirror requires authentication for pulls from a sandbox, store the
+mirror host and port, if present, with `sbx secret set --sandbox SANDBOX
+--registry HOST`. The outbound proxy injects these credentials over HTTPS.
+See [registry credential scopes](credentials.md#registry-credentials).
 
 Template and kit pulls use the changed setting immediately. Existing sandboxes
 retain the Docker Engine mirror configuration with which they were created.
