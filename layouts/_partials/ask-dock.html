@@ -21,6 +21,7 @@
 >
   <form
     class="ask-dock-form"
+    data-hj-suppress
     @submit.prevent="if (query.trim()) { returnFocus = $refs.dockInput; $store.gordon.open(query.trim(), true); query = ''; }"
     aria-label="Ask a question about Docker"
   >

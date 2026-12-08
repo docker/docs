@@ -43,6 +43,10 @@
     assistantStatus: '',
     abortController: null,
 
+    get pageContextUrl() {
+      return this.includePageContext ? window.location.origin + window.location.pathname : ''
+    },
+
     init() {
       // Clean up any streaming messages that might be persisted
       this.messages = this.messages.filter(m => !m.isStreaming)
@@ -236,7 +240,7 @@
                 action: 'AskGordon',
                 ...(window.GORDON_CARDS_ENABLED && { ui: 'openui-v1' }),
                 ...(this.includePageContext && {
-                  page_url: window.location.href,
+                  page_url: this.pageContextUrl,
                   {{ with .Title }}page_title: {{ . | jsonify }}{{ end }}
                 })
               }
@@ -349,7 +353,7 @@
               content: msg.content
             })),
             // An empty URL tells the assistant there's no current page to read.
-            pageUrl: this.includePageContext ? window.location.href : '',
+            pageUrl: this.pageContextUrl,
             pageTitle: this.includePageContext ? {{ .Title | jsonify }} : '',
             ...(this.assistantThreadId && { threadId: this.assistantThreadId })
           },
@@ -527,6 +531,7 @@
   <!-- Chat panel sliding in from right -->
   <div
     id="gordon-chat"
+    data-hj-suppress
     role="dialog"
     aria-labelledby="gordon-title"
     :data-chat-status="isLoading ? 'answering' : (error ? 'error' : 'idle')"
@@ -827,6 +832,7 @@
             id="question"
             x-ref="input"
             aria-label="Ask a question about Docker"
+            aria-describedby="gordon-privacy-notice"
             x-model="currentQuestion"
             @input="$el.style.height = 'auto'; $el.style.height = Math.min(160, $el.scrollHeight) + 'px'"
             @keydown.enter="if (!$event.shiftKey && !$event.isComposing) { $event.preventDefault(); askQuestion() }"
@@ -878,6 +884,9 @@
 
     <!-- Disclaimer -->
     <div class="gordon-disclaimer">
+      <p id="gordon-privacy-notice">
+        Do not paste passwords, tokens, or private configuration.
+      </p>
       Answers are generated based on the documentation.
     </div>
   </div>

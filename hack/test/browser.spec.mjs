@@ -316,6 +316,63 @@ test("chat exposes answer and error states and restores focus when closed", asyn
   await expect(opener).toBeFocused();
 });
 
+test("Ask Docker strips query strings and fragments before sending page context", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route("**/gordon-web/backend", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { backend: "browser" },
+    }),
+  );
+  await page.route("**/web-assistant/loader.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `
+        window.gordonAssistant = {
+          load: async () => {},
+          send: async (payload) => {
+            window.assistantPayload = payload;
+            throw Object.assign(new Error("Assistant unavailable"), {
+              code: "unavailable",
+            });
+          },
+        };
+      `,
+    }),
+  );
+  await page.route("**/public/ask", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "text/event-stream",
+      body: "data: [DONE]\r\n\r\n",
+    }),
+  );
+  await page.goto("/build/?source=example#overview");
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  const input = page.locator("#question");
+  await expect(input).toHaveAccessibleDescription(
+    "Do not paste passwords, tokens, or private configuration.",
+  );
+  await input.fill("What does Docker Build do?");
+  const legacyRequest = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && request.url().endsWith("/public/ask"),
+  );
+  await input.press("Enter");
+
+  const { messages } = (await legacyRequest).postDataJSON();
+  const expectedURL = new URL("/build/", baseURL).href;
+  expect(await page.evaluate(() => window.assistantPayload?.pageUrl)).toBe(
+    expectedURL,
+  );
+  expect(messages.at(-1).copilot_references[0].data.page_url).toBe(expectedURL);
+});
+
 test("feedback remains editable while Gordon is open", async ({ page }) => {
   await page.goto("/build/");
   // Feedback widgets are injected outside the drawer by a third-party script.
