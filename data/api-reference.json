@@ -91481,7 +91481,7 @@
         }
       ],
       "owner": "docker/docs",
-      "product": "sandboxes",
+      "product": "sandboxes-legacy",
       "schemaCount": 550,
       "schemaURLs": {
         "#/components/schemas/AddMcpGatewayServerResponse": "/reference/api/sandboxes/legacy/schemas/AddMcpGatewayServerResponse/",

@@ -73,7 +73,7 @@
     },
     {
       "id": "sandboxes-legacy",
-      "product": "sandboxes",
+      "product": "sandboxes-legacy",
       "title": "Legacy Docker Sandboxes",
       "source": "content/reference/api/sandboxes/api.yaml",
       "owner": "docker/docs",

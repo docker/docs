@@ -58,11 +58,12 @@
         {{ end }}
       {{ end }}
       <div class="api-tools">
-        <label
-          >API version
-          <select data-api-version>
-            {{ range $data.apis }}
-              {{ if eq .product $api.product }}
+        {{ $versions := where $data.apis "product" $api.product }}
+        {{ if gt (len $versions) 1 }}
+          <label
+            >API version
+            <select data-api-version>
+              {{ range $versions }}
                 <option
                   value="{{ .url }}"
                   {{ if eq .id $api.id }}selected{{ end }}
@@ -70,9 +71,10 @@
                   {{ .version }}
                 </option>
               {{ end }}
-            {{ end }}
-          </select></label
-        ><a href="{{ ref . $api.manual }}">Product manual</a
+            </select></label
+          >
+        {{ end }}
+        <a href="{{ ref . $api.manual }}">Product manual</a
         ><a href="{{ $api.sourceURL }}">Download OpenAPI specification</a
         ><a href="{{ partial "utils/markdown-url.html" . }}">Markdown</a>
       </div>
