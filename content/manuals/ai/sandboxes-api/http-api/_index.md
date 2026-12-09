@@ -6,16 +6,20 @@ keywords: Docker Sandboxes, HTTP API, OpenAPI, curl
 weight: 20
 ---
 
-[Run your first HTTP request](get-started.md) with curl over the local daemon
-socket, or set up [Cloud authentication](../authentication.md#http-api) for
-Docker-managed execution.
+Use the Sandboxes HTTP API to create a sandbox, run a command, and read its
+output from any HTTP client. The same `/v0` paths handle those tasks on your
+machine and in Cloud.
 
-Use the [HTTP API reference](/reference/api/sandboxes/latest/) for request
-fields, responses, and the OpenAPI download. It covers operations such as
-[transferring files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/),
-[creating snapshots](/reference/api/sandboxes/latest/operations/createSnapshot/),
-[managing images](/reference/api/sandboxes/latest/operations/createImage/),
-and [scheduling work](/reference/api/sandboxes/latest/operations/createSchedule/).
+## Make your first request
 
-See [Cloud versus local](../cloud-vs-local.md) for deployment differences or
-[Troubleshooting](../troubleshooting.md) for rate limits and errors.
+The [HTTP quickstart](get-started.md) walks through creating a local sandbox,
+running a command, and deleting the sandbox with curl over the daemon socket.
+For Cloud, [get a bearer token](../authentication.md#http-api) and send requests
+to `https://public-api.docker.com`.
+
+## Look up an endpoint
+
+Find request fields, response schemas, and the OpenAPI download in the
+[API reference](/reference/api/sandboxes/latest/). Check
+[feature availability](../cloud-vs-local.md) for operations that depend on
+where the sandbox runs.
