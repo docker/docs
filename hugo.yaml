@@ -229,10 +229,6 @@ module:
   mounts:
     - source: data
       target: data
-    - source: static
-      target: static
-    - source: content/includes/sandboxes-api
-      target: static/reference/api/sandboxes/examples
     # Mount the assets directory so it doesn't get overwritten
     - source: assets
       target: assets

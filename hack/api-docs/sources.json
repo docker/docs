@@ -62,11 +62,11 @@
       "title": "Docker Sandboxes",
       "source": "content/reference/api/sandboxes/openapi.yaml",
       "owner": "docker/docs",
-      "manual": "/manuals/ai/sandboxes-api/",
+      "manual": "/manuals/ai/sandboxes-api/http-api/",
       "connection": "hosted",
       "experimental": true,
       "guides": [
-        "/manuals/ai/sandboxes-api/get-started.md",
+        "/manuals/ai/sandboxes-api/http-api/get-started.md",
         "/manuals/ai/sandboxes-api/authentication.md"
       ],
       "bearerTokenVariable": "DOCKER_API_TOKEN"

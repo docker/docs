@@ -29914,11 +29914,11 @@
       "exampleCount": 7,
       "experimental": true,
       "guides": [
-        "/manuals/ai/sandboxes-api/get-started.md",
+        "/manuals/ai/sandboxes-api/http-api/get-started.md",
         "/manuals/ai/sandboxes-api/authentication.md"
       ],
       "id": "sandboxes",
-      "manual": "/manuals/ai/sandboxes-api/",
+      "manual": "/manuals/ai/sandboxes-api/http-api/",
       "operations": [
         {
           "acceptMedia": "application/json",

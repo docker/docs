@@ -14,41 +14,41 @@ cascade:
   params:
     apiReferenceBanner: false
 grid:
-  - title: Get started
-    description: Run your first command in a local sandbox.
-    link: /ai/sandboxes-api/get-started/
+  - title: Go SDK quickstart
+    description: Run your first command in a local sandbox with Go.
+    link: /ai/sandboxes-api/go-sdk/get-started/
     icon: rocket
-  - title: Guides
-    description: Work with processes, files, storage, and other sandbox features.
-    link: /ai/sandboxes-api/guides/
+  - title: Go SDK guides
+    description: Build applications with the Sandboxes SDK.
+    link: /ai/sandboxes-api/go-sdk/guides/
     icon: book-open
-  - title: Workflows
-    description: Transfer job files, save agent state, and reuse storage.
-    link: /ai/sandboxes-api/workflows/
+  - title: HTTP API quickstart
+    description: Create a sandbox and run a command with curl.
+    link: /ai/sandboxes-api/http-api/get-started/
     icon: terminal
-  - title: Connect
-    description: Set up a local connection or authenticate to Cloud.
-    link: /ai/sandboxes-api/connect/
-    icon: key
-  - title: Go SDK
-    description: Install the Go SDK and find runnable examples.
-    link: /ai/sandboxes-api/go-sdk/
-    icon: code
   - title: HTTP API reference
-    description: Look up operations, request fields, and response schemas.
+    description: Look up operations, request fields, and responses.
     link: /reference/api/sandboxes/latest/
     icon: list
 ---
 
-Create local or Cloud sandboxes and run commands from your application with
-the HTTP API or Go SDK.
+```go
+import sandbox "github.com/docker/sandbox-sdk/go"
+
+ctx := context.Background()
+box, _ := sandbox.CreateSandbox(ctx)
+b, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
+fmt.Println(string(b))
+```
+
+{{< grid level=2 >}}
 
 > [!NOTE]
 >
 > This API is experimental. Features, interfaces, and behavior may change.
 
-{{< grid level=2 >}}
+For integrations using `https://connect.docker.com/sandboxes`, see the
+[legacy HTTP reference](/reference/api/sandboxes/legacy/).
 
-For integrations using `https://connect.docker.com/sandboxes`, see the [legacy HTTP reference](/reference/api/sandboxes/legacy/).
-
-Report issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues) with `[API]` in the title.
+Report issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues)
+with `[API]` in the title.
