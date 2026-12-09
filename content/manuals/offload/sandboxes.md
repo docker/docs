@@ -164,7 +164,7 @@ applies while that machine is awake and online. If your machine sleeps or goes
 offline, the sandbox's time to live takes over instead.
 
 Administrators of an organization can set the idle timeout for its members with
-a settings policy. A policy can lock the timeout, or set a default that you can
+a settings policy. A policy can enforce the timeout, or set a default that you can
 override with these flags. For more information, see [Manage settings
 policies](organizations.md#manage-settings-policies).
 

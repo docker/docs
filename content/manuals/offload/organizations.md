@@ -17,7 +17,7 @@ To add Docker Offload to your organization, [contact Docker Sales](https://www.d
 Using Docker Offload in an organization requires:
 
 - A Docker Agentic Platform subscription acquired through Docker Sales, which buys the cloud
-  compute that sandboxes run on.
+  compute minutes that sandboxes use.
 - Ability to create [custom roles](/manuals/security/roles-and-permissions/custom-roles/manage.md)
    - Members need the **Use Cloud Sandboxes** permission to start Docker Offload. To grant it, an organization owner creates a custom role that includes the permission and assigns the role to members or to teams. 
 
@@ -53,7 +53,7 @@ accounts, the sandbox under the previous account isn't moved or removed. Members
 a cloud sanbox attached to a previous account with:
 
 ```console
-$ docker offload rm --account <previous-account> --name <sandbox-name>
+$ docker offload rm --account <previous-account>
 ```
 
 ## View usage
@@ -78,42 +78,7 @@ cloud sandboxes that Docker Offload creates. Organization policy is default deny
 `docker pull` and similar commands fail unless a policy explicitly allows what the workflow
 needs.
 
-> [!IMPORTANT]
->
-> Before members use Docker Offload, you must create a network
-> policy that allows Docker Hub.
 
-### What members see
-
-Docker Offload checks the organization's policy before it creates a sandbox and
-tells you what's missing. While the sandbox runs, it names any host that the
-policy blocks.
-
-| Organization's policy | What Docker Offload tells you | What you should do |
-| --- | --- | --- |
-| AI Governance is on and there's no network policy | "Your org's AI Governance blocks all network access. Ask an admin to add a network policy." | Create a policy that allows Docker Hub |
-| The policy doesn't allow Docker Hub | "Your org's policy doesn't allow Docker Hub. Ask an admin to allow it." | Allow Docker Hub for the organization or for one team |
-| The policy blocks a host that a build needs | "Blocked by your org's policy: pypi.org" | Allow that particular host |
-
-### Allow network access for Docker Offload
-
-To allow Docker Hub or another host, add an allow rule to a network access
-policy. You need the organization owner role, or a custom role with the
-Governance permission.
-
-1. Sign in to [Docker Home](https://app.docker.com/) and select your
-   organization.
-1. Expand **AI Platform** and select **Network access**.
-1. Create a policy, or edit an existing one, and add an allow rule for the
-   hosts. Set the **Scope** to the organization or to the teams that need access.
-
-For Docker Hub, allow `hub.docker.com`, `registry-1.docker.io`, and
-`auth.docker.io`. For the rule options, see [Create and manage organization
-policies](/manuals/ai/governance/organization/policies/create-manage.md) and
-[Organization network access
-policies](/manuals/ai/governance/organization/policies/network.md).
-
-Running sandboxes pick up the change within about 5 minutes, with no restart.
 
 ## Manage settings policies
 
@@ -160,8 +125,6 @@ reference](/manuals/security/roles-and-permissions/custom-roles/permissions-refe
 
    When the maximum is a finite timeout, you can't select **Never** as the
    default, and members can't use `--keep-alive`.
-
-   If Docker Offload can't read the settings policy within 5 seconds, the session uses the built-in 5-minute timeout. 
 
 1. Under **Maximum compute shape**, choose how the setting applies. 
 

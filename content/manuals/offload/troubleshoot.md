@@ -39,20 +39,7 @@ error to a fix.
 
 If your organization has AI Governance enabled, its network access policy
 applies to your sandbox. Commands such as `docker pull` fail when the policy
-doesn't allow the hosts they need. Docker Offload checks the policy before it
-creates a sandbox and tells you what's missing:
-
-| You see | Cause | Fix |
-| --- | --- | --- |
-| Your org's AI Governance policy blocks all network access. | AI Governance is on and the organization has no network policy | Ask an organization administrator to create a network policy that allows Docker Hub |
-| Your org's policy doesn't allow Docker Hub. | The policy doesn't allow Docker Hub's hosts | Ask an administrator to allow Docker Hub, for your organization or your team |
-| Blocked by your org's policy: <host-name> | The policy blocks a host that your build or container needs | Ask an administrator to allow the host named in the message |
-
-Administrators add these as allow rules under **AI Platform** > **Network
-access** in Docker Home. A running sandbox picks up the change within about 5
-minutes, and you don't need to restart it. For the steps, see [Allow network
-access for Docker
-Offload](organizations.md#allow-network-access-for-docker-offload).
+doesn't allow the hosts they need. Check with your administrator.
 
 ## Docker Offload uses the wrong account
 
