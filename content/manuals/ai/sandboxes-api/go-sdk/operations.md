@@ -6,6 +6,7 @@ keywords: Docker Sandboxes, features, asynchronous operations, polling
 weight: 120
 aliases:
   - /ai/sandboxes-api/guides/operations/
+  - /ai/sandboxes-api/go-sdk/guides/operations/
 ---
 
 Check which actions your daemon or Cloud deployment supports and track
@@ -13,7 +14,7 @@ long-running changes such as sandbox creation.
 
 ## Check what your deployment serves
 
-Fetch the feature document with your [local or Cloud client](../../connect.md).
+Fetch the feature document with your [local or Cloud client](../connect.md).
 An action with `served: true` is available. The document also lists supported
 inputs and limits. Here, the action is reading a background process's output.
 
@@ -52,5 +53,5 @@ fmt.Println(box.Status())
 If `Wait` is canceled, call it again with a fresh context. Keep the sandbox
 ID so you can clean up if the create request was accepted.
 
-See [Troubleshooting](../../troubleshooting.md) for conditional updates and
+See [Troubleshooting](../troubleshooting.md) for conditional updates and
 requests whose outcome is uncertain.

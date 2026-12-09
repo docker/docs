@@ -6,6 +6,7 @@ keywords: Docker Sandboxes, published ports, endpoint, SSH, Go SDK
 weight: 70
 aliases:
   - /ai/sandboxes-api/guides/connectivity/
+  - /ai/sandboxes-api/go-sdk/guides/connectivity/
 ---
 
 Publish a port when you need to reach a service running inside a sandbox.
@@ -16,7 +17,7 @@ can [attach to a terminal](processes.md#attach-to-a-terminal) instead.
 ## Publish a TCP port
 
 Start your service and have it listen on the sandbox's network interface.
-With a [local or Cloud client](../../connect.md), publish the port and read
+With a [local or Cloud client](../connect.md), publish the port and read
 the URL or bindings returned by the SDK.
 
 ```go

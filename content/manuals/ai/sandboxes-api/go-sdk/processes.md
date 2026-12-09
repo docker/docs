@@ -6,6 +6,7 @@ keywords: Docker Sandboxes, command execution, process output, WebSocket, Go SDK
 weight: 30
 aliases:
   - /ai/sandboxes-api/guides/processes/
+  - /ai/sandboxes-api/go-sdk/guides/processes/
 ---
 
 Once you have a [running sandbox](lifecycle.md#create-and-find-a-sandbox),

@@ -6,6 +6,7 @@ keywords: Docker Sandboxes, kits, workloads, configuration
 weight: 20
 aliases:
   - /ai/sandboxes-api/guides/environments/
+  - /ai/sandboxes-api/go-sdk/guides/environments/
 ---
 
 A kit defines what runs in a sandbox, including the image, startup commands,

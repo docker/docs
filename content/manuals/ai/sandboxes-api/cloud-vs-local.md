@@ -21,13 +21,13 @@ says Varies, check your daemon build, Cloud deployment, or account.
 
 | Feature | Local | Cloud |
 | --- | :---: | :---: |
-| [Sandbox lifecycle](go-sdk/guides/lifecycle.md) | Yes | Yes |
-| [Kits, environment, and compute](go-sdk/guides/environments.md) | Yes | Yes |
-| [Commands, output, and terminals](go-sdk/guides/processes.md) | Yes | Yes |
-| [Operations and events](go-sdk/guides/operations.md) | Yes | Yes |
-| [TCP port publishing](go-sdk/guides/connectivity.md#publish-a-tcp-port) | Yes | Yes |
-| [Managed volumes](go-sdk/guides/volumes.md) | Varies | Yes |
-| [Stored secrets and approved domains](go-sdk/guides/secrets.md) | Yes | Yes |
+| [Sandbox lifecycle](go-sdk/lifecycle.md) | Yes | Yes |
+| [Kits, environment, and compute](go-sdk/environments.md) | Yes | Yes |
+| [Commands, output, and terminals](go-sdk/processes.md) | Yes | Yes |
+| [Operations and events](go-sdk/operations.md) | Yes | Yes |
+| [TCP port publishing](go-sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
+| [Managed volumes](go-sdk/volumes.md) | Varies | Yes |
+| [Stored secrets and approved domains](go-sdk/secrets.md) | Yes | Yes |
 | Host-path mounts over HTTP | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
 | [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | No | Yes |

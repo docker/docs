@@ -84,5 +84,5 @@ To run the example in Cloud, create a client using
 [Cloud authentication](../authentication.md). Call `sandbox.SetDefaultClient(client)`
 before `sandbox.CreateSandbox` so the SDK sends the same calls to Cloud.
 
-Next, learn how to [collect background output](guides/processes.md#start-a-job-and-collect-its-output)
-or [save an agent's work](workflows/save-agent-state.md).
+Next, learn how to [collect background output](processes.md#start-a-job-and-collect-its-output)
+or [mount a volume to keep files between runs](volumes.md).

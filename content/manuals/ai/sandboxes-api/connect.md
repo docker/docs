@@ -58,5 +58,5 @@ requests.
 ## Check support
 
 See [Feature availability](cloud-vs-local.md) to compare local and Cloud support.
-Check [deployment features](go-sdk/guides/operations.md#check-what-your-deployment-serves)
+Check [deployment features](go-sdk/operations.md#check-what-your-deployment-serves)
 for the actions your target and daemon version support.

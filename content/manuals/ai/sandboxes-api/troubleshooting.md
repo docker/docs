@@ -17,20 +17,20 @@ when present. The response's `_info` field is a message for readers.
 | --- | --- |
 | `401 Unauthorized` | Locally, sign in to the daemon with `sbx login`. In Cloud, check the endpoint and refresh the bearer token. See [Setup](connect.md). |
 | `403 Forbidden` | Check that the account has Cloud access and permission for the operation or resource. |
-| `409 Conflict` | Check the reason and the resource's state. If the sandbox is still changing state, wait for the [operation](go-sdk/guides/operations.md). |
+| `409 Conflict` | Check the reason and the resource's state. If the sandbox is still changing state, wait for the [operation](go-sdk/operations.md). |
 | `412 Precondition Failed` | Fetch the current resource and review the change before retrying with the new ETag. |
 | `429 Too Many Requests` | Check whether you hit a [rate limit or quota](#rate-limits-and-quotas) before retrying. |
 | `503 Service Unavailable` | Confirm it's safe to retry. Wait as directed by `Retry-After` and give retries a deadline. |
 | `504` with `OUTCOME_UNKNOWN` | The request may have changed the resource. Check its state or replay the original request with the same idempotency key and body where supported. |
-| Unsupported action | Check [deployment features](go-sdk/guides/operations.md#check-what-your-deployment-serves) for the action and inputs. |
-| Command failed or output is incomplete | Check the command's [exit status and output](go-sdk/guides/processes.md). An HTTP request can succeed even when the command exits with an error. |
+| Unsupported action | Check [deployment features](go-sdk/operations.md#check-what-your-deployment-serves) for the action and inputs. |
+| Command failed or output is incomplete | Check the command's [exit status and output](go-sdk/processes.md). An HTTP request can succeed even when the command exits with an error. |
 | A file transfer stopped after headers arrived | Check the transfer result against the expected byte count. See [Get file content](/reference/api/sandboxes/latest/operations/getSandboxFileContent/). |
 
 ## Rate limits and quotas
 
 The Cloud API limits how quickly clients can send requests, including when
 several clients share an outbound IP address. Limit concurrent requests and
-space out [operation polling](go-sdk/guides/operations.md#wait-for-a-mutation)
+space out [operation polling](go-sdk/operations.md#wait-for-a-mutation)
 to reduce bursts. Local socket requests bypass the Cloud gateway. If a local
 operation calls a hosted service, that service's limits can still apply.
 

@@ -60,6 +60,6 @@ If Cloud returns `DOCKER_CREDENTIAL_REQUIRED`, use
 to store the credential the operation requires. For other authentication
 errors, see [Troubleshooting](troubleshooting.md).
 
-See [Reach a service inside a sandbox](go-sdk/guides/connectivity.md) to connect
-to a published service, or use a [sandbox secret](go-sdk/guides/secrets.md) to
+See [Reach a service inside a sandbox](go-sdk/connectivity.md) to connect
+to a published service, or use a [sandbox secret](go-sdk/secrets.md) to
 provide credentials to a workload.

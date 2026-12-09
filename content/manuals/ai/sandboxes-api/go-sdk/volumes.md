@@ -6,6 +6,7 @@ keywords: Docker Sandboxes, volumes, persistent storage, Go SDK
 weight: 50
 aliases:
   - /ai/sandboxes-api/guides/volumes/
+  - /ai/sandboxes-api/go-sdk/guides/volumes/
 ---
 
 A managed volume keeps files after you delete a sandbox. Use one for data
@@ -52,6 +53,3 @@ To remove both resources, delete the sandbox first and wait for deletion.
 Then delete the volume by ID when you no longer need its data. Use
 `client.Volumes.Get`, `List`, and `Delete` to find and remove volumes.
 Rename a detached volume with `Volume.Update`.
-
-For an example that reads back saved data, see
-[Carry a checkpoint between sandboxes](../workflows/reuse-a-volume.md).

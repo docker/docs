@@ -6,6 +6,7 @@ keywords: Docker Sandboxes, secrets, credentials, Go SDK
 weight: 80
 aliases:
   - /ai/sandboxes-api/guides/secrets/
+  - /ai/sandboxes-api/go-sdk/guides/secrets/
 ---
 
 Give a workload the credentials it needs by binding a secret to a service

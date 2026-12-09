@@ -6,11 +6,12 @@ keywords: Docker Sandboxes, lifecycle, HTTP API, Go SDK
 weight: 10
 aliases:
   - /ai/sandboxes-api/guides/lifecycle/
+  - /ai/sandboxes-api/go-sdk/guides/lifecycle/
 ---
 
 A sandbox has its own ID. Save that ID when you create the sandbox so another
 request or application process can find it later. The same Go methods manage
-[local and Cloud sandboxes](../../connect.md).
+[local and Cloud sandboxes](../connect.md).
 
 ## Create and find a sandbox
 
@@ -61,7 +62,7 @@ to create another sandbox from that state.
 
 Timeout extensions apply in Cloud. On the local daemon, `RenewTimeout`
 returns the sandbox with its original lifetime. See
-[feature availability](../../cloud-vs-local.md) for other differences.
+[feature availability](../cloud-vs-local.md) for other differences.
 
 If the operation context can be canceled before cleanup runs, give cleanup
 its own context with a deadline.
