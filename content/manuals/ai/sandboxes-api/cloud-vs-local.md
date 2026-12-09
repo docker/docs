@@ -35,7 +35,6 @@ says Varies, check your daemon build, Cloud deployment, or account.
 | [Capture](/reference/api/sandboxes/latest/operations/createSnapshot/) or [restore snapshots](/reference/api/sandboxes/latest/operations/restoreSnapshot/) and [manage images](/reference/api/sandboxes/latest/operations/listImages/) | No | Yes |
 | Issue [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/) or [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/) | No | Yes |
 | [Attach network policies](go-sdk/guides/network-policies.md) or inspect rules and logs | No | Yes |
-| [Use managed MCP gateways](go-sdk/guides/mcp.md) | No | Varies |
 | [Schedule work](/reference/api/sandboxes/latest/operations/listSchedules/) | No | Varies |
 | [Exchange an identity token](/reference/api/sandboxes/latest/operations/exchangeIdentity/) | No | Varies |
 | Create a sandbox-owned inline secret | No | Varies |
