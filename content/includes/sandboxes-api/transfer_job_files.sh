@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${DOCKER_API_TOKEN:?Set DOCKER_API_TOKEN to your Sandboxes API token}"
+# The file-content endpoints are available through the Cloud API.
+: "${DOCKER_API_TOKEN:?Set DOCKER_API_TOKEN to your Cloud Sandboxes API token}"
 : "${SANDBOX_ID:?Set SANDBOX_ID to the ID of a running sandbox}"
 if [[ ! $SANDBOX_ID =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$ ]]; then
   echo "Set SANDBOX_ID to a valid sandbox ID" >&2
@@ -11,9 +12,21 @@ fi
 base_url=https://public-api.docker.com
 sandbox_url="$base_url/v0/sandboxes/$SANDBOX_ID"
 
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/sandbox-files.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
 request() {
-  curl --disable --silent --show-error --fail --max-time 30 \
-    --header "Authorization: Bearer $DOCKER_API_TOKEN" "$@"
+  local status
+  if curl --disable --silent --show-error --fail-with-body --max-time 30 \
+    --header "Authorization: Bearer $DOCKER_API_TOKEN" --output "$tmp/response" "$@"; then
+    cat "$tmp/response"
+  else
+    status=$?
+    if [[ $status == 22 ]]; then
+      cat "$tmp/response" >&2
+    fi
+    return "$status"
+  fi
 }
 
 features=$(request "$base_url/v0/features")
@@ -23,8 +36,6 @@ if ! jq -e '.actions | .["file.replace_content"].served and .["file.get_content"
   exit 1
 fi
 
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/sandbox-files.XXXXXXXX")
-trap 'rm -rf "$tmp"' EXIT
 directory="/tmp/${tmp##*/}"
 input_path="$directory/input.txt"
 result_path="$directory/count.txt"
@@ -48,7 +59,7 @@ if ! jq -e '.exit_code == 0' <<< "$result" >/dev/null; then
 fi
 
 # curl reports an incomplete transfer if fewer bytes arrive than Content-Length.
-request --url-query "path=$result_path" --output "$tmp/count.txt" "$sandbox_url/files/content"
+request --url-query "path=$result_path" "$sandbox_url/files/content" > "$tmp/count.txt"
 read -r count < "$tmp/count.txt"
 if [[ $count != "$input_size" ]]; then
   echo "Downloaded count does not match the input size" >&2

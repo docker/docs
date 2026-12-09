@@ -423,18 +423,6 @@ Card headings default to level three. Set `level="2"` for a card directly under
 the page title, or another level that fits the surrounding outline. The `grid`
 shortcode also defaults to level three and accepts the same `level` option.
 
-### Recipe lists
-
-List a section's recipes by their `params.sidebar.group` value:
-
-```markdown
-{{</* recipe-list group="Working in a sandbox" */>}}
-```
-
-The list uses each page's sidebar title and description, ordered by page
-weight. It renders in two columns on larger screens and one column on smaller
-screens. The Markdown output includes the same links and descriptions.
-
 ### Icons
 
 Cards and accordions accept an `icon` field. Use a canonical name from the
