@@ -56,8 +56,8 @@ redirects pulls for the Docker Hub kit frontend and Docker Hub images that it
 can identify before the build. This includes base images in `FROM` instructions
 and images referenced by `COPY --from` or by the `from=` option of `RUN --mount`
 in stages the build uses.
-The build warns when an image name depends on a value available only during the
-build, such as a platform argument.
+The build warns about Docker Hub pulls it can't redirect, such as an image name
+that depends on a platform argument or an image an `ONBUILD` instruction pulls.
 
 If the mirror requires authentication, run `docker login <MIRROR_HOST>` on the
 host. Buildx gets credentials for these pulls from the host's Docker
