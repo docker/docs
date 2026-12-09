@@ -114,7 +114,7 @@ Stop a sandbox to end active execution and retain the sandbox for a later start.
 
 On the local daemon, renewing a timeout returns the sandbox without extending its lifetime. See [Cloud versus local](../cloud-vs-local.md) for other lifecycle differences.
 
-Use a separate, bounded context for cleanup if the operation context can already be canceled. The [complete first-command example](../get-started.md#try-the-complete-example) handles this lifecycle in both interfaces.
+Use a separate, bounded context for cleanup if the operation context can already be canceled. The [first-command quickstart](../get-started.md#run-a-command-locally) handles this lifecycle in both interfaces.
 
 ## HTTP operation reference
 

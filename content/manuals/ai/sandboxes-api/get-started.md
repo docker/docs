@@ -64,49 +64,79 @@ Use `sbx` v0.56.0 or later and [set up the local daemon](connect.md#local). The 
 {{< tabs group="Sandboxes examples" persist=true >}}
 {{< tab name="Go" >}}
 
-The [Go SDK](go-sdk.md) uses the local daemon by default. Create a sandbox
-and print the command's stdout and stderr together.
+The Go SDK uses the local daemon by default. When the [Go SDK](go-sdk.md)
+is released, follow its installation instructions to set up a Go module.
+Save this as `main.go` and replace `SANDBOX_SDK_IMPORT_PATH` with the SDK
+package path.
 
 ```go
-ctx := context.Background()
-box, _ := sandbox.CreateSandbox(ctx)
-b, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
-fmt.Println(string(b))
+package main
+
+import (
+    "context"
+    "errors"
+    "fmt"
+    "log"
+    "time"
+
+    sandbox "SANDBOX_SDK_IMPORT_PATH"
+)
+
+func main() {
+    ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+    defer cancel()
+
+    box, err := sandbox.CreateSandbox(ctx)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    output, errRun := box.Command("echo", "hello world").CombinedOutput(ctx)
+    fmt.Print(string(output))
+
+    cleanupCtx, cancelCleanup := context.WithTimeout(context.Background(), time.Minute)
+    defer cancelCleanup()
+    if err := errors.Join(errRun, box.Delete(cleanupCtx)); err != nil {
+        log.Fatal(err)
+    }
+}
 ```
 
-Look for `hello world`. In your application, check each returned error and
-call `box.Delete(ctx)` to clean up the sandbox when you're done.
+Run `go run .` from the directory containing the example and its Go module.
+The program prints `hello world` and deletes the sandbox, even if the command
+fails.
 
 {{< /tab >}}
 {{< tab name="curl" >}}
 
-On Linux or macOS, use Bash, curl 7.87 or later, and jq. Get the socket path from the running daemon and create a sandbox:
+Use Bash, curl 7.87 or later, and jq on Linux or macOS. Set
+`SANDBOX_SOCKET` as shown in [Connect locally](connect.md#local).
 
-```bash
-SANDBOX_SOCKET=$(sbx daemon status --json | jq -er '.socket | select(type == "string" and length > 0)') &&
-  export SANDBOX_SOCKET &&
-  curl -fsS --noproxy '*' --unix-socket "$SANDBOX_SOCKET" --include --json '{}' http://localhost/v0/sandboxes
-```
+1. Create a sandbox. In the response body, copy `id` and set `SANDBOX_ID`
+   to that value. If you get `202`, [wait for the operation](guides/operations.md#wait-for-a-mutation)
+   in the `Location` header before continuing.
 
-A `201` means the sandbox is ready. If the API returns `202`, use the
-response's `Location` to [wait for the create operation](guides/operations.md#wait-for-a-mutation)
-over the same socket. Set `SANDBOX_ID` to the `id` in the create response
-body before running the command:
+   ```bash
+   curl -fsSi --noproxy '*' --unix-socket "$SANDBOX_SOCKET" \
+     --json '{}' http://localhost/v0/sandboxes
+   ```
 
-```bash
-curl -fsS --noproxy '*' --unix-socket "$SANDBOX_SOCKET" --json '{"cmd":["echo","hello world"]}' \
-  "http://localhost/v0/sandboxes/$SANDBOX_ID/exec" |
-  jq '{exit_code, stdout:(.stdout | @base64d)}'
-```
+2. Run the command. Look for `hello world` and exit code `0`.
 
-The response shows `exit_code: 0` and `hello world`. Delete the sandbox by the same ID:
+   ```bash
+   curl -fsS --noproxy '*' --unix-socket "$SANDBOX_SOCKET" \
+     --json '{"cmd":["echo","hello world"]}' \
+     "http://localhost/v0/sandboxes/$SANDBOX_ID/exec" |
+     jq '{exit_code, stdout: (.stdout | @base64d)}'
+   ```
 
-```bash
-curl -fsS --noproxy '*' --unix-socket "$SANDBOX_SOCKET" --include --request DELETE \
-  "http://localhost/v0/sandboxes/$SANDBOX_ID?force=true"
-```
+3. Delete the sandbox. If you get `202`, [wait for the operation](guides/operations.md#wait-for-a-mutation)
+   in the new `Location` header.
 
-If deletion returns `202`, [wait for the delete operation](guides/operations.md#wait-for-a-mutation) using the new `Location`.
+   ```bash
+   curl -fsSi --noproxy '*' --unix-socket "$SANDBOX_SOCKET" \
+     -X DELETE "http://localhost/v0/sandboxes/$SANDBOX_ID?force=true"
+   ```
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -115,7 +145,7 @@ If deletion returns `202`, [wait for the delete operation](guides/operations.md#
 
 When you need Docker-managed execution, [set up the Cloud connection](connect.md#cloud). For curl, see the Cloud examples for [creating a sandbox](guides/lifecycle.md#create-and-find-a-sandbox) and [running a command](guides/processes.md#run-a-short-command). In Go, create a Cloud client with the credentials from [Authentication](authentication.md), then call `client.Sandboxes.Create(ctx)` on that client. Use the returned sandbox to run your command.
 
-## Try the complete example
+## Download the Bash example
 
 The downloadable Bash example handles deadlines, cleanup, and incomplete output. Use the local or Cloud setup from [Connect](connect.md). Unset `SANDBOX_ID` so the example creates a disposable sandbox.
 
