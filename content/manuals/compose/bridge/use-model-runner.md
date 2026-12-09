@@ -18,7 +18,11 @@ If you have a `models` top-level element in your `compose.yaml` file, Compose Br
 
 ## Configure model runner settings
 
-When deploying using generated Helm Charts, you can control the model runner configuration through Helm values.
+The default Compose Bridge transformation generates Kustomize overlays. To
+change Model Runner settings for those overlays, customize the
+[Model Runner templates](customize.md#model-runner-templates).
+
+If your transformation generates a Helm chart, use the Helm values below.
 
 ```yaml
 # Model Runner settings
