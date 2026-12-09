@@ -18,11 +18,11 @@
       >
     {{ end }}
     {{ partial "navigation/tree.html" (dict "section" . "current" $ "reveal" (eq .Params.sitemap false) "cli" (in (slice "cli" "sbx-cli") .Layout)) }}
-    {{ with $context.product.references }}
+    {{ if and $context.product.references (ne $context.product.showRelatedReferences false) }}
       <div class="related-reference">
         <p>Related reference</p>
         <ul>
-          {{ range . }}
+          {{ range $context.product.references }}
             {{ with site.GetPage . }}
               <li>
                 <a href="{{ partial "navigation/url.html" . }}"

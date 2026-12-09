@@ -19,7 +19,8 @@
     "label": "Sandboxes API and SDK",
     "root": "/manuals/ai/sandboxes-api",
     "category": "ai",
-    "references": ["/reference/api/sandboxes"]
+    "references": ["/reference/api/sandboxes"],
+    "showRelatedReferences": false
   },
   "mcp-catalog-and-toolkit": {
     "label": "MCP Catalog and Toolkit",
