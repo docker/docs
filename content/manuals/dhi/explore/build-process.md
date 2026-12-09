@@ -23,6 +23,9 @@ but no guaranteed remediation timelines.
 Docker Hardened Images provide transparency into how images are built through
 publicly available definitions and verifiable attestations.
 
+For details about how Docker builds and patches individual packages, see
+[Hardened system packages](hardened-packages.md).
+
 ### Image definitions
 
 All image definitions are publicly available in the [catalog

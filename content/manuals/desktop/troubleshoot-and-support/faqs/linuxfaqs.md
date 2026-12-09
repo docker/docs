@@ -7,9 +7,11 @@ tags: [FAQ]
 aliases:
   - /desktop/faqs/linuxfaqs/
 weight: 40
+schema:
+  type: FAQPage
 ---
 
-### Why does Docker Desktop for Linux run a VM?
+{{% question title="Why does Docker Desktop for Linux run a VM?" level="3" %}}
 
 Docker Desktop for Linux runs a Virtual Machine (VM) for the following reasons:
 
@@ -36,7 +38,9 @@ Docker Desktop for Linux runs a Virtual Machine (VM) for the following reasons:
 
    As such, the default memory available to the VM in Docker Desktop for Linux is adjusted. You can tweak this setting to your specific needs by using the **Memory** slider within the **Settings** > **Resources** tab of Docker Desktop.
 
-### How do I enable file sharing?
+{{% /question %}}
+
+{{% question title="How do I enable file sharing?" level="3" %}}
 
 Docker Desktop for Linux uses [VirtioFS](https://virtio-fs.gitlab.io/) as the
 default mechanism to enable file sharing between the host
@@ -45,7 +49,9 @@ cache-based alternative for bind-mount-heavy workloads like PHP/JS
 projects, is also available on Linux with a Pro, Team, or Business
 subscription. For more details, see [File sharing](/manuals/desktop/settings-and-maintenance/settings.md#file-sharing)/desktop/settings-and-maintenance/settings/#file-sharing.
 
-### How do I use Docker SDKs with Docker Desktop for Linux?
+{{% /question %}}
+
+{{% question title="How do I use Docker SDKs with Docker Desktop for Linux?" level="3" %}}
 
 Docker Desktop for Linux uses a per-user socket located at `~/.docker/desktop/docker.sock` instead of the system-wide `/var/run/docker.sock`. The Docker CLI handles this automatically through the `desktop-linux` context, but Docker SDKs and other tools that connect directly to the Docker daemon also need the `DOCKER_HOST` environment variable set.
 
@@ -73,7 +79,9 @@ To make this permanent, add the export command to your shell profile (`~/.bashrc
 echo 'export DOCKER_HOST=unix://$HOME/.docker/desktop/docker.sock' >> ~/.bashrc
 ```
 
-### Where does Docker Desktop store Linux containers?
+{{% /question %}}
+
+{{% question title="Where does Docker Desktop store Linux containers?" level="3" %}}
 
 Docker Desktop stores Linux containers and images in a single, large "disk image" file in the Linux filesystem. This is different from Docker on Linux, which usually stores containers and images in the `/var/lib/docker` directory on the host's filesystem.
 
@@ -165,3 +173,5 @@ To reduce the maximum size of the disk image file:
 3. Select **Apply**.
 
 When you reduce the maximum size, the current disk image file is deleted, and therefore, all containers and images are lost.
+
+{{% /question %}}

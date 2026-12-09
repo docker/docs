@@ -1,0 +1,13 @@
+{{- $org := hugo.Data.schema.site.organization -}}
+{{- $logoID := printf "%s#logo" $org.url -}}
+{{- $siteID := printf "%s#website" site.Home.Permalink -}}
+{{- return (slice
+  (dict "@type" "Corporation" "@id" $org.id "name" $org.name "url" $org.url
+  "sameAs" $org.sameAs "logo" (dict "@id" $logoID))
+  (dict "@type" "ImageObject" "@id" $logoID "url" $org.logo "contentUrl" $org.logo
+  "caption" $org.name "inLanguage" site.Language.Locale)
+  (dict "@type" "WebSite" "@id" $siteID "url" site.Home.Permalink "name" site.Title
+  "alternateName" "Docker Documentation" "inLanguage" site.Language.Locale
+  "publisher" (dict "@id" $org.id))
+  )
+-}}

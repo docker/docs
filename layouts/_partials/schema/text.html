@@ -1,0 +1,7 @@
+{{- /* Keep block and table-cell boundaries when flattening rendered content. */ -}}
+{{- $text := . -}}
+{{- range slice "button" "script" "style" "svg" -}}
+  {{- $text = replaceRE (printf `(?is)<%s\b[^>]*>.*?</%s>` . .) "" $text -}}
+{{- end -}}
+{{- $text = replaceRE `</(?:p|div|li|h[1-6]|tr|td|th|pre|blockquote)>|<br\s*/?>` " " $text -}}
+{{- return (strings.TrimSpace (replaceRE `\s+` " " ($text | plainify | htmlUnescape))) -}}

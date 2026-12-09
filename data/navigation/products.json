@@ -132,12 +132,6 @@
     "category": "dev",
     "references": []
   },
-  "tcc": {
-    "label": "Testcontainers Cloud",
-    "root": "/manuals/tcc",
-    "category": "dev",
-    "references": []
-  },
   "accounts": {
     "label": "Accounts",
     "root": "/manuals/accounts",
@@ -154,7 +148,7 @@
     "label": "Security",
     "root": "/manuals/security",
     "category": "admin",
-    "references": []
+    "references": ["/reference/post-quantum-cryptography"]
   },
   "faqs": {
     "label": "FAQs",

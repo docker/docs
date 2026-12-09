@@ -190,8 +190,6 @@ The default value is false to clearly separate the output streams between Compos
 
 #### COMPOSE\_PROGRESS
 
-{{< summary-bar feature_name="Compose progress" >}}
-
 Defines the type of progress output, if `--progress` isn't used. 
 
 Supported values are `auto`, `tty`, `plain`, `json`, and `quiet`.
@@ -200,8 +198,6 @@ Default is `auto`.
 ### User experience
 
 #### COMPOSE\_MENU
-
-{{< summary-bar feature_name="Compose menu" >}}
 
 When enabled, Compose displays a navigation menu where you can choose to open the Compose stack in Docker Desktop, switch on [`watch` mode](../file-watch.md), or use [Docker Debug](/reference/cli/docker/debug/).
 

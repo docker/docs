@@ -5,8 +5,6 @@ keywords: compose, docker compose, provider, services, platform capabilities, in
 weight: 130
 ---
 
-{{< summary-bar feature_name="Compose provider services" >}}
-
 Docker Compose supports provider services, which allow integration with services whose lifecycles are managed by third-party components rather than by Compose itself.  
 This feature enables you to define and utilize platform-specific services without the need for manual setup or direct lifecycle management.
 

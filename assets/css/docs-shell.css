@@ -182,7 +182,7 @@
 }
 .article-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: 3rem;
 }
 .article-content {
@@ -288,6 +288,10 @@
   font-size: 0.75rem;
   color: var(--color-muted-foreground);
   margin: 1.25rem 0.65rem 0.5rem;
+}
+.related-reference > p {
+  color: var(--color-surface-foreground);
+  font-weight: 550;
 }
 .collection-tree a:has(.nav-badge) {
   display: flex;

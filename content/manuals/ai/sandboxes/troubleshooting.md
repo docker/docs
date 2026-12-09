@@ -2,7 +2,7 @@
 title: Troubleshooting
 weight: 130
 description: Resolve common issues when using Docker Sandboxes.
-keywords: docker sandboxes, sbx, troubleshooting, diagnostics, reset, network policy, git, ssh
+keywords: docker sandboxes, sbx, troubleshooting, diagnostics, reset, network policy, dns, git, ssh
 ---
 
 The following diagnostics and recovery steps apply to local sandboxes. Use
@@ -302,6 +302,62 @@ server's hostname or IP address, or use HTTPS URLs instead:
 ```console
 $ git clone https://github.com/owner/repo.git
 ```
+
+## Short hostnames don't resolve
+
+If a short hostname such as `myhost` resolves on your host but not inside a
+sandbox, the sandbox isn't using your host's DNS search domains. License
+managers such as FlexLM can hit this when a license server returns an
+unqualified hostname.
+
+The sandbox's `/etc/resolv.conf` is read-only and lists only the sandbox's own
+search domain. For a short name, the resolver tries that domain first, then the
+name on its own. The sandbox checks every DNS lookup against your network
+policy, so unless the policy allows the bare name, the lookup is blocked.
+`sbx policy log` lists the short name as a blocked host.
+
+To add your organization's domain to the search list:
+
+1. Allow the full hostname. A rule without a port allows every port on that
+   host:
+
+   ```console
+   $ sbx policy allow network myhost.example.com
+   ```
+
+2. Open a shell in the sandbox:
+
+   ```console
+   $ sbx exec -it <sandbox-name> bash
+   ```
+
+3. Add a `LOCALDOMAIN` export to `/etc/sandbox-persistent.sh`, replacing
+   `example.com` with your domain:
+
+   ```bash
+   cat >> /etc/sandbox-persistent.sh <<'EOF'
+   export LOCALDOMAIN="$(awk '$1 == "search" { $1 = ""; print }' /etc/resolv.conf) example.com"
+   EOF
+   ```
+
+   Bash reads this file at startup, so the agent and the programs it starts
+   see the variable. The line keeps the sandbox's own domain first, which the
+   sandbox needs to resolve its own hostname, and rebuilds the value each time
+   instead of appending to it.
+
+4. Restart a running agent, or stop and start the sandbox, to pick up the
+   variable.
+
+This workaround has limits:
+
+- Only programs that use glibc's resolver read `LOCALDOMAIN`. Programs in
+  Alpine-based images and statically linked Go binaries ignore it.
+- Only processes started from Bash inherit the variable. A program run
+  directly with `sbx exec`, without a shell, doesn't.
+- The file belongs to the sandbox, so add the line again in each new sandbox.
+
+If you can, configure the license server to return fully qualified
+hostnames instead.
 
 ## Can't reach a service running on the host
 

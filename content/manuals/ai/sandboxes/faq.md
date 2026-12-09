@@ -2,14 +2,31 @@
 title: FAQ
 weight: 140
 description: Frequently asked questions about Docker Sandboxes.
-keywords: docker sandboxes, sbx, faq, sign in, telemetry, clipboard, image paste, pricing, commercial use, allowlist, firewall, domains, proxy
+keywords:
+  - docker sandboxes
+  - sbx
+  - faq
+  - sign in
+  - telemetry
+  - clipboard
+  - image paste
+  - pricing
+  - commercial use
+  - allowlist
+  - firewall
+  - domains
+  - proxy
+schema:
+  type: FAQPage
+  name: Docker Sandboxes FAQ
+  about: sandboxes
 ---
 
 Host integration and workspace instructions on this page describe local
 sandboxes. See [Local and cloud differences](cloud/local-vs-cloud.md) before
 adapting those workflows to the cloud.
 
-## Is Docker Sandboxes free? Can I use it commercially?
+{{% question title="Is Docker Sandboxes free? Can I use it commercially?" %}}
 
 The `sbx` CLI and local sandbox compute are free to use, including for
 commercial and professional work. Cloud sandbox compute uses a
@@ -25,7 +42,9 @@ subscription —
 [contact Docker Sales](https://www.docker.com/products/ai-governance/#contact-sales)
 to get started.
 
-## Why do I need to sign in?
+{{% /question %}}
+
+{{% question title="Why do I need to sign in?" %}}
 
 Docker Sandboxes is built around the idea that you and your agents are a team.
 Signing in gives each sandbox a verified identity, which lets Docker:
@@ -42,7 +61,9 @@ Signing in gives each sandbox a verified identity, which lets Docker:
 
 Your Docker account email is only used for authentication, not marketing.
 
-## Can I enforce sandbox policies across my organization?
+{{% /question %}}
+
+{{% question title="Can I enforce sandbox policies across my organization?" %}}
 
 Yes. Admins can centrally manage network, filesystem, and MCP policies. These
 controls apply to local sandboxes in the organization. When organization
@@ -59,7 +80,9 @@ to get started.
 Cloud sandboxes use separate network policy configuration.
 See [Cloud network policy](cloud/network-policy.md) for cloud controls.
 
-## Which domains do I need to allow for Docker Sandboxes to work?
+{{% /question %}}
+
+{{% question title="Which domains do I need to allow for Docker Sandboxes to work?" %}}
 
 If your organization restricts outbound network access with a firewall or
 proxy, add the following domains to your allowlist so that `sbx` can
@@ -78,7 +101,9 @@ Cloud operations also connect to `https://api.sandboxes-cloud.docker.com`.
 | `https://dhi.io`                                     | Docker Hardened Images  |
 | `https://sbx-diagnostics.s3.us-east-1.amazonaws.com` | Diagnostics upload      |
 
-## Does the CLI collect telemetry?
+{{% /question %}}
+
+{{% question title="Does the CLI collect telemetry?" %}}
 
 The `sbx` CLI collects basic usage data about CLI invocations:
 
@@ -111,7 +136,9 @@ You can also opt out with the `SBX_NO_TELEMETRY` environment variable:
 $ export SBX_NO_TELEMETRY=1
 ```
 
-## How do I set custom environment variables inside a sandbox?
+{{% /question %}}
+
+{{% question title="How do I set custom environment variables inside a sandbox?" %}}
 
 Starting with `sbx` version 0.39.0, use `-e`/`--env` or `--env-file` with
 `sbx run` and `sbx create`. See
@@ -124,7 +151,9 @@ and agents started with `sbx run`. A variable only takes effect for sessions
 and agents started after it's added. Restart a running agent, or stop and start
 the sandbox, to pick up the new value.
 
-## Why do agents run without approval prompts?
+{{% /question %}}
+
+{{% question title="Why do agents run without approval prompts?" %}}
 
 The sandbox itself is the safety boundary. Because agents run inside an
 isolated microVM with [network isolation](security/isolation.md#network-isolation),
@@ -143,7 +172,9 @@ in an [environment file](configuration/environment-files.md#set-the-launch-comma
 or in your workload's Dockerfile. See
 [Build an agent kit](/manuals/ai/sandboxes/customize/author/build-an-agent.md).
 
-## How do I know if my agent is running in a sandbox?
+{{% /question %}}
+
+{{% question title="How do I know if my agent is running in a sandbox?" %}}
 
 Ask the agent. The agent can see whether or not it's running inside a sandbox.
 In Claude Code, use the `/btw` slash command to ask without interrupting an
@@ -153,7 +184,9 @@ in-progress task:
 /btw are you running in a sandbox?
 ```
 
-## Why doesn't the sandbox use my user-level agent configuration?
+{{% /question %}}
+
+{{% question title="Why doesn't the sandbox use my user-level agent configuration?" %}}
 
 Local sandboxes don't import your complete user-level agent configuration. Hooks,
 settings, and other files under directories such as `~/.claude` remain on the
@@ -171,7 +204,9 @@ Keep project-specific skills and other agent configuration in the project
 itself. This versions the configuration alongside the code. Don't use symlinks
 to host paths because a sandboxed agent can't follow them outside the sandbox.
 
-## Can I paste images into an agent?
+{{% /question %}}
+
+{{% question title="Can I paste images into an agent?" %}}
 
 In local sandboxes, image paste is off by default. Text paste works because the
 terminal sends it directly. Pasting an image or screenshot with `Ctrl+V` is different:
@@ -203,7 +238,9 @@ To turn it back off:
 $ sbx settings set clipboard.imagePaste false
 ```
 
-## Which storage paths are used when running as root?
+{{% /question %}}
+
+{{% question title="Which storage paths are used when running as root?" %}}
 
 On Unix, running `sbx` as root uses the home directory registered for root in
 the operating system and the default storage, credential, and daemon endpoint
@@ -215,7 +252,9 @@ as an ordinary user keep their existing paths and environment overrides.
 Before upgrading, stop any older root daemon that uses custom storage. The
 custom storage data is left untouched.
 
-## Can I use Docker Sandboxes on headless Linux?
+{{% /question %}}
+
+{{% question title="Can I use Docker Sandboxes on headless Linux?" %}}
 
 Yes. On headless Linux hosts and WSL setups without a running Secret Service,
 `sbx` stores secrets in a file protected by file permissions. No setup is
@@ -226,3 +265,5 @@ To keep secrets in a keyring instead, run a Secret Service on the host before
 storing them: install `gnome-keyring` and start `dbus-run-session`, or run the
 keyring daemon under a login session that unlocks it. Once a working Secret
 Service is available, `sbx` stores new secrets in the keychain again.
+
+{{% /question %}}

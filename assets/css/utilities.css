@@ -113,7 +113,7 @@
   }
 
   table:not(.lntable) code {
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     white-space: normal;
   }
 
@@ -185,7 +185,7 @@
     color: var(--color-muted-foreground);
     text-decoration: none;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     &[aria-current="true"],
     &:hover {
       border-left-color: var(--color-info-ink);

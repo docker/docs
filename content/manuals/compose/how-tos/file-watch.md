@@ -7,8 +7,6 @@ aliases:
 - /compose/file-watch/
 ---
 
-{{< summary-bar feature_name="Compose file watch" >}}
-
 {{% include "compose/watch.md" %}}
 
 `watch` adheres to the following file path rules:

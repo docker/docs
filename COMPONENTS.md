@@ -70,6 +70,90 @@ the sitemap. Sidebar group headings are omitted in this mode.
 For a recipe catalog, set `params.recipeCatalog: true` on the section to add
 a **Browse all recipes** link to each recipe page.
 
+### Structured metadata
+
+The templates generate one Schema.org JSON-LD graph per page. Ordinary pages
+include a `WebPage` and a `TechArticle`. The graph reuses the page description,
+keywords, canonical URL, share image, and visible breadcrumb trail.
+
+Use a YAML list for keywords to preserve phrases:
+
+```yaml
+keywords:
+  - Docker Sandboxes
+  - AI coding agents
+```
+
+Use `schema` to describe a page's role:
+
+```yaml
+schema:
+  type: CollectionPage
+  about: sandboxes
+  article: true
+  itemList:
+    source: grid
+    name: Explore the docs
+```
+
+| Field | Description |
+| --- | --- |
+| `type` | `WebPage` (default), `CollectionPage`, or `FAQPage` |
+| `name` | Schema name and article headline; defaults to the page title |
+| `about` | Product key from `data/schema/products.yaml` |
+| `article` | Include a `TechArticle`; defaults to `true` for `WebPage` and `false` for other types. Must be `false` or omitted for `FAQPage` |
+| `itemList` | For `CollectionPage`, use `source: grid` and a `name` to describe the cards rendered by `{{< grid >}}`. The list uses the existing `grid` front matter in display order |
+| `datePublished` | Verified first-publication time, as a quoted ISO 8601 timestamp with a timezone, such as `"2026-12-01T10:00:00Z"`. Omit when unknown |
+
+Modification times come from Hugo's last-modified date, backed by Git history.
+Hugo can infer publication times from modification times, so the templates emit
+`datePublished` only when `schema.datePublished` is set.
+
+Product definitions contain `page` (a Hugo source path), `name`, `description`,
+`sameAs` (a list of product URLs), `applicationCategory`, and `operatingSystem`.
+Templates derive the product URL and stable `#software` ID from its docs page.
+Every page with the same `about` key includes the same product definition.
+Organization details and the shared logo are in `data/schema/site.yaml`.
+
+### FAQ pages
+
+Declare an FAQ page in front matter:
+
+```yaml
+schema:
+  type: FAQPage
+  name: Docker Sandboxes FAQ
+  about: sandboxes
+```
+
+Wrap each question and answer in a `question` component. Use the `%` delimiters
+so its heading appears in the table of contents:
+
+```markdown
+{{%/* question title="Why do I need to sign in?" */%}}
+
+Signing in gives each sandbox a verified identity.
+
+{{%/* /question */%}}
+```
+
+The component renders a heading and its Markdown answer. It defaults to H2.
+Set `level="3"` for a question under an H2 topic heading. Levels 2 through 6
+are supported. The component adds a `Question` with its `acceptedAnswer` to the
+`FAQPage` node's `mainEntity` array. Answers can contain links, lists, tables,
+and code. Schema answers contain the rendered answer's text,
+without interface controls or HTML tags. Write the answer once in the component;
+do not duplicate it in front matter.
+
+The heading ID defaults to the question title's anchor. Set `id="existing-anchor"`
+to preserve a link when changing a title. IDs must contain only letters, digits,
+hyphens, or underscores. Introductory text and ordinary headings outside question
+components do not become questions in the graph.
+
+The build fails for question components outside an `FAQPage`, missing titles or
+answers, nested questions, duplicate question IDs, and FAQ pages without question
+components.
+
 ## Shortcodes
 
 Shortcodes are reusable components that add rich functionality to your

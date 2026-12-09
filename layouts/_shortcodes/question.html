@@ -1,0 +1,9 @@
+{{- $question := partial "schema/question.html" . -}}
+{{- $answer := .Page.RenderString (dict "display" "block") .Inner -}}
+{{- $text := partial "schema/text.html" $answer -}}
+{{- if not $text -}}
+  {{- errorf "question requires a text answer: %s" .Position -}}
+{{- end -}}
+{{- .Page.Store.SetInMap "schemaQuestions" (printf "%08d" .Ordinal) (merge $question (dict "text" $text)) -}}
+
+{{ printf "\n\n%s\n\n%s\n\n" $question.heading .Inner | safeHTML }}

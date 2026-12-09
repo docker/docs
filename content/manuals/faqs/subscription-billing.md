@@ -11,6 +11,8 @@ aliases:
   - /billing/faqs/
   - /subscription-billing/faqs/subscription/
   - /subscription-billing/faqs/billing/
+schema:
+  type: FAQPage
 ---
 
 For more information on Docker subscriptions, see
@@ -18,22 +20,28 @@ For more information on Docker subscriptions, see
 
 ## Subscriptions
 
-### Can I transfer my subscription from one user or organization account to another?
+{{% question title="Can I transfer my subscription from one user or organization account to another?" level="3" %}}
 
 Subscriptions are non-transferable between accounts or organizations.
 
-### Can I pause or delay my Docker subscription?
+{{% /question %}}
+
+{{% question title="Can I pause or delay my Docker subscription?" level="3" %}}
 
 You can't pause or delay a subscription, but you can downgrade your
 subscription. If a subscription invoice isn't paid by the due date, there's a
 15-day grace period starting from the due date.
 
-### Does Docker offer academic pricing?
+{{% /question %}}
+
+{{% question title="Does Docker offer academic pricing?" level="3" %}}
 
 For academic pricing, contact the
 [Docker Sales Team](https://www.docker.com/company/contact).
 
-### How can I contribute to Docker content?
+{{% /question %}}
+
+{{% question title="How can I contribute to Docker content?" level="3" %}}
 
 Docker offers two content contribution programs:
 
@@ -47,15 +55,19 @@ You can also join the
 or sign up for early access programs to participate in research and try new
 features.
 
-### How do I upgrade to Docker Pro?
+{{% /question %}}
+
+{{% question title="How do I upgrade to Docker Pro?" level="3" %}}
 
 To upgrade to Docker Pro, go to the
 <a href="https://www.docker.com/pricing?ref=Docs&refAction=DocsSubscriptionFaqPro" id="dkr_docs_pricing_faq_pro" class="link" rel="noopener">Docker pricing page</a>
 and select **Buy now**.
 
+{{% /question %}}
+
 ## Payments
 
-### What happens if my subscription payment fails?
+{{% question title="What happens if my subscription payment fails?" level="3" %}}
 
 If your subscription payment fails, there is a grace period of 15 days,
 including the due date. Docker attempts to collect the payment three times using
@@ -73,7 +85,9 @@ If the invoice remains unpaid after the grace period, the
 subscription downgrades to a free subscription and all paid features are
 disabled.
 
-### Can I manually retry a failed payment?
+{{% /question %}}
+
+{{% question title="Can I manually retry a failed payment?" level="3" %}}
 
 Yes. If your payment fails, select **Pay now** to retry the payment through
 Stripe.
@@ -82,7 +96,9 @@ Before retrying, verify that your default payment method is up to date. For
 instructions, see
 [Manage a payment method](/manuals/subscription-billing/manage/payment-method.md#manage-payment-method).
 
-### Can I use pay by invoice for upgrades or additional seats?
+{{% /question %}}
+
+{{% question title="Can I use pay by invoice for upgrades or additional seats?" level="3" %}}
 
 No. Pay by invoice is only available for renewing annual subscriptions, not for
 purchasing upgrades or additional seats. You must use card payment or US bank
@@ -95,9 +111,11 @@ For a list of supported payment methods, see
 >
 > Need to upgrade? <a href="https://www.docker.com/pricing?ref=Docs&refAction=DocsSubscriptionFaq" id="pricing-link" class="link" rel="noopener">Compare Docker Team and Docker Business</a> to choose the plan that best fits your team's needs.
 
+{{% /question %}}
+
 ## Taxes
 
-### Does Docker collect sales tax and VAT?
+{{% question title="Does Docker collect sales tax and VAT?" level="3" %}}
 
 Docker collects sales tax or VAT from the following customers:
 
@@ -105,8 +123,11 @@ Docker collects sales tax or VAT from the following customers:
   July 1, 2024.
 - For European customers, Docker began collecting VAT on March 1, 2025.
 - For United Kingdom customers, Docker began collecting VAT on May 1, 2025.
+- For customers based in Switzerland, Docker began collecting VAT on December 1, 2026.
 
 To help ensure correct tax assessments, keep your
 [billing information](/manuals/subscription-billing/manage/details.md) up to date. For details on
 adding a VAT number or submitting a US tax exemption certificate, see
 [Taxes](/manuals/subscription-billing/manage/tax-certificate.md).
+
+{{% /question %}}
