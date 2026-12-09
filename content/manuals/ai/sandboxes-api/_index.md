@@ -1,8 +1,8 @@
 ---
-title: Docker Sandboxes API and Go SDK
+title: Docker Sandboxes SDK
 linkTitle: Sandboxes API and SDK
-description: Create sandboxes and run commands from your application with the Go SDK or HTTP API.
-keywords: Docker Sandboxes, Cloud, HTTP API, Go SDK
+description: Create sandboxes and run commands from your application with the SDK or REST API.
+keywords: Docker Sandboxes, Cloud, REST API, Go SDK
 weight: 15
 aliases:
   - /ai/sandboxes/api/
@@ -20,22 +20,19 @@ grid:
     description: Install the Go SDK and run your first command in a local sandbox.
     link: /ai/sandboxes-api/go-sdk/get-started/
     icon: code
-  - title: Get started with HTTP
+  - title: Get started with the REST API
     description: Use curl to create a sandbox, run a command, and clean up.
     link: /ai/sandboxes-api/http-api/get-started/
     icon: terminal
 ---
 
-Give agents, tools, or jobs an isolated place to run. From your application,
-you can create sandboxes on your machine or in Docker Cloud Sandboxes using
-the Go SDK or HTTP API.
+Create and manage sandboxes from your own code. A REST API and a Go SDK let
+you run isolated sandboxes for agents, tools, and jobs, either locally on
+your machine or remotely in Docker Cloud Sandboxes.
 
 > [!NOTE]
 >
 > This API is experimental. Features, interfaces, and behavior may change.
-
-This Go program starts a local sandbox, runs `echo`, and prints what the command
-returns. It deletes the sandbox on exit.
 
 ```go
 package main
@@ -57,6 +54,9 @@ func main() {
     fmt.Println(string(out))
 }
 ```
+
+This Go program starts a local sandbox, runs `echo`, and prints what the command
+returns. It deletes the sandbox on exit.
 
 {{< grid cols=2 level=2 >}}
 

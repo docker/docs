@@ -1,8 +1,8 @@
 ---
-title: Get started with the Sandboxes HTTP API
+title: Get started with the Sandboxes REST API
 linkTitle: Get started
 description: Create a local sandbox, run a command, and delete it using curl.
-keywords: Docker Sandboxes, HTTP API, curl, local sandbox, quickstart
+keywords: Docker Sandboxes, REST API, HTTP API, curl, local sandbox, quickstart
 weight: 10
 ---
 

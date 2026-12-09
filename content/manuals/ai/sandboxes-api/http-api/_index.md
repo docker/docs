@@ -1,8 +1,8 @@
 ---
-title: Docker Sandboxes HTTP API
-linkTitle: HTTP API
-description: Call the Sandboxes HTTP API over the local daemon socket or the Cloud endpoint.
-keywords: Docker Sandboxes, HTTP API, OpenAPI, curl
+title: Docker Sandboxes REST API
+linkTitle: REST API
+description: Call the Sandboxes REST API over the local daemon socket or the Cloud endpoint.
+keywords: Docker Sandboxes, REST API, HTTP API, OpenAPI, curl
 weight: 20
 ---
 
@@ -11,7 +11,7 @@ Those requests use the same `/v0` paths on your machine and in Cloud.
 
 ## Make your first request
 
-Try the [HTTP quickstart](get-started.md) to run `echo` in a disposable local
+Try the [REST API quickstart](get-started.md) to run `echo` in a disposable local
 sandbox with curl. To work with Cloud sandboxes,
 [get a bearer token](../authentication.md#http-api) and send requests to
 `https://public-api.docker.com`.
