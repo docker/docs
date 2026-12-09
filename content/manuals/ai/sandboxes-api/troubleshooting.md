@@ -13,7 +13,7 @@ Record the operation, HTTP status, API error code, and `X-Request-Id` when inves
 
 | Symptom | What to check |
 | --- | --- |
-| `401 Unauthorized` | For local calls, check the daemon is signed in with `sbx login`. For Cloud, check the endpoint and refresh the bearer token. See [Local and Cloud setup](connect.md). |
+| `401 Unauthorized` | For local calls, check the daemon is signed in with `sbx login`. For Cloud, check the endpoint and refresh the bearer token. See [Setup](connect.md). |
 | `403 Forbidden` | Verify the authenticated account has Cloud access and permission for the resource or action. |
 | `409 Conflict` | Read the reason and current resource state. A sandbox in transition may need to finish an [operation](go-sdk/guides/operations.md). |
 | `412 Precondition Failed` | Fetch the current resource and review the change before retrying a conditional write with its new ETag. |
