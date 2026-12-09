@@ -8,11 +8,14 @@ aliases:
   - /ai/sandboxes-api/get-started/
 ---
 
-Create a disposable sandbox on your machine and run a command in it.
+Run the Go example below yourself, or use the prompt to have a coding agent
+walk you through the setup and run it with you.
 
 {{< accordion title="Set up with a coding agent" >}}
 
-Copy this prompt into your coding agent.
+Copy the prompt into your coding agent. It checks your local setup, asks
+before making changes, and runs a command in a disposable sandbox. It then
+shows the result and deletes the sandbox.
 
 ```text
 Help me run my first command in a local Docker sandbox using the

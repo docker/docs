@@ -1,9 +1,12 @@
 ---
-title: Connect to a local or Cloud sandbox
-linkTitle: Connect
-description: Configure the local daemon socket or the Cloud endpoint for examples.
+title: Set up the Sandboxes API and Go SDK
+linkTitle: Local and Cloud setup
+description: Set up the local daemon or sign in to use the Cloud API.
 keywords: Docker Sandboxes, local daemon, Unix socket, Go SDK, Cloud
 weight: 30
+params:
+  sidebar:
+    group: Setup and support
 ---
 
 ## Local
@@ -43,4 +46,4 @@ Use `sandbox.NewCloudClient` with the credentials from [Authentication](/ai/sand
 
 ## Check support
 
-See [Cloud versus local API support](cloud-vs-local.md) for differences between the targets, or follow the [HTTP quickstart](http-api/get-started.md) to connect with curl. Check [deployment features](go-sdk/guides/operations.md#check-what-your-deployment-serves) for the actions your target and daemon version support.
+See [Local and Cloud API support](cloud-vs-local.md) for differences between the targets, or follow the [HTTP quickstart](http-api/get-started.md) to connect with curl. Check [deployment features](go-sdk/guides/operations.md#check-what-your-deployment-serves) for the actions your target and daemon version support.

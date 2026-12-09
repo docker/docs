@@ -1,9 +1,12 @@
 ---
 title: Authenticate to Docker Sandboxes
-linkTitle: Authentication
+linkTitle: Cloud authentication
 description: Obtain a Cloud bearer token and configure curl or the Go SDK.
 keywords: Docker Sandboxes, authentication, bearer token, Go SDK
 weight: 40
+params:
+  sidebar:
+    group: Setup and support
 ---
 
 Use the Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access). Make calls to `https://public-api.docker.com`. A Docker personal access token (PAT) can be exchanged for a bearer token. When you [create the PAT](/manuals/security/access-tokens/personal-access-tokens.md), select **Allow Cloud Sandboxes access**. This grants the `sandbox:use` scope. Exchange a PAT from the account that will own the sandbox. Set and export `DOCKER_API_USERNAME` and `DOCKER_API_PAT` in your shell.
