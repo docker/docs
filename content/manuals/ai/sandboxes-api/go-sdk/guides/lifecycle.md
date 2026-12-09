@@ -13,21 +13,21 @@ Choose [local or Cloud](../../connect.md) before making requests. A sandbox give
 ## Create and find a sandbox
 
 ```go
-box, err := client.Sandboxes.Create(ctx, sandbox.WithoutAutomaticBinding())
+box, err := sandbox.CreateSandbox(ctx)
 if err != nil {
     return err
 }
 fmt.Println(box.ID(), box.Status())
 ```
 
-`Create` waits for readiness. In a separate request or a different application process, reopen an existing sandbox with `client.Sandboxes.Get(ctx, id)`.
+`CreateSandbox` waits for readiness. In a separate request or a different application process, reopen an existing sandbox with `sandbox.GetSandbox(ctx, id)`.
 
 ## List sandboxes
 
-Filter by status when you only need running sandboxes. The Go SDK's iterator advances through pages as you consume them. Use `ListPage` when the application exposes its own page boundaries.
+Filter by status when you only need running sandboxes. The Go SDK's iterator advances through pages as you consume them. Use `client.Sandboxes.ListPage` when the application exposes its own page boundaries.
 
 ```go
-for box, err := range client.Sandboxes.List(ctx, sandbox.SandboxListOptions{
+for box, err := range sandbox.ListSandboxes(ctx, sandbox.SandboxListOptions{
     Status: sandbox.SandboxStatusRunning,
 }) {
     if err != nil {
@@ -50,4 +50,4 @@ Stop a sandbox to end active execution and retain the sandbox for a later start.
 
 On the local daemon, renewing a timeout returns the sandbox without extending its lifetime. See [Cloud versus local](../../cloud-vs-local.md) for other lifecycle differences.
 
-Use a separate, bounded context for cleanup if the operation context can already be canceled. The [first-command quickstart](../get-started.md#run-a-command-locally) shows this lifecycle.
+Use a separate, bounded context for cleanup if the operation context can already be canceled.

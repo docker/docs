@@ -20,7 +20,7 @@ Save the sandbox ID, the agent's session ID, and the location of any files the a
 Ask the agent to finish writing any changes and keep the sandbox. Open it again with its ID, [start it if it is stopped](../guides/lifecycle.md#stop-restart-or-delete), and resume a session that the kit lists. This example uses Go and a kit that declares non-interactive session list and resume commands. Use the [local or Cloud client](../../connect.md) for the sandbox you kept.
 
 ```go
-box, err := client.Sandboxes.Get(ctx, id)
+box, err := sandbox.GetSandbox(ctx, id)
 if err != nil {
     return err
 }
@@ -35,10 +35,10 @@ if err != nil {
 fmt.Println(sessions)
 ```
 
-Set `AGENT_SESSION_ID` to the session you want to continue. Give the run a deadline appropriate for the agent's work:
+Use one of the listed IDs as `sessionID` to resume that session. Give the run a deadline appropriate for the agent's work:
 
 ```go
-cmd := commands.Session.Resume(os.Getenv("AGENT_SESSION_ID"))
+cmd := commands.Session.Resume(sessionID)
 cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 return cmd.Run(ctx)
 ```

@@ -12,18 +12,21 @@ A kit describes what a workload runs with, including its image, startup commands
 
 ## Preview a composition
 
-Use a kit reference available to your deployment as `KIT_REF`. Resolve the composition before creating the sandbox when you need to inspect declared commands, bindings, or warnings.
+Resolve the composition before creating the sandbox to inspect its declared commands, bindings, or warnings. This example previews the Claude workload kit with the GitHub CLI mixin.
 
 ```go
-spec := sandbox.NewSpec(sandbox.WithKit(os.Getenv("KIT_REF")))
-preview, err := client.Kits.Resolve(ctx, spec)
+spec := sandbox.NewSpec(
+    sandbox.WithKit("sbx/claude"),
+    sandbox.WithKit("sbx/github-cli"),
+)
+preview, err := sandbox.ResolveKits(ctx, spec)
 if err != nil {
     return err
 }
 fmt.Println(preview.Capabilities, preview.Warnings)
 ```
 
-Pass `spec` to `client.Sandboxes.Create` with the environment or resource options you need. Use `WithKitArgs` to set kit arguments and [Secrets](secrets.md) for credentials. When you need the workload's declared entrypoint or interactive command, the SDK exposes them through `KitCommands`.
+Pass `spec` to `sandbox.CreateSandbox` with the environment or resource options you need. Use `WithKitArgs` to set kit arguments and [Secrets](secrets.md) for credentials. When you need the workload's declared entrypoint or interactive command, the SDK exposes them through `KitCommands`.
 
 ## Choose environment and compute
 

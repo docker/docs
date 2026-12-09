@@ -17,9 +17,7 @@ features, err := client.Features.Get(ctx)
 if err != nil {
     return err
 }
-if !features.Actions["process.get_output"].Served {
-    return sandbox.ErrNotSupported
-}
+fmt.Println(features.Actions["process.get_output"].Served)
 ```
 
 The SDK checks advertised support for actions that require it. A feature check can report deployment support separately from an account's access to a resource.
@@ -31,16 +29,17 @@ The sandbox ID identifies the resource. The operation ID identifies a particular
 The blocking lifecycle methods poll automatically. Use a `Begin` method to obtain the resource ID before the change finishes:
 
 ```go
-operation, err := client.Sandboxes.BeginCreate(ctx, sandbox.WithoutAutomaticBinding())
+op, err := client.Sandboxes.BeginCreate(ctx)
 if err != nil {
     return err
 }
-fmt.Println(operation.ResourceID())
-created, err := operation.Wait(ctx)
+fmt.Println(op.ResourceID())
+
+box, err := op.Wait(ctx)
 if err != nil {
     return err
 }
-fmt.Println(created.Status())
+fmt.Println(box.Status())
 ```
 
 A canceled `Wait` can be called again with a fresh context. Keep the resource ID so you can also clean up a sandbox whose create was accepted.

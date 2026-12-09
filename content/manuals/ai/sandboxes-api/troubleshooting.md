@@ -56,7 +56,7 @@ rate-limit error immediately. Test for that error with
 Use `errors.As` to read the structured API error. Use `errors.Is` to test an SDK sentinel such as `sandbox.ErrNotSupported` or `sandbox.ErrOutcomeUnknown`.
 
 ```go
-_, err := client.Sandboxes.Get(ctx, id)
+_, err := sandbox.GetSandbox(ctx, id)
 var apiErr *sandbox.Error
 if errors.As(err, &apiErr) {
     fmt.Printf("HTTP %d, code %s, request %s\n",

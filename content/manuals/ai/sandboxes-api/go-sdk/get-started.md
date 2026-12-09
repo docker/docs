@@ -45,52 +45,69 @@ Use the local daemon for the entire test.
 Use `sbx` v0.56.0 or later and [set up the local daemon](../connect.md#local).
 The SDK uses the daemon's Docker sign-in.
 
-The Go SDK uses the local daemon by default. In an empty directory, run
-`go mod init hello-sandbox` and [install the Go SDK](_index.md#install-the-go-sdk).
-Save this as `main.go`.
+The Go SDK uses the local daemon by default. [Install the Go SDK](_index.md#install-the-go-sdk),
+add the import, and put the rest in your `main` function:
+
+```go
+import sandbox "github.com/docker/sandbox-sdk/go"
+
+ctx := context.Background()
+
+box, err := sandbox.CreateSandbox(ctx)
+if err != nil {
+    panic(err)
+}
+defer box.Delete(ctx)
+
+output, err := box.Command("echo", "hello world").CombinedOutput(ctx)
+if err != nil {
+    panic(err)
+}
+fmt.Print(string(output))
+```
+
+The program prints `hello world` and deletes the sandbox when `main` exits.
+
+{{< accordion title="Complete program" >}}
+
+In an empty directory, run `go mod init hello-sandbox` and [install the Go SDK](_index.md#install-the-go-sdk).
+Save this as `main.go` and run `go run .`.
 
 ```go
 package main
 
 import (
     "context"
-    "errors"
     "fmt"
-    "log"
-    "time"
 
     sandbox "github.com/docker/sandbox-sdk/go"
 )
 
 func main() {
-    ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-    defer cancel()
+    ctx := context.Background()
 
     box, err := sandbox.CreateSandbox(ctx)
     if err != nil {
-        log.Fatal(err)
+        panic(err)
     }
+    defer box.Delete(ctx)
 
-    output, errRun := box.Command("echo", "hello world").CombinedOutput(ctx)
+    output, err := box.Command("echo", "hello world").CombinedOutput(ctx)
+    if err != nil {
+        panic(err)
+    }
     fmt.Print(string(output))
-
-    cleanupCtx, cancelCleanup := context.WithTimeout(context.Background(), time.Minute)
-    defer cancelCleanup()
-    if err := errors.Join(errRun, box.Delete(cleanupCtx)); err != nil {
-        log.Fatal(err)
-    }
 }
 ```
 
-Run `go run .` from the directory containing the example and its Go module.
-The program prints `hello world` and deletes the sandbox, even if the command
-fails.
+{{< /accordion >}}
 
 ## Connect to Cloud
 
 For Docker-managed execution, create a Cloud client with the credentials
-from [Authentication](../authentication.md), then call
-`client.Sandboxes.Create(ctx)`. Use the returned sandbox to run your command.
+from [Authentication](../authentication.md). Before calling `sandbox.CreateSandbox`,
+pass the Cloud client to `sandbox.SetDefaultClient(client)`. The rest of the
+example stays the same.
 
 Next, learn how to [collect background output](guides/processes.md#start-a-job-and-collect-its-output)
 or [save an agent's work](workflows/save-agent-state.md).

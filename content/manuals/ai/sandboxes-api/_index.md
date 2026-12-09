@@ -39,8 +39,9 @@ import sandbox "github.com/docker/sandbox-sdk/go"
 
 ctx := context.Background()
 box, _ := sandbox.CreateSandbox(ctx)
-b, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
-fmt.Println(string(b))
+defer box.Delete(ctx)
+output, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
+fmt.Print(string(output))
 ```
 
 {{< grid cols=2 level=2 >}}

@@ -14,24 +14,25 @@ Some actions, including secret deletion, depend on the target. Check [deployment
 
 ## Store and bind a token
 
-Set and export `CREDENTIAL_SERVICE` to the kit's declared service and `WORKLOAD_TOKEN` to that service's token. Choose a unique `SECRET_NAME`. Use the resulting secret ID in your sandbox's create request.
+This example stores a GitHub token and binds it to the `github` service declared
+by the GitHub CLI mixin. Set and export `GH_TOKEN` and choose a unique secret name.
 
 ```go
-service := os.Getenv("CREDENTIAL_SERVICE")
-secret, err := client.Secrets.Create(ctx, os.Getenv("SECRET_NAME"),
-    sandbox.TokenMaterial(service, os.Getenv("WORKLOAD_TOKEN")),
+secret, err := sandbox.CreateSecret(ctx, "github-token",
+    sandbox.TokenMaterial("github", os.Getenv("GH_TOKEN")),
 )
 if err != nil {
     return err
 }
-created, err := client.Sandboxes.Create(ctx,
-    sandbox.WithKit(os.Getenv("KIT_REF")),
-    sandbox.WithCredential(service, secret.ID()),
+box, err := sandbox.CreateSandbox(ctx,
+    sandbox.WithKit("sbx/claude"),
+    sandbox.WithKit("sbx/github-cli"),
+    sandbox.WithCredential("github", secret.ID()),
 )
 if err != nil {
     return err
 }
-fmt.Println(created.ID())
+fmt.Println(box.ID())
 ```
 
 Use `WithInlineSecret` with `InlineToken` for a supported sandbox-owned token. When no explicit credential is selected, the Go client can bind account defaults for the services the kit declares. Pass `WithoutAutomaticBinding` when you need a create with no default bindings.

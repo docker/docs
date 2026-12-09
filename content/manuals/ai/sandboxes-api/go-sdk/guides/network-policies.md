@@ -12,12 +12,10 @@ Select the [Cloud connection](../../connect.md#cloud) for the examples on this p
 
 ## Attach a policy
 
-Set `POLICY_ID` to an [existing policy](/reference/api/sandboxes/latest/operations/listPolicies/) before creating the sandbox.
+Pass the ID of an [existing policy](/reference/api/sandboxes/latest/operations/listPolicies/) as `policyID` when creating the sandbox.
 
 ```go
-box, err := client.Sandboxes.Create(ctx,
-    sandbox.WithPolicyIDs(os.Getenv("POLICY_ID")),
-)
+box, err := sandbox.CreateSandbox(ctx, sandbox.WithPolicyIDs(policyID))
 if err != nil {
     return err
 }

@@ -33,11 +33,15 @@ The SDK returns stdout and stderr as bytes. A nonzero exit is reported on the re
 
 ## Start a job and collect its output
 
-Keep the sandbox and process IDs if another client may need to pick up the work. Start reading from cursor zero. Keep reading until you have both observed exit and drained buffered output.
+Keep the sandbox and process IDs if another client may need to pick up the work.
+This example waits for the process to finish, then reads both lines from cursor zero.
 
 ```go
 process, err := box.Command("sh", "-c", "echo first; sleep 2; echo second").Start(ctx)
 if err != nil {
+    return err
+}
+if _, err := process.Wait(ctx); err != nil {
     return err
 }
 output, err := process.ReadOutput(ctx, 0)
@@ -47,7 +51,10 @@ if err != nil {
 fmt.Print(string(output.Stdout()))
 ```
 
-`ReadOutput` drains the available pages and returns `Position` for the next call. Continue polling while `Exited` is nil. Use `ErrOutputLost` to detect an unavailable resume position.
+To read while the process runs, call `ReadOutput` before waiting for exit.
+It drains available pages and returns `Position` for the next call. Keep reading
+until you've observed exit and drained buffered output. Use `ErrOutputLost` to
+detect an unavailable resume position.
 
 ## Attach to a terminal
 

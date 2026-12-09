@@ -29,20 +29,20 @@ sbx daemon restart
 sbx daemon status
 ```
 
-Use `sandbox.NewLocalClient()` for the default daemon. On Linux and macOS it discovers the Unix socket. On Windows it uses the daemon's named pipe. For a different daemon instance, pass the path reported by `sbx daemon status` to `sandbox.WithSocketPath`.
+Package-level functions such as `sandbox.CreateSandbox` use the local daemon
+by default. Use `sandbox.NewLocalClient()` when you need an explicit client.
+For a different daemon instance, pass the path reported by `sbx daemon status`
+to `sandbox.WithSocketPath`.
 
 ```go
 client, err := sandbox.NewLocalClient()
-if err != nil {
-    return err
-}
 ```
 
 ## Cloud
 
-Set up credentials using [Authentication](/ai/sandboxes-api/authentication/). Resource IDs are specific to their deployment. Use a Cloud sandbox ID for a Cloud request.
-
 Use `sandbox.NewCloudClient` with the credentials from [Authentication](/ai/sandboxes-api/authentication/).
+Pass the client to `sandbox.SetDefaultClient` to direct package-level functions
+such as `sandbox.CreateSandbox` to Cloud. Use Cloud resource IDs for Cloud requests.
 
 ## Check support
 

@@ -20,9 +20,6 @@ client, err := sandbox.NewCloudClient(sandbox.PATAuth(
     os.Getenv("DOCKER_API_USERNAME"),
     os.Getenv("DOCKER_API_PAT"),
 ))
-if err != nil {
-    return err
-}
 ```
 
 To use an existing bearer token, pass `sandbox.TokenAuth(sandbox.StaticToken(token))` to `NewCloudClient`. The file-transfer workflow uses a bearer token for direct HTTP calls. A long-running program can supply a renewing token source through `TokenAuth`.

@@ -10,7 +10,14 @@ aliases:
 
 Use these guides to choose how your application works with local and Cloud sandboxes. Start with [Get started](../get-started.md) for your first command, or [compare local and Cloud](../../cloud-vs-local.md) to see what each target supports.
 
-Follow [Connect](../../connect.md) to set up a local or Cloud client. The snippets assume a configured `client` for the same target, a `ctx` with a deadline, and a sandbox handle named `box` when the task uses an existing sandbox. Obtain one with `client.Sandboxes.Get(ctx, id)`.
+The snippets assume you imported the SDK as `sandbox` and have a context `ctx`,
+such as `context.Background()`. Package-level functions such as
+`sandbox.CreateSandbox` use the local daemon by default.
+
+To use those functions with Cloud, follow [Setup](../../connect.md#cloud) and
+pass your Cloud client to `sandbox.SetDefaultClient` first. Where a snippet
+uses `client` directly, use a client for the same target. If a snippet assumes
+an existing sandbox named `box`, get it with `sandbox.GetSandbox(ctx, id)`.
 
 | If you want to | Start here |
 | --- | --- |

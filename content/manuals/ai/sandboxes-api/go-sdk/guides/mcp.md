@@ -12,12 +12,10 @@ Select the [Cloud connection](../../connect.md#cloud) for the examples on this p
 
 ## Start a sandbox with a managed gateway
 
-Choose the Docker MCP Catalog ID of a remote server as `MCP_SERVER`. Verify account and deployment support before creating the sandbox. The API can require a stored Docker identity for MCP use.
+Choose the Docker MCP Catalog ID of a remote server, such as `notion-remote`. Verify account and deployment support before creating the sandbox. The API can require a stored Docker identity for MCP use.
 
 ```go
-box, err := client.Sandboxes.Create(ctx,
-    sandbox.WithMCPServers(os.Getenv("MCP_SERVER")),
-)
+box, err := sandbox.CreateSandbox(ctx, sandbox.WithMCPServers("notion-remote"))
 if err != nil {
     return err
 }

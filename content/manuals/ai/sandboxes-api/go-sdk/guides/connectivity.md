@@ -19,9 +19,11 @@ port, err := box.CreatePort(ctx, 8080)
 if err != nil {
     return err
 }
+defer box.DeletePort(ctx, 8080)
+
 fmt.Println(port.URL, port.Bindings)
 ```
 
-Use `box.DeletePort(ctx, 8080)` to unpublish it. Read one publication with `GetPort` or list them with `ListPorts`.
+Use the published port before the enclosing function returns and runs the deferred `DeletePort` call. Read one publication with `GetPort` or list them with `ListPorts`.
 
 For [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/) or [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/), see the HTTP API reference.
