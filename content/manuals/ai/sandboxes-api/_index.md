@@ -29,7 +29,7 @@ Start with the [local daemon](connect.md#local), or set up [Cloud authentication
 >
 > This API is experimental. Features, interfaces, and behavior may change.
 
-For integrations using `https://connect.docker.com/sandboxes`, see the [legacy API and TypeScript SDK guides](legacy/_index.md) and [legacy HTTP reference](/reference/api/sandboxes/legacy/).
+For integrations using `https://connect.docker.com/sandboxes`, see the [legacy HTTP reference](/reference/api/sandboxes/legacy/).
 
 ## Send feedback
 

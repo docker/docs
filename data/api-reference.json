@@ -74334,12 +74334,9 @@
       "digest": "591a472037277940def5bf09dbdb8550679cbd2164732f9a9152d7d03e7e15d9",
       "exampleCount": 81,
       "experimental": false,
-      "guides": [
-        "/manuals/ai/sandboxes-api/legacy/get-started.md",
-        "/manuals/ai/sandboxes-api/legacy/authentication.md"
-      ],
+      "guides": [],
       "id": "sandboxes-legacy",
-      "manual": "/manuals/ai/sandboxes-api/legacy/",
+      "manual": "/manuals/ai/sandboxes-api/",
       "operations": [
         {
           "acceptMedia": "application/json",

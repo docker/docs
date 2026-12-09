@@ -77,13 +77,10 @@
       "title": "Legacy Docker Sandboxes",
       "source": "content/reference/api/sandboxes/api.yaml",
       "owner": "docker/docs",
-      "manual": "/manuals/ai/sandboxes-api/legacy/",
+      "manual": "/manuals/ai/sandboxes-api/",
       "connection": "hosted",
       "experimental": false,
-      "guides": [
-        "/manuals/ai/sandboxes-api/legacy/get-started.md",
-        "/manuals/ai/sandboxes-api/legacy/authentication.md"
-      ],
+      "guides": [],
       "url": "/reference/api/sandboxes/legacy/"
     },
     {
