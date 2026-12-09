@@ -13,24 +13,42 @@ params:
 cascade:
   params:
     apiReferenceBanner: false
+grid:
+  - title: Get started
+    description: Run your first command in a local sandbox.
+    link: /ai/sandboxes-api/get-started/
+    icon: rocket
+  - title: Guides
+    description: Work with processes, files, storage, and other sandbox features.
+    link: /ai/sandboxes-api/guides/
+    icon: book-open
+  - title: Workflows
+    description: Transfer job files, save agent state, and reuse storage.
+    link: /ai/sandboxes-api/workflows/
+    icon: terminal
+  - title: Connect
+    description: Set up a local connection or authenticate to Cloud.
+    link: /ai/sandboxes-api/connect/
+    icon: key
+  - title: Go SDK
+    description: Install the Go SDK and find runnable examples.
+    link: /ai/sandboxes-api/go-sdk/
+    icon: code
+  - title: HTTP API reference
+    description: Look up operations, request fields, and response schemas.
+    link: /reference/api/sandboxes/latest/
+    icon: list
 ---
 
-Use the Docker Sandboxes API and Go SDK to create local or Cloud sandboxes and run work in them from an application or automation.
-
-- [Get started](get-started.md) to run your first command and confirm cleanup.
-- [Browse the guides](guides/_index.md) for processes, storage, connectivity, credentials, and scheduled work.
-- [Run a complete workflow](workflows/_index.md) to pass files through a job or carry a checkpoint across sandboxes.
-- [Read the HTTP API reference](/reference/api/sandboxes/latest/) for request and response schemas.
-- [Use the Go SDK](go-sdk.md) to see client setup and common SDK methods.
-
-Start with the [local daemon](connect.md#local), or set up [Cloud authentication](authentication.md) for Docker-managed execution. [Compare Cloud and local API support](cloud-vs-local.md) and see [Troubleshooting](troubleshooting.md) for request failures and recovery.
+Create local or Cloud sandboxes and run commands from your application with
+the HTTP API or Go SDK.
 
 > [!NOTE]
 >
 > This API is experimental. Features, interfaces, and behavior may change.
 
+{{< grid level=2 >}}
+
 For integrations using `https://connect.docker.com/sandboxes`, see the [legacy HTTP reference](/reference/api/sandboxes/legacy/).
 
-## Send feedback
-
-Report API and SDK issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues). Prefix the issue title with `[API]`.
+Report issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues) with `[API]` in the title.
