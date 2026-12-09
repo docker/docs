@@ -28,7 +28,6 @@ says Varies, check your daemon build, Cloud deployment, or account.
 | [TCP port publishing](go-sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
 | [Managed volumes](go-sdk/volumes.md) | Varies | Yes |
 | [Stored secrets](go-sdk/secrets.md) | Yes | Yes |
-| [Secret domain approvals](go-sdk/secrets.md#approve-the-domains-a-secret-can-reach) | Yes | No |
 | Host-path mounts over HTTP | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
 | [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | No | Yes |

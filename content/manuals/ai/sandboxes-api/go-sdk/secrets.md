@@ -49,18 +49,18 @@ default. Pass `WithoutAutomaticBinding` to skip those defaults.
 
 ## Approve the domains a secret can reach
 
-When you create a sandbox on the local daemon, the daemon checks where the kit
-sends the credential. For kits the daemon embeds or whose publisher vouches
-for them, it allows the kit's declared domains. For other kits, each domain
-must appear on the secret's approved list.
+A kit declares where it sends a bound credential. The runtime checks those
+domains when you create the sandbox. If a domain needs approval, the SDK
+returns an error that matches `sandbox.ErrBindingApprovalRequired`. The error
+names the kit, the service, and the domains to review. The HTTP API reports
+`BINDING_APPROVAL_REQUIRED`.
 
-If a domain needs approval, sandbox creation stops with an error that
-matches `sandbox.ErrBindingApprovalRequired`. The error names the kit, the
-service, and the domains to review. The HTTP API reports `BINDING_APPROVAL_REQUIRED`.
-
-Review the domains before approving them. For example, if your kit declares
-`ghe.example.com` as a destination for its token, add that domain to the stored
-secret using your local client. Then retry the create request.
+Review the domains before approving them. For example, if your kit sends a
+token to `ghe.example.com`, add that domain to the secret and retry the create
+request. Check that your
+[deployment serves](operations.md#check-what-your-deployment-serves)
+`secretapproveddomain.get` and `secretapproveddomain.replace` before using
+`ApproveDomains`.
 
 ```go
 approved, err := client.Secrets.ApproveDomains(ctx, secret.ID(), "ghe.example.com")
@@ -75,9 +75,6 @@ list with `client.Secrets.ApprovedDomains`. To remove an entry, pass the
 remaining entries to `client.Secrets.ReplaceApprovedDomains`. Over HTTP, use
 [Get approved domains](/reference/api/sandboxes/latest/operations/getSecretApprovedDomains/)
 or [Replace approved domains](/reference/api/sandboxes/latest/operations/replaceSecretApprovedDomains/).
-
-Approvals apply to local sandboxes. Cloud requests to these SDK methods
-return `sandbox.ErrNotSupported`.
 
 ## Rotate or remove the credential
 

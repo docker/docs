@@ -9,9 +9,8 @@ aliases:
   - /ai/sandboxes-api/go-sdk/guides/lifecycle/
 ---
 
-A sandbox has its own ID. Save that ID when you create the sandbox so another
-request or application process can find it later. The same Go methods manage
-[local and Cloud sandboxes](../connect.md).
+Save the sandbox ID when you create a sandbox. You can use it to find the
+same sandbox from another request or application process.
 
 ## Create and find a sandbox
 
