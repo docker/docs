@@ -78,8 +78,6 @@ cloud sandboxes that Docker Offload creates. Organization policy is default deny
 `docker pull` and similar commands fail unless a policy explicitly allows what the workflow
 needs.
 
-
-
 ## Manage settings policies
 
 You can use a settings policy to set the idle timeout and the compute shape for
