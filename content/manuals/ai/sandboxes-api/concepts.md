@@ -156,7 +156,10 @@ prepare its content before calling `client.create()`. The npm SDK doesn't
 fetch kits from a registry. Its `kits.launch()` and `kits.launchAndWait()`
 helpers accept only bundled kit names.
 
-Load the kit definition and its supporting files into the serialized
+For example, the [Hermes agent kit](https://hub.docker.com/r/sbx/hermes-agent-kit)
+is published as `docker.io/sbx/hermes-agent-kit:latest`. To use it through the
+SDK, you need code outside the SDK that loads the kit definition and its
+supporting files into the serialized
 [v2 artifact format](https://github.com/docker/sbx-kits-contrib/blob/v0.17.0/spec/types.go)
 accepted by the API.
 
