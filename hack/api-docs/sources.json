@@ -8,7 +8,9 @@
       "owner": "docker/docs",
       "manual": "/manuals/docker-hub/",
       "connection": "hosted",
-      "guides": ["/manuals/security/provisioning/scim/provision-scim.md"]
+      "guides": [
+        "/manuals/security/provisioning/scim/provision-scim.md"
+      ]
     },
     {
       "id": "dvp",
@@ -28,7 +30,9 @@
       "owner": "docker/docs",
       "manual": "/manuals/docker-hub/repos/",
       "connection": "hosted",
-      "guides": ["/reference/api/registry/auth.md"]
+      "guides": [
+        "/reference/api/registry/auth.md"
+      ]
     },
     {
       "id": "ai-governance",
@@ -48,21 +52,39 @@
       "owner": "docker/docs",
       "manual": "/manuals/ai/governance/organization/audit/",
       "connection": "hosted",
-      "guides": ["/manuals/ai/governance/organization/audit/api.md"]
+      "guides": [
+        "/manuals/ai/governance/organization/audit/api.md"
+      ]
     },
     {
       "id": "sandboxes",
       "product": "sandboxes",
       "title": "Docker Sandboxes",
-      "source": "content/reference/api/sandboxes/api.yaml",
-      "owner": "docker/sbx-api",
+      "source": "content/reference/api/sandboxes/openapi.yaml",
+      "owner": "docker/docs",
       "manual": "/manuals/ai/sandboxes-api/",
       "connection": "hosted",
       "experimental": true,
       "guides": [
-        "/manuals/ai/sandboxes-api/authentication.md",
-        "/manuals/ai/sandboxes-api/get-started.md"
-      ]
+        "/manuals/ai/sandboxes-api/get-started.md",
+        "/manuals/ai/sandboxes-api/authentication.md"
+      ],
+      "bearerTokenVariable": "DOCKER_API_TOKEN"
+    },
+    {
+      "id": "sandboxes-legacy",
+      "product": "sandboxes",
+      "title": "Legacy Docker Sandboxes",
+      "source": "content/reference/api/sandboxes/api.yaml",
+      "owner": "docker/docs",
+      "manual": "/manuals/ai/sandboxes-api/legacy/",
+      "connection": "hosted",
+      "experimental": false,
+      "guides": [
+        "/manuals/ai/sandboxes-api/legacy/get-started.md",
+        "/manuals/ai/sandboxes-api/legacy/authentication.md"
+      ],
+      "url": "/reference/api/sandboxes/legacy/"
     },
     {
       "id": "engine-1.57",
@@ -75,7 +97,9 @@
       "owner": "moby/moby",
       "manual": "/manuals/engine/",
       "connection": "unix",
-      "guides": ["/reference/api/engine/sdk/_index.md"]
+      "guides": [
+        "/reference/api/engine/sdk/_index.md"
+      ]
     }
   ],
   "legacyAPIs": []

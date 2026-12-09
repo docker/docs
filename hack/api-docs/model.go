@@ -307,7 +307,10 @@ func curlExample(src Source, op Object) (string, []string) {
 			definition := obj(obj(op["securitySchemes"])[scheme])
 			switch {
 			case definition["type"] == "http" && definition["scheme"] == "bearer":
-				token := "TOKEN"
+				token := src.BearerTokenVariable
+				if token == "" {
+					token = "TOKEN"
+				}
 				if scheme == "scimToken" {
 					token = "SCIM_TOKEN"
 				}

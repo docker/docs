@@ -6,6 +6,14 @@
   {{ errorf "Unsupported API presentation model version" }}
 {{ end -}}
 {{- .AddPage (dict "path" "." "kind" "section" "title" "Docker APIs" "linkTitle" "API reference" "description" "Explore Docker HTTP APIs, connection requirements, and versioned references." "layout" "api-docs" "params" (dict "view" "catalog" "keywords" (slice "API" "HTTP" "OpenAPI"))) -}}
+{{- $sandboxes := index (where $data.apis "id" "sandboxes") 0 -}}
+{{- $sandboxesLatest := slice -}}
+{{- range $sandboxes.operations -}}
+  {{- $sandboxesLatest = $sandboxesLatest | append .url -}}
+{{- end -}}
+{{- range $sandboxes.schemas -}}
+  {{- $sandboxesLatest = $sandboxesLatest | append .url -}}
+{{- end -}}
 {{- range $api := $data.apis -}}
   {{- $path := strings.TrimPrefix "/reference/api/" $api.url | strings.TrimSuffix "/" -}}
   {{- $aliases := slice -}}
@@ -22,9 +30,23 @@
     {{- $.AddPage (dict "linkTitle" "Latest" "path" $path "url" $api.url "aliases" $aliases "kind" "section" "title" (printf "%s API %v" $api.title $api.version) "description" (printf "%s HTTP API reference, version %v." $api.title $api.version) "layout" "api-docs" "weight" 1 "params" (dict "view" "overview" "apiID" $api.id "keywords" (slice "API" $api.product))) -}}
   {{- end -}}
   {{- range $op := $api.operations -}}
-    {{- $.AddPage (dict "path" (printf "%s/operations/%s" $path (crypto.SHA256 $op.id)) "url" $op.url "title" $op.summary "description" (printf "%s %s — %s API %v." $op.method $op.path $api.title $api.version) "layout" "api-docs" "params" (dict "view" "operation" "apiID" $api.id "operationID" $op.id "keywords" (slice $op.method $op.path $op.id))) -}}
+    {{- $previousURLs := slice -}}
+    {{- if eq $api.id "sandboxes-legacy" -}}
+      {{- $previousURL := replaceRE "^/reference/api/sandboxes/legacy/" "/reference/api/sandboxes/latest/" $op.url -}}
+      {{- if not (in $sandboxesLatest $previousURL) -}}
+        {{- $previousURLs = slice $previousURL -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $.AddPage (dict "path" (printf "%s/operations/%s" $path (crypto.SHA256 $op.id)) "url" $op.url "aliases" $previousURLs "title" $op.summary "description" (printf "%s %s — %s API %v." $op.method $op.path $api.title $api.version) "layout" "api-docs" "params" (dict "view" "operation" "apiID" $api.id "operationID" $op.id "keywords" (slice $op.method $op.path $op.id))) -}}
   {{- end -}}
   {{- range $schema := $api.schemas -}}
-    {{- $.AddPage (dict "path" (printf "%s/schemas/%s" $path (crypto.SHA256 $schema.name)) "url" $schema.url "title" $schema.name "description" (printf "%s schema in %s API %v." $schema.name $api.title $api.version) "layout" "api-docs" "params" (dict "view" "schema" "apiID" $api.id "schemaName" $schema.name "keywords" (slice "schema" $schema.name))) -}}
+    {{- $previousURLs := slice -}}
+    {{- if eq $api.id "sandboxes-legacy" -}}
+      {{- $previousURL := replaceRE "^/reference/api/sandboxes/legacy/" "/reference/api/sandboxes/latest/" $schema.url -}}
+      {{- if not (in $sandboxesLatest $previousURL) -}}
+        {{- $previousURLs = slice $previousURL -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $.AddPage (dict "path" (printf "%s/schemas/%s" $path (crypto.SHA256 $schema.name)) "url" $schema.url "aliases" $previousURLs "title" $schema.name "description" (printf "%s schema in %s API %v." $schema.name $api.title $api.version) "layout" "api-docs" "params" (dict "view" "schema" "apiID" $api.id "schemaName" $schema.name "keywords" (slice "schema" $schema.name))) -}}
   {{- end -}}
 {{- end -}}

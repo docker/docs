@@ -1,67 +1,36 @@
 ---
-title: Docker Sandboxes API and SDK
+title: Docker Sandboxes API and Go SDK
 linkTitle: Sandboxes API and SDK
-description: Use the Docker Sandboxes API and TypeScript SDK to manage cloud sandboxes programmatically.
-keywords: docker sandboxes API, cloud sandboxes API, sandbox SDK, TypeScript SDK, JavaScript
+description: Build local and Cloud sandbox workflows with the HTTP API and Go SDK.
+keywords: Docker Sandboxes, Cloud, HTTP API, Go SDK
 weight: 15
+aliases:
+  - /ai/sandboxes/api/
 params:
   apiReferenceBanner: false
   sidebar:
     group: AI and agents
-aliases:
-  - /ai/sandboxes/api/
-grid:
-  - title: "SDK cookbook"
-    description: "Follow examples for processes, files, storage, networking, and other sandbox operations."
-    link: /ai/sandboxes-api/cookbook/
-    icon: code
-  - title: "API concepts"
-    description: "Choose a kit or image, identify resources, and wait for actions to finish."
-    link: /ai/sandboxes-api/concepts/
-    icon: book-open
-  - title: "Authentication and authorization"
-    description: "Authenticate requests and understand which permissions your application needs."
-    link: /ai/sandboxes-api/authentication/
-    icon: settings
-  - title: "Errors and retries"
-    description: "Handle failures and retry requests without duplicating work."
-    link: /ai/sandboxes-api/errors/
-    icon: search
-  - title: "Compute sizes and limits"
-    description: "Choose resources and handle account quotas and request rate limits."
-    link: /ai/sandboxes-api/limits/
-    icon: cloud
+cascade:
+  params:
+    apiReferenceBanner: false
 ---
 
-Use the Docker Sandboxes API to create cloud sandboxes, run commands, and
-transfer files from your applications and automated workflows. You can also
-manage related resources, including images, snapshots, volumes, and secrets.
+Use the Docker Sandboxes API and Go SDK to create local or Cloud sandboxes and run work in them from an application or automation.
 
-To try it, [run your first cloud sandbox](get-started.md) with the TypeScript
-SDK. The tutorial uses a bundled kit that supplies a shell environment for
-running commands.
+- [Get started](get-started.md) to run your first command and confirm cleanup.
+- [Browse the guides](guides/_index.md) for processes, storage, connectivity, credentials, and scheduled work.
+- [Run a complete workflow](workflows/_index.md) to pass files through a job or carry a checkpoint across sandboxes.
+- [Read the HTTP API reference](/reference/api/sandboxes/latest/) for request and response schemas.
+- [Use the Go SDK](go-sdk.md) to see client setup and common SDK methods.
 
-## Activate cloud access
+Start with the [local daemon](connect.md#local), or set up [Cloud authentication](authentication.md) for Docker-managed execution. [Compare Cloud and local API support](cloud-vs-local.md) and see [Troubleshooting](troubleshooting.md) for request failures and recovery.
 
-To use the API or SDK, [activate a Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
-Use the same Docker account to [authenticate your application](authentication.md).
+> [!NOTE]
+>
+> This API is experimental. Features, interfaces, and behavior may change.
 
-Cloud compute is billed separately from your Docker subscription. See
-[Billing](/manuals/agentic-platform/signup.md#billing) for details.
+For integrations using `https://connect.docker.com/sandboxes`, see the [legacy API and TypeScript SDK guides](legacy/_index.md) and [legacy HTTP reference](/reference/api/sandboxes/legacy/).
 
-## Choose an interface
+## Send feedback
 
-Use the TypeScript SDK in your JavaScript or TypeScript application. The SDK
-provides typed requests and responses, waits for sandboxes to start or stop,
-and handles file transfers and interactive processes.
-See [Install the SDK](install.md) for installation instructions.
-
-You can also call the REST API directly from any language or HTTP tool.
-See the [API reference](/reference/api/sandboxes/latest/) for operations,
-request fields, responses, and the downloadable OpenAPI specification.
-
-To run agents from your terminal, see [Docker Sandboxes](../sandboxes/_index.md).
-
-## Explore the docs
-
-{{< grid >}}
+Report API and SDK issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues). Prefix the issue title with `[API]`.
