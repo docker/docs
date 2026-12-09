@@ -34,7 +34,7 @@ starts a server that is already there. Pair it with any agent whose base image s
 Node.js 18 or later, which all standard agent templates do:
 
 ```console
-$ sbx run claude --kit docker.io/sbx/t3code-kit:latest
+$ sbx run claude --kit docker.io/sbx/t3code:latest
 ```
 
 A sandbox built from a custom

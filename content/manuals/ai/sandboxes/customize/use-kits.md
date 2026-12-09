@@ -14,7 +14,8 @@ same way: give `sbx` a reference, and Docker Sandboxes prepares the environment
 and applies the kit's settings.
 
 Built-in agent references such as `claude` and `codex` use v3 kits.
-V2 remains supported for existing kits.
+Existing v2 kits still load in a sandbox that uses no v3 kits, but the v2
+format is deprecated and no longer maintained.
 
 ## Run a kit
 
