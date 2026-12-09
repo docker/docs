@@ -16,6 +16,28 @@ the full release history, including pre-releases and downloads, see the
 
 <!-- BEGIN GENERATED RELEASES -->
 
+## 0.55.2
+
+{{< release-date date="2026-12-08" >}}
+
+[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.55.2)
+
+### Highlights
+
+Fixes a daemon restart regression that could remove existing sandboxes, and lets `apk add` work on Alpine 3.25 images under the default Balanced policy.
+
+### What's New
+
+#### Bug Fixes
+
+- Fixes a daemon restart regression that can remove existing sandboxes when legacy network allocations collide with saved subnets.
+
+### Additional changes
+
+#### Bug Fixes
+
+- Allow `cdn.alpinelinux.org` in the default Balanced network policy so `apk add` works on Alpine 3.25 images.
+
 ## 0.55.0
 
 {{< release-date date="2026-11-30" >}}
