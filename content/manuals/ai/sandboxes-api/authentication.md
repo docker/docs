@@ -9,10 +9,11 @@ params:
     group: Setup and support
 ---
 
-Use a Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access).
-[Create a personal access token (PAT)](/manuals/security/access-tokens/personal-access-tokens.md)
-for that account and select **Allow Cloud Sandboxes access**. This grants the
-`sandbox:use` scope.
+## Prerequisites
+
+- A Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access).
+- A [personal access token (PAT)](/manuals/security/access-tokens/personal-access-tokens.md)
+  for that account with **Allow Cloud Sandboxes access** selected (`sandbox:use`).
 
 To run either example, export your Docker username as `DOCKER_API_USERNAME`
 and the PAT as `DOCKER_API_PAT` in your shell.
