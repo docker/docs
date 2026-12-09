@@ -6,9 +6,11 @@ keywords: desktop, mac, windows, faqs, releases, support, install, 403, version,
 title: FAQs on Docker Desktop releases
 linkTitle: Releases
 tags: [FAQ]
+schema:
+  type: FAQPage
 ---
 
-### How often will new releases be?
+{{% question title="How often will new releases be?" level="3" %}}
 
 New releases are available every week, unless there are critical fixes that
 need to be released sooner.
@@ -26,11 +28,15 @@ Sometimes new versions are rolled out gradually over a few days. Therefore,
 if you wait, it will turn up soon. Alternatively, you can select **Check for
 updates** in the Docker menu to get the latest version immediately.
 
-### How do I ensure that all users in my organization are using the same version?
+{{% /question %}}
+
+{{% question title="How do I ensure that all users in my organization are using the same version?" level="3" %}}
 
 This is managed through your IT administrator's endpoint management software.
 
-### Which Docker Desktop versions are supported?
+{{% /question %}}
+
+{{% question title="Which Docker Desktop versions are supported?" level="3" %}}
 
 > [!IMPORTANT]
 >
@@ -50,7 +56,9 @@ Docker recommends running the latest Docker Desktop release. See the
 [release notes](/manuals/desktop/release-notes.md) for the latest version and
 download links.
 
-### How do I install an older version?
+{{% /question %}}
+
+{{% question title="How do I install an older version?" level="3" %}}
 
 Installers are limited to the
 [six-month download window](#which-docker-desktop-versions-are-supported).
@@ -78,7 +86,9 @@ operating system.
    - [Install Docker Desktop on Mac](/manuals/desktop/setup/install/mac-install.md)
    - [Install Docker Desktop on Linux](/manuals/desktop/setup/install/linux/_index.md)
 
-### Why do I get a 403 download error?
+{{% /question %}}
+
+{{% question title="Why do I get a 403 download error?" level="3" %}}
 
 A `403 Forbidden` response means the installer for that build isn't available
 to download. This usually means the build is outside the
@@ -89,3 +99,5 @@ installer, not when running the install command.
 
 Download a version that includes a **Download Docker Desktop** section in the
 [release notes](/manuals/desktop/release-notes.md).
+
+{{% /question %}}

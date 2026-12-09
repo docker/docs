@@ -8,9 +8,11 @@ aliases:
 - /desktop/mac/space/
 - /desktop/faqs/macfaqs/
 weight: 20
+schema:
+  type: FAQPage
 ---
 
-### What is HyperKit?
+{{% question title="What is HyperKit?" level="3" %}}
 
 HyperKit is a legacy hypervisor built on top of Hypervisor.framework in macOS.
 Previous versions of Docker Desktop for Mac used HyperKit to run the Linux VM.
@@ -19,13 +21,17 @@ Current versions of Docker Desktop use the Apple Virtualization framework by
 default. HyperKit is retained here as historical context for older
 configurations.
 
-### What is the benefit of HyperKit?
+{{% /question %}}
+
+{{% question title="What is the benefit of HyperKit?" level="3" %}}
 
 When HyperKit was the default hypervisor, it provided a lightweight
 virtualization layer customized for Docker workloads and eliminated the need
 for third-party VM products such as Oracle VirtualBox or VMware Fusion.
 
-### Where does Docker Desktop store Linux containers and images? 
+{{% /question %}}
+
+{{% question title="Where does Docker Desktop store Linux containers and images?" level="3" %}}
 
 Docker Desktop stores Linux containers and images in a single, large "disk image" file in the Mac filesystem. This is different from Docker on Linux, which usually stores containers and images in the `/var/lib/docker` directory.
 
@@ -116,7 +122,9 @@ To reduce the maximum size of the disk image file:
 
 When you reduce the maximum size, the current disk image file is deleted, and therefore, all containers and images are lost.
 
-### How do I add TLS certificates?
+{{% /question %}}
+
+{{% question title="How do I add TLS certificates?" level="3" %}}
 
 You can add trusted Certificate Authorities (CAs) (used to verify registry
 server certificates) and client certificates (used to authenticate to
@@ -215,3 +223,5 @@ To learn more about how to install a CA root certificate for the registry and
 how to set the client TLS certificate for verification, see
 [Verify repository client with certificates](/manuals/engine/security/certificates.md)
 in the Docker Engine topics.
+
+{{% /question %}}

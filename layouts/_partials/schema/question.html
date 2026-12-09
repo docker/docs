@@ -18,4 +18,9 @@
 {{- if not (strings.TrimSpace .Inner) -}}
   {{- errorf "question requires an answer: %s" .Position -}}
 {{- end -}}
-{{- return (dict "title" $title "name" $name "id" $id) -}}
+{{- $level := .Get "level" | default "2" | string -}}
+{{- if not (findRE `^[2-6]$` $level) -}}
+  {{- errorf "question heading level must be between 2 and 6: %s" .Position -}}
+{{- end -}}
+{{- $heading := printf "%s %s {#%s}" (strings.Repeat (int $level) "#") $title $id -}}
+{{- return (dict "heading" $heading "name" $name "id" $id) -}}
