@@ -26,17 +26,18 @@ To use an existing bearer token, pass `sandbox.TokenAuth(sandbox.StaticToken(tok
 
 ## HTTP API
 
-Exchange the PAT for a bearer token using the
-[Docker Hub login endpoint](/reference/api/hub/latest/operations/PostUsersLogin/).
-Export the returned token to authenticate your Sandboxes API requests:
+Exchange the PAT for a bearer token using Docker Hub's
+[Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
+Send your Docker username as `identifier` and the PAT as `secret`.
+Export the returned `access_token` to authenticate your Sandboxes API requests:
 
 ```bash
 DOCKER_API_TOKEN=$(
-  jq -n '{username:env.DOCKER_API_USERNAME,password:env.DOCKER_API_PAT}' |
+  jq -n '{identifier:env.DOCKER_API_USERNAME,secret:env.DOCKER_API_PAT}' |
     curl --silent --show-error --fail \
       --header 'Content-Type: application/json' --data-binary @- \
-      https://hub.docker.com/v2/users/login |
-    jq -er '.token | select(type == "string" and length > 0)'
+      https://hub.docker.com/v2/auth/token |
+    jq -er '.access_token | select(type == "string" and length > 0)'
 ) && export DOCKER_API_TOKEN
 ```
 
