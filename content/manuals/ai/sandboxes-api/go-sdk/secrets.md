@@ -47,14 +47,41 @@ For an inline token, use `WithInlineSecret` and `InlineToken` if your
 If you leave a kit credential unspecified, the Go client can bind an account
 default. Pass `WithoutAutomaticBinding` to skip those defaults.
 
+## Approve the domains a secret can reach
+
+When you create a sandbox on the local daemon, the daemon checks where the kit
+sends the credential. For kits the daemon embeds or whose publisher vouches
+for them, it allows the kit's declared domains. For other kits, each domain
+must appear on the secret's approved list.
+
+If a domain needs approval, sandbox creation stops with an error that
+matches `sandbox.ErrBindingApprovalRequired`. The error names the kit, the
+service, and the domains to review. The HTTP API reports `BINDING_APPROVAL_REQUIRED`.
+
+Review the domains before approving them. For example, if your kit declares
+`ghe.example.com` as a destination for its token, add that domain to the stored
+secret using your local client. Then retry the create request.
+
+```go
+approved, err := client.Secrets.ApproveDomains(ctx, secret.ID(), "ghe.example.com")
+if err != nil {
+    return err
+}
+fmt.Println(approved.Domains)
+```
+
+Use the exact lowercase domain or pattern the kit declares. Read the current
+list with `client.Secrets.ApprovedDomains`. To remove an entry, pass the
+remaining entries to `client.Secrets.ReplaceApprovedDomains`. Over HTTP, use
+[Get approved domains](/reference/api/sandboxes/latest/operations/getSecretApprovedDomains/)
+or [Replace approved domains](/reference/api/sandboxes/latest/operations/replaceSecretApprovedDomains/).
+
+Approvals apply to local sandboxes. Cloud requests to these SDK methods
+return `sandbox.ErrNotSupported`.
+
 ## Rotate or remove the credential
 
 Use the secret ID to replace the credential. Reads return the secret's
 metadata, and the credential itself stays write-only. When the workloads
 that use the secret have finished, check whether your deployment supports
 deleting it.
-
-If a binding returns `BINDING_APPROVAL_REQUIRED`, review the proposed
-destinations. You can [look up approved domains](/reference/api/sandboxes/latest/operations/getSecretApprovedDomains/)
-or [replace the list](/reference/api/sandboxes/latest/operations/replaceSecretApprovedDomains/)
-with the HTTP API.

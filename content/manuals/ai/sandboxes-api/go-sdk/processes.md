@@ -1,7 +1,7 @@
 ---
 title: Processes and output
 linkTitle: Processes and output
-description: Pick an execution model, read the result, and resume or attach to a running process.
+description: Run commands, collect or stream output, and attach to a terminal.
 keywords: Docker Sandboxes, command execution, process output, WebSocket, Go SDK
 weight: 30
 aliases:
@@ -11,14 +11,15 @@ aliases:
 
 Once you have a [running sandbox](lifecycle.md#create-and-find-a-sandbox),
 choose how to run the command based on when you need its output. You can wait
-for a short command, start a job and come back for the result, or attach
-while it runs.
+for a short command, start a job and come back for the result, or stream
+output as the command runs.
 
 | If you need to | Use | Go SDK |
 | --- | --- | --- |
 | Run a short command and read its result | Synchronous exec | `Cmd.Exec` |
 | Start a job and read its output now or later | Background process | `Cmd.Start` and `Process.ReadOutput` |
-| Stream output, send input, or use a terminal | WebSocket attach | `Process.Attach`, `Cmd.Run`, or `Process.AttachConsole` |
+| Stream output as it arrives | Output stream | `Cmd.Run` with `Cmd.Stdout` and `Cmd.Stderr`, or `Process.FollowOutput` |
+| Send input or use a terminal | WebSocket attach | `Process.Attach`, `Process.AttachConsole`, or `Cmd.Run` with `Cmd.Console` |
 
 ## Run a short command
 
@@ -61,6 +62,35 @@ pass the returned `Position` to the next call. Continue until the process
 has exited and you've read the remaining output. If the requested output
 is no longer available, the SDK returns `ErrOutputLost`.
 
+## Stream output as it arrives
+
+For a new command, set `Stdout` and `Stderr` and call `Run`. The SDK writes each
+stream to its writer as output arrives. `Run` waits for the command to finish
+and returns an `*sandbox.ExitError` on a nonzero exit.
+
+```go
+cmd := box.Command("sh", "-c", "echo first; sleep 2; echo second")
+cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+return cmd.Run(ctx)
+```
+
+For a process you've already started, get a handle from `Start` or
+`box.GetProcess` and call `FollowOutput`. Pass `0` to read from the beginning,
+or pass a position returned by `ReadOutput` to continue from there.
+
+```go
+output := process.FollowOutput(ctx, 0)
+defer output.Close()
+
+_, err := io.Copy(os.Stdout, output)
+return err
+```
+
+Pass `sandbox.OutputStreamStdout` as a third argument to follow stdout only.
+Use `process.Wait` to get the exit status. Both streaming examples use the
+process WebSocket and return an error that matches `sandbox.ErrNotSupported`
+if the deployment doesn't support it.
+
 ## Attach to a terminal
 
 Use a pseudo-terminal for commands that need terminal input or resize events.
@@ -76,9 +106,3 @@ To handle input and output in your application, use `Process.Attach`.
 If the connection drops, reconnect from the last output position. Use
 `OutputChunked` to track positions, and treat any input in flight when the
 connection dropped as potentially lost.
-
-## Save command output
-
-Set a deadline and keep any output returned before an error. When your Go
-program writes to stdout and stderr, redirect them to files with
-`> job.log 2> job.err`.
