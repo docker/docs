@@ -26,7 +26,9 @@ To use an existing bearer token, pass `sandbox.TokenAuth(sandbox.StaticToken(tok
 
 ## HTTP API
 
-Exchange the PAT with the Docker Hub login endpoint, then export the returned token to use in the guides:
+Exchange the PAT for a bearer token using the
+[Docker Hub login endpoint](/reference/api/hub/latest/operations/PostUsersLogin/).
+Export the returned token to authenticate your Sandboxes API requests:
 
 ```bash
 DOCKER_API_TOKEN=$(
