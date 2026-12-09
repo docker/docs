@@ -82,17 +82,6 @@
         data-pagefind-meta="title:{{ .Title }} — {{ $api.title }} API {{ $api.version }}"
       />
       {{ if eq .Params.view "overview" }}
-        <p class="api-eyebrow">
-          {{ if eq $api.connection "unix" }}
-            User-operated API
-          {{ else }}
-            Hosted API
-          {{ end }}
-        </p>
-        <p class="api-lead">
-          API {{ $api.version }} · {{ len $api.operations }} operations ·
-          {{ len $api.schemas }} named schemas
-        </p>
         <section class="api-overview" aria-labelledby="api-overview-title">
           <h2 id="api-overview-title">Overview</h2>
           <div class="prose dark:prose-invert">
