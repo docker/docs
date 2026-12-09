@@ -5,8 +5,19 @@ keywords: Docker Sandboxes, Go SDK, module, API reference
 weight: 60
 ---
 
-The Go SDK provides typed clients for local and Cloud sandboxes. Installation
-instructions and the module path will be available when the Go SDK is released.
+The Go SDK provides typed clients for local and Cloud sandboxes.
+
+## Install the Go SDK
+
+Use Go 1.27 or later. From your Go module's directory, run:
+
+```bash
+go get github.com/docker/sandbox-sdk/go
+```
+
+See the [SDK README](https://github.com/docker/sandbox-sdk/tree/main/go)
+for SDK details. The [Go examples](https://github.com/docker/sandbox-sdk/tree/main/examples/go)
+show how to use the default client, run commands, and attach a terminal.
 
 Use `NewCloudClient` for the hosted service and pass credentials explicitly. `NewLocalClient` connects to the local sandbox daemon when it serves the API. Choose a client for your [local or Cloud connection](connect.md). Check [local and Cloud API differences](cloud-vs-local.md) and [deployment features](guides/operations.md#check-what-your-deployment-serves) before adapting them.
 

@@ -23,8 +23,8 @@ me install or sign in if needed. Ask before changing daemon settings
 or restarting it.
 {{< ref "connect.md#local" >}}
 
-Check whether the Go SDK is available in this project. If you need
-help finding it, use {{< ref "go-sdk.md" >}}.
+Check whether this project uses github.com/docker/sandbox-sdk/go.
+For installation, use {{< ref "go-sdk.md#install-the-go-sdk" >}}.
 Ask before changing my project's dependencies.
 
 Use sandbox.CreateSandbox to create a disposable local sandbox
@@ -64,10 +64,9 @@ Use `sbx` v0.56.0 or later and [set up the local daemon](connect.md#local). The 
 {{< tabs group="Sandboxes examples" persist=true >}}
 {{< tab name="Go" >}}
 
-The Go SDK uses the local daemon by default. When the [Go SDK](go-sdk.md)
-is released, follow its installation instructions to set up a Go module.
-Save this as `main.go` and replace `SANDBOX_SDK_IMPORT_PATH` with the SDK
-package path.
+The Go SDK uses the local daemon by default. In an empty directory, run
+`go mod init hello-sandbox` and [install the Go SDK](go-sdk.md#install-the-go-sdk).
+Save this as `main.go`.
 
 ```go
 package main
@@ -79,7 +78,7 @@ import (
     "log"
     "time"
 
-    sandbox "SANDBOX_SDK_IMPORT_PATH"
+    sandbox "github.com/docker/sandbox-sdk/go"
 )
 
 func main() {
