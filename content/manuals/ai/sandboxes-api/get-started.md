@@ -113,7 +113,7 @@ If deletion returns `202`, [wait for the delete operation](guides/operations.md#
 
 ## Connect to Cloud
 
-When you need Docker-managed execution, [set up the Cloud connection](connect.md#cloud). For curl, see the Cloud examples for [creating a sandbox](guides/lifecycle.md#create-and-find-a-sandbox) and [running a command](guides/processes.md#run-a-short-command). In Go, use `sandbox.NewCloudClient` with the credentials from [Authentication](/ai/sandboxes-api/authentication/), then use the same lifecycle and command methods.
+When you need Docker-managed execution, [set up the Cloud connection](connect.md#cloud). For curl, see the Cloud examples for [creating a sandbox](guides/lifecycle.md#create-and-find-a-sandbox) and [running a command](guides/processes.md#run-a-short-command). In Go, create a Cloud client with the credentials from [Authentication](authentication.md), then call `client.Sandboxes.Create(ctx)` on that client. Use the returned sandbox to run your command.
 
 ## Try the complete example
 

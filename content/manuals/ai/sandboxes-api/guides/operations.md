@@ -58,7 +58,7 @@ The sandbox ID identifies the resource. The operation ID identifies a particular
 The blocking lifecycle methods poll automatically. Use a `Begin` method to obtain the resource ID before the change finishes:
 
 ```go
-operation, err := client.Sandboxes.BeginCreate(ctx, "", sandbox.WithoutAutomaticBinding())
+operation, err := client.Sandboxes.BeginCreate(ctx, sandbox.WithoutAutomaticBinding())
 if err != nil {
     return err
 }

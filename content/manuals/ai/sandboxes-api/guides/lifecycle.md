@@ -16,7 +16,7 @@ The API can create a sandbox immediately or return a pending operation. Wait for
 {{< tab name="Go" >}}
 
 ```go
-box, err := client.Sandboxes.Create(ctx, "", sandbox.WithoutAutomaticBinding())
+box, err := client.Sandboxes.Create(ctx, sandbox.WithoutAutomaticBinding())
 if err != nil {
     return err
 }

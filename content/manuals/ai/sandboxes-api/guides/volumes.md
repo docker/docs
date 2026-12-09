@@ -22,7 +22,7 @@ volume, err := client.Volumes.Create(ctx, os.Getenv("VOLUME_NAME"))
 if err != nil {
     return err
 }
-created, err := client.Sandboxes.Create(ctx, "",
+created, err := client.Sandboxes.Create(ctx,
     sandbox.WithKit(os.Getenv("KIT_REF")),
     sandbox.WithVolume(os.Getenv("VOLUME_PATH"), volume.ID()),
 )

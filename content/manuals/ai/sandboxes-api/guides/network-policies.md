@@ -23,7 +23,7 @@ curl -fsS --header "Authorization: Bearer $DOCKER_API_TOKEN" \
 {{< tab name="Go" >}}
 
 ```go
-box, err := client.Sandboxes.Create(ctx, "",
+box, err := client.Sandboxes.Create(ctx,
     sandbox.WithPolicyIDs(os.Getenv("POLICY_ID")),
 )
 if err != nil {

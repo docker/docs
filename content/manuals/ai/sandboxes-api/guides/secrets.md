@@ -25,7 +25,7 @@ secret, err := client.Secrets.Create(ctx, os.Getenv("SECRET_NAME"),
 if err != nil {
     return err
 }
-created, err := client.Sandboxes.Create(ctx, "",
+created, err := client.Sandboxes.Create(ctx,
     sandbox.WithKit(os.Getenv("KIT_REF")),
     sandbox.WithCredential(service, secret.ID()),
 )

@@ -16,7 +16,7 @@ Choose the Docker MCP Catalog ID of a remote server as `MCP_SERVER`. Verify acco
 {{< tab name="Go" >}}
 
 ```go
-box, err := client.Sandboxes.Create(ctx, "",
+box, err := client.Sandboxes.Create(ctx,
     sandbox.WithMCPServers(os.Getenv("MCP_SERVER")),
 )
 if err != nil {
