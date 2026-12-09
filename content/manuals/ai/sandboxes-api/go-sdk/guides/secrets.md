@@ -8,14 +8,20 @@ aliases:
   - /ai/sandboxes-api/guides/secrets/
 ---
 
-A kit declares the services for which it can receive credentials. A binding supplies a credential for that service when the sandbox starts. [Resolve the kit](environments.md#preview-a-composition) before choosing the service name.
+Give a workload the credentials it needs by binding a secret to a service
+declared by its kit. The sandbox receives the credential when it starts.
+[Resolve the kits](environments.md#preview-a-composition) to check which
+service names they declare.
 
-Some actions, including secret deletion, depend on the target. Check [deployment features](operations.md#check-what-your-deployment-serves). Use a stored secret when you need to manage or reuse the credential independently. Use a sandbox-owned inline secret when the deployment supports the material and the credential should be deleted with the sandbox. The approved-domain operations manage where supported credentials can be injected.
+Store a secret if you need to reuse it or manage it separately from the
+sandbox. Where supported, you can attach an inline secret that belongs to
+the sandbox and is deleted with it.
 
 ## Store and bind a token
 
-This example stores a GitHub token and binds it to the `github` service declared
-by the GitHub CLI mixin. Set and export `GH_TOKEN` and choose a unique secret name.
+The GitHub CLI mixin declares a service named `github`. Export your GitHub
+token as `GH_TOKEN` and choose a secret name that's unique in your account.
+The example creates the secret and passes its ID when creating the sandbox.
 
 ```go
 secret, err := sandbox.CreateSecret(ctx, "github-token",
@@ -35,8 +41,19 @@ if err != nil {
 fmt.Println(box.ID())
 ```
 
-Use `WithInlineSecret` with `InlineToken` for a supported sandbox-owned token. When no explicit credential is selected, the Go client can bind account defaults for the services the kit declares. Pass `WithoutAutomaticBinding` when you need a create with no default bindings.
+For an inline token, use `WithInlineSecret` and `InlineToken` if your
+[deployment supports it](operations.md#check-what-your-deployment-serves).
+If you leave a kit credential unspecified, the Go client can bind an account
+default. Pass `WithoutAutomaticBinding` to skip those defaults.
 
 ## Rotate or remove the credential
 
-Use the secret ID to replace stored material. The secret reads return metadata, with the credential material kept write-only. Delete stored credentials when the workloads that use them have finished. If a binding is refused with `BINDING_APPROVAL_REQUIRED`, review the proposed destinations and use the HTTP approved-domain operations to inspect or update the allow list. Those operations have no typed Go methods.
+Use the secret ID to replace the credential. Reads return the secret's
+metadata, and the credential itself stays write-only. When the workloads
+that use the secret have finished, check whether your deployment supports
+deleting it.
+
+If a binding returns `BINDING_APPROVAL_REQUIRED`, review the proposed
+destinations. You can [look up approved domains](/reference/api/sandboxes/latest/operations/getSecretApprovedDomains/)
+or [replace the list](/reference/api/sandboxes/latest/operations/replaceSecretApprovedDomains/)
+with the HTTP API.

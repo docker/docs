@@ -8,11 +8,16 @@ aliases:
   - /ai/sandboxes-api/guides/connectivity/
 ---
 
-Choose a published port to reach a service listening inside a sandbox. For an interactive command without opening a service port, use [process attach](processes.md#attach-to-a-terminal). Publishing a port can make the service reachable outside the sandbox. Apply appropriate access controls to the service.
+Publish a port when you need to reach a service running inside a sandbox.
+A published port can make the service reachable outside the sandbox, so
+configure access controls on the service. For an interactive command, you
+can [attach to a terminal](processes.md#attach-to-a-terminal) instead.
 
 ## Publish a TCP port
 
-Use your [local or Cloud connection](../../connect.md). Start your service first and make it listen on the sandbox interface. Save the URL reported for the port or its binding. When the application is finished, unpublish the port.
+Start your service and have it listen on the sandbox's network interface.
+With a [local or Cloud client](../../connect.md), publish the port and read
+the URL or bindings returned by the SDK.
 
 ```go
 port, err := box.CreatePort(ctx, 8080)
@@ -24,6 +29,10 @@ defer box.DeletePort(ctx, 8080)
 fmt.Println(port.URL, port.Bindings)
 ```
 
-Use the published port before the enclosing function returns and runs the deferred `DeletePort` call. Read one publication with `GetPort` or list them with `ListPorts`.
+Connect to the service before the function returns. The deferred
+`DeletePort` call unpublishes the port when the function exits. To look up
+an existing publication, call `GetPort` or `ListPorts`.
 
-For [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/) or [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/), see the HTTP API reference.
+The HTTP reference covers
+[endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/)
+and [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/).

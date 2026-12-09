@@ -8,14 +8,14 @@ aliases:
   - /ai/sandboxes-api/get-started/
 ---
 
-Run the Go example below yourself, or use the prompt to have a coding agent
-walk you through the setup and run it with you.
+Print `hello world` from a local sandbox using a Go program. You can follow the
+steps yourself or ask a coding agent to walk through them with you.
 
 {{< accordion title="Set up with a coding agent" >}}
 
-Copy the prompt into your coding agent. It checks your local setup, asks
-before making changes, and runs a command in a disposable sandbox. It then
-shows the result and deletes the sandbox.
+Give this prompt to your coding agent to check your setup and run the example.
+The prompt asks the agent to confirm changes first, show the result, and
+delete the sandbox afterward.
 
 ```text
 Help me run my first command in a local Docker sandbox using the
@@ -42,8 +42,8 @@ Use the local daemon for the entire test.
 
 ## Run a command locally
 
-Use `sbx` v0.56.0 or later and [set up the local daemon](../connect.md#local).
-The Go SDK connects to the local daemon by default and uses the daemon's Docker sign-in.
+[Set up the local daemon](../connect.md#local) with `sbx` v0.56.0 or later.
+The SDK connects to that daemon by default and uses its Docker sign-in.
 
 In an empty directory, run `go mod init hello-sandbox` and [install the Go SDK](_index.md#install-the-go-sdk).
 Save the following program as `main.go`.
@@ -80,10 +80,9 @@ deletes the sandbox when `main` exits.
 
 ## Connect to Cloud
 
-For Docker-managed execution, create a Cloud client with the credentials
-from [Authentication](../authentication.md). Before calling `sandbox.CreateSandbox`,
-pass the Cloud client to `sandbox.SetDefaultClient(client)`. The rest of the
-example stays the same.
+To run the example in Cloud, create a client using
+[Cloud authentication](../authentication.md). Call `sandbox.SetDefaultClient(client)`
+before `sandbox.CreateSandbox` so the SDK sends the same calls to Cloud.
 
 Next, learn how to [collect background output](guides/processes.md#start-a-job-and-collect-its-output)
 or [save an agent's work](workflows/save-agent-state.md).

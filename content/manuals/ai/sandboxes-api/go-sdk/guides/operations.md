@@ -8,9 +8,14 @@ aliases:
   - /ai/sandboxes-api/guides/operations/
 ---
 
+Check which actions your daemon or Cloud deployment supports and track
+long-running changes such as sandbox creation.
+
 ## Check what your deployment serves
 
-Set up the [local or Cloud connection](../../connect.md) for your target. Use the feature document to discover supported actions, optional inputs and limits before presenting an option to a caller. The API can describe an operation even when the deployment doesn't serve it. An action is available when its entry reports `served: true`.
+Fetch the feature document with your [local or Cloud client](../../connect.md).
+An action with `served: true` is available. The document also lists supported
+inputs and limits. Here, the action is reading a background process's output.
 
 ```go
 features, err := client.Features.Get(ctx)
@@ -20,13 +25,15 @@ if err != nil {
 fmt.Println(features.Actions["process.get_output"].Served)
 ```
 
-The SDK checks advertised support for actions that require it. A feature check can report deployment support separately from an account's access to a resource.
+The SDK checks advertised support for actions that require it. Your account
+permissions still apply when you make the request.
 
 ## Wait for a mutation
 
-The sandbox ID identifies the resource. The operation ID identifies a particular change to it.
-
-The blocking lifecycle methods poll automatically. Use a `Begin` method to obtain the resource ID before the change finishes:
+A sandbox ID identifies the sandbox. An operation ID identifies a particular
+change, such as creating that sandbox. The SDK's blocking lifecycle methods
+poll for you. If you need the sandbox ID while creation is still in progress,
+call `BeginCreate` and then wait for the operation.
 
 ```go
 op, err := client.Sandboxes.BeginCreate(ctx)
@@ -42,6 +49,8 @@ if err != nil {
 fmt.Println(box.Status())
 ```
 
-A canceled `Wait` can be called again with a fresh context. Keep the resource ID so you can also clean up a sandbox whose create was accepted.
+If `Wait` is canceled, call it again with a fresh context. Keep the sandbox
+ID so you can clean up if the create request was accepted.
 
-For conditional updates or an uncertain result after a connection failure, see [Troubleshooting](../../troubleshooting.md).
+See [Troubleshooting](../../troubleshooting.md) for conditional updates and
+requests whose outcome is uncertain.

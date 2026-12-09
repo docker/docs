@@ -8,17 +8,22 @@ aliases:
   - /ai/sandboxes-api/guides/processes/
 ---
 
-Start with a [running sandbox](lifecycle.md#create-and-find-a-sandbox). Choose an execution model based on how long the work runs and how your application uses its output.
+Once you have a [running sandbox](lifecycle.md#create-and-find-a-sandbox),
+choose how to run the command based on when you need its output. You can wait
+for a short command, start a job and come back for the result, or attach
+while it runs.
 
 | If you need to | Use | Go SDK |
 | --- | --- | --- |
-| Run a short command and inspect its captured result | Synchronous exec | `Cmd.Exec` |
-| Start work, read results incrementally, or collect them from another client | Background process and output cursor | `Cmd.Start` and `Process.ReadOutput` |
-| Stream output, send input, or drive a terminal | WebSocket attach | `Process.Attach`, `Cmd.Run`, or `Process.AttachConsole` |
+| Run a short command and read its result | Synchronous exec | `Cmd.Exec` |
+| Start a job and read its output now or later | Background process | `Cmd.Start` and `Process.ReadOutput` |
+| Stream output, send input, or use a terminal | WebSocket attach | `Process.Attach`, `Cmd.Run`, or `Process.AttachConsole` |
 
 ## Run a short command
 
-The command result includes an exit code, stdout, stderr, and an indication that output hit the capture cap. Treat nonzero exit and truncation as separate outcomes.
+`Exec` waits for the command to finish. Its result has the exit code and the
+bytes captured from stdout and stderr. Check `Incomplete` separately from
+the exit code. The flag tells you if the command hit the output limit.
 
 ```go
 result, err := box.Command("echo", "hello from the sandbox").Exec(ctx)
@@ -29,12 +34,11 @@ fmt.Printf("exit=%d incomplete=%t stdout=%s\n",
     result.ExitCode, result.Incomplete, result.Stdout)
 ```
 
-The SDK returns stdout and stderr as bytes. A nonzero exit is reported on the result.
-
 ## Start a job and collect its output
 
-Keep the sandbox and process IDs if another client may need to pick up the work.
-This example waits for the process to finish, then reads both lines from cursor zero.
+Keep the sandbox and process IDs if another client needs to collect the
+result. This example starts a job that prints two lines, waits for it to
+finish, and reads its output from the beginning.
 
 ```go
 process, err := box.Command("sh", "-c", "echo first; sleep 2; echo second").Start(ctx)
@@ -51,14 +55,15 @@ if err != nil {
 fmt.Print(string(output.Stdout()))
 ```
 
-To read while the process runs, call `ReadOutput` before waiting for exit.
-It drains available pages and returns `Position` for the next call. Keep reading
-until you've observed exit and drained buffered output. Use `ErrOutputLost` to
-detect an unavailable resume position.
+You can also call `ReadOutput` while the job runs. Start at cursor zero and
+pass the returned `Position` to the next call. Continue until the process
+has exited and you've read the remaining output. If the requested output
+is no longer available, the SDK returns `ErrOutputLost`.
 
 ## Attach to a terminal
 
-Start the process with a pseudo-terminal when it needs terminal input or resize events. An attachment has its own lifetime. On reconnect, resume from the last output position. Handle input as potentially lost when the connection drops during a write.
+Use a pseudo-terminal for commands that need terminal input or resize events.
+This example runs a shell with the current terminal.
 
 ```go
 cmd := box.Command("sh")
@@ -66,12 +71,13 @@ cmd.Console = sandbox.CurrentConsole()
 return cmd.Run(ctx)
 ```
 
-For programmatic stdin and output, use `Process.Attach`. Choose `OutputChunked` when you need chunk positions for a later resumption.
+To handle input and output in your application, use `Process.Attach`.
+If the connection drops, reconnect from the last output position. Use
+`OutputChunked` to track positions, and treat any input in flight when the
+connection dropped as potentially lost.
 
 ## Save command output
 
-Use the [short command](#run-a-short-command) or
-[background job](#start-a-job-and-collect-its-output) example in your Go
-application. Set a deadline and preserve any output returned before an error.
-To save output locally, redirect your program's stdout to `job.log` and stderr
-to `job.err` using `> job.log 2> job.err`.
+Set a deadline and keep any output returned before an error. When your Go
+program writes to stdout and stderr, redirect them to files with
+`> job.log 2> job.err`.

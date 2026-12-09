@@ -8,16 +8,9 @@ aliases:
   - /ai/sandboxes-api/guides/
 ---
 
-Use these guides to choose how your application works with local and Cloud sandboxes. Start with [Get started](../get-started.md) for your first command, or [compare local and Cloud](../../cloud-vs-local.md) to see what each target supports.
-
-The snippets assume you imported the SDK as `sandbox` and have a context `ctx`,
-such as `context.Background()`. Package-level functions such as
-`sandbox.CreateSandbox` use the local daemon by default.
-
-To use those functions with Cloud, follow [Setup](../../connect.md#cloud) and
-pass your Cloud client to `sandbox.SetDefaultClient` first. Where a snippet
-uses `client` directly, use a client for the same target. If a snippet assumes
-an existing sandbox named `box`, get it with `sandbox.GetSandbox(ctx, id)`.
+Start with the [Go quickstart](../get-started.md) if you need to run your first
+command. The guides below build on that example, from configuring a sandbox
+to collecting output or keeping files between runs.
 
 | If you want to | Start here |
 | --- | --- |
@@ -31,4 +24,17 @@ an existing sandbox named `box`, get it with `sandbox.GetSandbox(ctx, id)`.
 | Supply tools to a sandbox through MCP | [MCP gateway and servers](mcp.md) |
 | Discover supported actions or wait for an API operation | [Deployment features and asynchronous operations](operations.md) |
 
-For tasks that combine SDK methods, see [Workflows](../workflows/_index.md).
+## Follow the examples
+
+Import the Go SDK as `sandbox` and pass a context such as `context.Background()`
+as `ctx`. Package-level calls such as `sandbox.CreateSandbox` use the local
+daemon by default. To run them in Cloud, [set up a Cloud client](../../connect.md#cloud)
+and pass it to `sandbox.SetDefaultClient` before making calls.
+
+If an example uses `client` directly, use a client for the same environment.
+For examples that start with an existing sandbox, get `box` with
+`sandbox.GetSandbox(ctx, id)`.
+
+See [feature availability](../../cloud-vs-local.md) to compare local and Cloud
+support, or browse the [workflows](../workflows/_index.md) for tasks that
+combine several calls.

@@ -8,16 +8,20 @@ aliases:
   - /ai/sandboxes-api/guides/volumes/
 ---
 
-A managed volume keeps files independently of a sandbox. Use one for data that another sandbox needs later, such as a build cache. For a one-time transfer between your application and a sandbox, use [file-content operations](/reference/api/sandboxes/latest/operations/getSandboxFileContent/). To capture a sandbox's state for later restore, see [snapshot operation](/reference/api/sandboxes/latest/operations/createSnapshot/).
+A managed volume keeps files after you delete a sandbox. Use one for data
+another sandbox needs, such as a build cache or a checkpoint. To move a file
+between your application and a sandbox, use the
+[file-content API](/reference/api/sandboxes/latest/operations/getSandboxFileContent/).
+To capture a sandbox for later restore, see
+[Create snapshot](/reference/api/sandboxes/latest/operations/createSnapshot/).
 
 ## Create a volume and mount it with a kit
 
-Choose a volume name that's unique in your account. This example uses the shell
-kit with the Vibe mixin, which declares a volume at `/home/agent/.vibe`.
-[Resolve a kit composition](environments.md#preview-a-composition) to discover
-its declared paths.
-
-Check that your target serves managed-volume creation and attachment. Cloud attaches one managed volume per sandbox, and one sandbox can hold a particular volume at a time. Stop using the first sandbox and release its attachment before reusing the volume. Deleting a sandbox retains the managed volume.
+Check that your deployment supports creating and attaching managed volumes.
+Choose a volume name that's unique in your account and a path the kit declares.
+This example combines the shell kit with the Vibe mixin, which declares a volume
+at `/home/agent/.vibe`. You can
+[resolve the kits](environments.md#preview-a-composition) to check the path.
 
 ```go
 volume, err := client.Volumes.Create(ctx, "vibe-state")
@@ -35,8 +39,19 @@ if err != nil {
 fmt.Println(box.ID(), volume.ID())
 ```
 
+In Cloud, each sandbox can attach one managed volume. Only one sandbox can
+hold a volume at a time, so release the first attachment before reusing it.
+
 ## Reuse or remove the volume
 
-Read and write files at the mount path from inside the sandbox. Attach the same volume ID to a later sandbox to retrieve them. A volume held by another sandbox can return a conflict on attach, rename, or delete. For cleanup, delete the sandbox first, wait for deletion, and then delete the volume by ID when you no longer need its data. In Go, use `client.Volumes.Get`, `List`, and `Delete` to find and remove volumes. Use `Volume.Update` to rename a detached volume.
+Read and write files at the mount path inside the sandbox. To retrieve those
+files in a later sandbox, attach the same volume by ID. An existing attachment
+can cause an attach, rename, or delete request to return a conflict.
 
-Try the [complete volume reuse workflow](../workflows/reuse-a-volume.md) to verify a checkpoint survives replacement of the sandbox.
+To remove both resources, delete the sandbox first and wait for deletion.
+Then delete the volume by ID when you no longer need its data. Use
+`client.Volumes.Get`, `List`, and `Delete` to find and remove volumes.
+Rename a detached volume with `Volume.Update`.
+
+For an example that reads back saved data, see
+[Carry a checkpoint between sandboxes](../workflows/reuse-a-volume.md).

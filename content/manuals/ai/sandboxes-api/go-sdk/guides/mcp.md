@@ -8,11 +8,17 @@ aliases:
   - /ai/sandboxes-api/guides/mcp/
 ---
 
-Select the [Cloud connection](../../connect.md#cloud) for the examples on this page. Use a managed MCP gateway to make tools available to a workload. A sandbox gateway has its own lifecycle. A registered account server has its own configuration and sign-in state. Attaching a catalog server to a sandbox does not sign the account in to it.
+A managed Model Context Protocol (MCP) gateway gives a Cloud sandbox access
+to tools from remote servers. The gateway belongs to the sandbox. A server
+registered to your account keeps its own configuration and sign-in state,
+so sign in to the server separately if it requires authentication.
 
 ## Start a sandbox with a managed gateway
 
-Choose the Docker MCP Catalog ID of a remote server, such as `notion-remote`. Verify account and deployment support before creating the sandbox. The API can require a stored Docker identity for MCP use.
+[Connect to Cloud](../../connect.md#cloud) and check that your account and
+deployment support MCP. Then choose a remote server ID from the Docker MCP
+Catalog, such as `notion-remote`. Some operations require a
+[stored Docker identity](../../authentication.md#http-api).
 
 ```go
 box, err := sandbox.CreateSandbox(ctx, sandbox.WithMCPServers("notion-remote"))
@@ -22,6 +28,8 @@ if err != nil {
 fmt.Println(box.ID())
 ```
 
-The SDK also accepts `WithMCPServers()` to request an empty gateway where supported.
-
-Use the HTTP reference to [inspect an existing gateway](/reference/api/sandboxes/latest/operations/getMcpGateway/), [attach a server](/reference/api/sandboxes/latest/operations/attachMcpServer/), or [manage account servers](/reference/api/sandboxes/latest/operations/listMcpServers/).
+Call `WithMCPServers()` without arguments to request an empty gateway where
+supported. To [inspect a gateway](/reference/api/sandboxes/latest/operations/getMcpGateway/),
+[attach another server](/reference/api/sandboxes/latest/operations/attachMcpServer/),
+or [manage account servers](/reference/api/sandboxes/latest/operations/listMcpServers/),
+use the HTTP API.

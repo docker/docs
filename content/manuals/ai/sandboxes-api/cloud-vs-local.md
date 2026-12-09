@@ -9,15 +9,15 @@ params:
     group: Setup and support
 ---
 
-Local and Cloud sandboxes share the same API paths for basic operations.
-Local requests use the daemon's Unix socket or named pipe and rely on its
-Docker sign-in. Cloud requests use a bearer token. Sandbox IDs, process IDs,
-and managed volumes belong to the target that created them.
+You can use the same API paths to create a sandbox and run commands locally or
+in Cloud. On your machine, connect to the daemon's Unix socket or named pipe
+and use its Docker sign-in. For Cloud, send a bearer token. Use sandbox IDs,
+process IDs, and volumes where you created them.
 
 ## Feature matrix
 
-The local column assumes the experimental Runtime backend. "Varies" means
-support depends on the daemon build, Cloud deployment, or account.
+Local support refers to the experimental Runtime backend. Where the table
+says Varies, check your daemon build, Cloud deployment, or account.
 
 | Feature | Local | Cloud |
 | --- | :---: | :---: |
@@ -59,7 +59,7 @@ support depends on the daemon build, Cloud deployment, or account.
 
 See [Setup](connect.md) for prerequisites for each target.
 
-Use `client.Features.Get(ctx)` in Go or call
+To check a specific action, call `client.Features.Get(ctx)` in Go or
 [Get deployment features](/reference/api/sandboxes/latest/operations/getFeatures/)
-over HTTP. Inspect the action by name for availability, supported inputs,
-and limits.
+over HTTP. Look up the action by name to see whether it is available and
+which inputs and limits apply.

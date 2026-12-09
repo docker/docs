@@ -8,11 +8,17 @@ aliases:
   - /ai/sandboxes-api/guides/environments/
 ---
 
-A kit describes what a workload runs with, including its image, startup commands, and the credentials or volume paths it expects. A workload kit supplies the primary environment. Mixins add configuration or capabilities to it. Leave kits unspecified to use the deployment's default shell environment.
+A kit defines what runs in a sandbox, including the image, startup commands,
+and any credentials or volumes it expects. A workload kit supplies the main
+environment. Add mixins for extra tools or settings. If you leave kits
+unspecified, the sandbox starts with the default shell environment for your
+deployment.
 
 ## Preview a composition
 
-Resolve the composition before creating the sandbox to inspect its declared commands, bindings, or warnings. This example previews the Claude workload kit with the GitHub CLI mixin.
+Before creating the sandbox, resolve the kits to see what they declare
+together. The example combines the Claude workload kit with the GitHub CLI
+mixin and prints the resulting capabilities and warnings.
 
 ```go
 spec := sandbox.NewSpec(
@@ -26,7 +32,10 @@ if err != nil {
 fmt.Println(preview.Capabilities, preview.Warnings)
 ```
 
-Pass `spec` to `sandbox.CreateSandbox` with the environment or resource options you need. Use `WithKitArgs` to set kit arguments and [Secrets](secrets.md) for credentials. When you need the workload's declared entrypoint or interactive command, the SDK exposes them through `KitCommands`.
+Pass `spec` to `sandbox.CreateSandbox` when you're ready to use the composition.
+Set kit arguments with `WithKitArgs` and supply credentials through
+[secrets](secrets.md). The sandbox's `KitCommands` method gives you the
+commands the kit declares, such as its entrypoint or interactive command.
 
 ## Choose environment and compute
 
@@ -37,4 +46,6 @@ Pass `spec` to `sandbox.CreateSandbox` with the environment or resource options 
 | Set a sandbox lifetime | `WithTimeout` |
 | Add labels for application metadata | `WithLabels` |
 
-Check supported inputs and limits in [deployment features](operations.md#check-what-your-deployment-serves). Keep secrets out of ordinary environment configuration and kit arguments when those values would be visible to readers of the resource.
+Check [deployment features](operations.md#check-what-your-deployment-serves)
+for the options and limits that apply. Use secrets for credentials that
+need to stay private from readers of the sandbox configuration.

@@ -8,11 +8,16 @@ aliases:
   - /ai/sandboxes-api/guides/network-policies/
 ---
 
-Select the [Cloud connection](../../connect.md#cloud) for the examples on this page. A policy shapes what a workload can reach. Choose sandbox-scoped policy when the rule belongs to one workload. Account-wide scope can affect every sandbox and should be used only for an account-wide decision. When policies apply together, a matching deny takes precedence over an allow.
+A network policy controls what a Cloud sandbox can reach. Choose a
+sandbox-scoped policy when a rule applies to one workload. Account-wide
+rules can affect every sandbox in the account. When several policies apply,
+a matching deny rule takes precedence.
 
 ## Attach a policy
 
-Pass the ID of an [existing policy](/reference/api/sandboxes/latest/operations/listPolicies/) as `policyID` when creating the sandbox.
+[Connect to Cloud](../../connect.md#cloud) and find the ID of an
+[existing policy](/reference/api/sandboxes/latest/operations/listPolicies/).
+Pass that ID as `policyID` when you create the sandbox.
 
 ```go
 box, err := sandbox.CreateSandbox(ctx, sandbox.WithPolicyIDs(policyID))
@@ -22,4 +27,6 @@ if err != nil {
 fmt.Println(box.ID())
 ```
 
-The SDK attaches existing policies at sandbox creation. Use the HTTP reference to [create a policy](/reference/api/sandboxes/latest/operations/createPolicy/) or [inspect sandbox policy decisions](/reference/api/sandboxes/latest/operations/listSandboxPolicyLogs/).
+To [create a policy](/reference/api/sandboxes/latest/operations/createPolicy/)
+or [see which rule applied](/reference/api/sandboxes/latest/operations/listSandboxPolicyLogs/),
+use the HTTP API.

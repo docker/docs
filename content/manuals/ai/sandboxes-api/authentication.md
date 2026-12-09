@@ -15,13 +15,13 @@ params:
 - A [personal access token (PAT)](/manuals/security/access-tokens/personal-access-tokens.md)
   for that account with **Allow Cloud Sandboxes access** selected (`sandbox:use`).
 
-To run either example, export your Docker username as `DOCKER_API_USERNAME`
-and the PAT as `DOCKER_API_PAT` in your shell.
+For the examples on this page, export your Docker username as
+`DOCKER_API_USERNAME` and your PAT as `DOCKER_API_PAT`.
 
 ## Go SDK
 
-Pass the username and PAT to `sandbox.PATAuth`. The SDK exchanges the PAT for
-a bearer token and refreshes the token as needed:
+Create a Cloud client with `sandbox.PATAuth`. The client exchanges your PAT for
+a bearer token and refreshes it as needed.
 
 ```go
 client, err := sandbox.NewCloudClient(sandbox.PATAuth(
@@ -36,10 +36,10 @@ For a token that needs refreshing, provide a renewing token source to `TokenAuth
 
 ## HTTP API
 
-Exchange the PAT for a bearer token using Docker Hub's
+For HTTP requests, get a bearer token from Docker Hub's
 [Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
-Send your Docker username as `identifier` and the PAT as `secret`.
-Export the returned `access_token` to authenticate your Sandboxes API requests:
+The request sends your username as `identifier` and your PAT as `secret`. The
+command saves the returned `access_token` as `DOCKER_API_TOKEN`.
 
 ```bash
 DOCKER_API_TOKEN=$(

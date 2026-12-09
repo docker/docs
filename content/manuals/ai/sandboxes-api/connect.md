@@ -14,7 +14,7 @@ params:
 Install [`sbx` v0.56.0 or later](/manuals/ai/sandboxes/install.md) and sign in with
 `sbx login`. The daemon uses this sign-in for local API requests.
 
-Enable the experimental Runtime backend. This setting applies to the whole daemon.
+The local API requires the experimental Runtime backend. Enable it for the daemon.
 
 ```bash
 sbx settings set platform.allowExperimentalFeatures true
@@ -32,16 +32,19 @@ sbx daemon restart
 sbx daemon status
 ```
 
-Package-level functions such as `sandbox.CreateSandbox` use the local daemon
-by default. Use `sandbox.NewLocalClient()` when you need an explicit client:
+Package-level Go functions such as `sandbox.CreateSandbox` connect to the
+local daemon by default. If you need a client instance, call
+`sandbox.NewLocalClient()`.
 
 ```go
 client, err := sandbox.NewLocalClient()
 ```
 
-For a different daemon instance, pass its socket path from `sbx daemon status`
-to `sandbox.WithSocketPath`. To connect with curl, follow the
-[HTTP quickstart](http-api/get-started.md#run-a-command-locally).
+To connect your Go client to a different daemon, pass that daemon's socket
+path to `sandbox.WithSocketPath`. Get the path from `sbx daemon status`.
+
+The [HTTP quickstart](http-api/get-started.md#run-a-command-locally) shows how
+to send requests over the socket with curl.
 
 ## Cloud
 

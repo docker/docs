@@ -8,7 +8,9 @@ aliases:
   - /ai/sandboxes-api/workflows/save-agent-state/
 ---
 
-Save the sandbox ID, the agent's session ID, and the location of any files the agent needs. The session ID is meaningful to the agent in that sandbox. The session's files must still be available when you resume it.
+To pick up an agent session later, keep the sandbox and save the sandbox ID
+and the agent's session ID. Keep any files the agent needs at paths it can
+access when it resumes.
 
 | Goal | Use |
 | --- | --- |
@@ -17,7 +19,11 @@ Save the sandbox ID, the agent's session ID, and the location of any files the a
 
 ## Resume an agent session in the same sandbox
 
-Ask the agent to finish writing any changes and keep the sandbox. Open it again with its ID, [start it if it is stopped](../guides/lifecycle.md#stop-restart-or-delete), and resume a session that the kit lists. This example uses Go and a kit that declares non-interactive session list and resume commands. Use the [local or Cloud client](../../connect.md) for the sandbox you kept.
+Let the agent finish saving its work before leaving the sandbox. When you
+return, use the same [local or Cloud connection](../../connect.md) to reopen
+it by ID. If the sandbox is stopped, [start it](../guides/lifecycle.md#stop-restart-or-delete)
+before listing sessions. The example uses a kit with non-interactive
+commands for listing and resuming sessions.
 
 ```go
 box, err := sandbox.GetSandbox(ctx, id)
@@ -35,7 +41,8 @@ if err != nil {
 fmt.Println(sessions)
 ```
 
-Use one of the listed IDs as `sessionID` to resume that session. Give the run a deadline appropriate for the agent's work:
+Set `sessionID` to an ID from the list. Give the run a deadline that fits the
+task, then start the resume command.
 
 ```go
 cmd := commands.Session.Resume(sessionID)
@@ -43,6 +50,9 @@ cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 return cmd.Run(ctx)
 ```
 
-If your kit only exposes interactive resume, use its interactive session command and [attach a terminal](../guides/processes.md#attach-to-a-terminal).
+If the kit only supports interactive resume, run its interactive session
+command and [attach a terminal](../guides/processes.md#attach-to-a-terminal).
 
-To restore state into a new Cloud sandbox, see [Create snapshot](/reference/api/sandboxes/latest/operations/createSnapshot/) and [Restore snapshot](/reference/api/sandboxes/latest/operations/restoreSnapshot/) in the HTTP reference.
+To restore state into a new Cloud sandbox, see
+[Create snapshot](/reference/api/sandboxes/latest/operations/createSnapshot/)
+and [Restore snapshot](/reference/api/sandboxes/latest/operations/restoreSnapshot/).

@@ -8,9 +8,14 @@ aliases:
   - /ai/sandboxes-api/guides/lifecycle/
 ---
 
-Choose [local or Cloud](../../connect.md) before making requests. A sandbox gives a workload its own execution environment. Save the sandbox ID when you create it so a later request can find the same sandbox. Use [Kits and environments](environments.md) to choose what starts inside it.
+A sandbox has its own ID. Save that ID when you create the sandbox so another
+request or application process can find it later. The same Go methods manage
+[local and Cloud sandboxes](../../connect.md).
 
 ## Create and find a sandbox
+
+`CreateSandbox` waits until the sandbox is running and gives you a handle.
+To choose what runs inside it, see [Kits and environments](environments.md).
 
 ```go
 box, err := sandbox.CreateSandbox(ctx)
@@ -20,11 +25,13 @@ if err != nil {
 fmt.Println(box.ID(), box.Status())
 ```
 
-`CreateSandbox` waits for readiness. In a separate request or a different application process, reopen an existing sandbox with `sandbox.GetSandbox(ctx, id)`.
+When you need that sandbox again, pass its ID to `sandbox.GetSandbox(ctx, id)`.
 
 ## List sandboxes
 
-Filter by status when you only need running sandboxes. The Go SDK's iterator advances through pages as you consume them. Use `client.Sandboxes.ListPage` when the application exposes its own page boundaries.
+Filter by status to list running sandboxes. As you loop over the
+results, the SDK fetches each page. For an application that presents pages
+of its own, use `client.Sandboxes.ListPage`.
 
 ```go
 for box, err := range sandbox.ListSandboxes(ctx, sandbox.SandboxListOptions{
@@ -39,7 +46,11 @@ for box, err := range sandbox.ListSandboxes(ctx, sandbox.SandboxListOptions{
 
 ## Stop, restart, or delete
 
-Stop a sandbox to end active execution and retain the sandbox for a later start. Delete it when you no longer need it. To retain selected files independently, use a [volume](volumes.md). Check [snapshot operation](/reference/api/sandboxes/latest/operations/createSnapshot/) when you need to create a different sandbox from captured state.
+Stop a sandbox to end active work and keep the sandbox for later. Delete it
+when you're done. To keep selected files independently, store them on a
+[volume](volumes.md). In Cloud, you can also
+[take a snapshot](/reference/api/sandboxes/latest/operations/createSnapshot/)
+to create another sandbox from that state.
 
 | Action | Go method |
 | --- | --- |
@@ -48,6 +59,9 @@ Stop a sandbox to end active execution and retain the sandbox for a later start.
 | Extend its Cloud deadline | `box.RenewTimeout(ctx, duration)` |
 | Delete a disposable running sandbox | `box.Delete(ctx)` |
 
-On the local daemon, renewing a timeout returns the sandbox without extending its lifetime. See [Cloud versus local](../../cloud-vs-local.md) for other lifecycle differences.
+Timeout extensions apply in Cloud. On the local daemon, `RenewTimeout`
+returns the sandbox with its original lifetime. See
+[feature availability](../../cloud-vs-local.md) for other differences.
 
-Use a separate, bounded context for cleanup if the operation context can already be canceled.
+If the operation context can be canceled before cleanup runs, give cleanup
+its own context with a deadline.

@@ -8,14 +8,24 @@ aliases:
   - /ai/sandboxes-api/workflows/reuse-a-volume/
 ---
 
-Use a volume when successive jobs need the same data. Create a managed volume, write a checkpoint in one sandbox, and verify that a second sandbox can read it.
+If one job picks up where another left off, save its checkpoint on a managed
+volume. This walkthrough writes a checkpoint in one sandbox, deletes that
+sandbox, and reads the file from a second sandbox.
 
 ## Prerequisites
 
-Select a [local or Cloud connection](../../connect.md) that supports managed-volume creation and attachment. Set and export `KIT_REF` to a workload kit that runs shell commands and declares an optional managed volume. Set and export `VOLUME_PATH` to the absolute path declared by that kit. Check the [volume requirements](../guides/volumes.md) and resolve the kit before running the example.
+- A [local or Cloud connection](../../connect.md) that supports creating and attaching managed volumes.
+- A kit that runs shell commands and declares a managed volume.
+
+See the [volume guide](../guides/volumes.md) for attachment rules and how to
+find the path a kit declares.
 
 ## Run the workflow
 
-Wait for the first sandbox's deletion before attaching the volume to the second. Read the checkpoint in the second sandbox before cleaning up.
-
-Use [the Go volume methods](../guides/volumes.md#create-a-volume-and-mount-it-with-a-kit) to create and bind a volume. Write the checkpoint from the first sandbox, then call `box.Delete(ctx)`. Mount the same volume in a new sandbox and read the checkpoint before deleting the second sandbox and the volume.
+1. [Create a volume and mount it with a kit](../guides/volumes.md#create-a-volume-and-mount-it-with-a-kit).
+   Write a checkpoint file to that path from inside the sandbox.
+2. Delete the first sandbox with `box.Delete(ctx)`. Wait for deletion to
+   finish so the volume is free to attach to another sandbox.
+3. Create a second sandbox with the same volume ID and read the checkpoint
+   from the mount path. When you're done, delete the second sandbox, then
+   delete the volume.
