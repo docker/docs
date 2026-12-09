@@ -36,9 +36,12 @@ For a token that needs refreshing, provide a renewing token source to `TokenAuth
 
 ## HTTP API
 
-With curl 8.3 or later, get a bearer token from Docker Hub's
+Get a bearer token from Docker Hub's
 [Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
-The request sends your username as `identifier` and your PAT as `secret`.
+Send your username as `identifier` and your PAT as `secret`.
+
+This example uses curl 8.3 or later to build the JSON request from environment
+variables.
 
 ```bash
 curl --silent --show-error --fail-with-body \
