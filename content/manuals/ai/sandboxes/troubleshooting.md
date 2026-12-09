@@ -215,11 +215,6 @@ updated workspace path. Before removing the sandbox,
 [copy out any files you want to keep](usage.md#copy-files-between-host-and-sandbox)
 if it's still accessible. Removing a sandbox deletes its sandbox data.
 
-## Kiro, Copilot, or Droid shorthand fails
-
-If `sbx run kiro`, `sbx run copilot`, or `sbx run droid` fails on Docker
-Sandboxes v0.42, [upgrade Docker Sandboxes](install.md) to v0.43.0 or later.
-
 ## Network access and policy
 
 For problems caused by network rules, approvals, or organization governance,
