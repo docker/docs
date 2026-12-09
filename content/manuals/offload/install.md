@@ -80,7 +80,7 @@ Static archives are available for macOS, Linux, and Windows on `amd64` and
 Install the Docker Offload plugin from Docker's Homebrew tap:
 
 ```console
-$ brew install --cask docker/tap/docker-offload
+$ brew install docker/tap/offload
 ```
 
 The cask links the plugin into `~/.docker/cli-plugins`. If a plugin is already
@@ -91,7 +91,7 @@ if it's older. If it's newer, the install stops: delete
 > [!NOTE]
 >
 > If `DOCKER_CONFIG` is set, Docker doesn't look in `~/.docker/cli-plugins`.
-> Run `brew info --cask docker-offload` and follow its caveats to link the
+> Run `brew info --cask offload` and follow its caveats to link the
 > plugin into `$DOCKER_CONFIG/cli-plugins`.
 
 > [!NOTE]
@@ -228,13 +228,13 @@ Use the command for your package manager.
 If you installed the plugin with Homebrew, update it with:
 
 ```console
-$ brew upgrade --cask docker-offload
+$ brew upgrade --cask offload
 ```
 
 To remove it:
 
 ```console
-$ brew uninstall --cask docker-offload
+$ brew uninstall --cask offload
 ```
 
 If you installed from an archive, update by copying the new version's
