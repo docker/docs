@@ -49,17 +49,11 @@ import (
 func main() {
     ctx := context.Background()
 
-    box, err := sandbox.CreateSandbox(ctx)
-    if err != nil {
-        panic(err)
-    }
+    box, _ := sandbox.CreateSandbox(ctx)
     defer box.Delete(ctx)
 
-    output, err := box.Command("echo", "hello world").CombinedOutput(ctx)
-    if err != nil {
-        panic(err)
-    }
-    fmt.Print(string(output))
+    out, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
+    fmt.Println(string(out))
 }
 ```
 
