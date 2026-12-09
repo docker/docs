@@ -43,35 +43,10 @@ Use the local daemon for the entire test.
 ## Run a command locally
 
 Use `sbx` v0.56.0 or later and [set up the local daemon](../connect.md#local).
-The SDK uses the daemon's Docker sign-in.
-
-The Go SDK uses the local daemon by default. [Install the Go SDK](_index.md#install-the-go-sdk),
-add the import, and put the rest in your `main` function:
-
-```go
-import sandbox "github.com/docker/sandbox-sdk/go"
-
-ctx := context.Background()
-
-box, err := sandbox.CreateSandbox(ctx)
-if err != nil {
-    panic(err)
-}
-defer box.Delete(ctx)
-
-output, err := box.Command("echo", "hello world").CombinedOutput(ctx)
-if err != nil {
-    panic(err)
-}
-fmt.Print(string(output))
-```
-
-The program prints `hello world` and deletes the sandbox when `main` exits.
-
-{{< accordion title="Complete program" >}}
+The Go SDK connects to the local daemon by default and uses the daemon's Docker sign-in.
 
 In an empty directory, run `go mod init hello-sandbox` and [install the Go SDK](_index.md#install-the-go-sdk).
-Save this as `main.go` and run `go run .`.
+Save the following program as `main.go`.
 
 ```go
 package main
@@ -100,7 +75,8 @@ func main() {
 }
 ```
 
-{{< /accordion >}}
+Run `go run .` in the same directory. The program prints `hello world` and
+deletes the sandbox when `main` exits.
 
 ## Connect to Cloud
 
