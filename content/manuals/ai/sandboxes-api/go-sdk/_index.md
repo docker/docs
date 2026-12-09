@@ -21,8 +21,8 @@ With Go 1.27 or later, run this command from your module directory.
 go get github.com/docker/sandbox-sdk/go
 ```
 
-The [SDK README](https://github.com/docker/sandbox-sdk/tree/main/go) covers client
-options. The [example programs](https://github.com/docker/sandbox-sdk/tree/main/examples/go)
+The [SDK README](https://github.com/docker/sandbox-sdk/tree/main/go#readme) covers
+client options. The [example programs](https://github.com/docker/sandbox-sdk/tree/main/examples/go)
 show how to run commands and attach a terminal.
 
 ## Use the examples
