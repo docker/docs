@@ -28,20 +28,39 @@ grid:
 
 Use Docker Sandboxes from your application to run commands, tools, or agents
 in isolated environments on your machine or in Docker-managed Cloud Sandboxes.
-Start with the Go SDK to create a local sandbox and read command output.
 
 > [!NOTE]
 >
 > This API is experimental. Features, interfaces, and behavior may change.
 
-```go
-import sandbox "github.com/docker/sandbox-sdk/go"
+This Go program creates a local sandbox, prints command output, and deletes
+the sandbox on exit.
 
-ctx := context.Background()
-box, _ := sandbox.CreateSandbox(ctx)
-defer box.Delete(ctx)
-output, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
-fmt.Print(string(output))
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+
+    sandbox "github.com/docker/sandbox-sdk/go"
+)
+
+func main() {
+    ctx := context.Background()
+
+    box, err := sandbox.CreateSandbox(ctx)
+    if err != nil {
+        panic(err)
+    }
+    defer box.Delete(ctx)
+
+    output, err := box.Command("echo", "hello world").CombinedOutput(ctx)
+    if err != nil {
+        panic(err)
+    }
+    fmt.Print(string(output))
+}
 ```
 
 {{< grid cols=2 level=2 >}}
