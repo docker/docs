@@ -20,7 +20,6 @@ to collecting output or keeping files between runs.
 | Keep files after a sandbox is deleted | [Volumes](volumes.md) |
 | Reach a service or connect to a sandbox | [Connectivity](connectivity.md) |
 | Scope credentials to a workload | [Secrets](secrets.md) |
-| Apply a network policy or inspect a decision | [Network policies](network-policies.md) |
 | Discover supported actions or wait for an API operation | [Deployment features and asynchronous operations](operations.md) |
 
 ## Follow the examples

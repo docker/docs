@@ -28,13 +28,11 @@ says Varies, check your daemon build, Cloud deployment, or account.
 | [TCP port publishing](go-sdk/guides/connectivity.md#publish-a-tcp-port) | Yes | Yes |
 | [Managed volumes](go-sdk/guides/volumes.md) | Varies | Yes |
 | [Stored secrets and approved domains](go-sdk/guides/secrets.md) | Yes | Yes |
-| Account policy management | Varies | Yes |
 | Host-path mounts over HTTP | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
 | [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | No | Yes |
 | [Capture](/reference/api/sandboxes/latest/operations/createSnapshot/) or [restore snapshots](/reference/api/sandboxes/latest/operations/restoreSnapshot/) and [manage images](/reference/api/sandboxes/latest/operations/listImages/) | No | Yes |
 | Issue [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/) or [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/) | No | Yes |
-| [Attach network policies](go-sdk/guides/network-policies.md) or inspect rules and logs | No | Yes |
 | [Schedule work](/reference/api/sandboxes/latest/operations/listSchedules/) | No | Varies |
 | [Exchange an identity token](/reference/api/sandboxes/latest/operations/exchangeIdentity/) | No | Varies |
 | Create a sandbox-owned inline secret | No | Varies |
@@ -52,7 +50,6 @@ says Varies, check your daemon build, Cloud deployment, or account.
   lifetime.
 - The local daemon supports token and custom secrets. Secret deletion depends
   on the daemon build.
-- Some daemon builds forward account policy management to Cloud.
 
 ## Check your target
 
