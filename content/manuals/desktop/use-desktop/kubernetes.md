@@ -27,9 +27,9 @@ The Kubernetes server runs as a single or multi-node cluster, within Docker cont
 Docker Desktop sets up the images required to run the Kubernetes server as containers.
 The `kubectl` command-line tool is available as follows:
 
-- **Mac:** Docker Desktop installs `kubectl` at `/usr/local/bin/kubectl`. If you installed `kubectl` using Homebrew or another method and experience conflicts, remove `/usr/local/bin/kubectl`.
-- **Windows:** Docker Desktop installs `kubectl.exe` in `C:\Program Files\Docker\Docker\resources\bin` for all-user installations or `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` for per-user installations.
-- **Linux:** Install `kubectl` separately using the [Kubernetes installation guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/). Ensure the binary is installed at `/usr/local/bin/kubectl`.
+- Mac: Docker Desktop installs `kubectl` at `/usr/local/bin/kubectl`. If you installed `kubectl` using Homebrew or another method and experience conflicts, remove `/usr/local/bin/kubectl`.
+- Windows: Docker Desktop installs `kubectl.exe` in `C:\Program Files\Docker\Docker\resources\bin` for all-user installations or `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` for per-user installations.
+- Linux: Install `kubectl` separately using the [Kubernetes installation guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/). Ensure the binary is installed at `/usr/local/bin/kubectl`.
 
 The following actions are also triggered in the Docker Desktop backend and VM:
 
