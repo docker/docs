@@ -11,11 +11,16 @@ aliases:
 {{< summary-bar feature_name="AI Governance" >}}
 
 Organization access policies control what sandboxes can access for
-organization members. When a developer's sandbox makes a request, three questions decide
-the outcome: which of your policies apply to that developer, what their rules
-say about the request, and how your policy relates to the local and kit
-rules on the developer's machine. This page answers each in turn, then explains
-when your changes reach developers. To create a policy, see
+organization members. When a developer's sandbox makes a request, three
+questions decide the outcome:
+
+- Which of your policies apply to that developer.
+- What their rules say about the request.
+- How your policy relates to the local and kit rules on the developer's
+  machine.
+
+This page answers each in turn, then explains when your changes reach
+developers. To create a policy, see
 [Create and manage organization policies](create-manage.md).
 
 To manage how Docker Sandboxes is configured on developer machines instead,

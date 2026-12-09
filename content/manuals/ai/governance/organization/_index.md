@@ -19,10 +19,13 @@ those sandboxes can reach, mount, and use only what your policies allow.
 
 ## How organization governance works
 
-Organization governance has four parts. Licenses and sign-in enforcement
-decide who is governed, access policies control what their sandboxes can
-reach and use, settings policies control how Docker Sandboxes is configured on
-their machines, and audit logs record the decisions those policies make.
+Organization governance has four parts:
+
+- Licenses and sign-in enforcement decide who is governed.
+- Access policies control what their sandboxes can reach and use.
+- Settings policies control how Docker Sandboxes is configured on their
+  machines.
+- Audit logs record the decisions those policies make.
 
 ### Licenses and sign-in enforcement
 
