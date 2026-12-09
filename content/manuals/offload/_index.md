@@ -70,7 +70,7 @@ virtualization.
 - Port forwarding and file sync: Reach ports published in the sandbox from your
   machine, and work with bind-mounted files, as you would with local
   containers.
-- Secure communication: All communication between Docker Desktop and cloud sandboxes use encrypted tunnels with support for secure secrets and image pulling.
+- Secure communication: All communication between Docker Offload and cloud sandboxes uses encrypted tunnels with support for secure secrets and image pulling.
 - Usage-based billing: Pay for the time your sandbox runs, not for the time it
   spends paused.
 - VDI-friendly: [Use Docker Desktop](/manuals/desktop/setup/vm-vdi.md) in
