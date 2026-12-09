@@ -11,14 +11,19 @@ sandbox, use its ID to run the command, and delete it when you finish.
 
 ## Run a command locally
 
-On Linux or macOS, you need Bash, curl 7.87 or later, and jq.
+On Linux or macOS, use curl 7.87 or later.
 [Set up the local daemon](../connect.md#local) with `sbx` v0.56.0 or later.
 
-Read the daemon's socket path with jq so curl knows where to send the requests.
+Get the daemon's socket path.
 
 ```bash
-SANDBOX_SOCKET=$(sbx daemon status --json | jq -er '.socket | select(type == "string" and length > 0)') &&
-  export SANDBOX_SOCKET
+sbx daemon status --json
+```
+
+Set `SANDBOX_SOCKET` to the `socket` value from the response.
+
+```bash
+SANDBOX_SOCKET='<socket-path>'
 ```
 
 1. Create the sandbox. Set `SANDBOX_ID` to the `id` in the response body.
@@ -27,25 +32,25 @@ SANDBOX_SOCKET=$(sbx daemon status --json | jq -er '.socket | select(type == "st
    at the URL in the `Location` header until its status is `succeeded`.
 
    ```bash
-   curl -fsSi --unix-socket "$SANDBOX_SOCKET" \
+   curl -sSi --unix-socket "$SANDBOX_SOCKET" \
      -X POST --json '{}' http://localhost/v0/sandboxes
    ```
 
-2. Run `echo` in the sandbox you created. jq decodes stdout from Base64.
-   Look for `hello world` and an exit code of `0`.
+2. Run `echo` in the sandbox you created. Look for an `exit_code` of `0`
+   in the response. The `stdout` field contains `hello world` and a newline
+   encoded in Base64.
 
    ```bash
-   curl -fsS --unix-socket "$SANDBOX_SOCKET" \
+   curl -sSi --unix-socket "$SANDBOX_SOCKET" \
      -X POST --json '{"cmd":["echo","hello world"]}' \
-     "http://localhost/v0/sandboxes/$SANDBOX_ID/exec" |
-     jq '{exit_code, stdout: (.stdout | @base64d)}'
+     "http://localhost/v0/sandboxes/$SANDBOX_ID/exec"
    ```
 
 3. Delete the sandbox. If you get `202`, [wait for the operation](/reference/api/sandboxes/latest/operations/getOperation/)
    in the new `Location` header.
 
    ```bash
-   curl -fsSi --unix-socket "$SANDBOX_SOCKET" \
+   curl -sSi --unix-socket "$SANDBOX_SOCKET" \
      -X DELETE "http://localhost/v0/sandboxes/$SANDBOX_ID?force=true"
    ```
 

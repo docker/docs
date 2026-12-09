@@ -36,19 +36,26 @@ For a token that needs refreshing, provide a renewing token source to `TokenAuth
 
 ## HTTP API
 
-For HTTP requests, get a bearer token from Docker Hub's
+With curl 8.3 or later, get a bearer token from Docker Hub's
 [Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
-The request sends your username as `identifier` and your PAT as `secret`. The
-command saves the returned `access_token` as `DOCKER_API_TOKEN`.
+The request sends your username as `identifier` and your PAT as `secret`.
 
 ```bash
-DOCKER_API_TOKEN=$(
-  jq -n '{identifier:env.DOCKER_API_USERNAME,secret:env.DOCKER_API_PAT}' |
-    curl --silent --show-error --fail \
-      --header 'Content-Type: application/json' --data-binary @- \
-      https://hub.docker.com/v2/auth/token |
-    jq -er '.access_token | select(type == "string" and length > 0)'
-) && export DOCKER_API_TOKEN
+curl --silent --show-error --fail-with-body \
+  --variable '%DOCKER_API_USERNAME' \
+  --variable '%DOCKER_API_PAT' \
+  --expand-json '{
+    "identifier": "{{DOCKER_API_USERNAME:json}}",
+    "secret": "{{DOCKER_API_PAT:json}}"
+  }' \
+  https://hub.docker.com/v2/auth/token
+```
+
+Copy the `access_token` value from the JSON response. Run the following
+command, paste the token, and press Enter to export it as `DOCKER_API_TOKEN`.
+
+```bash
+read -rs DOCKER_API_TOKEN && export DOCKER_API_TOKEN
 ```
 
 Send `Authorization: Bearer $DOCKER_API_TOKEN` on requests to
