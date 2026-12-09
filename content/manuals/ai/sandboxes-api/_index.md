@@ -59,7 +59,7 @@ returns. It deletes the sandbox on exit.
 For integrations using `https://connect.docker.com/sandboxes`, see the
 [legacy HTTP reference](/reference/api/sandboxes/legacy/).
 
-Report issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues)
+Report issues in the [Docker Sandboxes SDK issue tracker](https://github.com/docker/sandbox-sdk/issues)
 with `[API]` in the title.
 
 > [!NOTE]
