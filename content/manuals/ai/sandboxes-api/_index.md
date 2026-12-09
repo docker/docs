@@ -30,10 +30,6 @@ Create and manage sandboxes from your own code. A REST API and a Go SDK let
 you run isolated sandboxes for agents, tools, and jobs, either locally on
 your machine or remotely in Docker Cloud Sandboxes.
 
-> [!NOTE]
->
-> This API is experimental. Features, interfaces, and behavior may change.
-
 ```go
 package main
 
@@ -65,3 +61,7 @@ For integrations using `https://connect.docker.com/sandboxes`, see the
 
 Report issues in the [Docker Sandboxes issue tracker](https://github.com/docker/sbx-releases/issues)
 with `[API]` in the title.
+
+> [!NOTE]
+>
+> This API is experimental. Features, interfaces, and behavior may change.
