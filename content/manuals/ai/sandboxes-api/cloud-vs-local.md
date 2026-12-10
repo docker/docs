@@ -9,7 +9,7 @@ params:
     group: Setup and support
 ---
 
-The Local column assumes the experimental Runtime backend is enabled.
+The Local column assumes the experimental runtime is enabled.
 See [local setup](connect.md#local) or [Cloud authentication](authentication.md)
 to connect to the API.
 

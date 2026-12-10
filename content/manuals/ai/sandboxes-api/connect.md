@@ -14,12 +14,12 @@ params:
 Install [`sbx` v0.56.0 or later](/manuals/ai/sandboxes/install.md) and sign in with
 `sbx login`. The daemon uses this sign-in for local API requests.
 
-To use the local API, enable the experimental unified runtime for the daemon.
+To use the local API, enable the experimental runtime for the daemon.
 
 > [!IMPORTANT]
 >
 > When you enable `feature.runtime-backend` and restart the daemon, every
-> new local sandbox uses the unified runtime, including sandboxes you start
+> new local sandbox uses the experimental runtime, including sandboxes you start
 > with the CLI. An `sbx` update can make those sandboxes stop working.
 
 ```bash
@@ -55,8 +55,7 @@ how to send requests to the local daemon on macOS, Linux, and Windows.
 ### Return to regular CLI use
 
 When you finish using the local API or SDK, Docker recommends turning off
-the unified runtime for everyday CLI use. Save your work before restarting the
-daemon.
+the flag for everyday CLI use. Save your work before restarting the daemon.
 
 ```bash
 sbx settings set feature.runtime-backend false
