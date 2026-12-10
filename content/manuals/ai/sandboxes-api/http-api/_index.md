@@ -22,3 +22,6 @@ Find request fields, response schemas, and the OpenAPI download in the
 [API reference](/reference/api/sandboxes/latest/). Check
 [feature availability](../cloud-vs-local.md) for operations that depend on
 where the sandbox runs.
+
+If your integration uses the deprecated Sandboxes API, see the
+[legacy API reference](/reference/api/sandboxes/legacy/).

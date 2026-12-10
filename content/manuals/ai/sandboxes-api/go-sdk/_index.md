@@ -15,7 +15,7 @@ locally, then use the guides below to adapt the example to your application.
 
 ## Install the Go SDK
 
-With Go 1.27 or later, run this command from your module directory.
+The SDK requires Go 1.27.0 or later. Run this command from your module directory.
 
 ```bash
 go get github.com/docker/sandbox-sdk/go

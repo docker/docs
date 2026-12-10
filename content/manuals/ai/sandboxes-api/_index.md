@@ -56,8 +56,7 @@ returns. It deletes the sandbox on exit.
 
 {{< grid cols=2 level=2 >}}
 
-For integrations using `https://connect.docker.com/sandboxes`, see the
-[legacy HTTP reference](/reference/api/sandboxes/legacy/).
+Python and TypeScript SDKs are coming soon.
 
 Report issues in the [Docker Sandboxes SDK issue tracker](https://github.com/docker/sandbox-sdk/issues).
 
