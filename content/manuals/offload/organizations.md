@@ -50,7 +50,7 @@ Account: jdoe (personal)
 
 A sandbox stays with the account it was created under. If a member switches
 accounts, the sandbox under the previous account isn't moved or removed. Members can remove
-a cloud sanbox attached to a previous account with:
+a cloud sandbox attached to a previous account with:
 
 ```console
 $ docker offload rm --account <previous-account>
@@ -74,9 +74,7 @@ To view usage:
 If your organization uses [AI
 Governance](/manuals/ai/governance/organization/_index.md), its [network access
 policy](/manuals/ai/governance/organization/policies/network.md) applies to the
-cloud sandboxes that Docker Offload creates. Organization policy is default deny, so
-`docker pull` and similar commands fail unless a policy explicitly allows what the workflow
-needs.
+cloud sandboxes that Docker Offload creates.
 
 ## Manage settings policies
 
