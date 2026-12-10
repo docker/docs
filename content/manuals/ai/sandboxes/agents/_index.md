@@ -19,5 +19,23 @@ Docker Sandboxes runs the following agents in local sandboxes:
 - [OpenCode](opencode/)
 - [Shell](shell/) — agent-less sandbox for manual setup or testing
 
-Want to pre-install tools or customize an agent's environment?
-See [Customize](../customize/).
+## What's included
+
+The built-in sandboxes use Debian 13 Docker Hardened Images and run as a
+non-root `agent` user with sudo access.
+They include:
+
+- Git and GitHub CLI (`gh`)
+- Docker Engine, Docker CLI, Compose, and Buildx
+- Common command-line tools, including curl, jq, ripgrep, make, and SSH
+
+Language runtimes and package managers vary by workload. Some workloads also
+include Python, pip, and uv. For full package lists and image configuration,
+see each image's definition in the public
+[DHI catalog](https://github.com/docker-hardened-images/catalog/tree/main/image).
+
+Add the tools your project needs with
+[mixins](../customize/use-kits.md#add-mixins) or install them inside the sandbox.
+
+To pre-install tools or customize an agent's environment, see
+[Customize](../customize/).
