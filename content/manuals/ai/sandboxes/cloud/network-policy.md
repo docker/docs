@@ -1,7 +1,7 @@
 ---
 title: Manage cloud network policy
 linkTitle: Network policy
-description: Control outbound connections from Docker cloud sandboxes with personal account, organization, and sandbox-level network rules.
+description: Control outbound connections from Docker cloud sandboxes with personal account and sandbox-level network rules.
 keywords: docker sandboxes, cloud network policy, sbx cloud, allow network, deny network
 weight: 40
 ---
@@ -22,11 +22,6 @@ an individual sandbox, and check which rules the sandbox enforces.
   cloud network policy in Docker governance. You can also use Docker Home if
   your account has access to the policy editor. Configure
   [local sandbox rules](/manuals/ai/governance/local/_index.md) separately.
-- In an organization account, owners and members with Governance permissions
-  edit shared network policies in
-  [Docker Home](https://app.docker.com). Select the organization, then go to
-  **AI Platform** > **Network access**. See
-  [Edit or delete a policy](/manuals/ai/governance/organization/policies/create-manage.md#edit-or-delete-a-policy).
 - For an individual sandbox, you can [set rules at creation](#create-a-sandbox-with-network-rules)
   and [edit those rules](#edit-a-sandboxs-network-rules). Agents and kits can
   also supply rules. Matching deny rules take precedence over allow rules
