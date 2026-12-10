@@ -1,7 +1,7 @@
 ---
 title: Authenticate to Docker Sandboxes
 linkTitle: Cloud authentication
-description: Obtain a Cloud bearer token and configure curl or the Go SDK.
+description: Use a personal access token to authenticate to Docker Cloud Sandboxes.
 keywords: Docker Sandboxes, authentication, bearer token, Go SDK
 weight: 40
 params:
@@ -9,14 +9,19 @@ params:
     group: Setup and support
 ---
 
+To use Docker Cloud Sandboxes, exchange your Docker personal access token (PAT)
+for a short-lived bearer token. The Go SDK handles the exchange and refresh
+for you. If you call the REST API directly, send the bearer token with each request.
+
 ## Prerequisites
 
 - A Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access).
 - A [personal access token (PAT)](/manuals/security/access-tokens/personal-access-tokens.md)
   for that account with **Allow Cloud Sandboxes access** selected (`sandbox:use`).
 
-For the examples on this page, export your Docker username as
-`DOCKER_API_USERNAME` and your PAT as `DOCKER_API_PAT`.
+For the examples on this page, set the environment variable
+`DOCKER_API_USERNAME` to your Docker username and `DOCKER_API_PAT` to your PAT.
+In PowerShell, use `$env:DOCKER_API_USERNAME` and `$env:DOCKER_API_PAT`.
 
 ## Go SDK
 
@@ -36,9 +41,16 @@ For a token that needs refreshing, provide a renewing token source to `TokenAuth
 
 ## HTTP API
 
-Get a bearer token from Docker Hub's
+Exchange your PAT for a bearer token using Docker Hub's
 [Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
 Send your username as `identifier` and your PAT as `secret`.
+
+The response contains the bearer token in `access_token`. Send it in the
+`Authorization` header of each request to `https://public-api.docker.com`.
+When the bearer token expires, repeat the exchange with your PAT.
+
+{{< tabs group="sandboxes-os" >}}
+{{< tab name="macOS and Linux" >}}
 
 This example uses curl 8.3 or later to build the JSON request from environment
 variables.
@@ -54,22 +66,45 @@ curl --silent --show-error --fail-with-body \
   https://hub.docker.com/v2/auth/token
 ```
 
-Copy the `access_token` value from the JSON response. Run the following
-command, paste the token, and press Enter to export it as `DOCKER_API_TOKEN`.
+Copy the `access_token` value. Run the following command, paste the token, and
+press Enter.
 
 ```bash
 read -rs DOCKER_API_TOKEN && export DOCKER_API_TOKEN
 ```
 
-Send `Authorization: Bearer $DOCKER_API_TOKEN` on requests to
-`https://public-api.docker.com`. Exchange the PAT again when the bearer token
-expires.
+Use the token to list your Cloud sandboxes.
 
-If Cloud returns `DOCKER_CREDENTIAL_REQUIRED`, use
-[Exchange a Docker identity token](/reference/api/sandboxes/latest/operations/exchangeIdentity/)
-to store the credential the operation requires. For other authentication
-errors, see [Troubleshooting](troubleshooting.md).
+```bash
+curl -sSi -H "Authorization: Bearer $DOCKER_API_TOKEN" \
+  https://public-api.docker.com/v0/sandboxes
+```
 
-See [Reach a service inside a sandbox](go-sdk/connectivity.md) to connect
-to a published service, or use a [sandbox secret](go-sdk/secrets.md) to
-provide credentials to a workload.
+{{< /tab >}}
+{{< tab name="Windows" >}}
+
+This PowerShell example stores the bearer token in `DOCKER_API_TOKEN` without
+printing it.
+
+```powershell
+$body = @{
+    identifier = $env:DOCKER_API_USERNAME
+    secret = $env:DOCKER_API_PAT
+} | ConvertTo-Json
+
+$env:DOCKER_API_TOKEN = (Invoke-RestMethod -Method Post `
+    -Uri https://hub.docker.com/v2/auth/token `
+    -ContentType 'application/json' -Body $body).access_token
+```
+
+Use the token to list your Cloud sandboxes.
+
+```powershell
+Invoke-RestMethod -Uri https://public-api.docker.com/v0/sandboxes `
+    -Headers @{ Authorization = "Bearer $env:DOCKER_API_TOKEN" }
+```
+
+{{< /tab >}}
+{{< /tabs >}}
+
+For help with authentication errors, see [Troubleshooting](troubleshooting.md).

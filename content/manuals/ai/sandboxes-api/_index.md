@@ -21,14 +21,14 @@ grid:
     link: /ai/sandboxes-api/go-sdk/get-started/
     icon: code
   - title: Get started with the REST API
-    description: Use curl to create a sandbox, run a command, and clean up.
+    description: Create a sandbox, run a command, and clean up with the REST API.
     link: /ai/sandboxes-api/http-api/get-started/
     icon: terminal
 ---
 
-Create and manage sandboxes from your own code. A REST API and a Go SDK let
-you run isolated sandboxes for agents, tools, and jobs, either locally on
-your machine or remotely in Docker Cloud Sandboxes.
+Use the Go SDK or REST API to create and manage isolated sandboxes from your
+application. Run agents, tools, and jobs on your machine or in Docker Cloud
+Sandboxes.
 
 ```go
 package main
@@ -59,8 +59,7 @@ returns. It deletes the sandbox on exit.
 For integrations using `https://connect.docker.com/sandboxes`, see the
 [legacy HTTP reference](/reference/api/sandboxes/legacy/).
 
-Report issues in the [Docker Sandboxes SDK issue tracker](https://github.com/docker/sandbox-sdk/issues)
-with `[API]` in the title.
+Report issues in the [Docker Sandboxes SDK issue tracker](https://github.com/docker/sandbox-sdk/issues).
 
 > [!NOTE]
 >

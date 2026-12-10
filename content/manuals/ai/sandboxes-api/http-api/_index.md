@@ -12,7 +12,7 @@ Those requests use the same `/v0` paths on your machine and in Cloud.
 ## Make your first request
 
 Try the [REST API quickstart](get-started.md) to run `echo` in a disposable local
-sandbox with curl. To work with Cloud sandboxes,
+sandbox. To work with Cloud sandboxes,
 [get a bearer token](../authentication.md#http-api) and send requests to
 `https://public-api.docker.com`.
 

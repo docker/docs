@@ -43,8 +43,8 @@ client, err := sandbox.NewLocalClient()
 To connect your Go client to a different daemon, pass that daemon's socket
 path to `sandbox.WithSocketPath`. Get the path from `sbx daemon status`.
 
-The [HTTP quickstart](http-api/get-started.md#run-a-command-locally) shows how
-to send requests over the socket with curl.
+The [REST API quickstart](http-api/get-started.md#run-a-command-locally) shows
+how to send requests to the local daemon on macOS, Linux, and Windows.
 
 ## Cloud
 
