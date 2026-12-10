@@ -55,7 +55,7 @@ value for the same service, the stored secret takes precedence.
 
 | Form                                                                        | What it is                                                   | Use it when                                                                                                      |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| [Stored secrets](#stored-secrets) (`sbx secret set`)                        | A value or dynamic source in your OS keychain, keyed by service | The default for any built-in or kit-declared service                                                          |
+| [Stored secrets](#stored-secrets) (`sbx secret set`)                        | A value or dynamic source stored on the host and keyed by service | The default for any built-in or kit-declared service                                                          |
 | [Custom secrets](#custom-secrets) (`sbx secret set-custom`)                 | A value keyed to a domain and environment variable           | The service model doesn't fit, or the agent validates the variable's format |
 | OAuth                                                                       | A host-side sign-in flow; the token never enters the sandbox | The agent supports it, such as Claude Code, Codex, Cursor, or Droid                                              |
 | [Registry credentials](#registry-credentials) (`sbx secret set --registry`) | Authentication for pulling images and kits                   | Pulling templates or kits from a private registry                                                                |
@@ -70,8 +70,8 @@ credentials based on the API endpoint being called. See individual
 
 ## Stored secrets
 
-`sbx secret set` stores credential values or dynamic secret sources in your OS
-keychain, keyed on a service identifier. Built-in agents declare a fixed set of
+`sbx secret set` stores credential values or dynamic secret sources on your
+host, keyed by service identifier. Built-in agents declare a fixed set of
 services. Custom kits can declare their own. The same `sbx secret set` flow
 works for both.
 
@@ -81,15 +81,21 @@ these differ from agent and provider credentials.
 
 ### Where secrets are stored
 
-The store backing `sbx secret set` depends on your operating system:
+The store backing `sbx secret set` depends on your operating system and session.
 
-- macOS: the system Keychain.
-- Windows: the Windows Credential Manager.
-- Linux: the Secret Service exposed by your desktop keyring, such as GNOME
-  Keyring or KDE Wallet.
+- On macOS, `sbx` uses the system Keychain.
+- On Windows, `sbx` uses Windows Credential Manager in desktop sessions.
+- On Linux, `sbx` uses the Secret Service exposed by your desktop keyring, such
+  as GNOME Keyring or KDE Wallet, when available.
 
-The Ubuntu package recommends GNOME Keyring and installs it by default. You can
-omit GNOME Keyring when installing the package on hosts without a desktop keyring.
+If your Windows session has no access to Credential Manager, as can happen
+with OpenSSH, `sbx login` and `sbx secret set` use a file store under
+`%APPDATA%\com.docker.sandboxes`. The store relies on the permissions it
+inherits from `%APPDATA%`. The desktop and OpenSSH stores are separate. Use
+the same Windows account and type of session to manage the credentials you
+saved. To replace a service secret, run `sbx secret set <SERVICE>`. To remove
+it, run `sbx secret rm <SERVICE>`. The `sbx logout` command signs out of
+Docker in the store available to that session.
 
 On Linux hosts without a running Secret Service — headless servers and some WSL
 setups — `sbx` falls back to a file under your user config directory
@@ -100,11 +106,8 @@ is automatic and needs no configuration. When running as root, `sbx` ignores
 registered home directory. See
 [Storage paths when running as root](../faq.md#which-storage-paths-are-used-when-running-as-root).
 
-When you store a secret this way, `sbx` prints a notice:
-
-```text
-No keychain detected - this secret will be stored on disk, protected by file permissions rather than a password
-```
+When you store a secret this way, `sbx` reports that file permissions protect
+it on disk.
 
 `sbx` stores the file in a directory with `0700` permissions, the same
 file-permission model used for `~/.docker/config.json`. Any user or process that
@@ -112,8 +115,10 @@ can read the file can retrieve the stored credentials, so treat the directory as
 sensitive. Where available, prefer a keychain, which mediates access per
 application.
 
-If you start a Secret Service on the host later, `sbx` stores new secrets in the
-keychain again. For more on running sandboxes without a desktop keyring, see
+If you start a Secret Service on the host later, `sbx` uses it when you store
+secrets. On Ubuntu, install `gnome-keyring` separately if you want to use it.
+The `docker-sbx` package lists it as a suggested dependency. For more on
+running sandboxes without a desktop keyring, see
 [Can I use Docker Sandboxes on headless Linux?](../faq.md#can-i-use-docker-sandboxes-on-headless-linux)
 
 ### Store a secret
@@ -223,8 +228,7 @@ $ sbx secret set github --command 'gh auth token' --refresh on-demand
 
 ### Import from environment variables
 
-If you already have API keys set in your shell, `sbx secret import` reads them
-and stores them in the keychain without typing each value manually:
+Use `sbx secret import` to store API keys from your shell environment.
 
 ```console
 $ sbx secret import
@@ -846,9 +850,8 @@ $ sbx secret rm --sandbox my-sandbox --registry ghcr.io -f
 
 ## Best practices
 
-- Use [stored secrets](#stored-secrets) to provide credentials. The OS keychain
-  protects them at rest; on Linux hosts without a keychain they are held in a
-  permission-protected file instead. See
+- Use [stored secrets](#stored-secrets) to provide credentials. For details on
+  how `sbx` protects them on the host, see
   [Where secrets are stored](#where-secrets-are-stored).
 - Don't set API keys manually inside the sandbox. Sandbox agents are
   pre-configured to use proxy-managed credentials.
