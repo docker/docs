@@ -44,7 +44,9 @@ sandbox.
 
 ### Recreate a sandbox
 
-If you need a clean slate, remove the sandbox and run it again:
+To start with a fresh container filesystem, remove the sandbox and run it
+again. Reusing the name can reattach
+[retained kit volumes](customize/use-kits.md#keep-kit-data-when-recreating-a-sandbox).
 
 ```console
 $ sbx stop my-sandbox
@@ -141,8 +143,8 @@ The first workspace path is the primary workspace. The agent starts there, and
 mounted at the same absolute path inside the sandbox. When you don't pass a
 path to `sbx run`, the current directory is the primary workspace.
 
-Starting with `sbx` version 0.42.0, workspace paths are optional for
-`sbx create`. Omit them to create a mountless sandbox without a host workspace
+Workspace paths are optional for `sbx create`. Omit them to create a
+mountless sandbox without a host workspace
 bind mount, then attach to the sandbox by name:
 
 ```console
@@ -500,7 +502,8 @@ changes, command history, and mountless workspace files all persist across
 stops and restarts. Removing a sandbox deletes its container filesystem.
 Host workspace files, including repositories used as clone sources, and the
 [shared agent skills store](workflows/agent-skills.md) remain on your host.
-Persistent kit volumes in local sandboxes also survive removal. See
+Block volumes declared by v3 kits with `volume@1` also survive local sandbox
+removal. See
 [Keep kit data when recreating a sandbox](customize/use-kits.md#keep-kit-data-when-recreating-a-sandbox)
 for how to reattach them.
 
