@@ -59,8 +59,9 @@ SANDBOX_SOCKET='<socket-path>'
 {{< /tab >}}
 {{< tab name="Windows" >}}
 
-On Windows, the local daemon listens on a named pipe. Define this helper
-once in PowerShell to send HTTP requests over the pipe.
+On Windows, the local daemon listens on a named pipe. Open
+[PowerShell 7.4 or later](https://learn.microsoft.com/powershell/scripting/install/install-powershell)
+and define this helper to send HTTP requests over the pipe.
 
 ```powershell
 $socket = (sbx daemon status --json | ConvertFrom-Json).socket
