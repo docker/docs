@@ -1,74 +1,69 @@
 ---
 title: Manage cloud network policy
 linkTitle: Network policy
-description: Control outbound connections from Docker cloud sandboxes with account-level and sandbox-level allow and deny network rules.
+description: Control outbound connections from Docker cloud sandboxes with personal account and sandbox-level network rules.
 keywords: docker sandboxes, cloud network policy, sbx cloud, allow network, deny network
 weight: 40
 ---
 
 Cloud network policy controls outbound connections from cloud sandboxes. Use
-`sbx --cloud policy` to manage account rules and inspect sandbox network access.
+`sbx --cloud policy` to manage personal account rules, edit the rules you set for
+an individual sandbox, and check which rules the sandbox enforces.
 
 > [!IMPORTANT]
 >
-> Rules configured for an individual local sandbox aren't copied to cloud
-> sandboxes. Set cloud sandbox rules at creation and verify network access
-> using connection checks and policy logs.
+> After you move a sandbox to the cloud, the cloud account's network policy
+> applies. Set any sandbox-specific rules you need for the cloud, then verify
+> access with connection checks and policy logs.
 
 ## Understand policy scope
 
-Your Docker governance policy supplies the account-level network rules for
-cloud sandboxes. Account-level `sbx --cloud policy` commands edit the signed-in
-user's Docker governance policy, which also applies to local sandboxes. You can
-also manage this policy at https://app.docker.com. Organization account policy
-cannot be edited with `sbx`.
+- In a personal account, account-level `sbx --cloud policy` edits manage your
+  cloud network policy in Docker governance. You can also use Docker Home if
+  your account has access to the policy editor. Configure
+  [local sandbox rules](/manuals/ai/governance/local/_index.md) separately.
+- For an individual sandbox, you can [set rules at creation](#create-a-sandbox-with-network-rules)
+  and [edit those rules](#edit-a-sandboxs-network-rules). Agents and kits can
+  also supply rules. Matching deny rules take precedence over allow rules
+  across applicable policies.
 
-Set sandbox-specific rules at creation with `--allow-network` and
-`--deny-network`. The CLI rejects later edits with `--sandbox`. Agents and kits
-can also declare the network access they need. Matching deny rules take
-precedence over allow rules across the applicable policies.
+For cloud network policy managed by Docker Governance, use destination
+patterns such as hostnames and ports in the CLI.
 
-Cloud commands automatically migrate legacy cloud network policy to Docker
-governance. If the CLI reports a problem, see
+For accounts that still use legacy cloud network policy, see
 [Resolve migration problems](#resolve-migration-problems).
-
-Define the intended policy for your cloud sandboxes. After creation, inspect the
-configured rules and [verify connection decisions](#inspect-network-policy).
 
 ## Initialize account policy
 
-Set the account policy to `allow-all`, `balanced`, or `deny-all`:
+Set the personal account policy to `allow-all`, `balanced`, or `deny-all`.
 
 ```console
 $ sbx --cloud policy init deny-all
 ```
 
-The default applies to your cloud sandboxes in the Docker account. You can add
-rules after initialization or specify initial rules when creating a sandbox.
-Setting deny-all with no allow or deny rules writes an explicit deny of every
-destination.
+The default applies to cloud sandboxes that use your personal account policy.
+Setting `deny-all` with an empty allow and deny list writes an explicit deny
+of every destination.
 
-The `balanced` preset sets deny-all as the default and adds allow rules for
+The `balanced` preset sets `deny-all` as the default and adds allow rules for
 common development services.
 
-You can run `init` again to change the default. Existing allow and deny rules
-remain in place. Use `reset` before choosing another preset.
+You can run `init` again to change the default. Use `reset` first if you want to
+replace your existing rules.
 
 ## Add network rules
 
-Add an account-level exception:
+Add an exception to your personal account policy.
 
 ```console
 $ sbx --cloud policy allow network api.github.com:443
 ```
 
-Deny rules take precedence when the same destination matches both an allow
-rule and a deny rule.
+### Create a sandbox with network rules
 
-Cloud rules match network destinations. HTTP method and path restrictions,
-`--protocol`, and local governance profiles aren't supported.
-
-You can also add initial rules while creating a sandbox:
+If Docker Governance manages your cloud network policy, use `--allow-network`
+or `--deny-network` when you create a sandbox to set rules you can edit later
+from the CLI. This example allows GitHub API access and denies `example.com`.
 
 ```console
 $ sbx --cloud create --name cloud-project \
@@ -76,23 +71,49 @@ $ sbx --cloud create --name cloud-project \
     --deny-network example.com claude
 ```
 
+If `sbx` warns that it couldn't make the rules editable, the rules still apply.
+Follow the Docker Home link in the warning to check your editing options.
+
+### Edit a sandbox's network rules
+
+To edit rules you set when creating the sandbox, pass its name or ID with
+`--sandbox`. Use `allow` to permit a destination and `deny` to block it. Use
+`rm --resource` to remove a pattern from the sandbox's allow and deny lists.
+After removal, access depends on the other applicable rules and the default
+policy.
+
+```console
+$ sbx --cloud policy allow network --sandbox cloud-project registry.npmjs.org:443
+$ sbx --cloud policy deny network --sandbox cloud-project example.org
+$ sbx --cloud policy rm network --sandbox cloud-project --resource example.com
+```
+
+Keep at least one rule in the policy. To replace the last rule, add its
+replacement first. Use presets and resets for personal account policy.
+
+If the sandbox has no rules you can edit from the CLI, create another sandbox
+with `--allow-network` or `--deny-network`.
+
+A running sandbox picks up edits within a few minutes. Start a stopped sandbox
+before checking its policy.
+
 ## Inspect network policy
 
-Inspect your account policy or a sandbox's configured policy:
+Run `policy ls` to see the account policy. Pass a running sandbox's name or ID
+as an argument to see the policy it enforces, including rules from all
+applicable policies.
 
 ```console
 $ sbx --cloud policy ls
 $ sbx --cloud policy ls cloud-project
 ```
 
-These commands show the policy in effect. The sandbox view requires a running
-sandbox.
-
-To verify enforcement, attempt the connection from the sandbox, then review
-the connection decisions:
+To verify that the changes have taken effect, test a destination you expect
+to reach and one you expect to be blocked. Then review the connection decisions.
 
 ```console
-$ sbx --cloud exec cloud-project curl -I https://api.github.com
+$ sbx --cloud exec cloud-project curl -I --max-time 10 https://registry.npmjs.org
+$ sbx --cloud exec cloud-project curl -I --max-time 10 https://example.org
 $ sbx --cloud policy log cloud-project
 ```
 
@@ -101,34 +122,36 @@ Governance organization audit logs.
 
 ## Remove network rules
 
-Remove an account rule by its pattern, from whichever allow or deny list
-contains it:
+Remove a personal account rule by its pattern, from whichever allow or deny
+list contains it.
 
 ```console
 $ sbx --cloud policy rm network --resource api.github.com:443
 ```
 
-Reset the account policy:
+Use `policy reset` to reset your personal account policy.
 
 ```console
 $ sbx --cloud policy reset
 ```
 
-Reset replaces your Docker governance network rules with an allow for every
-host. Sandbox-specific policies remain in place.
+Reset replaces only your personal account network rules with an allow for every
+host. The command asks for confirmation and prints the default stored by the
+server after the reset. Use `--force` in scripts. The command doesn't restart
+the local daemon.
 
-The command asks for confirmation and prints the default stored by the server
-after the reset. Use `--force` in scripts. The command doesn't restart the
-local daemon.
+Running cloud sandboxes that use your personal account policy pick up
+account-level changes within a few minutes.
 
 ## Resolve migration problems
 
-If a policy command reports that migration is blocked, follow its warning to
-resolve the conflict, then run the command again. For example, migration can
-be blocked by conflicting Docker governance rules or existing sandboxes that
-still rely on the legacy policy. Manage Docker governance rules at
-https://app.docker.com.
+Cloud commands automatically migrate eligible personal accounts from legacy
+cloud network policy to Docker governance. If a command reports that migration
+is blocked, follow its warning to resolve the conflict, then run the command
+again. For example, conflicting Docker governance rules or existing sandboxes
+that still rely on the legacy policy can block migration. Manage Docker
+governance rules in [Docker Home](https://app.docker.com).
 
-Until migration completes, cloud policy commands use the legacy policy store.
-In that store, `policy reset` removes the custom account policy and returns to
-the platform default.
+Until migration completes, cloud policy commands for the personal account use
+the legacy policy store. In that store, `policy reset` removes the custom
+account policy and returns to the platform default.
