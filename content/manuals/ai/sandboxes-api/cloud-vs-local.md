@@ -9,15 +9,11 @@ params:
     group: Setup and support
 ---
 
-You can use the same API paths to create a sandbox and run commands locally or
-in Cloud. On your machine, connect to the daemon's Unix socket or named pipe
-and use its Docker sign-in. For Cloud, send a bearer token. Use sandbox IDs,
-process IDs, and volumes where you created them.
+The Local column assumes the experimental Runtime backend is enabled.
+See [local setup](connect.md#local) or [Cloud authentication](authentication.md)
+to connect to the API.
 
 ## Feature matrix
-
-Local support refers to the experimental Runtime backend. Where the table
-says Varies, check your daemon build, Cloud deployment, or account.
 
 | Feature | Local | Cloud |
 | --- | :---: | :---: |
@@ -26,36 +22,35 @@ says Varies, check your daemon build, Cloud deployment, or account.
 | [Commands, output, and terminals](go-sdk/processes.md) | Yes | Yes |
 | [Operations and events](go-sdk/operations.md) | Yes | Yes |
 | [TCP port publishing](go-sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
-| [Managed volumes](go-sdk/volumes.md) | Varies | Yes |
+| [Managed volumes](go-sdk/volumes.md) | [Check support](#check-your-target) | Yes |
 | [Stored secrets](go-sdk/secrets.md) | Yes | Yes |
 | Host-path mounts over HTTP | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
 | [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | No | Yes |
 | [Capture](/reference/api/sandboxes/latest/operations/createSnapshot/) or [restore snapshots](/reference/api/sandboxes/latest/operations/restoreSnapshot/) and [manage images](/reference/api/sandboxes/latest/operations/listImages/) | No | Yes |
 | Issue [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/) or [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/) | No | Yes |
-| [Schedule work](/reference/api/sandboxes/latest/operations/listSchedules/) | No | Varies |
-| [Exchange an identity token](/reference/api/sandboxes/latest/operations/exchangeIdentity/) | No | Varies |
-| Create a sandbox-owned inline secret | No | Varies |
+| [Schedule work](/reference/api/sandboxes/latest/operations/listSchedules/) | No | [Check support](#check-your-target) |
+| [Exchange an identity token](/reference/api/sandboxes/latest/operations/exchangeIdentity/) | No | [Check support](#check-your-target) |
+| Create a sandbox-owned inline secret | No | Token only |
 {aria-label="Sandboxes API feature availability on the local daemon and in Cloud"}
-
-## Deployment differences
-
-- Both targets can create, list, read, start, stop, and delete sandboxes. Cloud
-  also supports sandbox updates and timeout actions.
-- A published port is available on the local host or in Cloud, depending on
-  where the sandbox runs.
-- The local daemon accepts the Linux architecture of its runtime and supports
-  the interrupt, terminate, and kill process signals.
-- Renewing a local sandbox's timeout returns the sandbox with its original
-  lifetime.
-- The local daemon supports token and custom secrets. Secret deletion depends
-  on the daemon build.
 
 ## Check your target
 
-See [Setup](connect.md) for prerequisites for each target.
+Your `sbx` version and daemon settings determine what the local API serves.
+In Cloud, support depends on the deployed API. The SDK version determines
+which Go methods and options your code can use.
 
-To check a specific action, call `client.Features.Get(ctx)` in Go or
-[Get deployment features](/reference/api/sandboxes/latest/operations/getFeatures/)
-over HTTP. Look up the action by name to see whether it is available and
-which inputs and limits apply.
+Send [`GET /v0/features`](/reference/api/sandboxes/latest/operations/getFeatures/)
+to your local daemon or the Cloud API, or call
+[`client.Features.Get(ctx)`](go-sdk/operations.md#check-what-your-deployment-serves)
+in Go. In the response's `actions` map, `served: true` means the target exposes
+that action. Cloud checks your account permissions when you call the action.
+
+- To create and attach a managed volume locally, look for `volume.create`
+  with `served: true` and `bindings.volumes` in the `sandbox.create` inputs.
+- To create a Cloud schedule, check `schedule.create`. To list schedules,
+  check `schedule.list`.
+- To exchange a Docker identity token in Cloud, check `identity.exchange`.
+- To delete a stored secret locally, check `secret.delete`. For supported
+  secret types, look for `secret_types` on `secret.create` for stored secrets
+  or on `sandbox.create` for inline secrets.
