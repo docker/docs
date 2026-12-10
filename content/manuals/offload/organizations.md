@@ -103,9 +103,7 @@ reference](/manuals/security/roles-and-permissions/custom-roles/permissions-refe
 
    | Option | Behavior |
    | --- | --- |
-   | Enforced | Sets a maximum idle timeout and a default within it. Sessions start with the default. Members can choose a shorter or longer timeout, up to the maximum. For example, with a
-   default of 15 minutes and a maximum of 60 minutes, members can choose 10 or
-   30 minutes, but Docker Offload rejects 90 minutes and `--keep-alive`. |
+   | Enforced | Sets a maximum idle timeout and a default within it. Sessions start with the default. Members can choose a shorter or longer timeout, up to the maximum. For example, with a default of 15 minutes and a maximum of 60 minutes, members can choose 10 or 30 minutes, but Docker Offload rejects 90 minutes and `--keep-alive`. |
    | Default | Sets the starting idle timeout. Members can choose a shorter or longer timeout with `--idle-timeout` or `--keep-alive`. Nothing is enforced. |
    | User defined | Enforces nothing. Members choose their own idle timeout, and Docker Offload uses its built-in 5-minute timeout if they don't. |
    | Not set | No idle timeout value is set. |
