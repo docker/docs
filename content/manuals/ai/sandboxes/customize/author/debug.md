@@ -102,9 +102,9 @@ ok <script>
 
 A failing command ends with `fail <script> exit=<code>` instead of `ok`. It
 also stops the startup commands after it, and the command that started the
-sandbox (`sbx create`, `sbx run`, `sbx exec` after `sbx stop`, or
-`sbx kit add`) prints a warning that points at the startup log with its last
-lines. The sandbox stays usable.
+sandbox (`sbx create`, `sbx run`, or `sbx exec` after `sbx stop`)
+prints a warning with the startup log path and its last lines.
+The sandbox stays usable.
 
 After the create phase, the agent takes over the terminal. The logs in the
 sandbox are the record you can come back to.
@@ -152,8 +152,8 @@ on `apt-get`.
 ### A startup command needs a tool that didn't install
 
 The startup log shows `exec: <tool>: not found` after an install command for
-that tool failed. Fix the install command first. Check its
-`install-<n>.log`, then rerun the sandbox.
+that tool failed. Check its `install-<n>.log` and fix the install command.
+Create a sandbox with the updated kit to test the fix.
 
 ### The command needs root
 
