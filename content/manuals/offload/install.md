@@ -85,7 +85,7 @@ $ brew install docker/tap/offload
 
 The cask links the plugin into `~/.docker/cli-plugins`. If a plugin is already
 there, for example from Docker Desktop or a manual install, the cask replaces it
-if it's older. If it's newer, the install stops: delete
+if it's older. If it's newer, the install stops. Delete
 `~/.docker/cli-plugins/docker-offload`, then install again.
 
 > [!NOTE]
