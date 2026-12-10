@@ -4,6 +4,7 @@ import Alpine from "alpinejs";
 import collapse from "@alpinejs/collapse";
 import persist from "@alpinejs/persist";
 import focus from "@alpinejs/focus";
+import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { separateCardFences } from "../gordon-cards/fences.mjs";
 import hljs from "highlight.js/lib/core";
@@ -73,6 +74,29 @@ marked.use({
     }
   },
 });
+
+DOMPurify.addHook("uponSanitizeAttribute", (_node, attribute) => {
+  if (attribute.attrName !== "href" && attribute.attrName !== "src") return;
+  try {
+    // Validate relative URLs independently of the page's scheme.
+    const url = new URL(attribute.attrValue, "https://docs.docker.com/");
+    attribute.keepAttr = url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    attribute.keepAttr = false;
+  }
+});
+
+function renderChatMarkdown(content) {
+  const div = document.createElement("div");
+  div.append(
+    DOMPurify.sanitize(marked(separateCardFences(content)), {
+      USE_PROFILES: { html: true },
+      ALLOW_DATA_ATTR: false,
+      RETURN_DOM_FRAGMENT: true,
+    }),
+  );
+  return div;
+}
 
 // Gordon's answers can contain ```openui-lang cards. The code that draws them is a separate
 // bundle (assets/js/gordon-cards), loaded the first time a card shows up.
@@ -149,16 +173,36 @@ Alpine.magic("gordonAssistant", () => loadGordonAssistant);
 // The page asks once per page view, before it loads the assistant. If the request fails, the page
 // uses the legacy chat: the assistant needs the same service.
 let gordonBackend;
+// Why a page view with the "browser" backend uses the legacy chat. Sent with its questions, so the
+// docs AI service can tell the failures apart. Empty while the page uses the backend it asked for.
+let gordonFallback = "";
+
+function describeGordonFailure(err) {
+  return [err?.code || err?.name, err?.status, err?.message]
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 200);
+}
 
 function resolveGordonBackend() {
   if (window.GORDON_BACKEND !== "browser") return Promise.resolve("legacy");
   gordonBackend ??= fetch(window.GORDON_BACKEND_URL, {
     signal: AbortSignal.timeout(5000),
   })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((body) => (body?.backend === "browser" ? "browser" : "legacy"))
+    .then((response) => {
+      if (response.ok) return response.json();
+      gordonFallback = `backend-check: http ${response.status}`;
+      return null;
+    })
+    .then((body) => {
+      if (body?.backend === "browser") return "browser";
+      if (body?.backend === "legacy") gordonFallback = "switched-off";
+      else if (body) gordonFallback = "backend-check: unexpected answer";
+      return "legacy";
+    })
     .catch((err) => {
       console.error("Gordon: using the legacy chat:", err);
+      gordonFallback = `backend-check: ${describeGordonFailure(err)}`;
       return "legacy";
     });
   return gordonBackend;
@@ -203,8 +247,7 @@ function gordonCardPlaceholder() {
 }
 
 Alpine.magic("markdownText", () => (content) => {
-  const div = document.createElement("div");
-  div.innerHTML = marked(separateCardFences(content));
+  const div = renderChatMarkdown(content);
   if (Alpine.store("gordonCards").ready) {
     replaceGordonCards(div, { streaming: false });
   } else {
@@ -226,11 +269,7 @@ Alpine.magic("markdownText", () => (content) => {
 Alpine.magic("markdown", () => {
   return (content, { streaming = false, tableLabel } = {}) => {
     if (!content) return "";
-    const html = marked(separateCardFences(content));
-
-    // Parse and highlight code blocks
-    const div = document.createElement("div");
-    div.innerHTML = html;
+    const div = renderChatMarkdown(content);
 
     // Answers are sections of the chat, whose title is an h2.
     const headings = [...div.querySelectorAll("h1, h2, h3, h4, h5, h6")];
@@ -353,9 +392,14 @@ Alpine.store("gordon", {
   backend() {
     return resolveGordonBackend();
   },
-  // For the rest of this page view, after the assistant failed to run.
-  useLegacyBackend() {
+  // For the rest of this page view, after the assistant failed to run with err.
+  useLegacyBackend(err) {
+    gordonFallback = `assistant: ${describeGordonFailure(err)}`;
     gordonBackend = Promise.resolve("legacy");
+  },
+  // Why this page view uses the legacy chat instead of the assistant, or "".
+  fallbackReason() {
+    return gordonFallback;
   },
 });
 
