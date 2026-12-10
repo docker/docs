@@ -405,6 +405,16 @@ Migration reference content
 {{</* /copy-as-prompt */>}}
 ```
 
+For a standalone prompt, use `buttonOnly=true`. The page shows a **Copy prompt**
+button, and the Markdown output includes the full prompt. Put the explanation
+for readers before the shortcode.
+
+```markdown
+{{</* copy-as-prompt buttonOnly=true */>}}
+Prompt text
+{{</* /copy-as-prompt */>}}
+```
+
 ### Cards
 
 Create card layouts for organizing content.

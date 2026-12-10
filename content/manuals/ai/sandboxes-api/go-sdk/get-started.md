@@ -8,16 +8,12 @@ aliases:
   - /ai/sandboxes-api/get-started/
 ---
 
-Print `hello world` from a local sandbox using a Go program. You can follow the
-steps yourself or ask a coding agent to walk through them with you.
+Print `hello world` from a local sandbox using a Go program.
 
-{{< accordion title="Set up with a coding agent" >}}
+Give this prompt to your coding agent to check your setup and run your first
+command in a local sandbox.
 
-Give this prompt to your coding agent to check your setup and run the example.
-The prompt asks the agent to confirm changes first, show the result, and
-delete the sandbox afterward.
-
-```text
+{{< copy-as-prompt buttonOnly=true >}}
 Help me run my first command in a local Docker sandbox using the
 Docker Sandboxes Go SDK.
 
@@ -26,9 +22,9 @@ me install or sign in if needed. Ask before changing daemon settings
 or restarting it.
 {{< ref "../connect.md#local" >}}
 
-Check whether this project uses github.com/docker/sandbox-sdk/go.
-For installation, use {{< ref "./_index.md#install-the-go-sdk" >}}.
-Ask before changing my project's dependencies.
+Check whether this project uses `github.com/docker/sandbox-sdk/go`.
+Ask before changing my project's dependencies. Follow these installation steps.
+{{< ref "./_index.md#install-the-go-sdk" >}}
 
 Use sandbox.CreateSandbox to create a disposable local sandbox
 and run echo "hello world" with CombinedOutput. Follow this example.
@@ -36,9 +32,7 @@ and run echo "hello world" with CombinedOutput. Follow this example.
 
 Show me the output and exit status, then delete the sandbox you created.
 Use the local daemon for the entire test.
-```
-
-{{< /accordion >}}
+{{< /copy-as-prompt >}}
 
 ## Run a command locally
 

@@ -1,4 +1,14 @@
-{{- $prompt := printf "%s\n\n%s" (.Get "instruction") (strings.TrimSpace .Inner) -}}
+{{- $prompt := strings.TrimSpace .Inner -}}
+{{- with .Get "instruction" -}}
+  {{- $prompt = printf "%s\n\n%s" . $prompt -}}
+{{- end -}}
+{{- $buttonOnly := .Get "buttonOnly" -}}
+{{- $label := "Copy as prompt" -}}
+{{- $failure := "Could not copy. Select and copy the section text instead." -}}
+{{- if $buttonOnly -}}
+  {{- $label = "Copy prompt" -}}
+  {{- $failure = "Could not copy. Use View Markdown to copy the prompt." -}}
+{{- end -}}
 <div
   data-prompt="{{ $prompt }}"
   x-data="{
@@ -22,7 +32,7 @@
   >
     <button
       type="button"
-      :aria-label="status === 'copied' ? 'Copied!' : status === 'copying' ? 'Copying…' : 'Copy as prompt'"
+      :aria-label="status === 'copied' ? 'Copied!' : status === 'copying' ? 'Copying…' : '{{ $label }}'"
       class="button inline-flex cursor-pointer items-center gap-2 transition duration-150 hover:shadow-sm disabled:cursor-default motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 motion-reduce:transition-none"
       :class="status === 'copied' ? 'bg-green-800 hover:bg-green-800 dark:bg-green-800 dark:hover:bg-green-800' : ''"
       :disabled="status === 'copying' || status === 'copied'"
@@ -44,20 +54,22 @@
       </span>
       <span class="grid text-center">
         <span class="invisible col-start-1 row-start-1" aria-hidden="true"
-          >Copy as prompt</span
+          >{{ $label }}</span
         >
         <span
           role="status"
           class="col-start-1 row-start-1"
-          x-text="status === 'copied' ? 'Copied!' : status === 'copying' ? 'Copying…' : 'Copy as prompt'"
+          x-text="status === 'copied' ? 'Copied!' : status === 'copying' ? 'Copying…' : '{{ $label }}'"
         ></span>
       </span>
     </button>
     <span
       role="status"
       class="text-sm"
-      x-text="status === 'failed' ? 'Could not copy. Select and copy the section text instead.' : ''"
+      x-text="status === 'failed' ? {{ $failure | jsonify }} : ''"
     ></span>
   </div>
-  {{ .Page.RenderString (dict "display" "block") .Inner }}
+  {{ if not $buttonOnly }}
+    {{ .Page.RenderString (dict "display" "block") .Inner }}
+  {{ end }}
 </div>
