@@ -438,6 +438,9 @@ test("Ask Docker strips query strings and fragments before sending page context"
     expectedURL,
   );
   expect(messages.at(-1).copilot_references[0].data.page_url).toBe(expectedURL);
+  expect(messages.at(-1).copilot_references[0].data.fallback).toBe(
+    "assistant: unavailable Assistant unavailable",
+  );
 });
 
 test("feedback remains editable while Gordon is open", async ({ page }) => {

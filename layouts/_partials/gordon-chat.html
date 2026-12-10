@@ -211,7 +211,7 @@
         const fallBack = err.code === 'unavailable' || err.status === 403
         if (!fallBack || answer.content || this.messages[responseIndex] !== answer) throw err
         console.error('Gordon: using the legacy chat:', err)
-        this.$store.gordon.useLegacyBackend()
+        this.$store.gordon.useLegacyBackend(err)
         this.isBrowserAssistant = false
         this.assistantStatus = ''
         answer.backend = 'legacy'
@@ -220,6 +220,7 @@
     },
 
     async streamGordonResponse(responseIndex, answer) {
+      const fallback = this.$store.gordon.fallbackReason()
 
       // Build API request from messages, excluding the streaming placeholder
       // The placeholder is at responseIndex, so we take everything before it
@@ -239,6 +240,7 @@
                 uuid: this.getSessionId(),
                 action: 'AskGordon',
                 ...(window.GORDON_CARDS_ENABLED && { ui: 'openui-v1' }),
+                ...(fallback && { fallback }),
                 ...(this.includePageContext && {
                   page_url: this.pageContextUrl,
                   {{ with .Title }}page_title: {{ . | jsonify }}{{ end }}
