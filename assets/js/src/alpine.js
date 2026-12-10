@@ -173,16 +173,36 @@ Alpine.magic("gordonAssistant", () => loadGordonAssistant);
 // The page asks once per page view, before it loads the assistant. If the request fails, the page
 // uses the legacy chat: the assistant needs the same service.
 let gordonBackend;
+// Why a page view with the "browser" backend uses the legacy chat. Sent with its questions, so the
+// docs AI service can tell the failures apart. Empty while the page uses the backend it asked for.
+let gordonFallback = "";
+
+function describeGordonFailure(err) {
+  return [err?.code || err?.name, err?.status, err?.message]
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 200);
+}
 
 function resolveGordonBackend() {
   if (window.GORDON_BACKEND !== "browser") return Promise.resolve("legacy");
   gordonBackend ??= fetch(window.GORDON_BACKEND_URL, {
     signal: AbortSignal.timeout(5000),
   })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((body) => (body?.backend === "browser" ? "browser" : "legacy"))
+    .then((response) => {
+      if (response.ok) return response.json();
+      gordonFallback = `backend-check: http ${response.status}`;
+      return null;
+    })
+    .then((body) => {
+      if (body?.backend === "browser") return "browser";
+      if (body?.backend === "legacy") gordonFallback = "switched-off";
+      else if (body) gordonFallback = "backend-check: unexpected answer";
+      return "legacy";
+    })
     .catch((err) => {
       console.error("Gordon: using the legacy chat:", err);
+      gordonFallback = `backend-check: ${describeGordonFailure(err)}`;
       return "legacy";
     });
   return gordonBackend;
@@ -372,9 +392,14 @@ Alpine.store("gordon", {
   backend() {
     return resolveGordonBackend();
   },
-  // For the rest of this page view, after the assistant failed to run.
-  useLegacyBackend() {
+  // For the rest of this page view, after the assistant failed to run with err.
+  useLegacyBackend(err) {
+    gordonFallback = `assistant: ${describeGordonFailure(err)}`;
     gordonBackend = Promise.resolve("legacy");
+  },
+  // Why this page view uses the legacy chat instead of the assistant, or "".
+  fallbackReason() {
+    return gordonFallback;
   },
 });
 
