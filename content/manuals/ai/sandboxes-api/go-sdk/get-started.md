@@ -10,10 +10,7 @@ aliases:
 
 Print `hello world` from a local sandbox using a Go program.
 
-Give this prompt to your coding agent to check your setup and run your first
-command in a local sandbox.
-
-{{< copy-as-prompt buttonOnly=true >}}
+{{< copy-as-prompt description="Give this prompt to your coding agent to check your setup and run your first command in a local sandbox." >}}
 Help me run my first command in a local Docker sandbox using the
 Docker Sandboxes Go SDK.
 

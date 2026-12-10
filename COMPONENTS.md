@@ -405,12 +405,12 @@ Migration reference content
 {{</* /copy-as-prompt */>}}
 ```
 
-For a standalone prompt, use `buttonOnly=true`. The page shows a **Copy prompt**
-button, and the Markdown output includes the full prompt. Put the explanation
-for readers before the shortcode.
+For an expandable prompt, set `description` to explain what the prompt does.
+The description and **Copy prompt** button appear above the collapsed prompt.
+The Markdown output includes the description and full prompt.
 
 ```markdown
-{{</* copy-as-prompt buttonOnly=true */>}}
+{{</* copy-as-prompt description="Give this prompt to your coding agent to check your setup." */>}}
 Prompt text
 {{</* /copy-as-prompt */>}}
 ```

@@ -2,14 +2,19 @@
 {{- with .Get "instruction" -}}
   {{- $prompt = printf "%s\n\n%s" . $prompt -}}
 {{- end -}}
-{{- $buttonOnly := .Get "buttonOnly" -}}
+{{- $description := .Get "description" -}}
 {{- $label := "Copy as prompt" -}}
 {{- $failure := "Could not copy. Select and copy the section text instead." -}}
-{{- if $buttonOnly -}}
+{{- $copiedStyle := "bg-green-800 hover:bg-green-800 dark:bg-green-800 dark:hover:bg-green-800" -}}
+{{- if $description -}}
   {{- $label = "Copy prompt" -}}
-  {{- $failure = "Could not copy. Use View Markdown to copy the prompt." -}}
+  {{- $failure = "Could not copy. Expand the prompt and copy the text." -}}
 {{- end -}}
 <div
+  {{ if $description }}
+    class="not-prose my-4 rounded-xl border border-edge bg-surface-raised px-4
+    py-3"
+  {{ end }}
   data-prompt="{{ $prompt }}"
   x-data="{
     status: 'idle',
@@ -26,15 +31,30 @@
   }"
 >
   <div
-    data-pagefind-ignore
-    x-cloak
-    class="not-prose my-4 flex flex-wrap items-center gap-3"
+    class="not-prose {{ if $description }}
+      gap-x-4 gap-y-2
+    {{ else }}
+      my-4 gap-3
+    {{ end }} flex flex-wrap items-center"
   >
+    {{ with $description }}
+      <p class="min-w-0 flex-1 basis-60 text-sm leading-6">{{ . }}</p>
+    {{ end }}
     <button
       type="button"
+      data-pagefind-ignore
+      x-cloak
       :aria-label="status === 'copied' ? 'Copied!' : status === 'copying' ? 'Copying…' : '{{ $label }}'"
-      class="button inline-flex cursor-pointer items-center gap-2 transition duration-150 hover:shadow-sm disabled:cursor-default motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 motion-reduce:transition-none"
-      :class="status === 'copied' ? 'bg-green-800 hover:bg-green-800 dark:bg-green-800 dark:hover:bg-green-800' : ''"
+      class="{{ if $description }}
+        shrink-0 rounded-md border border-control-edge px-3 py-1.5 text-sm
+        font-medium hover:bg-accent
+      {{ else }}
+        button hover:shadow-sm motion-safe:hover:-translate-y-0.5
+        motion-safe:active:scale-95
+      {{ end }} inline-flex cursor-pointer items-center gap-2 transition duration-150 disabled:cursor-default motion-reduce:transition-none"
+      {{ if not $description }}
+        :class="status === 'copied' ? {{ $copiedStyle | jsonify }} : ''"
+      {{ end }}
       :disabled="status === 'copying' || status === 'copied'"
       @click="copy()"
     >
@@ -65,11 +85,27 @@
     </button>
     <span
       role="status"
-      class="text-sm"
+      data-pagefind-ignore
+      x-cloak
+      {{ if $description }}
+        x-show="status === 'failed'"
+      {{ end }}
+      class="{{ if $description }}w-full{{ end }} text-sm"
       x-text="status === 'failed' ? {{ $failure | jsonify }} : ''"
     ></span>
   </div>
-  {{ if not $buttonOnly }}
+  {{ if $description }}
+    <details class="mt-2">
+      <summary
+        class="text-muted-foreground hover:text-surface-foreground w-fit cursor-pointer rounded-sm text-sm font-medium"
+      >
+        View prompt
+      </summary>
+      <pre
+        class="border-edge mt-3 rounded-md border p-3 text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap"
+      ><code>{{ $prompt }}</code></pre>
+    </details>
+  {{ else }}
     {{ .Page.RenderString (dict "display" "block") .Inner }}
   {{ end }}
 </div>

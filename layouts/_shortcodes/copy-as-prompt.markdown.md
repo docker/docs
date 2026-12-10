@@ -1,10 +1,12 @@
-{{- if .Get "buttonOnly" -}}
+{{- with .Get "description" -}}
+{{ . }}
+
 ```text
-{{ with .Get "instruction" -}}
+{{ with $.Get "instruction" -}}
 {{ . }}
 
 {{ end -}}
-{{ strings.TrimSpace .Inner }}
+{{ strings.TrimSpace $.Inner }}
 ```
 {{- else -}}
 {{ .Inner }}
