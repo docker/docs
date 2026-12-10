@@ -107,7 +107,7 @@ then retry your command:
 
 ```console
 $ sbx stop <SANDBOX_NAME>
-$ sbx start <SANDBOX_NAME>
+$ sbx run --name <SANDBOX_NAME>
 ```
 
 Files saved in the sandbox are kept when you stop and start it.
