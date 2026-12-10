@@ -163,10 +163,28 @@ finish before every agent launch, put it in the workload's entrypoint instead.
 ### Pass environment variables to hooks
 
 In `sbx`, install hooks receive a limited set of environment variables:
-basic process variables, proxy settings, and certificate paths. If your command needs another
-variable, name it in the hook's `env` list. For example, `env: [WORKSPACE_DIR]`
-gives the command the mounted workspace's path. In `sbx`, startup hooks receive
-the sandbox's environment without this filtering.
+basic process variables, proxy settings, and certificate paths. If your command
+needs another variable, name it in the hook's `env` list.
+
+For a v3 kit in a local sandbox, list each sandbox-provided identity variable
+your startup hook uses in the hook's `env` field. This applies to
+`WORKSPACE_DIR`, `SANDBOX_NAME`, `SANDBOX_ID`, and `IS_SANDBOX`. Startup hooks
+inherit other sandbox environment variables.
+
+This example passes the workspace path inside the sandbox to a startup hook
+that prints it.
+
+```yaml
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command: printf '%s\n' "$WORKSPACE_DIR"
+          description: Print the workspace path
+          env: [WORKSPACE_DIR]
+```
+
+To see the printed path, check the [startup hook log](debug.md#find-the-logs-inside-the-sandbox).
 
 Sandbox containers set `SBX_AGENT` to the provisioned agent's name, such
 as `claude` or `codex`. For a v3 workload from a registry, the value is the
