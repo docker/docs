@@ -215,22 +215,6 @@ updated workspace path. Before removing the sandbox,
 [copy out any files you want to keep](usage.md#copy-files-between-host-and-sandbox)
 if it's still accessible. Removing a sandbox deletes its sandbox data.
 
-## Kiro, Copilot, or Droid shorthand fails
-
-In Docker Sandboxes v0.42, `sbx run kiro`, `sbx run copilot`, and
-`sbx run droid` fail because these agents moved from built-in agents to
-public kits and their shorthand names aren't resolved in this release.
-
-[Upgrade Docker Sandboxes](install.md) to v0.43.0 or later to launch
-these agents by name again. If you need to stay on v0.42, use the full kit
-reference for your agent:
-
-```console
-$ sbx run docker.io/sbx/kiro-kit:latest
-$ sbx run docker.io/sbx/copilot-kit:latest
-$ sbx run docker.io/sbx/droid-kit:latest
-```
-
 ## Network access and policy
 
 For problems caused by network rules, approvals, or organization governance,
