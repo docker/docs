@@ -37,7 +37,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 - Docker Agent `v1.170.0`
 - Docker Model Runner `v1.2.11`
 - [Credential helpers v0.9.14](https://github.com/docker/docker-credential-helpers/releases/tag/v0.9.14)
-- [Docker Engine v29.10.2](https://docs.docker.com/manuals/engine/release-notes/29/#29102)
+- [Docker Engine v29.10.2](https://docs.docker.com/engine/release-notes/29/#29102)
 
 ### Bug fixes and enhancements {#41030-bug-fixes-and-enhancements}
 
