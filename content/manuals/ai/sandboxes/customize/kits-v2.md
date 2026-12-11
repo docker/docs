@@ -828,7 +828,7 @@ content from sandbox initialization, and declare runtime capabilities:
 | Automatic `files/home/` and `files/workspace/` injection | Dockerfile `COPY`, with lifecycle hooks for destinations provided by runtime mounts |
 | `permissions.network` and `credentials` | Network-policy and credential capabilities |
 | `agentInstructions` | Agent-context capability |
-| None: the shared skills store reaches only built-in agents | Agent-skills capability, which names the directory where the agent reads [shared skills](/manuals/ai/sandboxes/workflows/agent-skills.md#use-shared-skills-with-custom-kits) |
+| No equivalent (v2 kits can't declare the skills directory) | Agent-skills capability, which names the directory where the agent reads [shared skills](/manuals/ai/sandboxes/workflows/agent-skills.md#use-shared-skills-with-custom-kits) |
 | `${WORKDIR}` in `setup.files[].content` | `${{ kit.env.WORKSPACE_DIR }}` in lifecycle [`files` content](/manuals/ai/sandboxes/customize/author/_index.md#generated-files) |
 
 Follow the [v3 authoring guidance](/manuals/ai/sandboxes/customize/author/_index.md)
