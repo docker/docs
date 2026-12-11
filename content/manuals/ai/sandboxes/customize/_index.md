@@ -29,7 +29,7 @@ commands. Keep a tool's requirements in its kit so they follow the tool across
 environments. Use the environment file for the choices involved in setting up
 your sandbox.
 
-Docker recommends v3 kits. This section covers v3. For the supported v2
+Docker recommends v3 kits. This section covers v3. For the deprecated v2
 format, see [Kits v2](/manuals/ai/sandboxes/customize/kits-v2.md).
 
 ## What is a kit?
@@ -110,7 +110,7 @@ V1 and v2 kits cannot be combined with v3 kits.
 
 A kit's capabilities can require a later release or a local sandbox. See
 [Kit capability support](/manuals/ai/sandboxes/customize/author/capabilities.md)
-for details. V2 remains supported and is not deprecated.
+for details. The v1 and v2 formats are deprecated and no longer maintained.
 
 ## Choose your next step
 
