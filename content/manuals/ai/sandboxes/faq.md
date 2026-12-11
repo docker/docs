@@ -51,10 +51,10 @@ organization
 [enforces sign-in](../governance/organization/sign-in-enforcement.md) on your
 machine. Sign in with `sbx login` to use features that need a Docker account:
 
-- Cloud sandboxes.
+- Cloud sandboxes
 - Team features like
   [organization governance](../governance/organization/_index.md), shared
-  environments, and audit logs.
+  environments, and audit logs
 
 Your Docker account email is only used for authentication, not marketing.
 

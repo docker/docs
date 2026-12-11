@@ -156,5 +156,5 @@ sign-in is required and how Docker handles your data.
 For CI or headless environments without a browser, see
 [Sign in with a personal access token](workflows/automation.md).
 
-Next, [run your first local sandbox](get-started.md) or, after signing in,
+Next, [run your first local sandbox](get-started.md). After signing in,
 [get started with cloud sandboxes](cloud/_index.md#get-started).

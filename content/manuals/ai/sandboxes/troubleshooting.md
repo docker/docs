@@ -367,10 +367,11 @@ See [Accessing host services from a sandbox](workflows/development.md#accessing-
 
 ## Docker authentication failure
 
-If you see `not signed in to Docker`, the command needs a Docker account and
-you aren't signed in, or your session has expired. Run `sbx login` to sign in.
-If your session expires in an interactive terminal, the CLI starts the sign-in
-flow for you.
+If you see `not signed in to Docker`, or `Not authenticated to Docker` in `sbx`
+versions earlier than 0.47.0, the command needs a Docker account and you aren't
+signed in, or your session has expired. Run `sbx login` to sign in. If your
+session expires in an interactive terminal, the CLI starts the sign-in flow for
+you.
 
 ## Agent authentication failure
 
