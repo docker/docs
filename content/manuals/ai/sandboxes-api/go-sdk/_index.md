@@ -22,7 +22,7 @@ go get github.com/docker/sandbox-sdk/go
 ```
 
 The [SDK README](https://github.com/docker/sandbox-sdk/tree/main/go#readme) covers
-client options. The [example programs](https://github.com/docker/sandbox-sdk/tree/main/examples/go)
+client options. The [example programs](https://github.com/docker/sandbox-sdk-samples)
 show how to run commands and attach a terminal.
 
 ## Use the examples
