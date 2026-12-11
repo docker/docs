@@ -32,8 +32,9 @@ For more details, see
 [Manage licenses](/manuals/accounts/organization/manage/manage-licenses.md).
 You can apply each policy to the whole organization or only to selected teams.
 
-A developer could avoid your rules by signing in to Docker Sandboxes with a
-personal account. [Sign-in enforcement](sign-in-enforcement.md) closes that
+A developer could avoid your rules by using local sandboxes without signing
+in, or by signing in to Docker Sandboxes with a personal account.
+[Sign-in enforcement](sign-in-enforcement.md) closes that
 gap by allowing only members of your organization to use sandboxes on your
 managed machines.
 

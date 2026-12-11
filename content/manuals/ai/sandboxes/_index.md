@@ -82,8 +82,8 @@ Available on a separate paid subscription.
 
 ## Get started
 
-[Install the `sbx` CLI](install.md) and sign in, then choose where to run your
-agent:
+[Install the `sbx` CLI](install.md), then choose where to run your agent. Cloud
+sandboxes require you to [sign in](install.md#sign-in) first.
 
 | Environment | Use it for | Start here |
 | --- | --- | --- |
