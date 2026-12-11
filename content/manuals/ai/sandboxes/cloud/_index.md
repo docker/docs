@@ -22,33 +22,39 @@ secrets, network policy, ports, and lifecycle are managed in the cloud. See
 [Local and cloud differences](local-vs-cloud.md) before adapting a local
 workflow.
 
+## Cloud account selection
+
+The CLI automatically selects the cloud account for commands such as
+`sbx --cloud create`, `sbx --cloud ls`, and
+`sbx move --to cloud`. If Docker Hub returns no organization memberships,
+the CLI targets your personal account. If it returns one membership with a
+valid organization ID, the CLI targets that organization.
+
+With multiple memberships, the CLI selects the first one with a valid
+organization ID, giving preference to matches in your device's
+[`allowedOrgs` configuration](/manuals/ai/governance/organization/sign-in-enforcement.md#write-the-enforcement-configuration).
+The command fails if Docker Hub returns memberships and none have a valid
+organization ID.
+
+Switching accounts in the Console changes the account for the Console session.
+
+Cloud schedule commands use your personal account, including when other cloud
+commands target an organization. See [Run tasks on a schedule](schedules.md).
+
 ## Prerequisites
 
-To use cloud sandboxes, you need:
-
-- The [`sbx` CLI](../install.md), version 0.45.0 or later
-- An active [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access)
-
-Follow [Signup and billing](/manuals/agentic-platform/signup.md) to activate
-cloud access and review compute charges. Then return here to sign in from the
-CLI and configure your agent.
+Install the current [`sbx` CLI](../install.md).
+The account the CLI selects needs cloud access through an active individual
+subscription or through your organization. See
+[Account setup](/manuals/agentic-platform/signup.md).
 
 ### Sign in from the CLI
 
-Sign in with the same Docker account you used to subscribe:
+Sign in with the Docker account you use for cloud access:
 
 ```console
 $ sbx login
 ```
-
-For CI and other environments without a browser, sign in with a Docker
-Personal Access Token (PAT) for the subscribed account:
-
-```console
-$ echo "$DOCKER_PAT" | sbx login --username <your-docker-id> --password-stdin
-```
-
-For PAT setup instructions, see [CI and headless use](../workflows/automation.md).
 
 Check cloud connectivity and account access:
 
@@ -56,8 +62,29 @@ Check cloud connectivity and account access:
 $ sbx --cloud diagnose
 ```
 
-If the check reports that your account doesn't have access, follow
+Look for `Cloud entitlement — subscribed` to confirm that the selected account
+has cloud access. If the check reports that your account doesn't have access, follow
 [Check account access](/manuals/agentic-platform/signup.md#check-account-access).
+
+### Sign in without a browser
+
+For CI and other headless environments, create a personal access token (PAT).
+Select **Allow Cloud Sandboxes access** to grant it the `sandbox:use` scope.
+Your account also needs the permissions for the operations you run. See
+[Create an access token](/manuals/security/access-tokens/personal-access-tokens.md)
+and [Resource access and permissions](/manuals/ai/sandboxes-api/authentication.md#resource-access-and-permissions).
+
+```console
+$ echo "$DOCKER_PAT" | sbx login --username <your-docker-id> --password-stdin
+```
+
+For local sandbox automation, see [CI and headless use](../workflows/automation.md).
+
+If Docker Hub rejects the PAT for organization lookup, the CLI uses your
+personal account when sign-in enforcement is inactive. On a device that
+requires organization membership, sign in interactively with a Docker account
+in an allowed organization. If `DOCKER_ACCESS_TOKEN` is set, unset it before
+running `sbx login`.
 
 ## Get started
 
@@ -123,7 +150,7 @@ For step-by-step sharing, remote development, and local handoff workflows, see
 
 ## Learn more
 
-- [Signup and billing](/manuals/agentic-platform/signup.md) covers activation
+- [Account setup](/manuals/agentic-platform/signup.md) covers activation
   and compute charges
 - [Local and cloud differences](local-vs-cloud.md) compares the two execution
   environments

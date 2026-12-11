@@ -50,30 +50,26 @@ its limitations.
 
 {{% /question %}}
 
-{{% question title="Can I share sandboxes and configuration with a team?" %}}
+{{% question title="Can teammates see my sandboxes?" %}}
 
-The initial release is for individual use. You manage your own sandboxes, MCP
-connections, secrets, and network policies. Shared workspaces and team
-ownership aren't supported.
+Each member sees and manages their own sandboxes within the selected
+organization. Other members can't browse them, and personal sandboxes remain
+separate.
+
+Administrators can centrally manage network access with
+[organization governance](/manuals/ai/governance/organization/_index.md).
+To give members access to the platform, see
+[Set up access for members](signup.md#set-up-access-for-members).
 
 {{% /question %}}
 
 {{% question title="How does a sandbox access external services?" %}}
 
-The **Open** user policy allows outbound access to any host. **Balanced**
-allows a curated set of hosts and services. Allow rules from all applicable
-policies are combined: selecting both **Open** and **Balanced** permits all
-outbound destinations except those blocked by explicit deny rules. Balanced's
-allow list doesn't restrict Open's access. To restrict access with an allow
-list, deselect **Open** if it is selected and can be removed.
-
-The launcher remembers your policy selections from the previous launch in the
-same browser. Without saved selections, it selects the account's policies
-marked **Always applied**. These policies can't be deselected in the launcher.
-
-Your kit's network rules also apply. If an allow rule and a deny rule match
-the same destination, the deny rule wins. See [Network policies](policies.md)
-for details.
+Network policies control which destinations a sandbox can reach. Choose
+policies that cover the services your task needs. Your kit can supply rules
+of its own, and your organization can restrict access centrally. See
+[Network policies](policies.md) for presets, custom rules, and how policies
+combine.
 
 For services that need authentication, save your credentials under
 [Secrets](secrets.md). The sandbox proxy adds them to matching requests without
@@ -83,12 +79,11 @@ exposing their values to the agent.
 
 {{% question title="How are sandbox usage and model inference billed?" %}}
 
-You pay for compute by the second while your sandbox runs. The Console also
-shows the equivalent hourly rate.
+Docker bills you for sandbox compute. Your model provider bills inference
+to the account associated with your API key.
 
-Your model provider bills inference separately, under the account associated
-with your API key. See [Docker Billing](/subscription-billing/) for account,
-usage, and payment information.
+For compute pricing, usage, and subscription details, see
+[Docker Agentic Platform plans](/manuals/subscription-billing/plans/docker-agentic-platform.md).
 
 {{% /question %}}
 

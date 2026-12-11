@@ -40,6 +40,9 @@ transfer:
 
 ## Before you move
 
+The CLI uses the [selected account](_index.md#cloud-account-selection) for
+the cloud side of the move.
+
 ### Check platform compatibility
 
 The snapshot retains the source sandbox's platform. The destination must

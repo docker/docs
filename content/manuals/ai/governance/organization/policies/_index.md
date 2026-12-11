@@ -10,13 +10,16 @@ aliases:
 
 {{< summary-bar feature_name="AI Governance" >}}
 
-Organization policies control what sandboxes can access for organization
+Organization policies control what local sandboxes can access for organization
 members. When a developer's sandbox makes a request, three questions decide
 the outcome: which of your policies apply to that developer, what their rules
 say about the request, and how your policy relates to the local and kit
 rules on the developer's machine. This page answers each in turn, then explains
 when your changes reach developers. To create a policy, see
 [Create and manage organization policies](create-manage.md).
+
+For cloud sandboxes, see
+[Organization network policies](/manuals/agentic-platform/policies.md#organization-sandboxes).
 
 ## What a policy contains
 

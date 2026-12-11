@@ -57,8 +57,11 @@ those credentials before capturing or moving the sandbox.
 
 ## Set credential scope
 
-Credentials use account scope by default. An account-scoped credential is
-available to cloud sandboxes in the Docker account:
+Credentials use account scope by default. The CLI uses the secret store for
+the same account it selects for cloud sandboxes. Personal and organization
+accounts have separate secret stores. See [Cloud account selection](_index.md#cloud-account-selection).
+
+To store a credential at account scope, run the following command.
 
 ```console
 $ sbx --cloud secret set github
