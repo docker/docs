@@ -24,6 +24,45 @@ Docker Desktop versions older than 6 months from the latest release are not avai
 
 For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoot-and-support/faqs/releases.md).
 
+
+## 4.103.0
+
+{{< release-date date="2026-12-14" >}}
+
+{{< desktop-install-v2 all=true win_arm_release="Early Access" version="4.103.0" build_path="/TODO/" >}}
+
+### Updates {#41030-updates}
+
+- Docker Offload `v0.7.103`
+- Docker Agent `v1.170.0`
+- Docker Model Runner `v1.2.11`
+- [Credential helpers v0.9.14](https://github.com/docker/docker-credential-helpers/releases/tag/v0.9.14)
+- [Docker Engine v29.10.2](https://docs.docker.com/manuals/engine/release-notes/29/#29102)
+
+### Bug fixes and enhancements {#41030-bug-fixes-and-enhancements}
+
+#### For all platforms {#41030-for-all-platforms}
+
+- Fixed proxy settings, that are locked by an administrator in the Admin Console, being incorrectly displayed as editable in **Settings**.
+- Fixed the support form link to redirect users to `app.docker.com/support/desktop` instead of the deprecated `hub.docker.com` URL.
+- Removed the Diffusers inference backend in Docker Model Runner.
+- Fixed an issue where sandboxing tools such as bubblewrap, used by Claude Code's sandbox, couldn't mount `/proc` inside containers with Enhanced Container Isolation enabled.
+- Fixed high CPU usage and battery drain when a Docker Offload cloud sandbox failed.
+
+#### For Mac {#41030-for-mac}
+
+- Fixed a bug where publishing the same privileged port (below `1024`) on several loopback IPs failed with "address already in use". Fixes [docker/desktop-feedback#817](https://github.com/docker/desktop-feedback/issues/817).
+
+#### For Windows {#41030-for-windows}
+
+- Reduced the memory the Windows installer uses while unpacking, which could make silent installs fail with exit code 2 in memory-restricted deployment environments.
+- Fixed the **WSL is unresponsive** dialog on Windows to provide clearer recovery instructions, including when to select **Restart** and how to use `wsl --shutdown`.
+- Added a **Share anonymous installer usage data** option to the EXE installer and a `--disable-analytics` command line flag. In-app updates also pass it when analytics is disabled in the app.
+
+### Security
+
+- Fixed an issue in Enhanced Container Isolation where sensitive VM device nodes under `/dev` were world-accessible to unprivileged container processes.
+
 ## 4.102.0
 
 {{< release-date date="2026-12-07" >}}
