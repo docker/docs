@@ -29,7 +29,7 @@ migrated to the new company. The name for your company can't be the same as an e
 To create a new company:
 
 1. Sign in to [Docker Home](https://app.docker.com/) and select the
-   organization you want to add to your company.
+   organization that will become part of your new company.
 1. Select **Organization settings**.
 1. Select **Create a company**.
 1. Enter a unique name for your company, then select **Continue**.
