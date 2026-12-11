@@ -2,15 +2,16 @@
 title: Install Docker Offload without Docker Desktop
 linktitle: Install without Docker Desktop
 weight: 15
-description: Install the Docker Offload CLI plugin on hosts that don't run Docker Desktop, using a package or a static archive.
-keywords: offload, install, cli plugin, docker-offload, apt, rpm, standalone, linux, macos, windows
+description: Install the Docker Offload CLI plugin on hosts that don't run Docker Desktop, using a package, Homebrew, or a static archive.
+keywords: offload, install, cli plugin, docker-offload, apt, rpm, homebrew, brew, standalone, linux, macos, windows
 ---
 
 {{< summary-bar feature_name="Docker Offload plugin" >}}
 
 Docker Offload is a Docker CLI plugin, `docker-offload`. Docker Desktop includes
 it. On a host without Docker Desktop, such as a Linux server or a CI runner,
-install the plugin yourself using a package or a static archive.
+install the plugin using a package, Homebrew on macOS, or a static
+archive.
 
 ## Supported platforms
 
@@ -72,6 +73,33 @@ Static archives are available for macOS, Linux, and Windows on `amd64` and
 
    The first time you install from the repository, `dnf` asks you to accept
    Docker's GPG key.
+
+{{< /tab >}}
+{{< tab name="macOS (Homebrew)" >}}
+
+Install the Docker Offload plugin from Docker's Homebrew tap:
+
+```console
+$ brew install docker/tap/offload
+```
+
+The cask links the plugin into `~/.docker/cli-plugins`. If a plugin is already
+there, for example from Docker Desktop or a manual install, the cask replaces it
+if it's older. If it's newer, the install stops. Delete
+`~/.docker/cli-plugins/docker-offload`, then install again.
+
+> [!NOTE]
+>
+> If `DOCKER_CONFIG` is set, Docker doesn't look in `~/.docker/cli-plugins`.
+> Run `brew info --cask offload` and follow its caveats to link the
+> plugin into `$DOCKER_CONFIG/cli-plugins`.
+
+> [!NOTE]
+>
+> Docker Desktop includes its own copy of the plugin. If Docker Desktop is
+> installed and your plugin is older than the one Docker Desktop includes,
+> Docker Desktop replaces your plugin with its copy. If your plugin is newer,
+> Docker Desktop keeps it.
 
 {{< /tab >}}
 {{< tab name="macOS archive" >}}
@@ -196,6 +224,18 @@ $ sudo dnf remove docker-offload-plugin
 ```
 
 Use the command for your package manager.
+
+If you installed the plugin with Homebrew, update it with:
+
+```console
+$ brew upgrade --cask offload
+```
+
+To remove it:
+
+```console
+$ brew uninstall --cask offload
+```
 
 If you installed from an archive, update by copying the new version's
 `cli-plugins/docker-offload` over the installed file. To remove it, delete that
