@@ -1,158 +1,110 @@
 ---
-title: Authentication and authorization
-description: >-
-  Authenticate requests to the Docker Sandboxes API with a personal
-  access token or browser sign-in, and learn which permissions your
-  application needs.
-keywords: >-
-  docker sandboxes API authentication, sandbox authorization, bearer
-  token, sandbox permissions, personal access token, PAT, sandbox:use,
-  Allow Cloud Sandboxes access, Cloud Sandboxes
-weight: 30
-aliases:
-  - /ai/sandboxes/api/authentication/
+title: Authenticate to Docker Sandboxes
+linkTitle: Cloud authentication
+description: Use a personal access token to authenticate to Docker Cloud Sandboxes.
+keywords: Docker Sandboxes, authentication, bearer token, Go SDK
+weight: 40
+params:
+  sidebar:
+    group: Setup and support
 ---
 
-Use browser sign-in when running an application interactively, or a personal
-access token (PAT) for automation. The SDK obtains short-lived access tokens
-and renews them as needed.
+To use Docker Cloud Sandboxes, exchange your Docker personal access token (PAT)
+for a short-lived bearer token. The Go SDK handles the exchange and refresh
+for you. If you call the REST API directly, send the bearer token with each request.
 
-You need an active [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
-Authenticate with the Docker account you used to subscribe.
+## Prerequisites
 
-## Sign in through your browser
+- A Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access).
+- A [personal access token (PAT)](/manuals/security/access-tokens/personal-access-tokens.md)
+  for that account with **Allow Cloud Sandboxes access** selected (`sandbox:use`).
 
-Use the OAuth helper to sign in with your Docker account:
+For the examples on this page, set the environment variable
+`DOCKER_API_USERNAME` to your Docker username and `DOCKER_API_PAT` to your PAT.
+In PowerShell, use `$env:DOCKER_API_USERNAME` and `$env:DOCKER_API_PAT`.
 
-```typescript
-import { oauth, Sandboxes } from '@docker/sandboxes';
+## Go SDK
 
-const auth = oauth({
-  onVerification({ verificationUriComplete, verificationUri, userCode }) {
-    console.log(`Open ${verificationUriComplete ?? verificationUri}`);
-    console.log(`Verification code: ${userCode}`);
-  },
-});
-await auth.getAccessToken();
-const client = new Sandboxes({ auth });
+Create a Cloud client with `sandbox.PATAuth`. The client exchanges your PAT for
+a bearer token and refreshes it as needed.
+
+```go
+client, err := sandbox.NewCloudClient(sandbox.PATAuth(
+    os.Getenv("DOCKER_API_USERNAME"),
+    os.Getenv("DOCKER_API_PAT"),
+))
 ```
 
-Open the printed URL and complete sign-in. Browser sign-in supports single
-sign-on and two-factor authentication. The `getAccessToken()` call waits for
-you to finish before the program continues.
+If you already have a bearer token, pass
+`sandbox.TokenAuth(sandbox.StaticToken(token))` to `NewCloudClient`.
+For a token that needs refreshing, provide a renewing token source to `TokenAuth`.
 
-The SDK keeps credentials in memory and refreshes them while your application
-runs. With the default configuration, you sign in again each time you start
-the application. SDK sign-in is separate from `docker login` and `sbx login`.
+## HTTP API
 
-## Authenticate automation with a PAT
+Exchange your PAT for a bearer token using Docker Hub's
+[Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
+Send your username as `identifier` and your PAT as `secret`.
 
-Use a [personal access token](/manuals/security/access-tokens/personal-access-tokens.md)
-for CI jobs and unattended applications. When creating the token, select
-**Allow Cloud Sandboxes access**. That grants the `sandbox:use` scope. The
-same token can also have a repository permission, for example to push
-images and use Cloud Sandboxes. Registry permissions alone don't grant
-Cloud Sandboxes access.
+The response contains the bearer token in `access_token`. Send it in the
+`Authorization` header of each request to `https://public-api.docker.com`.
+When the bearer token expires, repeat the exchange with your PAT.
 
-Provide your Docker ID and PAT to the SDK. For example, read them from your
-application's environment:
+{{< tabs group="sandboxes-os" >}}
+{{< tab name="macOS and Linux" >}}
 
-```typescript
-import { pat, Sandboxes } from '@docker/sandboxes';
+This example uses curl 8.3 or later to build the JSON request from environment
+variables.
 
-const username = process.env.DOCKER_ID;
-const personalAccessToken = process.env.DOCKER_PAT;
-if (!username || !personalAccessToken) {
-  throw new Error('Set DOCKER_ID and DOCKER_PAT');
-}
-
-const client = new Sandboxes({
-  auth: pat({ username, personalAccessToken }),
-});
+```bash
+curl --silent --show-error --fail-with-body \
+  --variable '%DOCKER_API_USERNAME' \
+  --variable '%DOCKER_API_PAT' \
+  --expand-json '{
+    "identifier": "{{DOCKER_API_USERNAME:json}}",
+    "secret": "{{DOCKER_API_PAT:json}}"
+  }' \
+  https://hub.docker.com/v2/auth/token
 ```
 
-The SDK exchanges the PAT for a short-lived access token and repeats the
-exchange when needed. If the PAT is invalid or revoked, authentication fails.
+Copy the `access_token` value. Run the following command, paste the token, and
+press Enter.
 
-Store the PAT in your CI or application's secret store and keep it out of
-source control and logs.
-
-## Authenticate agents
-
-An AI agent needs credentials for its model provider in addition to your
-Docker sign-in. For example, Claude Code can use an Anthropic API key, and
-Codex can use an OpenAI API key.
-
-Store the provider key as a secret and attach it when creating the sandbox.
-For example, with an authenticated `client` and an Anthropic API key in
-`providerKey`:
-
-```typescript
-const secret = await client.secrets.create({
-  displayName: 'anthropic-key',
-  serviceType: 'anthropic',
-  token: { value: providerKey },
-});
-
-const sandbox = await client.kits.launchAndWait('claude', {
-  storage: { secrets: [secret.name] },
-});
+```bash
+read -rs DOCKER_API_TOKEN && export DOCKER_API_TOKEN
 ```
 
-The secret is attached before the agent runs. Keep the key out of command
-arguments, source files, and plain environment variables inside the sandbox.
+Use the token to list your Cloud sandboxes.
 
-## Resource access and permissions
-
-Your credentials determine which account's resources you can access. Cloud
-uses them to identify the account, so leave the optional `parent` field empty
-in requests.
-
-Each request also checks whether you have permission for the action on the
-target resource. For example, creating a sandbox requires `sandboxesCreate`,
-reading it requires `sandboxesRead`, and deleting it requires
-`sandboxesDelete`.
-
-Account permissions also control access to optional features. See
-[Supported Cloud options](concepts.md#choose-supported-cloud-options).
-
-## Authenticate direct API requests
-
-If you call the REST API without the SDK, obtain and renew access tokens in
-your application. Exchange your Docker ID and a PAT with the `sandbox:use`
-scope using the [Docker Hub authentication API](/reference/api/hub/latest/operations/AuthCreateAccessToken/):
-
-```console
-$ ACCESS_TOKEN=$(curl --silent --show-error --fail --request POST \
-  --url https://hub.docker.com/v2/auth/token \
-  --header "Content-Type: application/json" \
-  --data '{"identifier":"<DOCKER_ID>","secret":"<PERSONAL_ACCESS_TOKEN>"}' \
-  | jq -er '.access_token')
+```bash
+curl -sSi -H "Authorization: Bearer $DOCKER_API_TOKEN" \
+  https://public-api.docker.com/v0/sandboxes
 ```
 
-Send the returned access token in the `Authorization` header when calling
-`https://connect.docker.com/sandboxes`:
+{{< /tab >}}
+{{< tab name="Windows" >}}
 
-```http
-Authorization: Bearer <access_token>
+This PowerShell example stores the bearer token in `DOCKER_API_TOKEN` without
+printing it.
+
+```powershell
+$body = @{
+    identifier = $env:DOCKER_API_USERNAME
+    secret = $env:DOCKER_API_PAT
+} | ConvertTo-Json
+
+$env:DOCKER_API_TOKEN = (Invoke-RestMethod -Method Post `
+    -Uri https://hub.docker.com/v2/auth/token `
+    -ContentType 'application/json' -Body $body).access_token
 ```
 
-The Sandboxes API accepts the access token returned by the exchange, not the
-PAT itself.
+Use the token to list your Cloud sandboxes.
 
-If you manage access tokens but use the SDK for requests, import `bearer` from
-`@docker/sandboxes` and configure the client with `auth: bearer(accessToken)`.
-Create a client with a fresh token when the previous token expires.
+```powershell
+Invoke-RestMethod -Uri https://public-api.docker.com/v0/sandboxes `
+    -Headers @{ Authorization = "Bearer $env:DOCKER_API_TOKEN" }
+```
 
-## Authenticate sandbox requests
+{{< /tab >}}
+{{< /tabs >}}
 
-The SDK handles authentication when you run commands or transfer files using
-a sandbox's methods. It obtains a token scoped to that sandbox and the
-operation, then reuses or renews the token as needed.
-
-For example, running a command requires `sandboxesExec` and obtaining its
-token requires `sandboxesCredential`. Your account must have both permissions.
-
-If you call a sandbox endpoint directly, use a token issued for that sandbox.
-Don't send the Docker Hub token used for management requests to a sandbox
-endpoint. See [Management and sandbox endpoints](concepts.md#management-and-sandbox-endpoints).
+For help with authentication errors, see [Troubleshooting](troubleshooting.md).

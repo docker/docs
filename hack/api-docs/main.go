@@ -101,18 +101,19 @@ type Diagnostic struct {
 	Severity string `json:"severity"`
 }
 type Source struct {
-	Experimental     bool     `json:"experimental,omitempty"`
-	AuthoredOverview bool     `json:"authoredOverview,omitempty"`
-	URL              string   `json:"url,omitempty"`
-	SourceURL        string   `json:"sourceURL,omitempty"`
-	ID               string   `json:"id"`
-	Product          string   `json:"product"`
-	Title            string   `json:"title"`
-	Source           string   `json:"source"`
-	Owner            string   `json:"owner"`
-	Manual           string   `json:"manual"`
-	Connection       string   `json:"connection"`
-	Guides           []string `json:"guides"`
+	Experimental        bool     `json:"experimental,omitempty"`
+	AuthoredOverview    bool     `json:"authoredOverview,omitempty"`
+	URL                 string   `json:"url,omitempty"`
+	SourceURL           string   `json:"sourceURL,omitempty"`
+	ID                  string   `json:"id"`
+	Product             string   `json:"product"`
+	Title               string   `json:"title"`
+	Source              string   `json:"source"`
+	Owner               string   `json:"owner"`
+	Manual              string   `json:"manual"`
+	Connection          string   `json:"connection"`
+	BearerTokenVariable string   `json:"bearerTokenVariable,omitempty"`
+	Guides              []string `json:"guides"`
 }
 type Registry struct{ resources map[string]any }
 
@@ -415,13 +416,19 @@ func (d *Document) schemaRoots(v any, p string) {
 	}
 }
 func (d *Document) validate(metaDir string) {
-	if d.Root["openapi"] != "3.2.0" {
-		d.issue("S1", "/openapi", "Expected OpenAPI 3.2.0")
+	documentURI := "https://spec.openapis.org/oas/3.2/schema/2025-09-17"
+	isOpenAPI31 := strings.HasPrefix(str(d.Root["openapi"]), "3.1.")
+	switch {
+	case isOpenAPI31:
+		documentURI = "https://spec.openapis.org/oas/3.1/schema/2025-09-15"
+	case d.Root["openapi"] != "3.2.0":
+		d.issue("S1", "/openapi", "Expected OpenAPI 3.1.x or 3.2.0")
 	}
-	if d.Root["jsonSchemaDialect"] != dialect {
+	selectedDialect, explicitDialect := d.Root["jsonSchemaDialect"]
+	if selectedDialect != dialect && (!isOpenAPI31 || explicitDialect) {
 		d.issue("S1", "/jsonSchemaDialect", "Expected the selected OAS dialect")
 	}
-	documentSchema, e := d.Compiler.Compile("https://spec.openapis.org/oas/3.2/schema/2025-09-17")
+	documentSchema, e := d.Compiler.Compile(documentURI)
 	if e != nil {
 		d.issue("structure", "", e.Error())
 	} else if e = documentSchema.Validate(d.Root); e != nil {

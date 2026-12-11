@@ -407,6 +407,16 @@ Migration reference content
 {{</* /copy-as-prompt */>}}
 ```
 
+For an expandable prompt, set `description` to explain what the prompt does.
+The description and **Copy prompt** button appear above the collapsed prompt.
+The Markdown output includes the description and full prompt.
+
+```markdown
+{{</* copy-as-prompt description="Give this prompt to your coding agent to check your setup." */>}}
+Prompt text
+{{</* /copy-as-prompt */>}}
+```
+
 ### Cards
 
 Create card layouts for organizing content.
@@ -424,18 +434,6 @@ Create card layouts for organizing content.
 Card headings default to level three. Set `level="2"` for a card directly under
 the page title, or another level that fits the surrounding outline. The `grid`
 shortcode also defaults to level three and accepts the same `level` option.
-
-### Recipe lists
-
-List a section's recipes by their `params.sidebar.group` value:
-
-```markdown
-{{</* recipe-list group="Working in a sandbox" */>}}
-```
-
-The list uses each page's sidebar title and description, ordered by page
-weight. It renders in two columns on larger screens and one column on smaller
-screens. The Markdown output includes the same links and descriptions.
 
 ### Icons
 

@@ -1,67 +1,65 @@
 ---
-title: Docker Sandboxes API and SDK
+title: Docker Sandboxes SDK
 linkTitle: Sandboxes API and SDK
-description: Use the Docker Sandboxes API and TypeScript SDK to manage cloud sandboxes programmatically.
-keywords: docker sandboxes API, cloud sandboxes API, sandbox SDK, TypeScript SDK, JavaScript
+description: Create sandboxes and run commands from your application with the SDK or REST API.
+keywords: Docker Sandboxes, Cloud, REST API, Go SDK
 weight: 15
+aliases:
+  - /ai/sandboxes/api/
 params:
   apiReferenceBanner: false
   sidebar:
     group: AI and agents
-aliases:
-  - /ai/sandboxes/api/
+    groups:
+      - Setup and support
+cascade:
+  params:
+    apiReferenceBanner: false
 grid:
-  - title: "SDK cookbook"
-    description: "Follow examples for processes, files, storage, networking, and other sandbox operations."
-    link: /ai/sandboxes-api/cookbook/
+  - title: Get started with Go
+    description: Install the Go SDK and run your first command in a local sandbox.
+    link: /ai/sandboxes-api/go-sdk/get-started/
     icon: code
-  - title: "API concepts"
-    description: "Choose a kit or image, identify resources, and wait for actions to finish."
-    link: /ai/sandboxes-api/concepts/
-    icon: book-open
-  - title: "Authentication and authorization"
-    description: "Authenticate requests and understand which permissions your application needs."
-    link: /ai/sandboxes-api/authentication/
-    icon: settings
-  - title: "Errors and retries"
-    description: "Handle failures and retry requests without duplicating work."
-    link: /ai/sandboxes-api/errors/
-    icon: search
-  - title: "Compute sizes and limits"
-    description: "Choose resources and handle account quotas and request rate limits."
-    link: /ai/sandboxes-api/limits/
-    icon: cloud
+  - title: Get started with the REST API
+    description: Create a sandbox, run a command, and clean up with the REST API.
+    link: /ai/sandboxes-api/http-api/get-started/
+    icon: terminal
 ---
 
-Use the Docker Sandboxes API to create cloud sandboxes, run commands, and
-transfer files from your applications and automated workflows. You can also
-manage related resources, including images, snapshots, volumes, and secrets.
+Use the Go SDK or REST API to create and manage isolated sandboxes from your
+application. Run agents, tools, and jobs on your machine or in Docker Cloud
+Sandboxes.
 
-To try it, [run your first cloud sandbox](get-started.md) with the TypeScript
-SDK. The tutorial uses a bundled kit that supplies a shell environment for
-running commands.
+```go
+package main
 
-## Activate cloud access
+import (
+    "context"
+    "fmt"
 
-To use the API or SDK, [activate a Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
-Use the same Docker account to [authenticate your application](authentication.md).
+    sandbox "github.com/docker/sandbox-sdk/go"
+)
 
-Cloud compute is billed separately from your Docker subscription. See
-[Billing](/manuals/agentic-platform/signup.md#billing) for details.
+func main() {
+    ctx := context.Background()
 
-## Choose an interface
+    box, _ := sandbox.CreateSandbox(ctx)
+    defer box.Delete(ctx)
 
-Use the TypeScript SDK in your JavaScript or TypeScript application. The SDK
-provides typed requests and responses, waits for sandboxes to start or stop,
-and handles file transfers and interactive processes.
-See [Install the SDK](install.md) for installation instructions.
+    out, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
+    fmt.Println(string(out))
+}
+```
 
-You can also call the REST API directly from any language or HTTP tool.
-See the [API reference](/reference/api/sandboxes/latest/) for operations,
-request fields, responses, and the downloadable OpenAPI specification.
+This Go program starts a local sandbox, runs `echo`, and prints what the command
+returns. It deletes the sandbox on exit.
 
-To run agents from your terminal, see [Docker Sandboxes](../sandboxes/_index.md).
+{{< grid cols=2 level=2 >}}
 
-## Explore the docs
+Python and TypeScript SDKs are coming soon.
 
-{{< grid >}}
+Report issues in the [Docker Sandboxes SDK issue tracker](https://github.com/docker/sandbox-sdk/issues).
+
+> [!NOTE]
+>
+> This API is experimental. Features, interfaces, and behavior may change.
