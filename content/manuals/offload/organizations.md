@@ -1,0 +1,160 @@
+---
+title: Docker Offload for organizations
+linktitle: Organizations
+weight: 25
+description: Learn how Docker Offload works for organizations, including who can use it, which account pays, and how administrators view usage and set policies.
+keywords: offload, organization, enterprise, administrators, settings policy, idle timeout, compute shape, seats, cloud sandboxes, roles
+---
+
+{{< summary-bar feature_name="Docker Offload Enterprise" >}}
+
+As an administrator, you can decide who uses Docker Offload, see how much the organization uses, set idle timeouts and compute shapes to help control cost, and apply your AI Governance network policy to every cloud sandbox.
+
+To add Docker Offload to your organization, [contact Docker Sales](https://www.docker.com/pricing/contact-sales/).
+
+## How access works
+
+Using Docker Offload in an organization requires:
+
+- A Docker Agentic Platform subscription acquired through Docker Sales, which buys the cloud
+  compute minutes that sandboxes use.
+- Ability to create [custom roles](/manuals/security/roles-and-permissions/custom-roles/manage.md)
+   - Members need the **Use Cloud Sandboxes** permission to start Docker Offload. To grant it, an organization owner creates a custom role that includes the permission and assigns the role to members or to teams. 
+
+## Which account Docker Offload uses
+
+Docker Offload creates each cloud sandbox under one Docker account, either a member's
+personal account or an organization's. A sandbox belongs to the account it's
+created under, and that account pays for the time the sandbox runs. The account
+also decides whether your organization's policies apply to the sandbox.
+
+Docker Offload creates a member's sandbox under your organization, and your
+organization pays for it, when:
+
+- The member has access to Docker Offload only through your organization.
+- The member has access through both your organization and a personal
+  subscription. Docker Offload defaults to the organization.
+
+A member who has a personal subscription can use it instead by passing the
+`--account` flag. That sandbox belongs to the member's personal account, their
+personal subscription pays for it, and your organization's settings policies
+don't apply to it.
+
+`docker offload status` marks the account as an organization or a personal account, so members
+can check which one a sandbox is under:
+
+```text
+Account: acme (organization)
+Account: jdoe (personal)
+```
+
+A sandbox stays with the account it was created under. If a member switches
+accounts, the sandbox under the previous account isn't moved or removed. Members can remove
+a cloud sandbox attached to a previous account with:
+
+```console
+$ docker offload rm --account <previous-account>
+```
+
+## View usage
+
+Each usage event records the paying organization and the member who created the
+sandbox. You can only see your organization's total cloud sandbox usage,
+grouped by sandbox size. You can't see individual sandboxes, individual members'
+usage, or which member created a sandbox.
+
+To view usage:
+
+1. Sign in to [Docker Home](https://app.docker.com/) and select your
+   organization.
+1. Select **Billing** > **Usage**.
+
+## Network access with AI Governance
+
+If your organization uses [AI
+Governance](/manuals/ai/governance/organization/_index.md), its [network access
+policy](/manuals/ai/governance/organization/policies/network.md) applies to the
+cloud sandboxes that Docker Offload creates.
+
+## Manage settings policies
+
+You can use a settings policy to set the idle timeout and the compute shape for
+members of your organization. The idle timeout is how long a session stays idle
+before its cloud sandbox pauses. For how idle timeouts work, see [Session
+lifecycle](core-concepts.md#session-lifecycle). The compute shape is the size of
+the cloud sandbox, such as Small or Medium. For the sizes, see [Choose the size
+of a new cloud sandbox](sandboxes.md#choose-the-size-of-a-new-cloud-sandbox).
+
+To create, edit, or delete a policy, you
+need to be an organization owner or have the Manage policies permission. For
+more information, see the [permissions
+reference](/manuals/security/roles-and-permissions/custom-roles/permissions-reference.md).
+
+### Create a policy
+
+1. Sign in to [Docker Home](https://app.docker.com/) and select your
+   organization.
+1. Select **Docker Offload** > **Offload settings**.
+1. Select **Create a settings policy**.
+1. Enter a **Settings policy name**. Optionally, add a description.
+1. Under **Assign this policy**, choose **All organization members**,
+   **Selected teams**, or **Selected members**.
+1. Under **Maximum idle timeout**, choose how the setting applies.
+
+   | Option | Behavior |
+   | --- | --- |
+   | Enforced | Sets a maximum idle timeout and a default within it. Sessions start with the default. Members can choose a shorter or longer timeout, up to the maximum. For example, with a default of 15 minutes and a maximum of 60 minutes, members can choose 10 or 30 minutes, but Docker Offload rejects 90 minutes and `--keep-alive`. |
+   | Default | Sets the starting idle timeout. Members can choose a shorter or longer timeout with `--idle-timeout` or `--keep-alive`. Nothing is enforced. |
+   | User defined | Enforces nothing. Members choose their own idle timeout, and Docker Offload uses its built-in 5-minute timeout if they don't. |
+   | Not set | No idle timeout value is set. |
+
+   Idle timeouts are 10 seconds, 1 minute, then every 5 minutes from 5 minutes
+   to 1 hour, or **Never**. A timeout shorter than 1 minute, such as 10 seconds, is applied as 1 minute,
+   which is the shortest idle timeout a sandbox accepts.
+   
+   **Never** behaves like the `--keep-alive` flag. It turns off idle detection,
+   so the sandbox keeps running, and the organization keeps paying for it, until
+   the member runs `docker offload stop`. For more information, see [Docker
+   Offload usage](usage.md#what-youre-billed-for).
+
+   When the maximum is a finite timeout, you can't select **Never** as the
+   default, and members can't use `--keep-alive`.
+
+1. Under **Maximum compute shape**, choose how the setting applies. 
+
+   | Option | Behavior |
+   | --- | --- |
+   | Enforced | Sets the largest sandbox size members can use and a default size within it. |
+   | Default | Sets the starting sandbox size. Nothing is enforced. |
+   | User defined | Enforces nothing. Members choose their own sandbox size. |
+   | Not set | No compute shape is set. |
+
+1. Select **Create policy**.
+
+To edit or delete a policy, open it from the **Offload settings** page and select
+the edit or delete icon.
+
+### How policies apply
+
+Policies apply only to sandboxes under the organization's account. They don't
+apply to sandboxes under a member's personal account, and they don't stop
+members from using Docker Offload with a personal account.
+
+Docker Offload reads the organization's policies when a member's session starts.
+A change applies the next time a session starts, and it doesn't restart sessions
+that are already running.
+
+When more than one policy applies to a member, the most specific one wins:
+individual policies override team policies, and team policies override the
+organization-wide policy. When a member belongs to several teams that have
+policies, the first team policy in the order wins. If a policy's setting is **Not set**, Docker Offload uses the next policy that applies to the member.
+
+To change the order, select
+**Set precedence** on the **Offload settings** page, drag the policies into the
+order you want, and select **Save**.
+
+## When a member leaves the organization
+
+When a member leaves, the sandbox they created under the organization's account
+stays. It pauses when its timeout runs out and has no expiry after that. The
+former member can no longer reach it, and administrators can't see or remove it.

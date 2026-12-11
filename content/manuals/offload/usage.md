@@ -12,6 +12,11 @@ Docker Offload is billed for the time your cloud sandbox runs, as part of your
 Docker Agentic Platform subscription. For subscription and payment information,
 see [Signup and billing](/manuals/agentic-platform/signup.md).
 
+When a sandbox belongs to an organization account, the organization pays for the
+time it runs, not the member who created it. Administrators see the
+organization's total usage, grouped by sandbox size. For more information, see
+[Docker Offload for organizations](organizations.md#which-account-docker-offload-uses).
+
 ## What you're billed for
 
 Billing starts when your sandbox finishes being created and stops when the

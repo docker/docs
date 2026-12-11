@@ -100,11 +100,14 @@ Docker CLI OpenTelemetry:
 Docker Engine jobs:
   availability: Experimental
   requires: Docker Engine 29.10.0 and later
+Docker Offload plugin:
+  subscription: [Docker Agentic Platform]
 Docker Offload:
   subscription: [Docker Agentic Platform]
   requires: Docker Desktop 4.97 or later
-Docker Offload plugin:
-  subscription: [Docker Agentic Platform]
+Docker Offload Enterprise:
+  subscription: [Docker Agentic Platform, Docker Teams or Business]
+  requires: Docker Desktop 4.103 or later
 Docker Offload v1:
   subscription: [Docker Offload and Docker Teams or Business subscription]
   requires: Docker Desktop
