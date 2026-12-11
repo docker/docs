@@ -156,14 +156,6 @@ documentation. Reading through the "How to use this image" and
 "Image Variants" sections will help you to understand how to use these
 variants.
 
-### Troubleshooting failed pulls
-
-If you're experiencing failed pulls of Docker Official Images, check whether
-the `DOCKER_CONTENT_TRUST` environment variable is set to `1`. Docker Content
-Trust is being retired and the service is no longer reliable for pulls. To
-resolve pull failures, unset `DOCKER_CONTENT_TRUST`. For more information, see
-[Docker Content Trust (DCT)](/manuals/retired.md#docker-content-trust-dct).
-
 ## Docker Hardened Images
 
 Docker Hardened Images (DHI) are minimal, secure, and production-ready
