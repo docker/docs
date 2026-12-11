@@ -10,7 +10,7 @@ keywords: offload, install, cli plugin, docker-offload, apt, rpm, homebrew, brew
 
 Docker Offload is a Docker CLI plugin, `docker-offload`. Docker Desktop includes
 it. On a host without Docker Desktop, such as a Linux server or a CI runner,
-install the plugin yourself using a package, Homebrew on macOS, or a static
+install the plugin using a package, Homebrew on macOS, or a static
 archive.
 
 ## Supported platforms
