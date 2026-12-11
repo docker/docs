@@ -726,11 +726,9 @@ $ sbx daemon restart
 The next CLI invocation uses the saved preference. A running daemon keeps its
 previous telemetry setting until you restart it.
 
-`SBX_NO_TELEMETRY` is a separate opt-out, rather than an environment variable
-equivalent for this setting. A value of `1` disables telemetry regardless of
-the saved preference. Other values, including `0`, don't override a saved
-opt-out. See [telemetry collection](../faq.md#does-the-cli-collect-telemetry)
-for what the CLI collects.
+This setting applies whether or not you're signed in to Docker. See
+[telemetry collection](../faq.md#does-the-cli-collect-telemetry) for what the
+CLI collects.
 
 ### Diagnostics
 
