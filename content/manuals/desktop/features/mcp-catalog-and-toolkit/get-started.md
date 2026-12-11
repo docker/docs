@@ -11,10 +11,9 @@ params:
 
 {{< summary-bar feature_name="Docker MCP Toolkit" >}}
 
-> [!NOTE]
-> This page describes the MCP Toolkit interface in Docker Desktop 4.62 and
-> later. Earlier versions have a different UI. Upgrade to follow these
-> instructions exactly.
+> [!IMPORTANT]
+>
+> MCP Toolkit is only available in the classic UI.
 
 The Docker MCP Toolkit makes it easy to set up, manage, and run containerized
 Model Context Protocol (MCP) servers in profiles, and connect them to AI

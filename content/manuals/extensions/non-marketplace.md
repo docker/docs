@@ -5,6 +5,10 @@ title: Non-marketplace extensions
 weight: 20
 ---
 
+> [!IMPORTANT]
+>
+> Docker Extensions is only available in the classic UI.
+
 ## Install an extension not available in the Marketplace
 
 > [!WARNING]

@@ -3,7 +3,7 @@ description: Understand what Docker Desktop Resource Saver mode is and how to co
 keywords: Docker Dashboard, resource saver, manage, containers, gui, dashboard, user manual
 title: Docker Desktop's Resource Saver mode
 linkTitle: Resource Saver mode
-weight: 70
+weight: 60
 aliases:
  - /desktop/use-desktop/pause/
 ---
@@ -23,7 +23,7 @@ experience.
 
 ## Configure Resource Saver 
 
-Resource Saver is enabled by default but can be disabled by navigating to the **Resources** tab, in **Settings**. You can also configure the idle
+Resource Saver is enabled by default but can be disabled by navigating to the **Resource saver** tab, in **Settings**. You can also configure the idle
 timer as shown below.
 
 If the values available aren't sufficient for your

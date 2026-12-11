@@ -21,22 +21,19 @@ This page contains information on how to diagnose and troubleshoot Docker Deskto
 To navigate to **Troubleshoot** either:
 
 - Select the Docker menu Docker menu {{< inline-image src="../../images/whale-x.svg" alt="whale menu" >}} and then **Troubleshoot**.
-- Select the **question mark** icon near the top-right corner of the Docker Desktop Dashboard.
+- In the new UI, available with version 4.103 and later, select **Troubleshoot** in the left-hand sidebar of the Docker Desktop Dashboard.
+- In the classic UI, select the **question mark** icon near the top-right corner of the Docker Desktop Dashboard.
 
 The **Troubleshoot** menu contains the following options:
 
 - **Restart Docker Desktop**
-
-- **Support**
-
-- **Reset Kubernetes cluster**. Select to delete all stacks and Kubernetes resources. For more information, see [Kubernetes](/manuals/desktop/settings-and-maintenance/settings.md#kubernetes).
 
 - **Clean up data**. A disk image reset destroys all Docker containers and images local to the machine, preserving all settings.
 
 - **Reset to factory defaults**: Choose this option to reset all options on
   Docker Desktop to their initial state, the same as when Docker Desktop was first installed.
 
-If you are a Mac user, you also have the option to **Uninstall** Docker Desktop from your system.
+In the classic UI, you also have the option to contact **Support** and **Reset Kubernetes cluster**. Select to delete all stacks and Kubernetes resources. If you are a Mac user, you also have the option to **Uninstall** Docker Desktop from your system.
 
 ## Diagnose
 
@@ -46,12 +43,31 @@ If you are a Mac user, you also have the option to **Uninstall** Docker Desktop 
 
 ### Diagnose from the app
 
+{{< tabs >}}
+{{< tab name="New UI" >}}
+
+1. From **Troubleshoot**, select **Gather diagnostics**. This opens a pop-up modal and kicks off the diagnostics process.
+2. When the diagnostics collection process is complete, select either
+   - **Submit to Docker**. Submitting uploads it to Docker and gives you a diagnostics ID.
+   - **View report**. This downloads your diagnostics file onto your machine.
+3. When the diagnostics are uploaded, Docker Desktop prints a diagnostic ID. Copy this ID.
+4. Use your diagnostics ID to get help:
+   - If you have a Docker subscription and are signed in, select your profile in the bottom-left corner of the Dashboard and then select **Support**. This opens the Docker Desktop support form. Fill in the information required and add the ID you copied in step three to the **Diagnostics ID field**. Then, select **Submit** to request Docker Desktop support.
+   - If you don't have a Docker subscription, select **Report a Bug** to open a new Docker Desktop issue on GitHub. Complete the information required and ensure you add the diagnostic ID you copied in step three.
+
+
+{{< /tab >}}
+{{< tab name="Classic UI" >}}
+
 1. From **Troubleshoot**, select **Get support**. This opens the in-app Support page and starts collecting the diagnostics.
 2. When the diagnostics collection process is complete, select **Upload to get a Diagnostic ID**.
 3. When the diagnostics are uploaded, Docker Desktop prints a diagnostic ID. Copy this ID.
 4. Use your diagnostics ID to get help:
    - If you have a Docker subscription and are signed in, select **Contact support**. This opens the Docker Desktop support form. Fill in the information required and add the ID you copied in step three to the **Diagnostics ID field**. Then, select **Submit** to request Docker Desktop support.
    - If you don't have a Docker subscription, select **Report a Bug** to open a new Docker Desktop issue on GitHub. Complete the information required and ensure you add the diagnostic ID you copied in step three.
+
+{{< /tab >}}
+{{< /tabs >}}
 
 ### Diagnose from an error message
 

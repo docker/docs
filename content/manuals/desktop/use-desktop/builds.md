@@ -3,7 +3,7 @@ title: Explore the Builds view in Docker Desktop
 linkTitle: Builds
 description: Understand how to use the Builds view in Docker Desktop
 keywords: Docker Dashboard, manage, gui, dashboard, builders, builds
-weight: 40
+weight: 30
 ---
 
 The **Builds** view provides an interactive interface for inspecting build history, monitoring active builds, and managing builders directly in Docker Desktop.
@@ -20,22 +20,27 @@ connected to the same cloud builder.
 
 ## Show build list
 
-Open the **Builds** view from the Docker Dashboard to access:
-
-- **Build history**: Completed builds with access to logs, dependencies, traces, and more
-- **Active builds**: Builds currently in progress
+The **Builds** view displays your build history and builds currently in progress.
 
 Only builds from active, running builders are listed. Builds from removed or stopped builders are not shown.
 
-If Gordon is available, build history rows can offer AI-suggested questions, such as "Why did this build fail?"
+In the classic UI, if Gordon is available, build history rows can offer AI-suggested questions, such as "Why did this build fail?"
 
 ### Builder settings
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 The top-right corner shows the name of your currently selected builder, and the
 **Builder settings** button lets you [manage builders](#manage-builders) in the
 Docker Desktop settings.
 
 ### Import builds
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 The **Import builds** button lets you import build records for builds by other
 people, or builds in a CI environment. When you've imported a build record, it
@@ -56,15 +61,24 @@ The **Info** tab displays details about the build.
 
 If you're inspecting a multi-platform build, the drop-down menu in the
 top-right of this tab lets you filter the information down to a specific
-platform:
+platform.
 
-The **Source details** section shows information about the frontend
+{{< tabs >}}
+{{< tab name="New UI" >}}
+
+The **Info** tab also provides information on total build time, cache, total steps, and more. 
+
+{{< /tab >}}
+{{< tab name="Classic UI" >}}
+
+
+In the classic UI, the **Source details** section shows information about the frontend
 [frontend](/manuals/build/buildkit/frontend.md) and, if available,
 the source code repository used for the build.
 
 ### Build timing
 
-The **Build timing** section of the Info tab contains charts
+The **Build timing** section of the **Info** tab contains charts
 showing a breakdown of the build execution from various angles.
 
 - **Real time** refers to the wall-clock time that it took to complete the build.
@@ -137,10 +151,6 @@ and view it in [Jaeger](https://www.jaegertracing.io/):
 
 3. Navigate to the **Build results** section, open the actions menu and select **Download as Jaeger format**.
 
-   <video controls>
-     <source src="/assets/video/build-jaeger-export.mp4" type="video/mp4" />
-   </video>
-
 4. Go to <http://localhost:16686> in your browser to open Jaeger UI.
 
 5. Select the **Upload** tab and open the Jaeger build trace you just exported.
@@ -148,6 +158,9 @@ and view it in [Jaeger](https://www.jaegertracing.io/):
 Now you can analyze the build trace using the Jaeger UI:
 
 ![Jaeger UI screenshot](../images/build-ui-jaeger-screenshot.png "Screenshot of a build trace in the Jaeger UI")
+
+{{< /tab >}}
+{{< /tabs >}}
 
 ### Dockerfile source and errors
 
@@ -164,7 +177,7 @@ indicating where the failure happened and why.
 The **Logs** tab displays the build logs.
 For active builds, the logs are updated in real-time.
 
-You can toggle between a **List view** and a **Plain-text view** of a build log.
+In the classic UI, you can toggle between a **List view** and a **Plain-text view** of a build log.
 
 - The **List view** presents all build steps in a collapsible format,
   with a timeline for navigating the log along a time axis.
@@ -174,6 +187,10 @@ You can toggle between a **List view** and a **Plain-text view** of a build log.
 The **Copy** button lets you copy the plain-text version of the log to your clipboard.
 
 ### Build history
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 The **History** tab displays statistics data about completed builds.
 
@@ -186,6 +203,10 @@ You can navigate to and inspect a related build by selecting it in the chart,
 or using the **Past builds** list below the chart.
 
 ## Manage builders
+
+> [!IMPORTANT]
+>
+> Only available in the classic UI.
 
 The **Builder** tab in **Settings** lets you:
 

@@ -6,6 +6,10 @@ linkTitle: Settings and feedback
 weight: 40
 ---
 
+> [!IMPORTANT]
+>
+> Docker Extensions is only available in the classic UI.
+
 ## Settings
 
 ### Turn on or turn off extensions

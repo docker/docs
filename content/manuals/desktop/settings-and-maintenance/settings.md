@@ -17,7 +17,8 @@ Customize Docker Desktop behavior and optimize performance and resource usage wi
 To open **Settings** either:
 
 - Select the Docker menu {{< inline-image src="../images/whale-x.svg" alt="whale menu" >}} and then **Settings**
-- Select the **Settings** icon from the Docker Desktop Dashboard.
+- In the new UI, available with version 4.103 and later, select **Settings** in the left-hand sidebar of the Docker Desktop Dashboard.
+- In the classic UI, select the **Settings** icon in the top-right corner of the Docker Desktop Dashboard.
 
 You can also locate the `settings-store.json` file at:
  - Mac: `~/Library/Group\ Containers/group.com.docker/settings-store.json`
@@ -32,6 +33,7 @@ Configure startup behavior, UI appearance, terminal preferences, and feature def
 
 | Setting                                                           | Description                                                                | Default            | Platform     | Notes                                 |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------ | ------------ | ------------------------------------- |
+| **Classic UI**                                          | Lets you choose which version of the UI you want to work in. | New UI shows | All | Available with version 4.103 and later. |
 | **Start Docker Desktop when you sign in to your computer**        | Automatically start Docker Desktop when you sign in to your machine.        | Disabled           | All          | Recommended for frequent users.        |
 | **Open Docker Dashboard when Docker Desktop starts**              | Automatically open the dashboard when starting Docker Desktop.              | Disabled           | All          |                                       |
 | **Dashboard theme**                               | Apply a **Light** or **Dark** theme to Docker Desktop. | **Use system settings**. | All |                                   |
@@ -202,7 +204,7 @@ For more details on configuring Docker Desktop to use WSL 2, see
 From the AI features section, you can configure settings for:
 
 - [Gordon](/manuals/ai/gordon/_index.md), the AI-powered assistant that takes action on your Docker workflows.
-- [Docker Model Runner](/manuals/ai/model-runner/_index.md), which makes it easy to manage, run, and deploy AI models using Docker.
+- [Docker Model Runner](/manuals/ai/model-runner/_index.md), which makes it easy to manage, run, and deploy AI models using Docker. The Docker Model Runner view is only visible in the classic UI. 
 
 ## Beta features
 
@@ -290,6 +292,10 @@ To see the full list of possible configuration options, see the
 [dockerd command reference](/reference/cli/dockerd/).
 
 ## Extensions
+
+> [!NOTE]
+>
+> Docker Extensions is only visible in the sidebar in the classic UI. 
 
 Enable Docker Extensions and control which extensions are available to install and run.
 
