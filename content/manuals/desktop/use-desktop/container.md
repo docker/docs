@@ -27,6 +27,8 @@ From the **Containers** view, you can:
 
 From a Compose project's row, you get a similar set of actions scoped to the whole project: start/stop, pause, restart, view details, delete.
 
+On the **Disk** tab in the **Resources** view, provides a details look at how much disk usage your containers take up and what is safe to reclaim. 
+
 In the classic UI:
 - If [Gordon](/manuals/ai/gordon/_index.md) is available, each row can surface AI-suggested diagnostic questions and flag detected issues, such as "Container exited with an error" or "Container keeps restarting."
 - You can monitor your containers' CPU and memory usage over time. This can help you understand if something is wrong with your containers or if you need to allocate additional resources. 
@@ -61,7 +63,7 @@ Select **Info** (**Inspect** in the classic UI) to view low-level information ab
 
 ### Stats
 
-The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time. This can also be viewed from the **Resources** view in the left-hand sidebar.
+The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time. The **Resources** view in the left-hand sidebar, offers stats on your total usage from all your running containers.
 
 ### Shell
 

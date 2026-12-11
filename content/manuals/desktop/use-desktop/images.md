@@ -14,7 +14,17 @@ The **Images** view displays a list of your Docker images and allows you to run 
 
 Use the **Search** field to search for any specific image.
 
-In the classic UI, you can sort images by:
+{{< tabs >}}
+{{< tab name="New UI" >}}
+
+Select the checkbox on one or more images to select them, then use the bulk **Delete** action to remove them all at once.
+
+On the **Disk** tab in the **Resources** view, provides a details look at how much disk usage your images take up and what is safe to reclaim. 
+
+{{< /tab >}}
+{{< tab name="Classic UI" >}}
+
+You can sort images by:
 
 - In use
 - Unused
@@ -22,7 +32,7 @@ In the classic UI, you can sort images by:
 
 An unused image is an image that isn't used by any running or stopped container. An image becomes dangling when you build a new version of the image with the same tag.
 
-In the classic UI, select the **Columns** icon to choose which columns are displayed, and toggle each one on or off according to your preference. By default, the grid shows:
+Select the **Columns** icon to choose which columns are displayed, and toggle each one on or off according to your preference. By default, the grid shows:
 
 - Tag
 - Image ID
@@ -35,7 +45,10 @@ Above the grid, a header shows the total number of images, the disk space they u
 
 Select the checkbox on one or more images to select them, then use the bulk **Delete** action to remove them all at once. In the classic UI, while images are selected, the toolbar shows how much disk space you'd reclaim by deleting them.
 
-In the classic UI, if Gordon is available, each image row can surface AI-suggested diagnostic questions and flag issues, such as an image being dangling, unused, or unusually large.
+If Gordon is available, each image row can surface AI-suggested diagnostic questions and flag issues, such as an image being dangling, unused, or unusually large.
+
+{{< /tab >}}
+{{< /tabs >}}
 
 ## Run an image as a container
 
