@@ -44,20 +44,17 @@ to get started.
 
 {{% /question %}}
 
-{{% question title="Why do I need to sign in?" %}}
+{{% question title="When do I need to sign in?" %}}
 
-Docker Sandboxes is built around the idea that you and your agents are a team.
-Signing in gives each sandbox a verified identity, which lets Docker:
+You can create and run local sandboxes without signing in, unless your
+organization
+[enforces sign-in](../governance/organization/sign-in-enforcement.md) on your
+machine. Sign in with `sbx login` to use features that need a Docker account:
 
-- **Tie sandboxes to a real person.** Governance matters when agents can build
-  containers, install packages, and push code. Your Docker identity is the
-  anchor.
-- **Enable team features.** Team-scale features like
-  [organization governance](../governance/organization/_index.md), shared environments, and audit logs
-  need a concept of "who," and adding that later would be worse for everyone.
-- **Authenticate against Docker infrastructure.** Sandboxes pull images, run
-  daemons, and talk to Docker services. A Docker account authenticates those
-  requests.
+- Cloud sandboxes.
+- Team features like
+  [organization governance](../governance/organization/_index.md), shared
+  environments, and audit logs.
 
 Your Docker account email is only used for authentication, not marketing.
 

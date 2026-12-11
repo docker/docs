@@ -15,7 +15,8 @@ output and the v0.48.0 CLI migration, see
 
 ## Sign in
 
-Sign in from a terminal:
+Local sandboxes don't require sign-in. To use cloud sandboxes and other
+features that need a Docker account, sign in from a terminal:
 
 ```console
 $ sbx login

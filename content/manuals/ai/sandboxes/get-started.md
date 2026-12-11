@@ -20,7 +20,7 @@ up.
 
 ## Prerequisites
 
-- [Install the `sbx` CLI](install.md) and sign in to Docker
+- [Install the `sbx` CLI](install.md)
 - Configure an authentication method for the agent you want to use. Most agents
   require an API key for their model provider. See the [agent pages](agents/)
   for provider-specific instructions.

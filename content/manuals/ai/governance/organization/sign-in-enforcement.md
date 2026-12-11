@@ -13,9 +13,10 @@ aliases:
 
 Organization policies apply only when a developer signs in to Docker Sandboxes
 as a member of your organization.
-Without sign-in enforcement, a developer can sign in with a personal account
-and bypass those policies. Sign-in enforcement closes that gap on the machine
-itself, where users can't override it.
+Without sign-in enforcement, a developer can use local sandboxes without
+signing in, or sign in with a personal account, and bypass those policies.
+Sign-in enforcement closes that gap on the machine itself, where users can't
+override it.
 
 To set it up, you write an enforcement configuration that lists your
 organizations, test it on one machine, then deploy it to your developers'
@@ -36,8 +37,10 @@ machines with your endpoint management tooling.
    the required organizations.
 
 `sbx login` and `sbx logout` always run regardless of organization membership.
-Other commands require a valid signed-in session, so they fail after a denied
-sign-in until the user signs in with an allowed account.
+On a machine with an enforcement configuration, every other command requires a
+valid signed-in session, so it fails after a denied sign-in until the user
+signs in with an allowed account. If Docker Sandboxes can't read the
+enforcement configuration, it also requires sign-in.
 
 ## Write the enforcement configuration
 
@@ -61,8 +64,10 @@ canonical JSON representation:
 | `adminEmail`  | string          | No       | Contact email shown in the denial message.                                                          |
 | `adminURL`    | string          | No       | Help desk or access-request URL shown in the denial message.                                        |
 
-If `allowedOrgs` is empty or missing, enforcement is inactive and any
-authenticated user can use Docker Sandboxes.
+If `allowedOrgs` is empty or missing, enforcement is inactive. Anyone can use
+local sandboxes on the machine, signed in or not. Features that use a Docker
+account, such as cloud sandboxes and organization governance, still require
+sign-in.
 
 The optional `adminName`, `adminEmail`, and `adminURL` fields give denied users
 a path to resolution. Include the contact details your organization uses for
@@ -288,5 +293,5 @@ For access, contact ACME IT Security:
 
 To turn off sign-in enforcement on a machine, remove the configuration with
 the same tooling you used to deploy it. You can also leave `allowedOrgs` empty,
-which makes enforcement inactive so any authenticated user can use Docker
-Sandboxes.
+which makes enforcement inactive so anyone can use local sandboxes on the
+machine, signed in or not.

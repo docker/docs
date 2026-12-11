@@ -124,8 +124,9 @@ sign-in. Keep it off during the pilot.
 
 ## Step 6: Enforce sign-in
 
-Without sign-in enforcement, a developer can sign in to Docker Sandboxes with a
-personal account and avoid your policies. Deploy an enforcement configuration
+Without sign-in enforcement, a developer can use local sandboxes without
+signing in, or sign in with a personal account, and avoid your policies. Deploy
+an enforcement configuration
 to your developers' machines with your endpoint management tooling, listing
 the organizations that developers must belong to. For more details, see
 [Enforce sign-in](sign-in-enforcement.md).
