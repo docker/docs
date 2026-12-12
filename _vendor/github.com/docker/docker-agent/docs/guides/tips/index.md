@@ -8,8 +8,6 @@ aliases:
   - /ai/docker-agent/best-practices/
 ---
 
-_Expert guidance for building effective, efficient, and secure agents._
-
 ## Configuration Tips
 
 ### Auto Mode for Quick Start
@@ -57,23 +55,28 @@ agents:
 
 ### Model Aliases Are Auto-Pinned
 
-Docker Agent automatically resolves model aliases to their latest pinned versions. This ensures reproducible behavior:
+Docker Agent resolves named-model aliases to dated IDs when a matching pinned model exists in its model catalog. Inline `provider/model` references and models with a custom `base_url` are left unchanged:
 
 ```yaml
-# You write:
-model: anthropic/claude-sonnet-4-5
+models:
+  claude:
+    provider: anthropic
+    model: claude-haiku-4-5 # resolves to a matching dated ID from the catalog
 
-# docker-agent resolves to:
-# anthropic/claude-sonnet-4-5-20250929 (or latest available)
+agents:
+  root:
+    model: claude
 ```
 
-To use a specific version, specify it explicitly in your config.
+To guarantee the same version across catalog updates, specify a dated model ID explicitly in your config.
 
 ## Performance Tips
 
-### Defer Tools for Faster Startup
+<a id="defer-tools-for-faster-startup"></a>
 
-Large MCP toolsets can slow down agent startup. Use `defer` to load tools on-demand:
+### Defer Tools to Reduce Prompt Size
+
+Large MCP toolsets add tool definitions to the model's context. Use `defer` to expose those definitions on demand and reduce prompt size. The MCP servers still start normally:
 
 ```yaml
 agents:
@@ -133,7 +136,7 @@ Always set `max_iterations` for agents with powerful tools to prevent infinite l
 ```yaml
 agents:
   developer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Development assistant
     instruction: You are a developer.
     max_iterations: 30 # Reasonable limit for development tasks
@@ -153,7 +156,7 @@ Configure fallback models for resilience against provider outages or rate limits
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Reliable assistant
     instruction: You are a helpful assistant.
     fallback:
@@ -213,7 +216,7 @@ For defense in depth, use both permissions and [sandbox mode](../../configuratio
 ```yaml
 agents:
   secure_dev:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Secure development assistant
     instruction: You are a secure coding assistant.
     toolsets:
@@ -302,7 +305,7 @@ The root agent uses descriptions to decide which sub-agent to delegate to:
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Technical lead
     instruction: Delegate to specialists based on the task.
     sub_agents: [frontend, backend, devops]
@@ -373,7 +376,7 @@ Set your preferred default model in `~/.config/cagent/config.yaml`:
 
 ```yaml
 settings:
-  default_model: anthropic/claude-sonnet-4-5
+  default_model: anthropic/claude-sonnet-5-5
 ```
 
 This model is used by the built-in default agent when you run `docker agent run` without a config argument and no project-level `docker-agent.yaml`, `docker-agent.yml`, or `docker-agent.hcl` exists.
@@ -428,6 +431,19 @@ settings:
 ```
 
 If a sound is enough, set `settings: { sound: true }` instead — Docker Agent plays a failure sound when a task errors, and a success sound when a task that ran longer than `sound_threshold` seconds (default 10) completes.
+
+### Keep the machine awake
+
+Enable **Keep machine awake** in `/settings` in either TUI to prevent idle system sleep while an agent is running. It is disabled by default, and changes apply to the next agent run. The display can still turn off; the inhibitor is released when the run finishes, errors, or is canceled.
+
+You can also enable it in your user configuration:
+
+```yaml
+settings:
+  keep_awake: true
+```
+
+This uses native macOS and Windows power APIs, or systemd-logind over D-Bus on Linux, with no helper executables required. Linux requires a running system bus and logind with permission to inhibit sleep. If acquisition fails, the hook reports the error without stopping the agent. It does not guarantee protection against deliberate sleep, lid closure, or administrator policy.
 
 See the [Hooks documentation](../../configuration/hooks/index.md) for the full list of events, their payloads, and per-hook options (`env`, `working_dir`, `timeout`).
 
@@ -491,7 +507,7 @@ With a simple reviewer agent:
 # reviewer.yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: PR reviewer
     instruction: |
       Review pull requests for code quality, bugs, and security issues.

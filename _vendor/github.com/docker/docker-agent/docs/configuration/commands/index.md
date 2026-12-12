@@ -37,7 +37,7 @@ The simplest form: a string value that becomes the instruction sent to the curre
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: A system administrator assistant.
     instruction: You are a system administrator.
     commands:
@@ -94,7 +94,7 @@ A command with a `url` field opens that URL in the user's default browser instea
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: An agent with handy URL shortcuts.
     instruction: You are a helpful assistant.
     commands:
@@ -127,7 +127,7 @@ A command with an `agent` field switches the active agent for the rest of the co
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Main assistant
     instruction: You are a project coordinator.
     sub_agents: [planner, reviewer]
@@ -141,12 +141,12 @@ agents:
         agent: reviewer
 
   planner:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Planning specialist
     instruction: You create detailed project plans.
 
   reviewer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Code review specialist
     instruction: You review code and suggest improvements.
 ```
@@ -178,7 +178,7 @@ commands:
 
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Lead developer
     instruction: You are the lead developer. Coordinate the team.
     use_commands: [ci]      # reuse the "ci" command group
@@ -186,7 +186,7 @@ agents:
       lint: "Run the linter"  # inline command, merged in (wins on conflict)
 
   docs-writer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Documentation writer
     instruction: You write and maintain the project documentation.
     use_commands: [ci]      # same group, reused without duplication
