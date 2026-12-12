@@ -1,26 +1,14 @@
 ---
 title: "Coding Harnesses"
-description: "Delegate coding tasks to external AI coding CLIs (Claude Code, Codex, opencode, pi, Command Code) as sub-agents."
+description: "Delegate coding tasks to external AI coding CLIs (Claude Code, Codex, opencode, pi, Command Code, Antigravity) as sub-agents."
 keywords: docker agent, ai agents, features, coding harnesses
 weight: 50
 canonical: https://docs.docker.com/ai/docker-agent/features/harnesses/
 ---
 
-_Delegate coding tasks to external AI coding CLIs (Claude Code, Codex, opencode) as sub-agents._
-
 ## Overview
 
-A **harness** agent delegates its work to an external coding CLI — `claude` (Claude Code), `codex` (OpenAI Codex), `opencode`, `pi`, or `cmd` (Command Code) — instead of calling a model API directly. The external CLI drives the coding loop while Docker Agent provides orchestration, hooks, permissions, and distribution.
-
-This pattern gives you the best of both worlds:
-
-- **External CLI strengths** — deep IDE integration, specialized coding workflows, CLI-native tool access
-- **Docker Agent strengths** — multi-agent coordination, hook-based auditing and policy enforcement, permission controls, OCI distribution, and the full agent config schema
-
-> [!NOTE]
-> **When to use harnesses**
->
-> Use a harness when you want a Claude Code / Codex / opencode session to act as a sub-agent inside a larger Docker Agent workflow — for example, an orchestrator that plans work and delegates coding tasks to specialized harness agents.
+A **harness** agent delegates its work to an external coding CLI — `claude` (Claude Code), `codex` (OpenAI Codex), `opencode`, `pi`, `cmd` (Command Code), or `agy` (Antigravity) — instead of calling a model API directly. The external CLI drives the coding loop while Docker Agent provides orchestration, hooks, permissions, and distribution.
 
 ## Prerequisites
 
@@ -33,6 +21,7 @@ The external CLI must be installed and available on `PATH` before starting Docke
 | `opencode` | `opencode` | [opencode.ai](https://opencode.ai) |
 | `pi` | `pi` | Refer to the `pi` CLI documentation for installation instructions. |
 | `command-code` | `cmd` | [commandcode.ai](https://commandcode.ai) |
+| `antigravity` | `agy` | Refer to the Antigravity CLI (`agy`) documentation for installation instructions. |
 
 Docker Agent will report an error at session start if the required binary is not found. The `claude-code` harness additionally needs the CLI to be logged in — see [Authentication](#authentication-claude-subscription-no-api-key) below.
 
@@ -54,9 +43,9 @@ Harness agents do **not** need a `model:` field — the external CLI manages its
 
 | Field | Applies to | Type | Description |
 | --- | --- | --- | --- |
-| `type` | all | string | **Required.** One of `claude-code`, `codex`, `opencode`, `pi`, `command-code` |
+| `type` | all | string | **Required.** One of `claude-code`, `codex`, `opencode`, `pi`, `command-code`, `antigravity` |
 | `model` | all | string | Optional model override forwarded to the CLI. When omitted, the CLI uses its own default model. |
-| `effort` | `claude-code`, `command-code` | string | Reasoning effort: `low` \| `medium` \| `high` \| `xhigh` \| `max` — forwarded as `--effort`. When omitted, the CLI uses its own default. |
+| `effort` | `claude-code`, `command-code`, `antigravity` | string | Reasoning effort: `low` \| `medium` \| `high` \| `xhigh` \| `max` — forwarded as `--effort`. When omitted, the CLI uses its own default. |
 | `agent` | `opencode` | string | opencode agent profile name |
 | `thinking` | `opencode` | boolean | Enable extended thinking — forwarded as `--thinking` |
 
@@ -68,17 +57,22 @@ agents:
     description: Claude Code coding agent
     harness:
       type: claude-code
-      model: claude-sonnet-4-5 # optional: alias (sonnet, opus, haiku) or full model ID
+      model: claude-sonnet-5-5 # optional: alias (sonnet, opus, haiku) or full model ID
       effort: high # low | medium | high | xhigh | max
 ```
 
 - `model` accepts whatever the `claude` CLI accepts for `--model`: an alias
   like `sonnet`, `opus`, or `haiku`, or a full model ID like
-  `claude-sonnet-4-5`. Omit it to use Claude Code's own default model. This is
+  `claude-sonnet-5-5`. Omit it to use Claude Code's own default model. This is
   **not** a Docker Agent `provider/model` reference — the harness model never
   goes through Docker Agent's model providers or routing.
 - `effort` is forwarded as `--effort` and must be one of `low`, `medium`,
-  `high`, `xhigh`, or `max`. Omit it to use Claude Code's own default.
+  `high`, `xhigh`, or `max`. Omit it to use Claude Code's own default. In the
+  TUI, `/effort` and <kbd>Shift</kbd>+<kbd>Tab</kbd> change it for the
+  following turns of the session (`command-code` and `antigravity` harnesses too).
+- Session titles come from the CLI as well, since a harness agent has no
+  model: Docker Agent runs `claude --print` once on the `haiku` model, with
+  no tools, MCP servers or saved session, to title a new session.
 
 #### Authentication (Claude subscription, no API key)
 
@@ -129,6 +123,29 @@ ready-to-run `claude-code-agent.yaml`.
 > harness unless the sandbox image is separately provisioned and
 > authenticated.
 
+#### Questions and plan approval
+
+When you can answer, Claude Code's own questions reach you as an elicitation
+form, like an MCP server's: in the TUI, through the API server's
+`elicitation_request` events, or in any client that answers elicitations.
+
+- **`AskUserQuestion`**: one form per call, with each option's description
+  under it. You pick one option of a single-choice question and check any of
+  a multiple-choice one (<kbd>Space</kbd> toggles). A free answer replaces
+  the choices, like Claude Code's "Other". If you decline or dismiss the
+  form, Claude Code learns that you did not answer.
+- **Plan approval** (`ExitPlanMode`): you see the plan and choose to proceed
+  or keep planning. Optional feedback goes back to Claude Code when you keep
+  planning.
+
+Docker Agent serves these prompts to the CLI through
+`--permission-prompt-tool`, from an MCP server on loopback that lives for one
+turn and requires a per-turn token. Other tools still run without asking.
+Non-interactive sessions (`serve mcp`, A2A, background agents) keep the
+previous behavior: Claude Code asks in plain text and ends its turn.
+`docker agent run --exec` answers no forms, so it declines them and Claude
+Code carries on without an answer.
+
 ### Codex
 
 ```yaml
@@ -178,6 +195,22 @@ agents:
 
 The `command-code` harness runs the `cmd` binary non-interactively. `model`
 and `effort` are optional; when omitted, the CLI uses its own defaults.
+
+### Antigravity
+
+```yaml
+agents:
+  coder:
+    description: Antigravity coding agent
+    harness:
+      type: antigravity
+      model: gemini-4-hydrogen-high # optional model override, forwarded as --model
+      effort: high                  # low | medium | high | xhigh | max
+```
+
+The `antigravity` harness runs the `agy` binary non-interactively with
+`--dangerously-skip-permissions --output-format stream-json`. `model` and
+`effort` are optional; when omitted, the CLI uses its own defaults.
 
 ## What Does NOT Work
 
@@ -239,7 +272,7 @@ agents:
     harness:
       type: claude-code
       effort: medium # low | medium | high | xhigh | max; omit for the Claude Code default
-      # model: claude-sonnet-4-5   # optional; omit for the Claude Code default
+      # model: claude-sonnet-5-5   # optional; omit for the Claude Code default
 ```
 
 ```bash
@@ -257,7 +290,7 @@ An orchestrator plans the work and delegates to specialized harness agents one a
 models:
   claude:
     provider: anthropic
-    model: claude-sonnet-4-5
+    model: claude-sonnet-5-5
 
 agents:
   root:
@@ -275,7 +308,7 @@ agents:
     description: Claude Code specialist for complex refactors
     harness:
       type: claude-code
-      model: claude-sonnet-4-5
+      model: claude-sonnet-5-5
       effort: xhigh
 
   codex-coder:
@@ -300,7 +333,7 @@ Combine the `background_agents` toolset with harness sub-agents to dispatch mult
 models:
   claude:
     provider: anthropic
-    model: claude-sonnet-4-5
+    model: claude-sonnet-5-5
 
 agents:
   root:

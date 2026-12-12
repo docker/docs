@@ -1,12 +1,17 @@
 ---
 title: "Google Gemini"
-description: "Use Gemini 2.5 Flash, Gemini 3.1 Pro, and other Google models with Docker Agent."
+description: "Use Gemini 4 (Carbon, Neon, Hydrogen, Argon) and Gemini 3 models with Docker Agent."
 keywords: docker agent, ai agents, model providers, llm, google gemini
 weight: 120
 canonical: https://docs.docker.com/ai/docker-agent/providers/google/
 ---
 
-_Use Gemini 2.5 Flash, Gemini 3.1 Pro, and other Google models with Docker Agent._
+_Use Gemini 4 (Carbon, Neon, Hydrogen, Argon) and Gemini 3 models with Docker Agent._
+
+Docker Agent talks to Gemini through the [Interactions API](https://ai.google.dev/gemini-api/docs/interactions).
+Requests are stateless: the full conversation is sent every time and nothing is
+stored on Google's side. Tool-call arguments stream as the model writes them,
+so the TUI shows a tool call while it is still being produced.
 
 ## Setup
 
@@ -19,6 +24,8 @@ Docker Agent reads the first credential it finds from these environment variable
 | `GOOGLE_GENAI_USE_VERTEXAI` | Boolean flag (`true` or `1` enables Vertex AI); unset, empty, `false`, `0`, or invalid values do not enable it. |
 | `GOOGLE_CLOUD_PROJECT`      | GCP project used when `GOOGLE_GENAI_USE_VERTEXAI` is enabled or for Vertex AI Model Garden. |
 | `GOOGLE_CLOUD_LOCATION`     | GCP region for Vertex AI (defaults to the SDK default).                             |
+
+When the model sets no `base_url`, the Google SDK's endpoint override applies: `GOOGLE_GEMINI_BASE_URL` for the Gemini Developer API or `GOOGLE_VERTEX_BASE_URL` for Vertex AI. An explicit `base_url` takes precedence, even when it equals the default endpoint.
 
 Explicit `provider_opts.project` or `provider_opts.location` selects Vertex AI regardless of the flag.
 
@@ -42,7 +49,7 @@ export GOOGLE_CLOUD_LOCATION="us-central1"
 ```yaml
 agents:
   root:
-    model: google/gemini-3.8-flash
+    model: google/gemini-4-hydrogen
 ```
 
 ### Named Model
@@ -51,22 +58,30 @@ agents:
 models:
   gemini:
     provider: google
-    model: gemini-3.8-flash
+    model: gemini-4-neon
     temperature: 0.5
 ```
 
 ## Available Models
 
-| Model                     | Best For                        |
-| -------------------------- | ------------------------------- |
-| `gemini-3.1-pro-preview`  | Most capable Gemini model       |
-| `gemini-3.8-flash`        | Fast, efficient, good balance   |
-| `gemini-2.5-flash`        | Fast inference, cost-effective  |
-| `gemini-2.5-pro`          | Strong reasoning, large context |
+| Model                     | Best For                                       |
+| ------------------------- | ---------------------------------------------- |
+| `gemini-4-carbon`         | Deep-thinking flagship (`low`–`high`)          |
+| `gemini-4-neon`           | Balanced high-speed workhorse (`low`–`xhigh`)  |
+| `gemini-4-hydrogen`       | Fast, cost-effective everyday (`low`–`xhigh`)  |
+| `gemini-4-argon`          | Legacy Gemini 4 frontier (`low`–`high`)        |
+| `gemini-3.8-flash`        | Gemini 3 fast, efficient balance               |
+| `gemini-3.1-pro-preview`  | Gemini 3 Pro preview                           |
+
+Gemini 2.5 and older models are not supported.
+
+`temperature`, `top_p` and `max_tokens` are forwarded. Gemini does not accept
+`frequency_penalty`, `presence_penalty` or `provider_opts.top_k`; they are
+ignored with a warning.
 
 ## Generated Images
 
-Some Gemini models (e.g. `gemini-2.5-flash-image`) are designed to generate
+Some Gemini models (e.g. `gemini-3.1-flash-image`) are designed to generate
 an image directly as part of their reply, not just describe one. When the
 model's image output capability resolves as enabled — see
 [Output capabilities](../../configuration/models/index.md#output-capabilities)
@@ -80,14 +95,14 @@ coverage; live image-generation validation is deferred.
 models:
   gemini-image:
     provider: google
-    model: gemini-2.5-flash-image
+    model: gemini-3.1-flash-image
 ```
 
 `output_capabilities.image` can be omitted for models that models.dev lists
 with image output; set it explicitly for custom models or to override
 incorrect catalogue data. Capability is never guessed from the model name.
 
-Session-title and compaction requests omit image response modalities and
+Session-title and compaction requests do not request image output and
 bypass the guard even for image-output-capable models. They do not explicitly
 force TEXT-only output. Ordinary image-output requests with custom function tools or
 structured output are rejected locally before any request is sent. Google
@@ -118,47 +133,35 @@ naming, collision handling, and rendering.
 
 ## Thinking Budget
 
-Gemini supports two approaches depending on the model version:
-
-> [!WARNING]
-> **Different thinking formats**
->
-> Gemini 2.5 uses **token-based** budgets (integers). Gemini 3 uses **level-based** budgets (strings like `low`, `high`). Make sure you use the right format for your model version.
-
-### Gemini 2.5 (Token-based)
+Gemini models take a thinking **level**:
 
 ```yaml
 models:
-  gemini-no-thinking:
+  gemini-neon:
     provider: google
-    model: gemini-2.5-flash
-    thinking_budget: 0 # disable thinking
+    model: gemini-4-neon
+    thinking_budget: xhigh    # Hydrogen / Neon: low | medium | high | xhigh
 
-  gemini-dynamic:
+  gemini-carbon:
     provider: google
-    model: gemini-2.5-flash
-    thinking_budget: -1 # dynamic (model decides) — default
+    model: gemini-4-carbon
+    thinking_budget: high     # Carbon / Argon: low | medium | high
 
-  gemini-fixed:
+  gemini-adaptive:
     provider: google
-    model: gemini-2.5-flash
-    thinking_budget: 8192 # fixed token budget
-```
-
-### Gemini 3 (Level-based)
-
-```yaml
-models:
-  gemini-pro:
-    provider: google
-    model: gemini-3.1-pro-preview
-    thinking_budget: high # default for Pro: low | high
+    model: gemini-4-carbon
+    thinking_budget: adaptive # uses the model default; adaptive/<effort> pins a level
 
   gemini-flash:
     provider: google
     model: gemini-3.8-flash
-    thinking_budget: medium # default for Flash: minimal | low | medium | high
+    thinking_budget: medium   # Gemini 3: minimal | low | medium | high
 ```
+
+- **Unsupported levels** are clamped to the nearest level the model supports, with a warning.
+- **Disabling thinking (`none` / `0`):** Gemini models always think and cannot disable reasoning. Setting `thinking_budget: none` or `0` logs a warning and lowers the level to `low` with thoughts hidden.
+- **Token budgets** are not supported: an integer `thinking_budget` logs a warning and the model uses its default level (`-1` silently means the model default).
+- When a thinking budget is set, thought summaries are streamed as reasoning.
 
 ## Built-in Tools (Grounding)
 
@@ -169,7 +172,7 @@ and public URLs, or execute code directly during generation. Enable them via `pr
 models:
   gemini-grounded:
     provider: google
-    model: gemini-2.5-flash
+    model: gemini-4-neon
     provider_opts:
       google_search: true
       google_maps: true
@@ -206,9 +209,7 @@ opt-in and accepts a YAML boolean, not the string `"true"`.
 Docker Agent forwards this tool on the Gemini Developer API, models gateway,
 and native Gemini Vertex AI paths. Model, backend, region, and tool-combination
 support still depend on Google and the gateway. On supported models it can be
-combined with Google Search. Mixing built-in and custom function tools currently
-uses a flag that the Go SDK accepts only on the Gemini Developer API path
-(including gateways forwarding to that API), not Vertex AI. This is not a
+combined with Google Search and with custom function tools. This is not a
 general browser or an alternative to the local fetch tool for authenticated
 requests.
 
@@ -267,7 +268,7 @@ or [Priority](https://ai.google.dev/gemini-api/docs/priority-inference) inferenc
 models:
   gemini-flex:
     provider: google
-    model: gemini-2.5-flash
+    model: gemini-4-neon
     provider_opts:
       service_tier: flex
 ```
@@ -278,9 +279,9 @@ models:
 | `standard` | The default tier; same as omitting the option.                              |
 | `priority` | Premium pricing for faster, more consistent processing.                     |
 
-The value is forwarded unchanged as the top-level `serviceTier` of every `generateContent` request on the Gemini Developer API, Vertex AI, and the Docker models gateway; the endpoint must support it. It applies to all requests using the configured model, including reranking, title generation, and compaction. Other values are passed through for the API to validate. When omitted or empty, no `serviceTier` is sent, leaving the API's default behavior unchanged. Non-string values are ignored. [Vertex AI Model Garden](#vertex-ai-model-garden) models do not use this option.
+The value is forwarded unchanged as the top-level `service_tier` of every request on the Gemini Developer API, Vertex AI, and the Docker models gateway; the endpoint must support it. It applies to all requests using the configured model, including reranking, title generation, and compaction. Other values are passed through for the API to validate. When omitted or empty, no `service_tier` is sent, leaving the API's default behavior unchanged. Non-string values are ignored. [Vertex AI Model Garden](#vertex-ai-model-garden) models do not use this option.
 
-Flex requests can sit in Google's queue for up to 15 minutes before the first byte arrives. Docker Agent normally treats a stream that stays silent for 5 minutes as stalled; for `google` models with `service_tier: flex` it waits 15 minutes instead. Other tiers and providers keep the 5 minute limit. Rate-limit (`429`) and overloaded (`503`) responses are retried like any other Gemini request; Docker Agent never upgrades a request to a different tier on your behalf.
+Flex requests can sit in Google's queue for up to 15 minutes before the first byte arrives. Docker Agent has no stream idle timeout by default. A short [configured stream idle timeout](../../configuration/models/index.md#stream-idle-timeout) can time out a queued Flex request. Rate-limit (`429`) and overloaded (`503`) responses are retried like any other Gemini request; Docker Agent never upgrades a request to a different tier on your behalf.
 
 > [!WARNING]
 > Docker Agent's cost estimates do not adjust for `service_tier`. They use the catalogue's standard pricing, which overestimates `flex` and underestimates `priority` charges. Set the model's [`cost` override](../../configuration/models/index.md#custom-token-pricing) to the applicable input, output, and cache token rates for your tier.
@@ -313,7 +314,7 @@ announcements but no dedicated Google card in the 2026-10-13 audit; this proves
 neither unavailability nor account entitlement. See [Claude access paths](../anthropic/index.md#claude-access-paths)
 for model IDs, evidence and policy prerequisites.
 
-Title, sampling and compaction clones keep the selected Model Garden transport.
+Title and compaction clones keep the selected Model Garden transport.
 Claude requests remain on the Anthropic-native Vertex endpoints, with the model
 in the URL and `anthropic_version: vertex-2023-10-16` in the body. Project,
 location, regional/global host selection and Google OAuth authentication survive

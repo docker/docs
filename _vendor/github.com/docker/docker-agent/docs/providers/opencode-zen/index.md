@@ -6,8 +6,6 @@ weight: 220
 canonical: https://docs.docker.com/ai/docker-agent/providers/opencode-zen/
 ---
 
-_Use OpenCode Zen models with Docker Agent._
-
 ## Overview
 
 [OpenCode Zen](https://opencode.ai/docs/zen) is a curated gateway of tested and verified AI models provided by the OpenCode team. It offers pay-per-use access to a wide range of models — from GPT and Claude to open-source models — all through a single API key. Several free models are also available.
@@ -39,8 +37,6 @@ See [Claude access paths](../anthropic/index.md#claude-access-paths).
 
 ### Inline Syntax
 
-The simplest way to use OpenCode Zen with a free model:
-
 ```yaml
 agents:
   root:
@@ -50,8 +46,6 @@ agents:
 ```
 
 ### Named Model
-
-For more control over parameters:
 
 ```yaml
 models:
@@ -138,7 +132,7 @@ These models use the `/v1/messages` endpoint and require a [custom provider defi
 | `claude-opus-4-5`       | Claude Opus 4.5 model         |
 | `claude-opus-4-1`       | Claude Opus 4.1 model         |
 | `claude-sonnet-4-6`     | Claude Sonnet 4.6 model       |
-| `claude-sonnet-4-5`     | Claude Sonnet 4.5 model       |
+| `claude-sonnet-5-5`     | Claude Sonnet 5.5 model       |
 | `claude-sonnet-4`       | Claude Sonnet 4 model         |
 | `claude-haiku-4-5`      | Claude Haiku 4.5 model        |
 | `qwen3.7-max`           | Qwen 3.7 Max model            |
