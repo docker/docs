@@ -405,12 +405,13 @@ Steps:
      the commands in this stage.
    - Set the `GOOS` and `GOARCH` environment variables to the values of
      `TARGETOS` and `TARGETARCH`, and `GOARM` and `GOAMD64` to the value of
-     `TARGETVARIANT` without the leading `v`. The Go compiler uses these
-     variables to do cross-compilation. `GOARM` only takes effect when
-     `GOARCH` is `arm`, where Go would otherwise default to ARMv7 even for an
-     `arm/v6` target. `GOAMD64` only takes effect when `GOARCH` is `amd64`,
-     where Go would otherwise default to `v1` even for an `amd64/v2` or
-     `amd64/v3` target.
+     `TARGETVARIANT`. The Go compiler uses these variables to do
+     cross-compilation. `GOARM` takes the variant without the leading `v`,
+     and only takes effect when `GOARCH` is `arm`, where Go would otherwise
+     default to ARMv7 even for an `arm/v6` target. `GOAMD64` keeps the
+     leading `v`, and only takes effect when `GOARCH` is `amd64`, where Go
+     would otherwise default to `v1` even for an `amd64/v2` or `amd64/v3`
+     target.
 
    {{< tabs >}}
    {{< tab name="Updated Dockerfile" >}}
@@ -423,7 +424,7 @@ Steps:
    ARG TARGETVARIANT
    WORKDIR /app
    ADD https://github.com/dvdksn/buildme.git#eb6279e0ad8a10003718656c6867539bd9426ad8 .
-   RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT#v} go build -o server .
+   RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT} go build -o server .
 
    FROM alpine
    COPY --from=build /app/server /server
@@ -458,7 +459,7 @@ Steps:
    WORKDIR /app
    ADD https://github.com/dvdksn/buildme.git#eb6279e0ad8a10003718656c6867539bd9426ad8 .
    -RUN go build -o server .
-   +RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT#v} go build -o server .
+   +RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT} go build -o server .
 
    FROM alpine
    COPY --from=build /app/server /server
