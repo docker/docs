@@ -164,9 +164,9 @@ ARG TARGETARCH
 ARG TARGETVARIANT
 ARG BUILD_MODE=release
 RUN if [ "$BUILD_MODE" = "debug" ]; then \
-      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT#v} go build -gcflags="all=-N -l" -o /out/app .; \
+      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT} go build -gcflags="all=-N -l" -o /out/app .; \
     else \
-      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT#v} go build -o /out/app .; \
+      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} GOAMD64=${TARGETVARIANT} go build -o /out/app .; \
     fi
 
 FROM scratch AS export
@@ -202,11 +202,11 @@ output options.
 
 The base stage uses `BUILDPLATFORM` to run the Go compiler on the builder's
 native platform. `TARGETOS` and `TARGETARCH` select the output platform, and
-`TARGETVARIANT` is passed to Go as `GOARM` and `GOAMD64` (without the leading
-`v`) so that 32-bit ARM variants such as `arm/v6` don't silently get an ARMv7
-binary and `amd64` variants such as `amd64/v2` don't silently get a `v1`
-binary, so this example cross-compiles without emulation. For other
-toolchains, see
+`TARGETVARIANT` is passed to Go as `GOARM` (without the leading `v`) and as
+`GOAMD64` (with the `v`) so that 32-bit ARM variants such as `arm/v6` don't
+silently get an ARMv7 binary and `amd64` variants such as `amd64/v2` don't
+silently get a `v1` binary, so this example cross-compiles without
+emulation. For other toolchains, see
 [Multi-platform build strategies](/manuals/build/building/multi-platform.md#strategies).
 
 ## Pattern matching for targets and groups
