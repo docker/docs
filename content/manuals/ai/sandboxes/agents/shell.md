@@ -52,12 +52,15 @@ $ sbx secret set anthropic
 $ sbx secret set openai
 ```
 
-Once inside the shell, you can install agents using their standard methods,
-for example `npm install -g @continuedev/cli`. For complex setups, build a
+Once inside the shell, you can install agents and their dependencies.
+Node.js and npm aren't included, so install them before using an npm-based
+agent installer. For complex setups, build a
 [workload kit](/manuals/ai/sandboxes/customize/_index.md) instead of installing
 interactively each time.
 
 ## Base image
 
-The shell sandbox uses the `shell` base image — the common base environment
-without a pre-installed agent.
+The shell sandbox uses a Debian-based Docker Hardened Image with Git, GitHub
+CLI, Docker Engine, Python, pip, and uv. See
+[What's included](_index.md#whats-included) for the shared tooling and links
+to the full image definitions. It has no pre-installed agent.

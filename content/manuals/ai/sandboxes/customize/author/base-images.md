@@ -23,8 +23,10 @@ To save and reuse an environment you've configured interactively, see
 ## Docker-provided images
 
 Built-in agent names resolve to Debian-based kits at
-`docker.io/sbx/<NAME>:latest`. To add tools to these agents, use
-[mixins](tool-mixins.md).
+`docker.io/sbx/<NAME>:latest`. See
+[What's included](/manuals/ai/sandboxes/agents/_index.md#whats-included)
+for a tooling summary and links to the public Docker Hardened Image definitions.
+To add tools to these agents, use [mixins](tool-mixins.md).
 
 The `docker/sandbox-templates` images described here are older Ubuntu-based
 images, separate from the built-in kits.
@@ -56,10 +58,9 @@ table remain available as previously published images.
 ### Build a custom agent on a shell image
 
 To package an agent that Docker doesn't provide, start from
-`docker.io/sbx/shell-image:latest`. This base image provides a development
-environment without a pre-installed agent, so you can add your agent's tooling
-on top. Use `docker.io/sbx/shell-docker-image:latest` if your workload needs
-Docker Engine inside the sandbox.
+`docker.io/sbx/shell:latest`. This Debian-based Docker Hardened Image provides
+the shared development tools, including Docker Engine, without a pre-installed
+agent, so you can add your agent's tooling on top.
 
 If you need a different operating system or want to choose every package,
 [use your own Linux image](#use-your-own-linux-image). You'll need to prepare
