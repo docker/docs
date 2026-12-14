@@ -150,18 +150,21 @@ volume already has a configuration file, the hook leaves its contents intact.
 
 ### Configure the volume
 
-In local sandboxes, persistent volumes (`volume@1` with `tmpfs: false`)
-keep data across restarts, kit updates, and sandbox removal. Docker Sandboxes
-reattaches a volume when the sandbox name, kit source, and volume path match.
-Changing a volume path gives it separate storage, so keep paths stable across
-kit releases when you want users to retain their data.
+In local sandboxes, `volume@1` block volumes keep data across restarts and
+sandbox removal. When a user recreates a sandbox under the same name, Docker
+Sandboxes reattaches volumes at matching paths, even when the kit source
+changes. Keep the paths and the `size`, `mode`, and `tmpfs` settings
+compatible across kit releases so existing data can be reused. A retained
+volume keeps its contents and permissions when it reattaches.
 
-For published kits, changing a tag or digest retains the same kit source.
-For Git sources, the repository and kit subdirectory must stay the same;
-for local sources, the source directory must stay the same. Tmpfs contents
-are discarded when the sandbox stops.
+If you change a mount path, the old volume stays on the host and remains
+associated with the original mount path. To change the storage settings at
+an existing path, choose a different sandbox name or remove the
+retained volume after saving any data you need. See
+[List and remove retained kit volumes](../use-kits.md#list-and-remove-retained-kit-volumes).
 
-This example allocates `1g` of space. If you omit `size`, `sbx` allocates `512m`.
+This example sets a capacity limit of `1g`. If you omit `size`, the limit is
+`512m`. The volume uses host disk space as data is written.
 
 Use an install hook when your tool needs specific ownership or permissions,
 as this example does. Make initialization preserve existing files and permissions

@@ -1,11 +1,15 @@
 name: sbx volume rm
-synopsis: Remove a persistent volume
+synopsis: Remove persistent volumes
 description: |-
-    Delete a persistent volume by name.
+    Remove persistent volumes by name.
 
-    Volumes attached to active sandboxes cannot be deleted; detach them
-    first by stopping or deleting the sandbox(es) that mount the volume.
-usage: sbx volume rm NAME [flags]
+    Without --cloud, NAME is a retained local Kit volume as "sbx volume ls"
+    lists it. Remove its sandbox first, including a stopped one. The data is
+    deleted and cannot be recovered.
+
+    With --cloud, NAME is one cloud volume. Detach the volume before removing
+    it.
+usage: sbx volume rm NAME [NAME...] [flags]
 options:
     - name: force
       shorthand: f
@@ -33,6 +37,12 @@ inherited_options:
       default_value: "false"
       usage: |
         Never prompt; commands that need an answer fail with the command to run instead
-example: '  sbx --cloud volume rm my-cache'
+example: |4-
+      sbx volume rm sandbox-volume-0123abcd
+
+      # Remove every volume retained for a sandbox
+      sbx volume rm $(sbx volume ls -q --sandbox my-sandbox)
+
+      sbx --cloud volume rm my-cache
 see_also:
-    - sbx volume - Manage persistent volumes (cloud-only)
+    - sbx volume - Manage persistent volumes

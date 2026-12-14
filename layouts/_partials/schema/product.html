@@ -1,0 +1,14 @@
+{{- $product := index hugo.Data.schema.products . -}}
+{{- if not $product -}}
+  {{- errorf "Unknown schema.about product %q; define it in data/schema/products.yaml" . -}}
+{{- end -}}
+{{- $page := site.GetPage $product.page -}}
+{{- if not $page -}}
+  {{- errorf "Schema product %q points to missing page %q" . $product.page -}}
+{{- end -}}
+{{- return (dict "@type" "SoftwareApplication" "@id" (printf "%s#software" $page.Permalink)
+  "url" $page.Permalink "name" $product.name "description" $product.description
+  "sameAs" $product.sameAs "applicationCategory" $product.applicationCategory
+  "operatingSystem" $product.operatingSystem
+  "publisher" (dict "@id" hugo.Data.schema.site.organization.id))
+-}}

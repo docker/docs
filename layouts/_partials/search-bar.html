@@ -12,7 +12,7 @@
     </button>
   </div>
   <label class="sr-only" for="search-query">Search documentation</label>
-  <div class="search-dialog-input">
+  <div class="search-dialog-input" data-hj-suppress>
     {{ partial "ui-icon.html" (dict "name" "search") }}
     <input
       id="search-query"
@@ -28,7 +28,10 @@
   <button
     type="button"
     class="search-ask"
+    data-hj-suppress
     @click="ask()"
+    @mouseenter="$store.gordon.prefetch()"
+    @focus="$store.gordon.prefetch()"
     :disabled="!query.trim()"
     disabled
   >

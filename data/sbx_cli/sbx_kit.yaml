@@ -28,7 +28,7 @@ inherited_options:
         Never prompt; commands that need an answer fail with the command to run instead
 see_also:
     - sbx - Manage AI coding agent sandboxes.
-    - sbx kit add - Add a mixin to a sandbox
+    - sbx kit add - Add a mixin to a sandbox (deprecated)
     - sbx kit builder - Manage the kit builder sandbox
     - sbx kit inspect - Show kit artifact details
     - sbx kit pack - Package a directory as a kit artifact

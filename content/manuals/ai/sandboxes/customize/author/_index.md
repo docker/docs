@@ -163,10 +163,28 @@ finish before every agent launch, put it in the workload's entrypoint instead.
 ### Pass environment variables to hooks
 
 In `sbx`, install hooks receive a limited set of environment variables:
-basic process variables, proxy settings, and certificate paths. If your command needs another
-variable, name it in the hook's `env` list. For example, `env: [WORKSPACE_DIR]`
-gives the command the mounted workspace's path. In `sbx`, startup hooks receive
-the sandbox's environment without this filtering.
+basic process variables, proxy settings, and certificate paths. If your command
+needs another variable, name it in the hook's `env` list.
+
+For a v3 kit in a local sandbox, list each sandbox-provided identity variable
+your startup hook uses in the hook's `env` field. This applies to
+`WORKSPACE_DIR`, `SANDBOX_NAME`, `SANDBOX_ID`, and `IS_SANDBOX`. Startup hooks
+inherit other sandbox environment variables.
+
+This example passes the workspace path inside the sandbox to a startup hook
+that prints it.
+
+```yaml
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command: printf '%s\n' "$WORKSPACE_DIR"
+          description: Print the workspace path
+          env: [WORKSPACE_DIR]
+```
+
+To see the printed path, check the [startup hook log](debug.md#find-the-logs-inside-the-sandbox).
 
 Sandbox containers set `SBX_AGENT` to the provisioned agent's name, such
 as `claude` or `codex`. For a v3 workload from a registry, the value is the
@@ -226,12 +244,7 @@ it keeps running until someone stops or removes it, including after you attach
 to it and disconnect. When a workload, mixin, or set declares the capability,
 it applies to the whole sandbox.
 
-A kit that declares the capability runs only where the runtime can provide it.
-If the kit also works when the sandbox stops after its sessions end, set
-`optional: true` on the entry. A runtime that can't provide the capability
-then skips it instead of refusing the kit. In `sbx`, two cases can't provide
-it:
-
-- Cloud sandboxes can't provide this capability. `sbx --cloud` refuses a kit
-  that requires it and skips an optional entry.
-- `sbx kit add` can't apply the capability to a running sandbox. Create the sandbox with the kit to apply it.
+Local sandboxes support this capability. If the kit also works when the
+sandbox stops after its sessions end, set `optional: true` on the entry.
+`sbx --cloud` skips an optional entry and refuses a kit that requires the
+capability.

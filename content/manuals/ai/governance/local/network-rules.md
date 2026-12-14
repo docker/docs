@@ -47,6 +47,15 @@ these limitations:
   to that address is used, even if another hostname resolved to the same
   address is denied.
 
+### DNS resolution and deny rules
+
+A deny rule blocks connections to a host. It doesn't always stop the sandbox
+from resolving the host's name. If an allow rule matches the name, the sandbox
+can resolve it. Broad allow rules, such as wildcards, are the most likely
+cause. Connections to the denied host stay blocked.
+
+To prevent the sandbox from making DNS requests for a host name name, make sure no allow rule matches it.
+
 ## Allow or block a destination for one sandbox
 
 Pass `--sandbox <name>` to scope a rule to one sandbox:

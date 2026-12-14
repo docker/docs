@@ -168,8 +168,8 @@ the server's endpoint, follow the CLI guidance to set the secret again for
 that endpoint.
 
 To rotate a header secret, run `sbx secret set` with the same name. After
-setting, changing, or removing a header secret, stop and restart the sandbox
-or restart `sandboxd` to apply the change to an existing gateway. An existing
+setting, changing, or removing a header secret, run `sbx daemon restart` to
+apply the change to an existing gateway. An existing
 connection keeps its previous value, and a server skipped because its secret
 was missing isn't retried automatically.
 
@@ -179,6 +179,34 @@ commands to remove them. To remove the example secret:
 ```console
 $ sbx secret rm mcp:acme:api-key
 ```
+
+#### Send sandbox identity headers
+
+To identify which sandbox is calling a remote MCP server, register that server's HTTP
+endpoint with `--sandbox-identity-headers`. This option applies to connections
+made by the local MCP gateway.
+
+```console
+$ sbx mcp add <SERVER_NAME> --url https://mcp.example.com/mcp \
+  --sandbox-identity-headers
+```
+
+Replace `<SERVER_NAME>` and the example URL with your server name and
+endpoint. On requests from a sandbox, the gateway sends two headers.
+
+- `X-SBX-Sandbox-ID` contains the sandbox ID, the `id` field in
+  `sbx ls --json`.
+- `X-SBX-Sandbox-Name` contains the sandbox's name.
+
+Treat these headers as request metadata and configure server authentication
+separately. Registration and discovery probes that run without a sandbox
+omit both headers, so your server must support discovery without them.
+
+Running `sbx mcp add` again with the same server name replaces the registration.
+To clear the option, repeat the registration with the same settings and omit
+`--sandbox-identity-headers`. If a sandbox already has the server loaded,
+[unload it](#remove-a-server-from-a-running-sandbox) and
+[load it again](#add-a-server-to-a-running-sandbox) to apply the updated setting.
 
 ### Local stdio server
 
@@ -562,7 +590,7 @@ approval and other lifecycle options, see
 
 ## Remove a server from a running sandbox
 
-In Docker Sandboxes v0.48.0 and later, use `sbx mcp unload` to detach a server
+Use `sbx mcp unload` to detach a server
 from a running sandbox's local MCP gateway. This works in both static and
 dynamic modes. Cloud sandboxes and hosted MCP gateways don't support unloading
 servers.

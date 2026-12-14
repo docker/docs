@@ -103,6 +103,8 @@ Docker Engine jobs:
 Docker Offload:
   subscription: [Docker Agentic Platform]
   requires: Docker Desktop 4.97 or later
+Docker Offload plugin:
+  subscription: [Docker Agentic Platform]
 Docker Offload v1:
   subscription: [Docker Offload and Docker Teams or Business subscription]
   requires: Docker Desktop

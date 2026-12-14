@@ -16,6 +16,85 @@ the full release history, including pre-releases and downloads, see the
 
 <!-- BEGIN GENERATED RELEASES -->
 
+## 0.56.0
+
+{{< release-date date="2026-12-09" >}}
+
+[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.56.0)
+
+### Deprecation Notice
+
+- `sbx kit add` is being deprecated. In the future, you will only be able to add kits when creating sandboxes.
+
+### What's New
+
+#### CLI
+
+- `sbx create` and `sbx run` now warn and ask for confirmation before using a directory across the Windows/WSL boundary, such as a `\\wsl.localhost` path with sbx.exe or `/mnt/c` with sbx in WSL, and refuse when no terminal can answer.
+
+#### Bug Fixes
+
+- Removing an image that a sandbox, container, or child image still depends on now fails with a clear "in use" message instead of a generic error.
+- Starting a sandbox now restores its network proxy after a proxy setup failure has been repaired, instead of requiring a daemon restart.
+- Creating a sandbox on a Linux host whose `/dev/kvm` is missing or not accessible now explains how to enable KVM instead of reporting a generic container failure.
+- sbx makes far fewer feature-flag requests to Docker Hub and backs off when rate limited, so hosts behind a shared IP address no longer get 429 errors.
+- When a kit startup command exits with an error, the daemon API now answers the sandbox start with HTTP 422 instead of 500.
+- The cleanup hint after a failed `sbx --cloud env create` keeps a custom `--cloud-api-url` and `--app-name`.
+- `sbx settings get` and `sbx settings set` now prompt you to sign in, instead of failing with a service-unavailable error, when administrator settings require a Docker sign-in.
+- With `platform.images.registryMirror` set, building a local kit with host docker pulls the kit frontend and the Docker Hub images the kit builds on through the mirror, authenticated with your docker login.
+- Sandboxes now use the host's time zone by name, in the agent session and in `sbx exec`, so local time stays correct across daylight-saving changes. Re-create an existing sandbox to apply it to `sbx exec` without a TTY.
+- When a sandbox can't be loaded, sbx now suggests removing it with `sbx rm --force` or reporting it with `sbx diagnose --upload`, instead of pointing to the daemon logs.
+- The daemon no longer starts with `GODEBUG=http2debug`, which logged HTTP/2 headers including credentials, or `httpmuxgo121=1`, which broke daemon routes, when either is set in the shell that starts it.
+- The daemon no longer fails to create sandboxes when started with `GODEBUG=http2client=0` or `http2server=0`; it ignores those settings and logs a warning.
+- When two `sbx --cloud` commands create your Docker governance network policy at once, the CLI now keeps one and removes the identical copy, instead of refusing every later policy edit.
+- Kits that declare a TOML credential file, such as devin, now get it written as TOML instead of JSON.
+- Audit and analytics records are now attributed to the Docker user signed in when the daemon or CLI knew about them at capture time, rather than to whoever happens to be signed in when the record is later uploaded, and events recorded while signed out now upload honestly labeled anonymous instead of waiting to be claimed by whoever signs in next.
+- `sbx diagnose` warns when sbx runs as root, where a sandbox with a workspace cannot start.
+- The cleanup command suggested after a failed `sbx --cloud env create` asks for an `--env-args-file` given through process substitution instead of repeating a path that no longer opens.
+- On Windows, `sbx login` and `sbx secret` now work over SSH by storing credentials on disk when Windows Credential Manager is unavailable; these credentials are separate from those in the desktop session.
+- `sbx secret set` now warns when a secret is saved for a sandbox name that has no sandbox.
+- The cleanup command suggested after a failed `sbx --cloud env create` now repeats `--env-args-file` and names each `--env-arg` for you to fill in, so it no longer stops on a required argument.
+- `sbx` now reports that you are signed out, and `sbx login` and `sbx logout` explain how to recover, when macOS Keychain refuses to remove a Docker sign-in that Docker has rejected.
+- When a saved port fails to bind on a non-interactive `sbx run` or `sbx exec`, the error now suggests an interactive `sbx run --name` and `sbx port unpublish` command for that binding.
+
+#### Other
+
+- `sbx mcp add --sandbox-identity-headers` makes each sandbox's MCP gateway send `X-SBX-Sandbox-ID` and `X-SBX-Sandbox-Name`, so a remote MCP server can tell which sandbox is calling.
+- `sbx --cloud` messages about your Docker governance policy now link to https://app.docker.com, where you can change it.
+- Sandboxes now set `WORKSPACE_DIR`, `SANDBOX_NAME`, `SANDBOX_ID` and `IS_SANDBOX` themselves, ignoring values from a kit or `--env`, and kits can read them through `${{ kit.env.NAME }}`.
+- `sbx --cloud` commands move an enabled account's cloud network policy into its Docker governance policy.
+- On an account whose cloud network policy is managed by Docker governance, `sbx --cloud policy` now edits that policy.
+- On an account whose cloud network policy is managed by Docker governance, `--allow-network` and `--deny-network` on `sbx --cloud create` and `sbx --cloud run` now apply when the sandbox is created.
+- Kit block volumes now belong to the sandbox name and survive `sbx rm`; list them with `sbx volume ls` and remove them with `sbx volume rm`.
+- When a sandbox sends a custom secret's placeholder only in headers the secret is not bound to, the proxy now refuses the request with a 403 that names each such placeholder and header and gives the `sbx secret set-custom --header` command that binds it, instead of sending the placeholder upstream unsubstituted.
+- sbx now warns when it starts the daemon, and in `sbx secret ls`, about custom secrets stored before v0.55.0 that name no header, and shows the `sbx secret set-custom --header` command that binds them.
+- Add the `secret.allowPlaintextHTTP` setting so host credentials can be injected into plaintext HTTP requests to `localhost` and `host.docker.internal` (`localhost`) or to any host (`all`); the default keeps HTTPS only.
+- On accounts whose network policy is in Docker governance, `sbx --cloud policy allow|deny|rm network --sandbox` now edits the rules of a cloud sandbox created with this version of sbx.
+- Fixes a daemon restart regression that can remove existing sandboxes when legacy network allocations collide with saved subnets.
+- Allow `cdn.alpinelinux.org` in the default Balanced network policy so `apk add` works on Alpine 3.25 images.
+
+## 0.55.2
+
+{{< release-date date="2026-12-08" >}}
+
+[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.55.2)
+
+### Highlights
+
+Fixes a daemon restart regression that could remove existing sandboxes, and lets `apk add` work on Alpine 3.25 images under the default Balanced policy.
+
+### What's New
+
+#### Bug Fixes
+
+- Fixes a daemon restart regression that can remove existing sandboxes when legacy network allocations collide with saved subnets.
+
+### Additional changes
+
+#### Bug Fixes
+
+- Allow `cdn.alpinelinux.org` in the default Balanced network policy so `apk add` works on Alpine 3.25 images.
+
 ## 0.55.0
 
 {{< release-date date="2026-11-30" >}}
@@ -270,115 +349,6 @@ The legacy `sbx ports` command still works but is deprecated.
 - Installed skills can be removed with the `sbx skills delete` alias.
 - Argument validation, shell completion, and secret-removal help more consistently reflect supported options. Kit signing rejects conflicting credential sources, and kit push rejects signing options unless signing is enabled.
 - A sandbox with a saved mount no longer restarts when the mount's source path now resolves to a different directory; remove the mount with `sbx umount` and mount the directory again. (CVE-2026-126139)
-
-## 0.53.0
-
-{{< release-date date="2026-11-11" >}}
-
-[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.53.0)
-
-### Highlights
-
-Docker Sandboxes v0.53.0 adds local disk usage reports, Claude in Chrome access, and automatic loopback port publication for kits. It also improves recovery after host network changes, sandbox startup, credential handling, and command output for scripts.
-
-> [!NOTE]
-> v0.52.0 was skipped. These release notes cover changes since v0.51.0.
-
-### Breaking changes
-
-#### Gemini agent retirement
-
-The built-in `gemini` agent name is retired. Existing Gemini sandboxes keep running, but cannot be moved with `sbx move`.
-
-#### Agent arguments
-
-`sbx run <agent> -- <args>` preserves the image's entrypoint arguments when you pass a prompt or subcommand, matching cloud behavior. If the entrypoint already includes a subcommand, omit that subcommand from your arguments to avoid running it twice. For example, use `sbx run kiro -- "explain this project"` without repeating `chat`. To run a different subcommand, invoke the agent directly with `sbx exec` in a running sandbox.
-
-#### Credential providers and settings
-
-- Built-in secret reference providers run host tools from a temporary directory and ignore empty or relative `PATH` entries. Put provider tools in absolute `PATH` directories, use absolute configuration paths, and configure asdf or mise versions globally instead of relying on project-only selections.
-- `DOCKER_SANDBOXES_USE_DHI` is no longer read. Use `sbx settings set platform.images.useDHI true` to select Docker Hardened Image templates.
-- `sbx logout` requires confirmation even without a running daemon. Use `--yes` or `-y` in scripts. `sbx --cloud logout` warns that signing out affects the whole account, then performs the same sign-out.
-- Unsupported `--detach` and `--privileged` flags have been removed from `sbx exec` and `sbx env exec`. Local exec commands also reject `--detach-keys` instead of ignoring it.
-
-#### HTTP policy matching
-
-HTTP policy matching treats ASCII letters in URL paths and query parameter names and values case-insensitively. Review rules that rely on case to distinguish allowed and denied requests.
-
-### What's new
-
-#### Security and credentials
-
-- Sandbox restarts check filesystem policy against the original static mount sources and reject inconsistent saved mount metadata. If a mount source resolves elsewhere, restore the original host path or recreate the sandbox. For mismatched saved metadata, recreate the sandbox. Save accessible sandbox files before removing it.
-- Kit install hooks expressed as argument lists pass each argument literally, without shell interpretation.
-- Claude Code Remote Control keeps environment and session credentials on the host and omits remotely supplied environment variables and MCP configuration. Access requires the `claude.remoteControl` setting.
-- Diagnostic bundles redact account names, home-directory installation paths, and usernames in archive filenames. Sanitized errors also redact paths containing spaces or Unicode, and human-readable inspection output removes terminal control characters.
-- `sbx rm`, `sbx prune`, and `sbx env rm` avoid deleting a different sandbox that takes over a name after removal is confirmed.
-
-#### Kits, agents, and skills
-
-- Enable `claude.chrome` to let sandboxed Claude Code use Claude in Chrome with your stored Claude subscription OAuth login. Install the host browser extension, sign in with the same account, and start Claude Code with `--chrome`. API-key authentication alone is insufficient. Turning the setting off blocks further connections; end existing browser sessions to revoke active access.
-- Kits granted `ports.publish` with `approval: none` can request an automatically assigned loopback host port without prompting. These bindings disappear when the sandbox stops. Fixed host ports still require approval.
-- Unused source-kit build images are eligible for cleanup after seven days. Images referenced by existing sandboxes, saved templates, or in-progress operations are retained. Collected builds may need to be restored or rebuilt on later use.
-- Kits launched from Docker Console receive configured proxy-managed API-key variables, including the Anthropic and OpenAI variables used by agents such as Hermes.
-- Codex uses the local model selected with `--model` instead of falling back to OpenAI. Agent launchers wrapped in `tini` handle positional prompts and subcommands correctly.
-- With `--clone`, kit install hooks can access the cloned project in the workspace. V3 kits receive requested privileged container access, so the kit builder can start Docker inside the sandbox.
-- Kit inspection and validation warn about unsupported static-file paths. Install progress identifies commands without descriptions, and `sbx kit add` explains when a recorded mount is denied or its host path is missing.
-- Skill import previews group skills by source directory, show missing agent directories only with `--verbose`, and avoid incorrect overwrite warnings.
-
-#### Sandbox lifecycle and workspaces
-
-- `sbx run` reattaches to the current directory's sandbox when another directory with the same name has taken the default sandbox name. Creation rejects names that differ from an existing local name only in case.
-- Environment files use the last matching port, MCP server name, or additional workspace target, including across merged files. A replacement replaces the whole entry, so repeat every field you want to retain. Invalid host IP bindings are rejected before planning.
-- Sandboxes inherit the host's global Git identity when the workspace root isn't a Git repository. SSH sessions use the login shell of the sandbox user.
-- `sbx run` preserves agent output when stdin is `/dev/null` or a closed pipe. Image-pull retries continue into the agent session when a cached image is used.
-- Sandbox creation and restore retry temporary registry failures while preserving the original mirror and DHI settings. Concurrent commands on macOS are less likely to cause startup failures while reading cache metadata.
-- Sandboxes can restart when Docker was manually installed inside them but cannot start, unless their configuration requires Docker inside the sandbox.
-- Canceling creation, runs, or kit additions during engine checks stops promptly. Shell environment recovery stops hung subprocesses, and quitting the TUI cancels pending shell startup while preserving terminals already opened.
-- `sbx cp` supports copying a directory to a new path ending in `/` and reports a missing destination directory before uploading.
-- Clipboard image paste ignores images larger than 64 MiB, returning an empty clipboard to the agent.
-
-#### Networking and policy
-
-- Stalled outbound connections close after about 30 seconds by default, allowing clients to reconnect after host network changes such as connecting a VPN. Tune the timeout with `egress.stalledConnectionTimeoutSeconds`, or set it to `0` to disable it. Restart the daemon to apply a changed value to existing sandboxes.
-- Fixed `EOF` errors during sign-in and other requests through TLS-inspecting proxies that reject handshakes offering ML-DSA certificate signatures, including some Zscaler, Palo Alto, and F5 configurations.
-- Published loopback ports work with WSL2 mirrored networking, restoring access to the clone-mode Git remote.
-- Unpublishing an automatically assigned port keeps it unpublished after a sandbox restart. (CVE-2026-126330)
-- Published-port endpoints bracket IPv6 host addresses in list and inspect output, including JSON and YAML.
-- Kit pulls work with registries such as Artifactory and self-hosted GitLab whose token service uses a separate host with a private IP address. GitHub release-asset HEAD requests no longer fail with 401 when a GitHub secret is configured.
-- DNS answers include CNAME records for aliased hostnames, supporting tools such as Kerberos. HTTPS proxy connections preserve trailing dots in destination names.
-- With UDP egress disabled, the first 20 distinct refused external destinations per sandbox network get individual log entries. Further destinations share a `<further blocked attempts>` entry and remain blocked. Denied host UDP traffic is labeled `host.docker.internal`.
-- Empty policy rule listings return an empty list in structured output. Declining `sbx policy reset` returns an error, and policy initialization rejects an explicitly empty sandbox scope.
-
-#### Authentication, MCP, and models
-
-- Docker sign-in retries device-code polling after rate-limit access-denied responses. On Linux, a daemon that started before the keychain was available suggests `sbx daemon restart` instead of repeatedly requesting sign-in.
-- Unreachable OAuth callbacks time out after 60 seconds. Canceling browser, clipboard, MCP metadata, or image-pull requests also cancels associated helper work and credential reads.
-- Environment files can register host MCP commands for multiple sandboxes with independent approval and revocation. Damaged scoped registrations no longer block unrelated MCP gateways.
-- Use `--sandbox` with `sbx mcp inspect` or `sbx mcp rm --registration-only` to select a sandbox-owned registration when names are shared. Recovery preserves other sandboxes' registrations and saved credentials.
-- MCP, model-provider, and credential errors include corrective commands for unsupported headers, registration conflicts, missing providers, removal failures, and model-server startup timeouts.
-- Secret import cancels when confirmation input ends. Conflicting secret-source flags, ambiguous quiet secret listings, and MCP command arguments supplied without `--command` are rejected instead of being silently accepted.
-
-#### Cloud sandboxes
-
-- Create and manage recurring cloud sandbox tasks with `sbx --cloud schedule`. Test tasks with manual runs, inspect run history, and pause or resume recurring runs.
-- Sandbox moves reject occupied explicit destination names before capturing or transferring the source. `--name` sets the exact destination name. Cloud-to-local moves derive the default destination name from the source sandbox name even when selected by ID.
-- Moving an already-cloud sandbox with `--to cloud` exits cleanly with an explanatory message. Resume recognizes running lifecycle states consistently, and sandboxes whose container creation fails can be deleted instead of remaining stuck.
-- Cloud sign-in failures produce warnings and suggest signing in again when appropriate. Invalid SSH certificate lifetimes are rejected even when a cached certificate is available.
-- Failed volume and template removals include failure records in JSON and YAML. Port publishing includes the reported protocol in structured output.
-- Cloud secret and policy commands reject unsupported local-only flags and filters instead of silently ignoring them. In particular, cloud secret writes reject `--ref` and `--command` instead of storing a literal value.
-
-#### CLI, templates, and diagnostics
-
-- `sbx df` reports local image, container, and managed-volume disk usage and estimated reclaimable space. Use `--verbose` for individual resources. The estimate isn't the amount `sbx prune` alone removes.
-- `sbx template ls --all --digests --no-trunc` reveals untagged and digest-only local images. Remove them by repository digest or image ID. JSON and YAML listings preserve full image IDs.
-- `sbx inspect` is listed in help and shell completion. Local JSON and YAML inspection includes the sandbox ID and creation time.
-- Update notices, confirmation previews, and diagnostic guidance go to stderr to preserve redirected results. Kit pull, sign, and add commands and local template save and load commands write success results to stdout.
-- Shell completion covers more supported values, including pull policies, timeout actions, capture modes, shared skills modes, and move destinations. Template save completion suggests source sandboxes, and template flags omit anonymous image IDs.
-- Policy checks and MCP authorization accept `-v` for `--verbose`. MCP listings accept `list` as an alias for `ls`, and SSH setup removal accepts `rm` as an alias for `remove`.
-- Commands reject more invalid arguments and unsupported options before doing work. Local exec preserves sandbox environment values when a bare host environment variable is unset. Commands requiring confirmation explain how `--no-input` prevents them from proceeding.
-- `sbx diagnose --upload` captures daemon goroutine stacks even when the daemon API is unresponsive and retains more crash information and rotated logs. On macOS and Linux, send `SIGUSR1` to `sandboxd` to save goroutine stacks without stopping it.
-- Linux packages recommend GNOME Keyring instead of requiring it. Sandbox creation explains missing or inaccessible `/dev/kvm`. Windows handles redirected AppData paths and stops the daemon during per-user MSI upgrades and uninstalls without opening an invisible console.
 
 <!-- END GENERATED RELEASES -->
 

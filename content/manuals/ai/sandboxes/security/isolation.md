@@ -35,10 +35,20 @@ processes, files, or resources outside its defined boundaries.
 The agent runs as a non-root user with sudo privileges inside the VM. The
 hypervisor boundary is the isolation control, not in-VM privilege separation.
 
-Processes in a local sandbox can write text to your host clipboard, but can't
-read existing clipboard text. Host clipboard image reads are a separate,
-opt-in feature. After running untrusted code, check clipboard contents before
-pasting them on the host.
+### Host clipboard
+
+By default, processes in a local sandbox can't write text to your host
+clipboard. To grant that access, turn on
+[`clipboard.textCopy`](../configuration/settings.md#clipboardtextcopy). While
+it's on, sandboxed processes can replace the text on your host clipboard.
+If you run untrusted code with this setting on, check the clipboard contents
+before pasting on the host.
+
+Sandboxed processes can't read your host clipboard text directly.
+When you paste text into your host terminal, the terminal sends it to the
+sandbox as input. You can also select and copy sandbox output in the terminal
+with the setting off. For clipboard images, see
+[image paste](../faq.md#can-i-paste-images-into-an-agent).
 
 ## Network isolation
 
@@ -57,8 +67,11 @@ forward proxy [injects credentials](../configuration/credentials.md) for AI serv
 Outbound UDP is disabled by default. When you turn on
 [experimental UDP egress](../../governance/local/network-rules.md#allow-outbound-udp),
 network policy controls its destinations. ICMP is blocked. DNS queries use the
-sandbox's internal resolver, which enforces network policy. TCP connections
-are allowed only when a policy rule matches the destination.
+sandbox's internal resolver. The resolver answers a query when an allow rule
+matches the name, even if a deny rule blocks connections to that name. For
+details, see
+[DNS resolution and deny rules](../../governance/local/network-rules.md#dns-resolution-and-deny-rules).
+TCP connections are allowed only when a policy rule matches the destination.
 
 For the default set of allowed domains, see
 [Default security posture](defaults.md). To forward allowed traffic through a

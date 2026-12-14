@@ -7,13 +7,15 @@ tags: [FAQ, admin]
 weight: 70
 aliases:
  - /enterprise/enterprise-deployment/faq/
+schema:
+  type: FAQPage
 ---
 
 ## MSI
 
 Common questions about installing Docker Desktop using the MSI installer.
 
-### What happens to user data if they have an older Docker Desktop installation (i.e. `.exe`)?
+{{% question title="What happens to user data if they have an older Docker Desktop installation (i.e. `.exe`)?" level="3" %}}
 
 Users must [uninstall](/manuals/desktop/uninstall.md) older `.exe` installations before using the new MSI version. The `.exe` installer includes a `--keep-data` flag that removes Docker Desktop while preserving underlying resources such as the container VMs:
 
@@ -28,9 +30,11 @@ Users must [uninstall](/manuals/desktop/uninstall.md) older `.exe` installations
 
 For all-users installations, you can have the MSI do this for you with the `REMOVEEXISTINGINSTALL` property, described in the next answer.
 
-### What happens if the user's machine has an older `.exe` installation?
+{{% /question %}}
 
-### What happens if the user's machine has an older `.exe` installation?
+<span id="what-happens-if-the-users-machine-has-an-older-exe-installation-1"></span>
+
+{{% question title="What happens if the user's machine has an older `.exe` installation?" level="3" %}}
 
 The MSI installer detects existing `.exe` installations and, by default, blocks the installation. How you resolve it depends on whether the `.exe` was installed for all users or for a single user.
 
@@ -67,7 +71,9 @@ With Docker Desktop version 4.83 and earlier, the MSI doesn't detect per-user in
 >
 > Per-user installations became more common with Docker Desktop version 4.83, when the EXE installer started selecting a per-user installation by default. Expect to encounter them on machines where developers installed Docker Desktop themselves.
 
-### Can I install the MSI per-user?
+{{% /question %}}
+
+{{% question title="Can I install the MSI per-user?" level="3" %}}
 
 No. The MSI installer only supports all-users installations.
 
@@ -81,7 +87,9 @@ With Docker Desktop version 4.91 and earlier, the MSI accepts `MSIINSTALLPERUSER
 
 Use the EXE installer with the `--user` flag if you need a per-user installation.
 
-### My installation failed, how do I find out what happened?
+{{% /question %}}
+
+{{% question title="My installation failed, how do I find out what happened?" level="3" %}}
 
 MSI installations may fail silently, offering little diagnostic feedback.
 
@@ -93,7 +101,9 @@ msiexec /i "DockerDesktop.msi" /L*V ".\msi.log"
 
 After the installation has failed, open the log file and search for occurrences of `value 3`. This is the exit code Windows Installer outputs when it has failed. Just above the line, you will find the reason for the failure.
 
-### Why does the installer prompt for a reboot at the end of every fresh installation?
+{{% /question %}}
+
+{{% question title="Why does the installer prompt for a reboot at the end of every fresh installation?" level="3" %}}
 
 The installer prompts for a reboot because it assumes that changes have been made to the system that require a reboot to finish their configuration.
 
@@ -105,7 +115,9 @@ You can suppress reboots by using the `/norestart` option when launching the ins
 msiexec /i "DockerDesktop.msi" /L*V ".\msi.log" /norestart
 ```
 
-### Why isn't the `docker-users` group populated when the MSI is installed with Intune or another MDM solution?
+{{% /question %}}
+
+{{% question title="Why isn't the `docker-users` group populated when the MSI is installed with Intune or another MDM solution?" level="3" %}}
 
 It's common for MDM solutions to install applications in the context of the system account. This means that the `docker-users` group isn't populated with the user's account, as the system account doesn't have access to the user's context.
 
@@ -143,12 +155,14 @@ Add-LocalGroupMember -Group $Group -Member $CurrentUser
 >
 > After adding a new user to the `docker-users` group, the user must sign out and then sign back in for the changes to take effect.
 
+{{% /question %}}
+
 ## MDM
 
 Common questions about deploying Docker Desktop using mobile device management
 (MDM) tools such as Jamf, Intune, or Workspace ONE.
 
-### Why doesn't my MDM tool apply all Docker Desktop configuration settings at once?
+{{% question title="Why doesn't my MDM tool apply all Docker Desktop configuration settings at once?" level="3" %}}
 
 Some MDM tools, such as Workspace ONE, may not support applying multiple
 configuration settings in a single XML file. In these cases, you may need to
@@ -156,3 +170,5 @@ deploy each setting in a separate XML file.
 
 Refer to your MDM provider's documentation for specific deployment
 requirements or limitations.
+
+{{% /question %}}

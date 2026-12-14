@@ -317,7 +317,6 @@
 "/":
   - /go/run-cloud-eap/
 "/offload/":
-  - /go/cloud-flag/
   # Onboarding - VDI beta
   - /go/docker-cloud/
 "/offload/about/":
@@ -326,6 +325,9 @@
 "/offload/about/#session-management-and-idle-state":
   - /go/offload-idle-inactivity/
   - /go/offload-idle-long-session/
+"/offload/install":
+  # Docker CLI --cloud flag when Offload is not installed
+  - /go/cloud-flag/
 "/ai/compose/models-and-compose/":
   # Onboarding - enable GPU - compose for agents
   - /go/compose-for-agents/

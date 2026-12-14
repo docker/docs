@@ -80,6 +80,9 @@ Docker Hub and docs.docker.com does not require a Docker account or a Docker
 Desktop install. It has its own shared public usage limit and does not access
 your Docker environment.
 
+Settings Management controls for Gordon apply to Docker Desktop and the CLI.
+They do not disable Gordon on Docker Hub or Docker Docs.
+
 ## Get started
 
 ### Prerequisites
@@ -90,9 +93,9 @@ Before you begin:
 - Sign in to your Docker account
 
 > [!NOTE]
-> Gordon is enabled by default for signed-in Docker users. If your account
-> belongs to an organization with a Business subscription, access requires two
-> additional steps:
+> Gordon is enabled by default for signed-in Docker Personal, Pro, and Team
+> users. For accounts that belong to a Docker Business organization, Gordon in
+> Docker Desktop and the CLI is disabled by default. Access requires two steps:
 >
 > 1. Contact Docker Support to activate Gordon for your organization. Docker
 >    will confirm when activation is complete.

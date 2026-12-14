@@ -191,6 +191,73 @@ test("Gordon cards preserve text and reject unsafe links", async ({ page }) => {
   }
 });
 
+test("Ask Docker renders prompts as text and limits answer links", async ({
+  page,
+}) => {
+  const prompt = "Check [this link](/build/)\nand <b>this example</b>";
+  const answer = [
+    "[Build docs](/build/) and [Engine docs](https://docs.docker.com/engine/)",
+    "[Example](http://example.com/) and [Section](#overview)",
+    "[Local guide](guides/start.html) and ![Diagram](images/diagram.png)",
+    "[File transfer](FTP://example.com/file) and [Contact](mailto:docs@example.com)",
+    "[File URL](file:///docs/guide.html)",
+    "<b>Literal HTML</b>",
+  ].join("\n\n");
+  await page.route("**/public/ask", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "text/event-stream",
+      body: `data: ${JSON.stringify({ choices: [{ delta: { content: answer } }] })}\r\n\r\ndata: [DONE]\r\n\r\n`,
+    }),
+  );
+  await page.goto("/build/");
+  await page.evaluate(() => {
+    const base = document.createElement("base");
+    base.href = "file:///docs/build/index.html";
+    document.head.prepend(base);
+  });
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  const input = page.locator("#question");
+  await input.fill(prompt);
+  await input.press("Enter");
+
+  const chat = page.locator("#gordon-chat");
+  const question = chat.locator('[data-message-role="user"]');
+  await expect(question).toHaveText(prompt);
+  await expect(question.locator("a, b")).toHaveCount(0);
+
+  const reply = chat.locator('[data-message-role="assistant"]');
+  await expect(reply.getByRole("link", { name: "Build docs" })).toHaveAttribute(
+    "href",
+    "/build/",
+  );
+  await expect(
+    reply.getByRole("link", { name: "Engine docs" }),
+  ).toHaveAttribute("href", "https://docs.docker.com/engine/");
+  await expect(reply.getByRole("link", { name: "Example" })).toHaveAttribute(
+    "href",
+    "http://example.com/",
+  );
+  await expect(reply.getByRole("link", { name: "Section" })).toHaveAttribute(
+    "href",
+    "#overview",
+  );
+  await expect(
+    reply.getByRole("link", { name: "Local guide" }),
+  ).toHaveAttribute("href", "guides/start.html");
+  await expect(reply.getByRole("img", { name: "Diagram" })).toHaveAttribute(
+    "src",
+    "images/diagram.png",
+  );
+  await expect(reply.getByRole("link")).toHaveCount(5);
+  await expect(reply).toContainText("File transfer and Contact");
+  await expect(reply).toContainText("File URL");
+  await expect(reply).toContainText("<b>Literal HTML</b>");
+});
+
 test("chat draws a card whose fence follows a sentence", async ({
   page,
   context,
@@ -314,6 +381,66 @@ test("chat exposes answer and error states and restores focus when closed", asyn
   await expect(chat.locator('[data-message-role="assistant"]')).toHaveCount(1);
   await page.getByRole("button", { name: "Close chat", exact: true }).click();
   await expect(opener).toBeFocused();
+});
+
+test("Ask Docker strips query strings and fragments before sending page context", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route("**/gordon-web/backend", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { backend: "browser" },
+    }),
+  );
+  await page.route("**/web-assistant/loader.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `
+        window.gordonAssistant = {
+          load: async () => {},
+          send: async (payload) => {
+            window.assistantPayload = payload;
+            throw Object.assign(new Error("Assistant unavailable"), {
+              code: "unavailable",
+            });
+          },
+        };
+      `,
+    }),
+  );
+  await page.route("**/public/ask", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "text/event-stream",
+      body: "data: [DONE]\r\n\r\n",
+    }),
+  );
+  await page.goto("/build/?source=example#overview");
+  await page
+    .locator(".page-actions")
+    .getByRole("button", { name: "Ask Docker", exact: true })
+    .click();
+  const input = page.locator("#question");
+  await expect(input).toHaveAccessibleDescription(
+    "Do not paste passwords, tokens, or private configuration.",
+  );
+  await input.fill("What does Docker Build do?");
+  const legacyRequest = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && request.url().endsWith("/public/ask"),
+  );
+  await input.press("Enter");
+
+  const { messages } = (await legacyRequest).postDataJSON();
+  const expectedURL = new URL("/build/", baseURL).href;
+  expect(await page.evaluate(() => window.assistantPayload?.pageUrl)).toBe(
+    expectedURL,
+  );
+  expect(messages.at(-1).copilot_references[0].data.page_url).toBe(expectedURL);
+  expect(messages.at(-1).copilot_references[0].data.fallback).toBe(
+    "assistant: unavailable Assistant unavailable",
+  );
 });
 
 test("feedback remains editable while Gordon is open", async ({ page }) => {

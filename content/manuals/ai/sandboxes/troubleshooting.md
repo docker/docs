@@ -2,7 +2,7 @@
 title: Troubleshooting
 weight: 130
 description: Resolve common issues when using Docker Sandboxes.
-keywords: docker sandboxes, sbx, troubleshooting, diagnostics, reset, network policy, git, ssh
+keywords: docker sandboxes, sbx, troubleshooting, diagnostics, reset, network policy, dns, git, ssh
 ---
 
 The following diagnostics and recovery steps apply to local sandboxes. Use
@@ -107,7 +107,7 @@ then retry your command:
 
 ```console
 $ sbx stop <SANDBOX_NAME>
-$ sbx start <SANDBOX_NAME>
+$ sbx run --name <SANDBOX_NAME>
 ```
 
 Files saved in the sandbox are kept when you stop and start it.
@@ -155,8 +155,8 @@ data. Create fresh sandboxes afterwards.
 
 ## Sandbox doesn't contain my project files
 
-Starting with `sbx` version 0.42.0, the workspace path is optional for
-`sbx create`. When you omit it, the command creates a mountless sandbox. For
+The workspace path is optional for `sbx create`. When you omit it, the
+command creates a mountless sandbox. For
 example, these commands create and attach to a sandbox without mounting your
 host project files:
 
@@ -302,6 +302,62 @@ server's hostname or IP address, or use HTTPS URLs instead:
 ```console
 $ git clone https://github.com/owner/repo.git
 ```
+
+## Short hostnames don't resolve
+
+If a short hostname such as `myhost` resolves on your host but not inside a
+sandbox, the sandbox isn't using your host's DNS search domains. License
+managers such as FlexLM can hit this when a license server returns an
+unqualified hostname.
+
+The sandbox's `/etc/resolv.conf` is read-only and lists only the sandbox's own
+search domain. For a short name, the resolver tries that domain first, then the
+name on its own. The sandbox checks every DNS lookup against your network
+policy, so unless the policy allows the bare name, the lookup is blocked.
+`sbx policy log` lists the short name as a blocked host.
+
+To add your organization's domain to the search list:
+
+1. Allow the full hostname. A rule without a port allows every port on that
+   host:
+
+   ```console
+   $ sbx policy allow network myhost.example.com
+   ```
+
+2. Open a shell in the sandbox:
+
+   ```console
+   $ sbx exec -it <sandbox-name> bash
+   ```
+
+3. Add a `LOCALDOMAIN` export to `/etc/sandbox-persistent.sh`, replacing
+   `example.com` with your domain:
+
+   ```bash
+   cat >> /etc/sandbox-persistent.sh <<'EOF'
+   export LOCALDOMAIN="$(awk '$1 == "search" { $1 = ""; print }' /etc/resolv.conf) example.com"
+   EOF
+   ```
+
+   Bash reads this file at startup, so the agent and the programs it starts
+   see the variable. The line keeps the sandbox's own domain first, which the
+   sandbox needs to resolve its own hostname, and rebuilds the value each time
+   instead of appending to it.
+
+4. Restart a running agent, or stop and start the sandbox, to pick up the
+   variable.
+
+This workaround has limits:
+
+- Only programs that use glibc's resolver read `LOCALDOMAIN`. Programs in
+  Alpine-based images and statically linked Go binaries ignore it.
+- Only processes started from Bash inherit the variable. A program run
+  directly with `sbx exec`, without a shell, doesn't.
+- The file belongs to the sandbox, so add the line again in each new sandbox.
+
+If you can, configure the license server to return fully qualified
+hostnames instead.
 
 ## Can't reach a service running on the host
 
@@ -484,14 +540,57 @@ with the kill switch and recreate the sandbox:
 $ DOCKER_SANDBOXES_ENABLE_VIRTIOFS_CACHE=0 sbx run <agent>
 ```
 
-## Clone mode reports "not in a Git repository" on WSL
+## Workspace crosses the Windows/WSL filesystem boundary
 
-On Windows, running [`sbx run --clone`](usage.md#clone-mode) against a
-repository on a WSL filesystem (a `\\wsl.localhost\...` path) can fail even
-though the directory is a valid Git repository:
+When a workspace crosses the boundary between Windows and Windows Subsystem for
+Linux (WSL), file access can slow down and Linux file operations such as creating
+symlinks or changing permissions can fail. Use the `sbx` build that matches the
+filesystem where your project is stored.
+
+{{< tabs >}}
+{{< tab name="Windows" >}}
+
+For a project on a Windows drive, use `sbx.exe` with a Windows path in PowerShell.
+
+```powershell
+sbx.exe create claude 'C:\projects\my-app'
+```
+
+Linux `sbx` in WSL reaches Windows drives through mounts such as `/mnt/c`.
+
+{{< /tab >}}
+{{< tab name="WSL" >}}
+
+For a project in the WSL filesystem, use the Linux build of `sbx` inside WSL.
 
 ```console
-> sbx run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
+$ sbx create claude ~/projects/my-app
+```
+
+Windows `sbx.exe` reaches the WSL filesystem through shares such as
+`\\wsl.localhost\` or `\\wsl$\`.
+
+{{< /tab >}}
+{{< /tabs >}}
+
+When `sbx create` or `sbx run` creates a sandbox, it checks the workspace,
+additional workspaces, and host paths passed with `--mount`. The same check
+applies when you provision a sandbox from an [environment file](configuration/environment-files.md),
+such as with `sbx env create` or `sbx env run`. If a path crosses the boundary,
+`sbx` names the path in a warning and asks you to confirm. Without an
+interactive terminal, or with `--no-input`, `sbx` refuses to create the sandbox.
+
+Reattaching with `sbx run --name <SANDBOX_NAME>` reuses the existing sandbox's
+workspace, so it skips this confirmation.
+
+## Clone mode reports "not in a Git repository" on WSL
+
+After you confirm the cross-filesystem path,
+[`sbx.exe run --clone`](usage.md#clone-mode) can still report this error for
+a valid Git repository on the WSL filesystem:
+
+```console
+> sbx.exe run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
 error: --clone requires a Git repository, but \\wsl.localhost\Ubuntu\home\you\repo is not in a Git repository
 ```
 
@@ -504,13 +603,16 @@ operate on it, so the underlying repository detection fails:
 fatal: detected dubious ownership in repository at '//wsl.localhost/Ubuntu/home/you/repo'
 ```
 
-Add the repository to Git's `safe.directory` list to allow access, then run
-the command again:
+If you trust the repository and want to keep using it from Windows, add it to
+Git's `safe.directory` list, then run the command again.
 
 ```console
 > git config --global --add safe.directory '%(prefix)///wsl.localhost/Ubuntu/home/you/repo'
-> sbx run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
+> sbx.exe run --clone claude \\wsl.localhost\Ubuntu\home\you\repo
 ```
+
+This setting only resolves Git's ownership check. Creating a sandbox with this
+share still requires [filesystem confirmation](#workspace-crosses-the-windowswsl-filesystem-boundary).
 
 ## SSH agent socket is missing
 

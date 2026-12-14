@@ -20,7 +20,7 @@ This page contains information on how to diagnose and troubleshoot Docker Deskto
 
 To navigate to **Troubleshoot** either:
 
-- Select the Docker menu Docker menu {{< inline-image src="../../images/whale-x.svg" alt="whale menu" >}} and then **Troubleshoot**.
+- Select the Docker menu and then **Troubleshoot**.
 - In the new UI, available with version 4.103 and later, select **Troubleshoot** in the left-hand sidebar of the Docker Desktop Dashboard.
 - In the classic UI, select the **question mark** icon near the top-right corner of the Docker Desktop Dashboard.
 

@@ -200,6 +200,31 @@ applies to running sandboxes without recreating them. Set it to `false` to
 withdraw that access. See [image paste](../faq.md#can-i-paste-images-into-an-agent)
 for supported behavior.
 
+#### clipboard.textCopy {.wrap-anywhere}
+
+{{< setting-metadata type="boolean" default="false" >}}
+
+Turn this on from your host to let processes in local sandboxes copy text to
+your host clipboard.
+
+```console
+$ sbx settings set clipboard.textCopy true
+```
+
+Run this example from your host with a sandbox that includes the `xclip`
+command Docker Sandboxes provides. On Linux, the host also needs a graphical
+session and a clipboard tool such as `wl-copy` for Wayland or `xclip` for X11.
+
+```console
+$ sbx exec --tty my-sandbox sh -c 'printf "%s" "Hello from sandbox" | xclip -selection clipboard'
+```
+
+Paste into a host application to verify that the command copied the text.
+Changes apply to running sandboxes within a few seconds. Set the value to
+`false` to block further writes. See
+[host clipboard isolation](../security/isolation.md#host-clipboard) for how
+this setting relates to copying and pasting in your terminal.
+
 #### claude.chrome {.wrap-anywhere}
 
 {{< setting-metadata type="boolean" default="false" >}}
@@ -550,6 +575,39 @@ Signature and signer verification still apply. These signatures must provide a
 timestamp from a timestamp authority instead of a transparency log timestamp.
 Leave this at `false` when your signing workflow uses the public transparency
 log. It has no effect on signatures verified with a public key.
+
+### Credential transport
+
+#### secret.allowPlaintextHTTP {.wrap-anywhere}
+
+{{< setting-metadata type="string" default="none" >}}
+
+Control whether the proxy can inject host credentials into plaintext HTTP
+requests from local sandboxes.
+
+- `none` (default) limits injection to HTTPS.
+- `localhost` also permits injection over HTTP to `localhost` and
+  `host.docker.internal`. Use one of these hostnames in the HTTP URL.
+  Plaintext HTTP requests to loopback IP addresses are outside this mode.
+- `all` also permits injection over HTTP to any host that matches the
+  credential's rules and passes network policy.
+
+For example, permit injection for a local service that uses HTTP.
+
+```console
+$ sbx settings set secret.allowPlaintextHTTP localhost
+```
+
+Anyone who can observe the plaintext HTTP request, including an upstream proxy
+on its route, can read the credential. Use the narrowest mode your service
+needs. For requests from a sandbox, the proxy requires HTTPS to inject registry
+credentials and Docker sign-in tokens in every mode. Managed OAuth token
+exchanges also require HTTPS.
+
+Changes apply to running local sandboxes without a restart. To restore
+HTTPS-only injection, set the value to `none` or run
+`sbx settings unset secret.allowPlaintextHTTP`. For more on allowed requests,
+see [how credential injection works](credentials.md#how-credential-injection-works).
 
 ### Custom secrets
 

@@ -18,6 +18,10 @@ description: |-
     stored secrets; see the examples below. Header secrets come from this host's
     secret store and require a locally connected server.
 
+    Use --sandbox-identity-headers for a remote endpoint that needs to know which
+    sandbox is calling: each sandbox's MCP gateway then sends X-SBX-Sandbox-ID and
+    X-SBX-Sandbox-Name with its own sandbox ID and name.
+
     For registration and authorization workflows, see:
     https://docs.docker.com/ai/sandboxes/mcp-gateway/
 usage: sbx mcp add NAME (--url URL | --command COMMAND) [flags]
@@ -61,6 +65,10 @@ options:
     - name: resource
       usage: |
         RFC 8707 resource indicator to send during OAuth: an absolute URI (scheme and host, no fragment) naming the server the token is for. Overrides the value the server publishes in its RFC 9728 metadata and the one derived from --url; set it only when that derived value is wrong. Not honoured by the hosted gateway for a plain remote yet. Applies to --url remote OAuth servers.
+    - name: sandbox-identity-headers
+      default_value: "false"
+      usage: |
+        Send X-SBX-Sandbox-ID and X-SBX-Sandbox-Name with the ID and name of the sandbox whose MCP gateway connects. Applies to --url remote endpoints.
     - name: scope
       default_value: '[]'
       usage: |
@@ -139,6 +147,11 @@ example: |4-
       # ${api-key} value is read from the secret store when a sandbox connects
       sbx mcp add acme --url https://mcp.acme.com/mcp --header 'Authorization: Bearer ${api-key}' --header 'Accept: application/json, text/event-stream'
       sbx secret set mcp:acme:api-key
+
+      # Tell the server which sandbox is calling (sandbox ID and name headers);
+      # store the token first so the add can reach a bearer-protected endpoint
+      sbx secret set mcp:narwhal-x:token
+      sbx mcp add narwhal-x --url http://127.0.0.1:PORT/mcp --header 'Authorization: Bearer ${token}' --sandbox-identity-headers
 
       # Local stdio command (runs on host — development only)
       sbx mcp add github --command npx --args @modelcontextprotocol/server-github

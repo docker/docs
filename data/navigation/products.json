@@ -148,7 +148,7 @@
     "label": "Security",
     "root": "/manuals/security",
     "category": "admin",
-    "references": []
+    "references": ["/reference/post-quantum-cryptography"]
   },
   "faqs": {
     "label": "FAQs",
