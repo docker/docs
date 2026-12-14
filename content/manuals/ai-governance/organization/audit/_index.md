@@ -84,10 +84,11 @@ to your log shipper or your own housekeeping.
 
 How you use audit records depends on where they go:
 
-- With cloud delivery, [view and export events](view-export.md) in
-  Docker Home, [forward them to your SIEM](siem.md), and
-  [retrieve them with the Audit Logs API](api.md). The hosted view, CSV export,
-  SIEM forwarding, and the API all require cloud delivery. Local
+- With cloud delivery, [review insights](insights.md) and
+  [view and export events](view-export.md) in Docker Home,
+  [forward them to your SIEM](siem.md), and
+  [retrieve them with the Audit Logs API](api.md). Insights, the hosted view,
+  CSV export, SIEM forwarding, and the API all require cloud delivery. Local
   delivery alone doesn't power them.
 - With local delivery, collect the `.jsonl` files from each machine with your
   own log shipper. For more details, see
