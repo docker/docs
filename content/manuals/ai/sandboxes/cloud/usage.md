@@ -238,8 +238,9 @@ Volume-backed sandboxes require the `delete` action. Omitting `--ttl` uses
 the server default. Setting `--ttl 0` is an error, not a way to disable
 expiration.
 
-Inspect or extend the expiration. Extensions cannot move expiration beyond
-24 hours from creation:
+Inspect or extend the expiration. An extension can't move the expiration more
+than 24 hours past the sandbox's last start. A sandbox created with a longer
+time-to-live, or with `--ttl none`, can't be extended:
 
 ```console
 $ sbx --cloud ttl cloud-project
