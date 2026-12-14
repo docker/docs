@@ -20,10 +20,10 @@ Use the **Search** field to find a specific container by name.
 
 From the **Containers** view, you can:
 - Start, stop, pause, resume, or restart containers
-- View image packages and CVEs
+- View the associated Docker image
 - Delete containers
 - Open the port exposed by the container in a browser
-- Copy the `docker run` command for reuse or modification 
+- Run a Compose project
 
 From a Compose project's row, you get a similar set of actions scoped to the whole project: start/stop, pause, restart, view details, delete.
 
