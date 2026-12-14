@@ -45,7 +45,7 @@ Scanners that read the DHI advisory feed include:
 
 - [Docker Scout](/scout/)
 - [Grype](https://github.com/anchore/grype)
-- [Wiz](https://www.wiz.io/)
+- [Wiz](https://docs.wiz.io/)
 
 > [!NOTE]
 > Wiz reads the feed for packages that come from the Docker Hardened Image base
@@ -66,7 +66,7 @@ Hardened Images:
 | [Grype](https://github.com/anchore/grype) | Via `--vex` flag with local VEX file |
 | [Mend.io](https://docs.mend.io/platform/latest/docker-hardened-images) | Automatic, zero configuration |
 | [Trivy](https://trivy.dev/) | VEX Hub (recommended) or local VEX file |
-| [Wiz](https://www.wiz.io/) | Automatic, zero configuration |
+| [Wiz](https://docs.wiz.io/) | Automatic, zero configuration |
 
 For step-by-step instructions for Docker Scout, Trivy, and Grype, see [Scan Docker Hardened Images](/manuals/dhi/how-to/scan.md). For other scanners, refer to their documentation.
 
