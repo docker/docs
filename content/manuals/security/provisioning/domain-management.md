@@ -38,8 +38,8 @@ process uses DNS records to prove you control the domain.
 
 Verification confirms that you own the domain by adding a TXT record to your
 Domain Name System (DNS) host. It can take up to 72 hours for the DNS change to
-propagate. Docker automatically checks for the record and confirms ownership
-once the change is recognized.
+propagate. Domain verification checks for the record automatically and confirms
+ownership once the change is recognized.
 
 > [!TIP]
 >

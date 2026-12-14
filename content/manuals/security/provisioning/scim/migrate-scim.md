@@ -46,7 +46,7 @@ Before you migrate:
 
 1. Assign every user who should belong to the Docker organization to the
    Docker application in your IdP.
-1. Confirm that group-to-team mappings are configured and tested. See
+1. Confirm that you've configured and tested your group-to-team mappings. See
    [Group mapping](group-mapping.md).
 
 When a user isn't assigned to the Docker application, the next

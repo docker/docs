@@ -29,7 +29,7 @@ needing an invitation.
 
 The following diagram shows SSO sign-in with and without JIT:
 
-```mermaid {title="SSO authentication with and without JIT provisioning" caption="With JIT, Docker adds users to organizations and teams at sign-in. Without it, only members can sign in. Highlighted steps happen only with JIT."}
+```mermaid {title="SSO authentication with and without JIT provisioning" caption="With JIT, users are added to organizations and teams at sign-in. Without it, only members can sign in. Highlighted steps happen only with JIT."}
 ---
 config:
   themeVariables:
@@ -67,24 +67,24 @@ flowchart LR
   style jitbox fill:#3b82f622,stroke:#3b82f6
 ```
 
-When a user signs in with SSO, Docker looks for a Docker account with the
-email address your IdP sent. If none exists, Docker creates one and generates
+When a user signs in with SSO, JIT looks for a Docker account with the
+email address your IdP sent. If none exists, JIT creates one and generates
 a unique username from the user's email, name, and random numbers. If one
-exists, Docker updates the user's full name if it changed.
+exists, JIT updates the user's full name if it changed.
 
 If JIT is disabled, sign-in succeeds only for organization members and users
-with a pending invitation, which Docker accepts at sign-in. Everyone else sees
+with a pending invitation, which is accepted at sign-in. Everyone else sees
 an `Access denied` error and must ask an administrator for an invitation.
 
 ## Set up
 
-When you create an SSO connection, Docker turns on JIT provisioning by
-default. To set up JIT provisioning:
+JIT provisioning is on by default when you create an SSO connection. To set
+up JIT provisioning:
 
 1. Set up an
    [SSO connection](/manuals/security/authentication/single-sign-on/connect.md)
    for your organization.
-1. Set the default organization and team that Docker uses for users
+1. Set the default organization and team that JIT assigns to users
    who sign in without IdP group mappings. You set these when you create the SSO
    connection.
 1. Optional. Set up

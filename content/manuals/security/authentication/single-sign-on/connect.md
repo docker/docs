@@ -66,8 +66,9 @@ To add a domain:
 ### Step 2: Verify your domain
 
 To confirm domain ownership, add a TXT record to your Domain Name System (DNS)
-host using the TXT Record Value from Docker. DNS propagation can take up to 72
-hours. Docker automatically checks for the record during this time.
+host using the TXT Record Value from Docker Home. DNS propagation can take up to
+72 hours. Domain verification checks for the record automatically during this
+time.
 
 > [!TIP]
 >
@@ -321,8 +322,8 @@ you're using the CLI, you must authenticate using a personal access token.
 
 ## SSO and SAML attributes
 
-Each time a user signs in through SSO, Docker reads attributes from your
-IdP to set the user's identity and permissions. Docker SSO connections use
+Each time a user signs in through SSO, the sign-in flow reads attributes from
+your IdP to set the user's identity and permissions. Docker SSO connections use
 SAML 2.0 or Azure AD (OIDC).
 
 ### SSO attributes
@@ -345,9 +346,9 @@ SAML 2.0 or Azure AD (OIDC).
 
 ### SAML attribute mapping
 
-If your organization uses SAML for SSO, Docker reads these attributes
-from the SAML assertion. Identity providers may use different names for
-the same attributes.
+If your organization uses SAML for SSO, the sign-in flow reads these
+attributes from the SAML assertion. Identity providers may use different names
+for the same attributes.
 
 | SSO attribute | SAML assertion attributes |
 | :--- | :--- |

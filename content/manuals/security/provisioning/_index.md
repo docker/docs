@@ -16,10 +16,10 @@ aliases:
 
 {{< summary-bar feature_name="SSO" >}}
 
-After you configure single sign-on (SSO), choose how Docker creates accounts
-and adds users to your organization. Organization owners configure
-provisioning. For a company, the company owner configures it.
-SSO requires a Docker Business subscription.
+After you configure single sign-on (SSO), choose how to create accounts and
+add users to your organization. Organization owners configure provisioning.
+For a company, the company owner configures it. SSO requires a Docker Business
+subscription.
 
 ## Choose a provisioning method
 
@@ -42,17 +42,17 @@ with SAML SSO or SCIM.
 
 ## Manage JIT and SCIM together
 
-You must have at least one provisioning method enabled when you configure an SSO connection. By default Docker turns on JIT provisioning. If you want to turn JIT off, then you must have SCIM enabled; conversely, if you want to turn SCIM off, you must re-enable JIT. If you
+You must have at least one provisioning method enabled when you configure an SSO connection. JIT provisioning is on by default. If you want to turn JIT off, then you must have SCIM enabled; conversely, if you want to turn SCIM off, you must re-enable JIT. If you
 enable SCIM and JIT together, choose which one manages users and attributes. Review
 [how SCIM works with JIT](/manuals/security/provisioning/scim/_index.md#choose-how-scim-works-with-jit) before choosing.
 
 ## Set attribute names in the identity provider
 
-When a user signs in through SSO, Docker identifies the account and keeps
-its email address and full name current based on what the IdP sends. IdPs
+When a user signs in through SSO, the sign-in flow identifies the account and
+keeps its email address and full name current based on what the IdP sends. IdPs
 use different claim names for those two attributes. In your identity provider,
-set the full name and the email address each to a claim name Docker already
-accepts. Docker uses the name you set to store the value on the signed-in
+set the full name and the email address each to a claim name SSO already
+accepts. SSO uses the name you set to store the value on the signed-in
 user's account. See
 [SSO and SAML attributes](/manuals/security/authentication/single-sign-on/connect.md#sso-and-saml-attributes)
 for the accepted claim names.
@@ -60,7 +60,7 @@ for the accepted claim names.
 Organization, team, and role are not attributes you set for SSO sign-in, and
 your identity provider does not include them. For SCIM, you create custom
 attributes in the identity provider and set the external names to `dockerOrg`,
-`dockerTeam`, and `dockerRole`. The IdP sends those names to Docker. Docker
+`dockerTeam`, and `dockerRole`. The IdP sends those names to Docker. SCIM
 recognizes each name, places the user in that organization and team, and
 assigns the role. See
 [Set up role mapping](/manuals/security/provisioning/scim/provision-scim.md#set-up-role-mapping)
