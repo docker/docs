@@ -37,7 +37,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 ### Updates {#41030-updates}
 
-- Docker Offload `v0.7.103`
+- Docker Offload `v0.8.10`
 - Docker Agent `v1.170.0`
 - Docker Model Runner `v1.2.11`
 - [Credential helpers v0.9.14](https://github.com/docker/docker-credential-helpers/releases/tag/v0.9.14)
