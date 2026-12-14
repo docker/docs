@@ -51,7 +51,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 #### For Mac {#41030-for-mac}
 
-- Fixed a bug where publishing the same privileged port (below `1024`) on several loopback IPs failed with "address already in use". Fixes [docker/desktop-feedback#817](https://github.com/docker/desktop-feedback/issues/817).
+- Fixed a bug where publishing the same privileged port (below `1024`) on several loopback IPs failed with **address already in use**. Fixes [docker/desktop-feedback#817](https://github.com/docker/desktop-feedback/issues/817).
 
 #### For Windows {#41030-for-windows}
 
