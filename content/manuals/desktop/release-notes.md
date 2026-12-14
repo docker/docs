@@ -29,7 +29,11 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 {{< release-date date="2026-12-14" >}}
 
-{{< desktop-install-v2 all=true win_arm_release="Early Access" version="4.103.0" build_path="/TODO/" >}}
+{{< desktop-install-v2 all=true win_arm_release="Early Access" version="4.103.0" build_path="/248993/" >}}
+
+### New {#41030-new}
+
+- Docker Desktop has a fresh new look with a refreshed interface that brings a cleaner, more modern feel to your development experience.
 
 ### Updates {#41030-updates}
 
