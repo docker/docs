@@ -8,8 +8,8 @@ draft: true
 ---
 
 A cloud sandbox normally ends when its time-to-live lapses. A long-lived
-sandbox has no deadline, or one days or weeks away: it keeps running until you
-stop or remove it, or until its deadline. Use one for an agent or service that
+sandbox has no deadline, or a deadline days or weeks away: it keeps running
+until you stop or remove it, or until its deadline. Use one for an agent or service that
 needs to stay up for days or weeks.
 
 The platform can restart a sandbox for maintenance on another host. This
