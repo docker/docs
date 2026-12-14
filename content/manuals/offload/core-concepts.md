@@ -29,11 +29,11 @@ sandboxes](sandboxes.md#work-with-local-and-cloud-containers).
 ## Relationship to Docker Sandboxes
 
 Docker Offload runs on the same cloud infrastructure as [cloud
-sandboxes](/manuals/ai/sandboxes/cloud/_index.md) in Docker Agentic Platform.
+sandboxes](/manuals/ai/sandboxes/cloud/_index.md) in Docker Sanboxes (formerly knowns as Docker Agentic Platform).
 
 A sandbox that Docker Offload creates belongs to the account it's created
 under, either your personal account or an organization, and appears in the
-Docker Agentic Platform console with a name that starts with `offload-`. 
+Docker Sandboxes web console with a name that starts with `offload-`. 
 
 If your organization has AI Governance enabled, its network access policy
 applies to sandboxes that Docker Offload creates. For more information, see
