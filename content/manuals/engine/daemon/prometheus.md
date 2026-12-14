@@ -127,10 +127,10 @@ Verify that the Docker target is listed at `http://localhost:9090/targets/`.
 
 ### Use Prometheus
 
-Create a graph. Select the **Graphs** link in the Prometheus UI. Choose a metric
-from the combo box to the right of the **Execute** button, and click
-**Execute**. The screenshot below shows the graph for
-`engine_daemon_network_actions_seconds_count`.
+Create a graph. In the Prometheus UI, enter
+`engine_daemon_network_actions_seconds_count` in the query field, select
+**Execute**, and then select the **Graph** tab. The screenshot below shows the
+graph for this metric.
 
 ![Idle Prometheus report](images/prometheus-graph_idle.webp)
 
