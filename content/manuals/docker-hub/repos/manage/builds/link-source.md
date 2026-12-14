@@ -151,9 +151,9 @@ To revoke authorization in your Bitbucket account:
 
 1. Go to your Bitbucket account and navigate to [**Bitbucket settings**](https://bitbucket.org/account/settings/app-authorizations/).
 
-2. On the page that appears, select **OAuth**.
+2. On the page that appears, select **App authorizations**.
 
-3. Select **Revoke** next to the Docker Hub line.
+3. Select **Revoke** next to **Docker Hub Build**.
 
 ![Bitbucket Authorization revocation page](images/bitbucket-revoke.png)
 
