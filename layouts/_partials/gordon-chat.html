@@ -37,6 +37,7 @@
     // Thread of the in-browser assistant. Kept apart from threadId, which only the legacy
     // backend knows.
     assistantThreadId: $persist(null).using($gordonStorage).as('gordon-assistant-threadId'),
+    previousThread: $persist(null).using($gordonStorage).as('gordon-previous-thread'),
     includePageContext: $persist(true).using($gordonStorage).as('gordon-includePageContext'),
     maxTurnsPerThread: 50,
     isBrowserAssistant: window.GORDON_BACKEND === 'browser',
@@ -67,6 +68,9 @@
       // Watch for query from store and populate input
       this.$watch('$store.gordon.query', (query) => {
         if (query) {
+          if (this.messages.length > 0) {
+            this.startNewChat({ focus: false })
+          }
           this.currentQuestion = query
           const shouldAutoSubmit = this.$store.gordon.autoSubmit
           this.$nextTick(() => {
@@ -414,17 +418,52 @@
       })
     },
 
-    clearChat() {
-      if (confirm('Clear all messages?')) {
-        this.abortController?.abort()
-        this.messages = []      // $persist auto-saves empty array
-        this.threadId = null    // $persist auto-removes from sessionStorage
-        this.assistantThreadId = null
-        this.isLoading = false
-        this.announcement = 'Chat cleared.'
-        this.$nextTick(() => this.$refs.input?.focus())
-        this.error = null
+    startNewChat({ focus = true } = {}) {
+      this.abortController?.abort()
+      const savedMessages = this.messages
+        .filter(m => !m.isStreaming || m.content)
+        .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
+      if (savedMessages.length > 0) {
+        this.previousThread = {
+          messages: savedMessages,
+          threadId: this.threadId,
+          assistantThreadId: this.assistantThreadId
+        }
       }
+      this.messages = []      // $persist auto-saves empty array
+      this.threadId = null    // $persist auto-removes from sessionStorage
+      this.assistantThreadId = null
+      this.isLoading = false
+      this.assistantStatus = ''
+      this.error = null
+      this.announcement = 'Started a new chat.'
+      if (focus) {
+        this.$nextTick(() => this.$refs.input?.focus())
+      }
+    },
+
+    resumePreviousThread() {
+      if (!this.previousThread) return
+      this.abortController?.abort()
+      const prev = this.previousThread
+      const currentMessages = this.messages
+        .filter(m => !m.isStreaming || m.content)
+        .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
+      this.previousThread = currentMessages.length > 0
+        ? {
+            messages: currentMessages,
+            threadId: this.threadId,
+            assistantThreadId: this.assistantThreadId
+          }
+        : null
+      this.messages = prev.messages
+      this.threadId = prev.threadId ?? null
+      this.assistantThreadId = prev.assistantThreadId ?? null
+      this.isLoading = false
+      this.assistantStatus = ''
+      this.error = null
+      this.announcement = 'Switched to previous chat.'
+      this.$nextTick(() => this.$refs.input?.focus())
     },
 
     formatMessageContent(message) {
@@ -555,12 +594,30 @@
       <div class="flex items-center gap-2">
         <div data-tooltip-wrapper class="relative">
           <button
-            @click="clearChat()"
-            aria-label="Start a new chat"
+            type="button"
+            @click="startNewChat()"
+            aria-label="New chat"
+            title="Start a new chat"
             class="gordon-header-action"
             :disabled="messages.length === 0"
           >
-            {{ partial "ui-icon.html" (dict "name" "refresh-cw") }}
+            <span class="ui-icon" aria-hidden="true">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+            </span>
+            <span class="gordon-btn-label">New chat</span>
           </button>
           <div
             id="gordon-tooltip"
@@ -592,6 +649,29 @@
       aria-atomic="true"
       x-text="announcement"
     ></p>
+    <template x-if="previousThread">
+      <div class="gordon-thread-bar" role="group" aria-label="Chats">
+        <span>Started a new chat.</span>
+        <button
+          type="button"
+          class="gordon-thread-switch"
+          @click="resumePreviousThread()"
+        >
+          Switch to previous chat (<span
+            x-text="previousThread.messages.filter(m => m.role === 'user').length"
+          ></span
+          >)
+        </button>
+        <button
+          type="button"
+          class="gordon-thread-dismiss"
+          aria-label="Dismiss"
+          @click="previousThread = null"
+        >
+          &times;
+        </button>
+      </div>
+    </template>
     <!-- Messages container -->
     <div
       x-ref="messagesContainer"
@@ -827,7 +907,7 @@
             <span x-text="maxTurnsPerThread"></span> questions per thread. For
             better answer quality, start a new thread.
           </p>
-          <button @click="clearChat()" class="gordon-restart">
+          <button @click="startNewChat()" class="gordon-restart">
             Start a new thread
           </button>
         </div>

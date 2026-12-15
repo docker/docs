@@ -532,8 +532,57 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await page.locator("#home-query").press("Enter");
   await expect(page.locator("#gordon-chat")).toBeVisible();
   await expect(
-    page.locator('#gordon-chat [data-message-role="user"]').last(),
-  ).toHaveText("Question from home box");
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box"]);
+
+  // Follow-ups typed inside the drawer continue the current chat.
+  await page.locator("#question").fill("Follow-up in drawer");
+  await page.locator("#question").press("Enter");
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+
+  // New chat starts a blank session without a confirm dialog and offers previous-chat restore.
+  const dialogs = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    dialog.dismiss();
+  });
+  await page.getByRole("button", { name: "New chat", exact: true }).click();
+  expect(dialogs).toEqual([]);
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveCount(0);
+  const switchBtn = page.getByRole("button", {
+    name: "Switch to previous chat (2)",
+  });
+  await expect(switchBtn).toBeVisible();
+  await switchBtn.click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+
+  // Asking from search starts a new chat and lets you swap back and forth.
+  await page.locator(".search-trigger").click();
+  await page.locator("#search-query").fill("Fresh topic from search");
+  await page.locator(".search-ask").click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Fresh topic from search"]);
+  await page
+    .getByRole("button", { name: "Switch to previous chat (2)" })
+    .click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+  await page
+    .getByRole("button", { name: "Switch to previous chat (1)" })
+    .click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Fresh topic from search"]);
+  await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+  await expect(page.locator(".gordon-thread-bar")).toHaveCount(0);
 });
 
 test.describe("without JavaScript", () => {
