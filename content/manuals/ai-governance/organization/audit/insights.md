@@ -41,7 +41,7 @@ only developers your organization governs. For details, see
 
 Insights isn't live. Docker refreshes it about every 3 hours, and the page
 shows when the source data was last updated and which dates have insights
-available. If your organization has just started sending audit records to
+available. If your organization recently started sending audit records to
 Docker Cloud, the page stays empty until Docker generates insights for the
 first time.
 
@@ -61,6 +61,7 @@ of it they stopped:
 | Events denied  | Network and filesystem events that a policy denied.                                                                                                                    |
 | Deny rate      | Denied events as a percentage of all evaluated events. A dash means no events were evaluated in the range, which isn't the same as 0%.                                  |
 | Named agents   | Distinct AI agents seen in the range. The tile also shows the share of events that arrived without an agent.                                                           |
+{aria-label="Activity and enforcement summary tiles"}
 
 Most denials happen because no policy covers the request, not because a rule
 explicitly denies it. The following tabs help you find those requests
