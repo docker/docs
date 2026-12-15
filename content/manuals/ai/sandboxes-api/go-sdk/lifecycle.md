@@ -19,14 +19,22 @@ Use a [local or Cloud client](../connect.md) to create a sandbox.
 To choose what runs inside it, see [Kits and environments](environments.md).
 
 ```go
-box, err := client.Sandboxes.Create(ctx)
+box, err := client.Sandboxes.Create(ctx,
+    sandbox.WithCreateDisplayName("build-worker"),
+)
 if err != nil {
     return err
 }
 fmt.Println(box.ID(), box.Status())
 ```
 
-When you need that sandbox again, pass its ID to `client.Sandboxes.Get(ctx, id)`.
+Save the ID and pass it to `client.Sandboxes.Get(ctx, id)` to find the same
+sandbox later, even if someone renames it.
+
+If you only know the name, use
+`client.Sandboxes.GetByDisplayName(ctx, "build-worker")`. It returns
+`sandbox.ErrNotFound` if there's no exact match and
+`sandbox.ErrDisplayNameNotUnique` if more than one sandbox matches.
 
 ## List sandboxes
 

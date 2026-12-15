@@ -84,7 +84,19 @@ or [Replace approved domains](/reference/api/sandboxes/latest/operations/replace
 
 ## Rotate or remove the credential
 
-Use the secret ID to replace the credential. Reads return the secret's
-metadata, and the credential itself stays write-only. When the workloads
-that use the secret have finished, check whether your deployment supports
-deleting it.
+If you have the secret ID, call `client.Secrets.Get(ctx, id)` to get a
+handle. You can read the metadata, but you can't retrieve the token.
+
+To rotate the GitHub token, set `GH_TOKEN` to the new value and replace
+the token on the existing secret. The secret keeps its ID and name.
+
+```go
+token := os.Getenv("GH_TOKEN")
+if token == "" {
+    return errors.New("set GH_TOKEN before rotating the secret")
+}
+return secret.Replace(ctx, sandbox.TokenMaterial("github", token))
+```
+
+When no workloads need the secret, call `secret.Delete(ctx)` if your
+[deployment supports deletion](../cloud-vs-local.md#check-your-target).

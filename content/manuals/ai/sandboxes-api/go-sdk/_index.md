@@ -41,7 +41,7 @@ already have a sandbox ID, get the `box` handle with
 | SDK surface | Guide |
 | --- | --- |
 | `Client.Sandboxes`, `Sandbox`, `SandboxSpec` | [Lifecycle](lifecycle.md) and [environments](environments.md) |
-| `Client.Kits`, `KitCommands` | [Kits and environments](environments.md) |
+| `Client.Kits`, `KitCommands` | [Kits and environments](environments.md) and [running an agent](environments.md#run-an-agent) |
 | `Cmd`, `Process`, `Attachment`, `Console` | [Processes and output](processes.md) |
 | `Client.Volumes`, `Volume`, `StorageMount` | [Volumes and host directories](volumes.md) |
 | `Sandbox.CreatePort`, `Port` | [Connectivity](connectivity.md) |

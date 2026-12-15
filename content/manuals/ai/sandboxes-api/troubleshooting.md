@@ -63,6 +63,15 @@ the first. Set a context deadline to limit the total time spent on a call.
 To change the retry settings, pass `sandbox.WithClientRetryPolicy` when you
 create the client.
 
+## Avoid overwriting changes
+
+If multiple clients update the same sandbox, pass
+`sandbox.WithClientConcurrencyChecks()` to `NewCloudClient`. When you rename
+a sandbox with `box.Update`, the SDK sends the ETag from the sandbox handle
+in the `If-Match` header. If the sandbox has changed, the API returns
+`412 Precondition Failed`. Call `box.Refresh(ctx)` and review the current
+state before deciding whether to apply the change again.
+
 ## Inspect an error in your client
 
 In Go, use `errors.As` to read details such as the HTTP status and request ID.
