@@ -87,7 +87,8 @@ Debug mode has several advantages, such as:
 
 To use debug mode:
 
-- Select the container and then select the **Debug** tab. 
+- In the new UI, select the container, then turn on the **Debug mode** toggle on the **Shell** tab.
+- In the classic UI, select the container and then select the **Debug** tab.
 
 To use debug mode by default, navigate to
 the **General** tab in **Settings** and select the **Enable Docker Debug by
