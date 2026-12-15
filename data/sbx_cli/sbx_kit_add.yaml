@@ -1,7 +1,10 @@
 name: sbx kit add
-synopsis: Add a mixin to a sandbox
+synopsis: Add a mixin to a sandbox (deprecated)
 experimental: true
 description: |-
+    Deprecated. In the future, you will only be able to add kits when creating
+    sandboxes.
+
     Add a mixin artifact to an existing sandbox.
 
     The sandbox's container is recreated with the new kit appended to its

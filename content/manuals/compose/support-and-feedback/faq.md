@@ -7,9 +7,11 @@ weight: 10
 tags: [FAQ]
 aliases:
 - /compose/faq/
+schema:
+  type: FAQPage
 ---
 
-### What is the difference between `docker compose` and `docker-compose`
+{{% question title="What is the difference between `docker compose` and `docker-compose`" level="3" %}}
 
 Version one of the Docker Compose command-line binary was first released in 2014. It was written in Python, and is invoked with `docker-compose`. Typically, Compose v1 projects include a top-level version element in the `compose.yaml` file, with values ranging from 2.0 to 3.8, which refer to the specific file formats.
 
@@ -19,7 +21,9 @@ Compose v5, released in 2025, uses the same `docker compose` command and is func
 
 For further information, see [History and development of Compose](/manuals/compose/intro/history.md).
 
-### What's the difference between `up`, `run`, and `start`?
+{{% /question %}}
+
+{{% question title="What's the difference between `up`, `run`, and `start`?" level="3" %}}
 
 Typically, you want `docker compose up`. Use `up` to start or restart all the
 services defined in a `compose.yaml`. In the default "attached"
@@ -39,7 +43,9 @@ The `docker compose start` command is useful only to restart containers
 that were previously created but were stopped. It never creates new
 containers.
 
-### Why do my services take 10 seconds to recreate or stop?
+{{% /question %}}
+
+{{% question title="Why do my services take 10 seconds to recreate or stop?" level="3" %}}
 
 The `docker compose stop` command attempts to stop a container by sending a `SIGTERM`. It then waits
 for a [default timeout of 10 seconds](/reference/cli/docker/compose/stop/). After the timeout,
@@ -54,12 +60,11 @@ in containers.
 To fix this problem, try the following:
 
 - Make sure you're using the exec form of `CMD` and `ENTRYPOINT`
-in your Dockerfile.
-
-  For example use `["program", "arg1", "arg2"]` not `"program arg1 arg2"`.
-  Using the string form causes Docker to run your process using `bash` which
-  doesn't handle signals properly. Compose always uses the JSON form, so don't
-  worry if you override the command or entrypoint in your Compose file.
+in your Dockerfile. For example, use `["program", "arg1", "arg2"]`
+instead of `"program arg1 arg2"`. Using the string form causes Docker to run
+your process using `bash` which doesn't handle signals properly. Compose
+always uses the JSON form, so don't worry if you override the command or
+entrypoint in your Compose file.
 
 - If you are able, modify the application that you're running to
 add an explicit signal handler for `SIGTERM`.
@@ -76,17 +81,21 @@ add an explicit signal handler for `SIGTERM`.
 - If you can't modify the application, wrap the application in a lightweight init
 system (like [s6](https://skarnet.org/software/s6/)) or a signal proxy (like
 [dumb-init](https://github.com/Yelp/dumb-init) or
-[tini](https://github.com/krallin/tini)).  Either of these wrappers takes care of
+[tini](https://github.com/krallin/tini)). Either of these wrappers takes care of
 handling `SIGTERM` properly.
 
-### How do I run multiple copies of a Compose file on the same host?
+{{% /question %}}
+
+{{% question title="How do I run multiple copies of a Compose file on the same host?" level="3" %}}
 
 Compose uses the project name to create unique identifiers for all of a
 project's containers and other resources. To run multiple copies of a project,
 set a custom project name using the `-p` command line option
 or the [`COMPOSE_PROJECT_NAME` environment variable](/manuals/compose/how-tos/environment-variables/envvars.md#compose_project_name).
 
-### Can I use JSON instead of YAML for my Compose file?
+{{% /question %}}
+
+{{% question title="Can I use JSON instead of YAML for my Compose file?" level="3" %}}
 
 Yes. [YAML is a superset of JSON](https://stackoverflow.com/a/1729545/444646) so
 any JSON file should be valid YAML. To use a JSON file with Compose,
@@ -96,10 +105,12 @@ specify the filename to use, for example:
 $ docker compose -f compose.json up
 ```
 
-### Should I include my code with `COPY`/`ADD` or a volume?
+{{% /question %}}
+
+{{% question title="Should I include my code with `COPY`/`ADD` or a volume?" level="3" %}}
 
 You can add your code to the image using `COPY` or `ADD` directive in a
-`Dockerfile`.  This is useful if you need to relocate your code along with the
+`Dockerfile`. This is useful if you need to relocate your code along with the
 Docker image, for example when you're sending code to another environment
 (production, CI, etc).
 
@@ -111,3 +122,5 @@ There may be cases where you want to use both. You can have the image
 include the code using a `COPY`, and use a `volume` in your Compose file to
 include the code from the host during development. The volume overrides
 the directory contents of the image.
+
+{{% /question %}}

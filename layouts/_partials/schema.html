@@ -57,12 +57,7 @@
 {{- end -}}
 {{- if eq $type "FAQPage" -}}
   {{- $questions := partial "schema/faq.html" . -}}
-  {{- $entities := slice -}}
-  {{- range $questions -}}
-    {{- $entities = $entities | append (dict "@id" (index . "@id")) -}}
-  {{- end -}}
-  {{- $nodes = $nodes | append $questions -}}
-  {{- $page = merge $page (dict "mainEntity" $entities) -}}
+  {{- $page = merge $page (dict "mainEntity" $questions) -}}
 {{- end -}}
 {{- with $config.itemlist -}}
   {{- $list := partial "schema/item-list.html" $ -}}

@@ -31,4 +31,4 @@ inherited_options:
         Never prompt; commands that need an answer fail with the command to run instead
 example: '  sbx --cloud volume create my-cache'
 see_also:
-    - sbx volume - Manage persistent volumes (cloud-only)
+    - sbx volume - Manage persistent volumes

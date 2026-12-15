@@ -32,6 +32,9 @@ function fixture(t) {
     "layouts/_partials/components/card.html",
     "layouts/_shortcodes/button.html",
     "layouts/_shortcodes/button.markdown.md",
+    "layouts/_shortcodes/tabs.html",
+    "layouts/_shortcodes/tab.html",
+    "layouts/_partials/components/tabs.html",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.cpSync(path.join(repo, name), path.join(root, name), {
@@ -147,7 +150,7 @@ export EXAMPLE='<value>'
 <p>Fish &amp; chips.</p><code>&amp;lt;</code><button><svg><title>Icon</title></svg>Copy code</button>`,
       )}
 
-{{% question title="Second?" id="stable-question" %}}Another answer.{{% /question %}}
+{{% question title="Second?" id="stable-question" level="3" %}}Another answer.{{% /question %}}
 
 ## More resources
 
@@ -157,17 +160,17 @@ Not an answer.`,
   successful(f.build());
   const nodes = f.graph();
   const page = nodes.find((node) => node["@type"] === "FAQPage");
-  const questions = nodes.filter((node) => node["@type"] === "Question");
+  const questions = page.mainEntity;
   assert.equal(page.name, "Tools FAQ");
   assert.equal(page.dateModified, "2026-12-01T12:30:00+01:00");
   assert.equal(page.datePublished, undefined);
   assert.equal(
-    nodes.some((node) => node["@type"] === "TechArticle"),
+    nodes.some((node) => ["Question", "TechArticle"].includes(node["@type"])),
     false,
   );
   assert.deepEqual(
-    page.mainEntity,
-    questions.map((node) => ({ "@id": node["@id"] })),
+    questions.map((node) => node["@type"]),
+    ["Question", "Question"],
   );
   assert.deepEqual(
     questions.map((node) => node.name),
@@ -178,9 +181,14 @@ Not an answer.`,
     "First answer with links. One Two A B Three Four export EXAMPLE='<value>' Fish & chips. &lt;",
   );
   assert.equal(questions[1].acceptedAnswer.text, "Another answer.");
-  for (const node of questions) {
+  for (const [index, node] of questions.entries()) {
+    assert.equal(node["@id"], node.url);
+    assert.equal(node.acceptedAnswer["@type"], "Answer");
     const id = new URL(node.url).hash.slice(1);
-    assert.match(f.read("faq/index.html"), new RegExp(`<h2[^>]+id="${id}"`));
+    assert.match(
+      f.read("faq/index.html"),
+      new RegExp(`<h${index + 2}[^>]+id="${id}"`),
+    );
     assert.match(f.read("faq/index.html"), new RegExp(`<li><a href="#${id}">`));
   }
   assert.match(f.read("faq/index.html"), /id="stable-question"/);
@@ -190,7 +198,7 @@ Not an answer.`,
   );
   const markdown = f.read("faq/index.md");
   assert.match(markdown, /## What's the cost\? \{#whats-the-cost\}/);
-  assert.match(markdown, /## Second\? \{#stable-question\}/);
+  assert.match(markdown, /### Second\? \{#stable-question\}/);
   assert.match(markdown, /export EXAMPLE='<value>'/);
   assert.doesNotMatch(markdown, /{{[%<]|application\/ld\+json/);
 });
@@ -238,7 +246,8 @@ More information.`,
     .replace(/\s+/g, " ")
     .trim();
   assert.equal(
-    f.graph().find((node) => node["@type"] === "Question").acceptedAnswer.text,
+    f.graph().find((node) => node["@type"] === "FAQPage").mainEntity[0]
+      .acceptedAnswer.text,
     answer,
   );
   assert.match(
@@ -250,6 +259,51 @@ More information.`,
     /<li><a href="#answer-details">Answer details<\/a>/,
   );
   assert.doesNotMatch(f.read("faq/index.md"), /{{[%<]/);
+});
+
+test("tabs in an FAQ answer keep their panels and preformatted text", (t) => {
+  const f = fixture(t);
+  f.write(
+    "content/faq.md",
+    faq(
+      question(
+        "Which commands do I run?",
+        `{{< tabs >}}
+{{< tab name="Mac" >}}
+
+\`\`\`text
+mac-first
+
+mac-second
+\`\`\`
+
+{{< /tab >}}
+{{< tab name="Windows" >}}
+
+Run the Windows installer.
+
+{{< /tab >}}
+{{< /tabs >}}`,
+      ),
+    ),
+  );
+  successful(f.build());
+  const html = f.read("faq/index.html");
+  assert.match(html, /<button[^>]+role=["']?tab["' ]/);
+  assert.match(html, /<div[^>]+role=["']?tabpanel["' ]/);
+  const doc = parse(html);
+  const findCode = (node) =>
+    node.tagName === "code"
+      ? node
+      : node.childNodes?.map(findCode).find(Boolean);
+  const text = (node) =>
+    node.value ?? node.childNodes?.map(text).join("") ?? "";
+  assert.equal(text(findCode(doc)).trim(), "mac-first\n\nmac-second");
+  const page = f.graph().find((node) => node["@type"] === "FAQPage");
+  assert.equal(
+    page.mainEntity[0].acceptedAnswer.text,
+    "mac-first mac-second Run the Windows installer.",
+  );
 });
 
 test("collection and article share product, image, publisher, and visible card order", (t) => {
@@ -387,7 +441,7 @@ test("incremental builds update and remove FAQ entities without stale data", asy
     assert.doesNotMatch(output, /ERROR/);
   });
   const questions = () =>
-    f.graph().filter((node) => node["@type"] === "Question");
+    f.graph().find((node) => node["@type"] === "FAQPage").mainEntity;
   await until(() => questions().length === 2);
   f.write("content/faq.md", faq(question("First?", "After.")));
   await until(

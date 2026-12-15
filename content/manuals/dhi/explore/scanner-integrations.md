@@ -45,6 +45,12 @@ Scanners that read the DHI advisory feed include:
 
 - [Docker Scout](/scout/)
 - [Grype](https://github.com/anchore/grype)
+- [Wiz](https://docs.wiz.io/)
+
+> [!NOTE]
+> Wiz reads the feed for packages that come from the Docker Hardened Image base
+> layers. When you scan with the Wiz CLI, use `--driver=extractWithLayers` so
+> that Wiz can tell which packages those are.
 
 ### Scanners with VEX support
 

@@ -5,32 +5,44 @@ title: FAQs for Docker Desktop for Windows
 linkTitle: Windows
 tags: [FAQ]
 weight: 30
+schema:
+  type: FAQPage
 ---
 
-### Can I use VirtualBox alongside Docker Desktop?
+{{% question title="Can I use VirtualBox alongside Docker Desktop?" level="3" %}}
 
 Yes, you can run VirtualBox along with Docker Desktop if you have enabled the [Windows Hypervisor Platform](https://docs.microsoft.com/en-us/virtualization/api/) feature on your machine.
 
-### Why is Windows 10 or Windows 11 required?
+{{% /question %}}
+
+{{% question title="Why is Windows 10 or Windows 11 required?" level="3" %}}
 
 Docker Desktop uses the Windows Hyper-V features. While older Windows versions have Hyper-V, their Hyper-V implementations lack features critical for Docker Desktop to work.
 
-### Can I run Docker Desktop on Windows Server?
+{{% /question %}}
+
+{{% question title="Can I run Docker Desktop on Windows Server?" level="3" %}}
 
 No, running Docker Desktop on Windows Server is not supported.
 
-### How do symlinks work on Windows?
+{{% /question %}}
+
+{{% question title="How do symlinks work on Windows?" level="3" %}}
 
 Docker Desktop supports two types of symlinks: Windows native symlinks and symlinks created inside a container.
 
 The Windows native symlinks are visible within the containers as symlinks, whereas symlinks created inside a container are represented as [mfsymlinks](https://wiki.samba.org/index.php/UNIX_Extensions#Minshall.2BFrench_symlinks). These are regular Windows files with a special metadata. Therefore the symlinks created inside a container appear as symlinks inside the container, but not on the host.
 
-### File sharing with Kubernetes and WSL 2
+{{% /question %}}
+
+{{% question title="File sharing with Kubernetes and WSL 2" level="3" %}}
 
 Docker Desktop mounts the Windows host filesystem under `/run/desktop` inside the container running Kubernetes.
 See the [Stack Overflow post](https://stackoverflow.com/questions/67746843/clear-persistent-volume-from-a-kubernetes-cluster-running-on-docker-desktop/69273405#69273) for an example of how to configure a Kubernetes Persistent Volume to represent directories on the host.
 
-### How do I add custom CA certificates?
+{{% /question %}}
+
+{{% question title="How do I add custom CA certificates?" level="3" %}}
 
 You can add trusted Certificate Authorities (CAs) to your Docker daemon to verify registry server certificates, and client certificates, to authenticate to registries.
 
@@ -45,7 +57,9 @@ To learn more about how to install a CA root certificate for the registry, see
 [Verify repository client with certificates](/manuals/engine/security/certificates.md)
 in the Docker Engine topics.
 
-### How do I add client certificates?
+{{% /question %}}
+
+{{% question title="How do I add client certificates?" level="3" %}}
 
 You can add your client certificates
 in `~/.docker/certs.d/<MyRegistry>:<Port>/client.cert` and
@@ -68,3 +82,4 @@ To learn more about how to set the client TLS certificate for verification, see
 [Verify repository client with certificates](/manuals/engine/security/certificates.md)
 in the Docker Engine topics.
 
+{{% /question %}}

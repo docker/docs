@@ -103,7 +103,7 @@ Cloud operations also connect to `https://api.sandboxes-cloud.docker.com`.
 
 {{% /question %}}
 
-{{% question title="Does the CLI collect telemetry?" %}}
+{{% question title="What telemetry do the CLI and local daemon collect?" id="does-the-cli-collect-telemetry" %}}
 
 The `sbx` CLI collects basic usage data about CLI invocations:
 
@@ -112,35 +112,52 @@ The `sbx` CLI collects basic usage data about CLI invocations:
 - How long it took
 - Your host operating system, including the macOS version or Windows version and
   build number. Linux OS versions are not collected.
-- If you're signed in, your Docker username is included
+- Your Docker account ID, if you're signed in and the ID is available
 
 CLI usage telemetry does not include your prompts or code. Cloud sandboxes
 execute on Docker-managed infrastructure, so files you transfer to them are
 stored in the cloud.
 
-To persistently disable telemetry for the local CLI and daemon, set
-[`telemetry.disabled`](configuration/settings.md#telemetrydisabled) to `true`:
+The local daemon also collects usage events for the MCP gateway. These events
+identify the sandbox by its UUID and include the agent category. When the
+daemon records an event, it can associate the event with the signed-in Docker
+account it has identified. Other fields vary by event type.
+
+- Gateway startup attempts can include the static or dynamic tool mode, outcome,
+  duration, and the number of configured servers. They can also include counts
+  for servers that connected, failed to connect, or were awaiting authorization.
+- Client connections can include the client category and protocol revision.
+- Server connection attempts can include the server type, transport, source,
+  authentication method, outcome, and duration.
+- Tool calls, resource reads, and prompt requests can include the operation,
+  duration, and outcome, including policy denials.
+
+Gateway usage events omit sandbox names, user-defined server and tool names,
+raw client names and versions, endpoint URLs, resource URIs, commands, headers,
+credentials, tool arguments, prompt text, request and response contents, and
+raw error messages. These events can include fixed gateway tool names such as
+`mcp-find`.
+
+To turn off usage analytics for the local CLI and daemon, including the MCP
+gateway, save the [`telemetry.disabled`](configuration/settings.md#telemetrydisabled)
+preference. The CLI uses it on the next invocation. Restart the daemon to
+apply the setting there.
 
 ```console
 $ sbx settings set telemetry.disabled true
 $ sbx daemon restart
 ```
 
-The next CLI invocation uses the saved preference. A running daemon keeps its
-previous telemetry setting until you restart it. Setting `SBX_NO_TELEMETRY=0`
-doesn't override the saved opt-out.
-
-You can also opt out with the `SBX_NO_TELEMETRY` environment variable:
-
-```console
-$ export SBX_NO_TELEMETRY=1
-```
+AI Governance audit records capture policy decisions and sandbox session
+lifecycle events for governed users. If you opt out of usage analytics, audit
+records continue to follow your organization's
+[audit configuration](../governance/organization/audit/_index.md).
 
 {{% /question %}}
 
 {{% question title="How do I set custom environment variables inside a sandbox?" %}}
 
-Starting with `sbx` version 0.39.0, use `-e`/`--env` or `--env-file` with
+Use `-e`/`--env` or `--env-file` with
 `sbx run` and `sbx create`. See
 [Set environment variables](usage.md#set-environment-variables) for syntax,
 precedence rules, persistent configuration for an existing sandbox, and

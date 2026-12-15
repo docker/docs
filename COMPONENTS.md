@@ -137,9 +137,11 @@ Signing in gives each sandbox a verified identity.
 {{%/* /question */%}}
 ```
 
-The component renders an H2 and its Markdown answer. It also supplies a
-`Question` and `acceptedAnswer` to the page's graph. Answers can contain links,
-lists, tables, and code. Schema answers contain the rendered answer's text,
+The component renders a heading and its Markdown answer. It defaults to H2.
+Set `level="3"` for a question under an H2 topic heading. Levels 2 through 6
+are supported. The component adds a `Question` with its `acceptedAnswer` to the
+`FAQPage` node's `mainEntity` array. Answers can contain links, lists, tables,
+and code. Schema answers contain the rendered answer's text,
 without interface controls or HTML tags. Write the answer once in the component;
 do not duplicate it in front matter.
 
@@ -150,7 +152,7 @@ components do not become questions in the graph.
 
 The build fails for question components outside an `FAQPage`, missing titles or
 answers, nested questions, duplicate question IDs, and FAQ pages without question
-components. Existing FAQ pages keep their generic article schema until migrated.
+components.
 
 ## Shortcodes
 

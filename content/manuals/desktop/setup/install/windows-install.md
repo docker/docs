@@ -238,7 +238,7 @@ Docker Desktop does not start automatically after installation. To start Docker 
 
 1. Search for Docker, and select **Docker Desktop** in the search results.
 
-2. The Docker menu ({{< inline-image src="images/whale-x.svg" alt="whale menu" >}}) displays the Docker Subscription Service Agreement.
+2. The Docker menu displays the Docker Subscription Service Agreement.
 
    {{% include "desktop-license-update.md" %}}
 
