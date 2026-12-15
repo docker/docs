@@ -1,7 +1,7 @@
 ---
 title: Authenticate to Docker Sandboxes
 linkTitle: Cloud authentication
-description: Use a personal access token to authenticate to Docker Cloud Sandboxes.
+description: Authenticate to Docker Cloud Sandboxes with a personal access token or use your Docker sign-in from inside a sandbox.
 keywords: Docker Sandboxes, authentication, bearer token, Go SDK
 weight: 40
 params:
@@ -9,21 +9,22 @@ params:
     group: Setup and support
 ---
 
-To use Docker Cloud Sandboxes, exchange your Docker personal access token (PAT)
-for a short-lived bearer token. The Go SDK handles the exchange and refresh
-for you. If you call the REST API directly, send the bearer token with each request.
+You need a Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access).
+You can authenticate your application with a personal access token (PAT).
+If you're developing [inside a sandbox](#access-the-cloud-api-from-a-sandbox),
+you can use your host's Docker sign-in instead.
 
-## Prerequisites
+## Authenticate with a personal access token
 
-- A Docker account with [Cloud access enabled](/manuals/agentic-platform/signup.md#activate-cloud-access).
-- A [personal access token (PAT)](/manuals/security/access-tokens/personal-access-tokens.md)
-  for that account with **Allow Cloud Sandboxes access** selected (`sandbox:use`).
+[Create a PAT](/manuals/security/access-tokens/personal-access-tokens.md) with
+**Allow Cloud Sandboxes access** selected (`sandbox:use`). Exchange the PAT
+for a short-lived bearer token to send with each API request.
 
-For the examples on this page, set the environment variable
+For the following examples, set the environment variable
 `DOCKER_API_USERNAME` to your Docker username and `DOCKER_API_PAT` to your PAT.
 In PowerShell, use `$env:DOCKER_API_USERNAME` and `$env:DOCKER_API_PAT`.
 
-## Go SDK
+### Go SDK
 
 Create a Cloud client with `sandbox.PATAuth`. The client exchanges your PAT for
 a bearer token and refreshes it as needed.
@@ -39,7 +40,7 @@ If you already have a bearer token, pass
 `sandbox.TokenAuth(sandbox.StaticToken(token))` to `NewCloudClient`.
 For a token that needs refreshing, provide a renewing token source to `TokenAuth`.
 
-## HTTP API
+### HTTP API
 
 Exchange your PAT for a bearer token using Docker Hub's
 [Create access token endpoint](/reference/api/hub/latest/operations/AuthCreateAccessToken/).
@@ -108,3 +109,41 @@ Invoke-RestMethod -Uri https://public-api.docker.com/v0/sandboxes `
 {{< /tabs >}}
 
 For help with authentication errors, see [Troubleshooting](troubleshooting.md).
+
+## Access the Cloud API from a sandbox
+
+The community-maintained [Sandboxes API kit](https://github.com/cdupuis/sandboxes-api-kit)
+is a mixin that lets you use your host's `sbx login` session from inside a
+sandbox. The sandbox proxy adds your bearer token to requests to
+`public-api.docker.com`. You don't need to create a PAT or pass a token into
+the sandbox.
+
+> [!IMPORTANT]
+>
+> Any process in the sandbox can manage Cloud sandboxes with your account's
+> permissions, including creating and deleting them. Use this mixin only with
+> code and agents you trust.
+
+On your host, sign in and start a shell sandbox with the mixin.
+
+```console
+$ sbx login
+$ sbx run shell --kit ghcr.io/cdupuis/sandboxes-api-kit:latest
+```
+
+In the sandbox shell, list your Cloud sandboxes.
+
+```console
+$ curl -sS https://public-api.docker.com/v0/sandboxes
+```
+
+To try the Go SDK, run the kit's [Go example](https://github.com/cdupuis/sandboxes-api-kit/blob/main/cmd/sbxdemo/main.go)
+in the same shell.
+
+```console
+$ sbxdemo list
+$ sbxdemo shell
+```
+
+`sbxdemo list` lists your Cloud sandboxes. `sbxdemo shell` creates a Cloud
+sandbox, prints system information from it, and deletes it.

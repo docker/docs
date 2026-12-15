@@ -148,9 +148,12 @@ function Invoke-Sandbox([string]$Method, [uri]$Path, [string]$Body) {
 
 ## Connect to Cloud
 
-[Get a Cloud bearer token](../authentication.md#http-api). Send the same paths
-and request bodies to `https://public-api.docker.com`, with
-`Authorization: Bearer $DOCKER_API_TOKEN` on each request.
+Send the same paths and request bodies to `https://public-api.docker.com`.
+From your host, [get a bearer token](../authentication.md#http-api) and include
+`Authorization: Bearer $DOCKER_API_TOKEN` in each request.
+
+From inside a sandbox, you can [use your host's Docker sign-in](../authentication.md#access-the-cloud-api-from-a-sandbox)
+and let the sandbox proxy add the header for you.
 
 The [HTTP API reference](/reference/api/sandboxes/latest/) lists the supported
 operations, request fields, and responses.

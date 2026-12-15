@@ -71,9 +71,12 @@ deletes the sandbox when `main` exits.
 
 ## Connect to Cloud
 
-To run the example in Cloud, create a client using
-[Cloud authentication](../authentication.md). Call `sandbox.SetDefaultClient(client)`
-before `sandbox.CreateSandbox` so the SDK sends the same calls to Cloud.
+To run the example in Cloud from your host, [create a Cloud client](../authentication.md#go-sdk).
+Call `sandbox.SetDefaultClient(client)` before `sandbox.CreateSandbox`.
+
+If you're developing inside a sandbox, try the
+[Go example in the Sandboxes API kit](../authentication.md#access-the-cloud-api-from-a-sandbox).
+It uses your host's Docker sign-in.
 
 Next, learn how to [collect background output](processes.md#start-a-job-and-collect-its-output)
 or [mount a volume to keep files between runs](volumes.md).
