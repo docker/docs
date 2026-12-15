@@ -329,6 +329,30 @@ The `awslogs-max-buffered-events` option changes log buffer size.
 
 Default is 4K.
 
+### awslogs-request-timeout-seconds
+
+The `awslogs-request-timeout-seconds` option sets a timeout, in seconds, for
+each request the `awslogs` driver sends to CloudWatch Logs. The value must be a
+positive integer.
+
+By default, a request has no timeout. If the connection to CloudWatch Logs
+stops responding without being closed, a request can block until the operating
+system abandons the connection, which takes about 15 minutes on Linux with
+default settings. No logs from the container are sent during that time, and
+logs that don't fit in the buffer are dropped.
+
+When this option is set, a request that takes longer than the timeout fails and
+is retried on a new connection.
+
+```console
+$ docker run \
+    --log-driver=awslogs \
+    --log-opt awslogs-region=us-east-1 \
+    --log-opt awslogs-group=myLogGroup \
+    --log-opt awslogs-request-timeout-seconds=30 \
+    ...
+```
+
 ## Credentials
 
 You must provide AWS credentials to the Docker daemon to use the `awslogs`
