@@ -13,9 +13,9 @@ aliases:
 {{< summary-bar feature_name="AI Governance" >}}
 
 Your organization's policies decide what sandboxes can do. Audit logs show you
-what happened: each time a policy decides a request from a governed
-developer's sandbox, a record captures who made the request, what it was, and
-what the policy decided. You can review the records in Docker Home,
+what happened: each time Docker decides a request from a sandbox in your
+organization, a record captures who made the request, what it was, and what
+Docker decided. You can review the records in Docker Home,
 export them, forward them to your SIEM, or collect them from each machine.
 
 This page explains what audit logs record, where records go, and what you can
@@ -37,10 +37,12 @@ and what the policy decided. They never contain prompt content, agent output,
 or parameter values. For every field a record can contain, see the
 [Audit record reference](../../reference/audit-records.md).
 
-Records come only from developers your organization governs: signed-in users
-who have an AI Governance license and for whom an organization policy is
-enforced. Other users don't generate audit records, so they don't appear in
-audit events or SIEM forwarding output.
+When AI governance is on, in either Audit only or Audit and enforce policies,
+Docker records activity for every signed-in member of your organization who
+can use Docker Sandboxes, with or without an AI Governance license. When AI governance is off, members don't
+generate records for your organization, so they don't appear in audit events
+or SIEM forwarding output. For more details, see
+[Turn on AI governance](../manage-governance.md#turn-on-ai-governance).
 
 ## Delivery modes
 

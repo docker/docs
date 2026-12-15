@@ -26,8 +26,8 @@ do, and audit logs record the decisions those policies make.
 
 ### Licenses and sign-in enforcement
 
-Organization governance applies to the members of your organization who hold
-an AI Governance license. You assign licenses in Docker Home, either to the
+Organization policies apply to the members of your organization who hold an
+AI Governance license. You assign licenses in Docker Home, either to the
 members you choose or automatically when members sign in to Docker Sandboxes.
 For more details, see
 [Manage licenses](/manuals/accounts/organization/manage/manage-licenses.md).
@@ -60,7 +60,7 @@ status line, and only your allow rules grant access, so local and kit allow
 rules on their machines stop applying. For more details, see
 [How organization policy relates to local and kit rules](policies/_index.md#how-organization-policy-relates-to-local-and-kit-rules).
 A request that your policy blocks returns `Blocked by org policy`, followed by
-your [support message](policies/create-manage.md#configure-a-support-message)
+your [support message](manage-governance.md#configure-a-support-message)
 if you configured one.
 
 ## Get started

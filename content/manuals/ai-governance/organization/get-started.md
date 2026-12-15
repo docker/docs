@@ -59,8 +59,10 @@ governed, your audit logs record their network requests, mounts, and MCP
 activity in more detail. If you're not sure what sandboxes need, start the
 pilot team with the rules you're confident about, then review your audit logs
 for requests your policies deny and add allow rules where developers need them.
-Audit records are available after you configure audit delivery and assign
-licenses.
+To see this activity across your organization before you enforce anything,
+configure audit delivery and turn on AI governance in Audit only mode. Docker
+then records activity for every member, without a license or a policy. For
+more details, see [Step 4](#step-4-turn-on-ai-governance).
 
 Then decide how to scope your policies. Use org-wide policies for guardrails
 that must apply everywhere, such as deny rules that block a destination even
@@ -90,26 +92,27 @@ the first governed request. In Docker Home, go to **AI Platform** >
 
 ## Step 4: Turn on AI governance
 
-Your policies take effect only when AI governance is turned on for your
-organization. In Docker Home, expand **AI Platform**, select **Manage**, select
-**Enable AI governance**, and then select **Save**. If you haven't created a
-filesystem policy, Docker Home warns you first, because governed developers
-can't use Docker Sandboxes without one.
+Your policies take effect only when AI governance enforces them. In Docker
+Home, go to **AI Platform** > **Manage** and choose a mode. Start with
+**Audit only** to record what sandboxes do without enforcing your policies,
+then review your audit logs and adjust your policies. When they're ready,
+switch to **Audit and enforce policies**. For the steps, see
+[Turn on AI governance](manage-governance.md#turn-on-ai-governance).
 
-Turning on AI Governance doesn't govern anyone yet. Organization policies apply
-only to members who hold an AI Governance license, which you assign in
-[Step 5](#step-5-assign-licenses).
+Enforcement applies only to members who hold an AI Governance license. If you
+haven't assigned licenses yet, enforcing policies doesn't govern anyone until
+you assign them in [Step 5](#step-5-assign-licenses).
 
 By default, members without an AI Governance license can keep using Docker
 Sandboxes, and your organization policies don't apply to them. Decide whether
 to
-[block Docker Sandboxes for members without a license](policies/create-manage.md#block-members-without-a-license)
+[block Docker Sandboxes for members without a license](manage-governance.md#block-members-without-a-license)
 instead. Blocking applies to every member without a license, including members
 outside your pilot team, so you might turn it on only after you roll out
 licenses in [Step 9](#step-9-roll-out-to-more-teams).
 
-After you turn it on, consider also
-[configuring a support message](policies/create-manage.md#configure-a-support-message)
+With **Audit and enforce policies** selected, consider also
+[configuring a support message](manage-governance.md#configure-a-support-message)
 on the same page. Developers see it when your policy blocks a request, or when
 they're blocked because they don't have a license, so you can tell them how to
 ask for access.
@@ -176,6 +179,6 @@ add team-scoped policies for teams that need different access. As more
 developers are governed, keep reviewing your audit logs for requests your
 policies block, and add allow rules where developers need them. Each change you make reaches developer machines within 5 minutes.
 To stop members without a license from using Docker Sandboxes,
-[block members without a license](policies/create-manage.md#block-members-without-a-license).
+[block members without a license](manage-governance.md#block-members-without-a-license).
 For more details, see
 [When policy changes reach developers](policies/_index.md#when-policy-changes-reach-developers).

@@ -85,8 +85,8 @@ another destination. For more details, see
 ## `sbx policy ls` shows Governance: Unresolved
 
 Docker can't determine which organization governs your account. For example,
-this happens when your account belongs to more than one organization with
-governance enabled. A `Details` line below the status explains the cause.
+this happens when your account belongs to more than one organization with AI
+governance turned on, in either Audit only or Audit and enforce policies. A `Details` line below the status explains the cause.
 
 Policy enforcement fails closed until the conflict is resolved, so local allow
 rules can't grant access. Contact an administrator for the affected
@@ -178,12 +178,17 @@ details, see
 If an organization's audit logs don't include records from a developer, check
 the following:
 
-- The developer is governed. Records come only from signed-in users who have an
-  AI Governance license and are governed by an enforced organization policy. On
-  the developer's machine, run `sbx policy ls` and check for
+- AI governance isn't off. Records come only from signed-in members of your
+  organization while the governance mode is Audit only or Audit and enforce
+  policies. In Docker Home, check the mode under **AI Platform** >
+  **Manage**. For more details, see
+  [Turn on AI governance](organization/manage-governance.md#turn-on-ai-governance).
+- The developer is signed in to your organization. If your organization
+  enforces policies and the developer has an AI Governance license, run
+  `sbx policy ls` on the developer's machine and check for
   `Governance: Managed by <org>` in the status line.
-- The developer runs Docker Sandboxes 0.39.0 or later. Run `sbx version` to
-  check, and [install](../sandboxes-cli/install.md) a newer version if needed.
+- The developer runs the latest version of Docker Sandboxes. Run `sbx version`
+  to check, and [install](../sandboxes-cli/install.md) a newer version if needed.
 - Cloud delivery is on. Records reach audit events in Docker Home and SIEM
   streaming only through cloud delivery. Organizations that used local audit
   logging before hosted audit logs were available start with cloud delivery
