@@ -13,6 +13,8 @@ A managed volume keeps files after you delete a sandbox. Use one for data
 another sandbox needs, such as a build cache or a checkpoint. To move a file
 between your application and a sandbox, use the
 [file-content API](/reference/api/sandboxes/latest/operations/getSandboxFileContent/).
+For local transfers, [install the `sbx` nightly build](../connect.md#local).
+
 To capture a sandbox for later restore, see
 [Create snapshot](/reference/api/sandboxes/latest/operations/createSnapshot/).
 

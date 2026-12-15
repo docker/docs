@@ -26,7 +26,7 @@ to connect to the API.
 | [Stored secrets](go-sdk/secrets.md) | Yes | Yes |
 | [Mount a local directory](go-sdk/volumes.md#mount-a-local-directory) | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
-| [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | Yes, `sbx` v0.57.0-rc3 or later | Yes |
+| [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | [Use `sbx` nightly](connect.md#local) | Yes |
 | [Capture](/reference/api/sandboxes/latest/operations/createSnapshot/) or [restore snapshots](/reference/api/sandboxes/latest/operations/restoreSnapshot/) and [manage images](/reference/api/sandboxes/latest/operations/listImages/) | No | Yes |
 | Issue [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/) or [SSH certificates](/reference/api/sandboxes/latest/operations/createSshCertificate/) | No | Yes |
 | [Schedule work](/reference/api/sandboxes/latest/operations/listSchedules/) | No | [Check support](#check-your-target) |

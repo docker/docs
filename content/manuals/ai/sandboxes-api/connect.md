@@ -14,6 +14,10 @@ params:
 Install [`sbx` v0.56.0 or later](/manuals/ai/sandboxes/install.md) and sign in with
 `sbx login`. The daemon uses this sign-in for local API requests.
 
+To transfer files or tar archives through the local API, install the
+[`sbx` nightly build](https://github.com/docker/sbx-releases#nightly-releases).
+The local daemon in `sbx` v0.56.0 doesn't support these operations.
+
 To use the local API, enable the experimental runtime for the daemon.
 
 > [!IMPORTANT]
