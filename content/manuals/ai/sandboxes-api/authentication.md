@@ -137,13 +137,8 @@ In the sandbox shell, list your Cloud sandboxes.
 $ curl -sS https://public-api.docker.com/v0/sandboxes
 ```
 
-To try the Go SDK, run the kit's [Go example](https://github.com/cdupuis/sandboxes-api-kit/blob/main/cmd/sbxdemo/main.go)
-in the same shell.
-
-```console
-$ sbxdemo list
-$ sbxdemo shell
-```
-
-`sbxdemo list` lists your Cloud sandboxes. `sbxdemo shell` creates a Cloud
-sandbox, prints system information from it, and deletes it.
+If you're writing a Go application, see how the kit's
+[Go example](https://github.com/cdupuis/sandboxes-api-kit/blob/main/cmd/sbxdemo/main.go)
+passes a custom token source to `sandbox.TokenAuth`. The token source reads
+the placeholder in `DOCKER_API_TOKEN` and leaves the expiry unset. The proxy
+replaces the placeholder with your current bearer token on each request.
