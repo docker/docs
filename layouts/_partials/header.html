@@ -36,6 +36,7 @@
       <button
         type="button"
         class="header-ask"
+        marlin-action="ask-gordon-button"
         x-show="!$store.gordon.isOpen"
         @click="$store.gordon.open()"
         @mouseenter="$store.gordon.prefetch()"
@@ -45,9 +46,7 @@
         aria-controls="gordon-chat"
         aria-haspopup="dialog"
       >
-        <span class="ui-icon" aria-hidden="true">
-          {{- (resources.Get "icons/docker-whale.svg").Content | safeHTML -}}
-        </span>
+        {{ partial "ask-icon.html" }}
       </button>
     </div>
     <button

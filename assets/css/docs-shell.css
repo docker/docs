@@ -27,6 +27,11 @@
   width: 1.15em;
   height: 1.15em;
 }
+/* The whale mark reads smaller than the Trident icons at a matching box size. */
+.ui-icon svg.docker-whale {
+  width: 1.3em;
+  height: 1.3em;
+}
 .skip-link {
   position: absolute;
   top: -100px;
@@ -132,10 +137,6 @@
   outline: 2px solid var(--docs-focus-ring);
   outline-offset: 2px;
   z-index: 1;
-}
-.ui-icon svg.docker-whale {
-  width: 1.3em;
-  height: 1.3em;
 }
 .search-trigger {
   color: var(--color-muted-foreground);
