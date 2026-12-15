@@ -301,8 +301,8 @@ The agent's container image must provide:
 - HTTP proxy environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`) preserved across sudo.
 - The agent binary, either baked in or installed with [`setup.install`](#setup).
 
-Build on top of `docker.io/sbx/shell-docker-image:latest` to get these base
-requirements.
+The [Docker Hardened shell templates](author/base-images.md#build-a-custom-agent-on-a-shell-image)
+provide the `agent` account, home directory, and sudo configuration.
 
 ## Agent instructions
 

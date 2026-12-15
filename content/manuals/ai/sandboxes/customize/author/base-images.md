@@ -55,11 +55,11 @@ table remain available as previously published images.
 
 ### Build a custom agent on a shell image
 
-To package an agent that Docker doesn't provide, start from
-`docker.io/sbx/shell-image:latest`. This base image provides a development
-environment without a pre-installed agent, so you can add your agent's tooling
-on top. Use `docker.io/sbx/shell-docker-image:latest` if your workload needs
-Docker Engine inside the sandbox.
+To package your own agent, use the Docker Hardened Image
+`dhi.io/sbx-templates:shell` in your Dockerfile's `FROM` instruction.
+Use `dhi.io/sbx-templates:shell-docker` if your workload needs Docker Engine
+inside the sandbox. Sign in to the registry with `docker login dhi.io`
+before building.
 
 If you need a different operating system or want to choose every package,
 [use your own Linux image](#use-your-own-linux-image). You'll need to prepare
