@@ -65,7 +65,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 ### Security
 
-- Fixed an issue in Enhanced Container Isolation where sensitive VM device nodes under `/dev` were world-accessible to unprivileged container processes.
+- Fixed [CVE-2026-152995](https://www.cve.org/cverecord?id=CVE-2026-152995), where sensitive VM device nodes under `/dev` were world-accessible to unprivileged container processes with Enhanced Container Isolation enabled.
 
 ## 4.102.0
 
