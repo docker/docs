@@ -1,5 +1,5 @@
 ---
-title: DVP Data API
+title: Docker Verified Publishers API
 build:
   render: never
 ---

@@ -18970,9 +18970,9 @@
     {
       "authoredOverview": false,
       "connection": "hosted",
-      "description": "The Docker DVP Data API allows [Docker Verified Publishers](https://docs.docker.com/docker-hub/publish/) to view image pull analytics data for their namespaces. Analytics data can be retrieved in a CSV as raw data, or in a summary format.\n  \n#### Summary data\n\nIn your summary data CSV, you will have access to the data points listed below. You can request summary data for a complete week (Monday through Sunday) or for a complete month (available on the first day of the following month). \n\nThere are two levels of summary data:\n\n- Repository-level, a summary of every namespace and repository\n- Tag- or digest-level, a summary of every namespace, repository, and reference\n  (tag or digest)\n\nThe summary data formats contain the following data points:\n\n- Unique IP address count\n- Pulls by tag count\n- Pulls by digest count\n- Version check count\n\n#### Raw data\n\nIn your raw data CSV you will have access to the data points listed below. You can request raw data for a complete week (Monday through Sunday) or for a complete month (available on the first day of the following month). **Note:** each action is represented as a single row.\n\n- Type (industry)\n- Host (cloud provider)\n- Country (geolocation)\n- Timestamp\n- Namespace\n- Repository\n- Reference (digest is always included, tag is provided when available)\n- HTTP request method\n- Action, one of the following:\n  - Pull by tag\n  - Pull by digest\n  - Version check\n- User-Agent\n",
-      "digest": "46e011a53a41887ab2771250758f9f35c0e59c378b09d1c799f3f2348689eb00",
-      "exampleCount": 30,
+      "description": "The Docker Verified Publishers API lets [Docker Verified Publishers](https://docs.docker.com/docker-hub/publish/) retrieve image pull analytics for their namespaces.\n\n#### Reports\n\nReports are CSV files, optionally gzip-compressed, that Docker generates for each namespace every week or month. Use the reports endpoints to list the reports available for a namespace and to download them. Report types are:\n\n- `consuming_domains`\n- `benchmark`\n- `impressions`\n- `technographics`\n- `technographic_domains`\n- `trend`\n- `summary`\n\n#### Deprecated endpoints\n\nThe discovery and namespace data endpoints are deprecated and should no longer be used. They return the data points listed below as raw or summary data.\n\nSummary data can be requested for a complete week (Monday through Sunday) or for a complete month (available on the first day of the following month). There are two levels of summary data:\n\n- Repository-level, a summary of every namespace and repository\n- Tag- or digest-level, a summary of every namespace, repository, and reference\n  (tag or digest)\n\nThe summary data formats contain the following data points:\n\n- Unique IP address count\n- Pulls by tag count\n- Pulls by digest count\n- Version check count\n\nRaw data can be requested for a complete week (Monday through Sunday) or for a complete month (available on the first day of the following month). Each action is represented as a single row. The raw data contains the following data points:\n\n- Type (industry)\n- Host (cloud provider)\n- Country (geolocation)\n- Timestamp\n- Namespace\n- Repository\n- Reference (digest is always included, tag is provided when available)\n- HTTP request method\n- Action, one of the following:\n  - Pull by tag\n  - Pull by digest\n  - Version check\n- User-Agent\n",
+      "digest": "0330253f1b804f53b8242e0d98b611f47a70a646defa13638f173d36c5c4ea33",
+      "exampleCount": 37,
       "experimental": false,
       "guides": [],
       "id": "dvp",
@@ -18980,17 +18980,18 @@
       "operations": [
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets a list of your namespaces and repos which have data available.",
           "id": "getNamespaces",
-          "line": 171,
+          "line": 412,
           "method": "GET",
           "parameters": [],
           "path": "/",
           "pointer": "/paths/~1/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets a list of your namespaces and repos which have data available.",
             "operationId": "getNamespaces",
             "responses": {
@@ -19025,7 +19026,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -19033,7 +19034,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get namespaces and repos",
@@ -19070,17 +19071,18 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Get metadata associated with the namespaces the user has access to, including extra repos associated with the namespaces.",
           "id": "getUserNamespaces",
-          "line": 185,
+          "line": 427,
           "method": "GET",
           "parameters": [],
           "path": "/namespaces",
           "pointer": "/paths/~1namespaces/get",
           "raw": {
+            "deprecated": true,
             "description": "Get metadata associated with the namespaces the user has access to, including extra repos associated with the namespaces.",
             "operationId": "getUserNamespaces",
             "responses": {
@@ -19150,7 +19152,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -19158,7 +19160,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get user's namespaces",
@@ -19226,12 +19228,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets metadata associated with specified namespace, including extra repos associated with the namespace.",
           "id": "getNamespace",
-          "line": 222,
+          "line": 465,
           "method": "GET",
           "parameters": [
             {
@@ -19248,6 +19250,7 @@
           "path": "/namespaces/{namespace}",
           "pointer": "/paths/~1namespaces~1{namespace}/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets metadata associated with specified namespace, including extra repos associated with the namespace.",
             "operationId": "getNamespace",
             "parameters": [
@@ -19293,7 +19296,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -19301,7 +19304,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get namespace",
@@ -19389,12 +19392,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets pulls for the given namespace.",
           "id": "getNamespacePulls",
-          "line": 243,
+          "line": 487,
           "method": "GET",
           "parameters": [
             {
@@ -19441,6 +19444,7 @@
           "path": "/namespaces/{namespace}/pulls",
           "pointer": "/paths/~1namespaces~1{namespace}~1pulls/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets pulls for the given namespace.",
             "operationId": "getNamespacePulls",
             "parameters": [
@@ -19528,7 +19532,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -19536,7 +19540,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get pull data",
@@ -19603,12 +19607,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets a list of years that have data for the given namespace.",
           "id": "getNamespaceYears",
-          "line": 331,
+          "line": 577,
           "method": "GET",
           "parameters": [
             {
@@ -19625,6 +19629,7 @@
           "path": "/namespaces/{namespace}/pulls/exports/years",
           "pointer": "/paths/~1namespaces~1{namespace}~1pulls~1exports~1years/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets a list of years that have data for the given namespace.",
             "operationId": "getNamespaceYears",
             "parameters": [
@@ -19670,7 +19675,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -19678,7 +19683,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get years with data",
@@ -19717,12 +19722,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years/\u003cYEAR\u003e/\u003cTIMESPANTYPE\u003e'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years/\u003cYEAR\u003e/\u003cTIMESPANTYPE\u003e'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets a list of timespans of the given type that have data for the given namespace and year.",
           "id": "getNamespaceTimespans",
-          "line": 352,
+          "line": 599,
           "method": "GET",
           "parameters": [
             {
@@ -19759,6 +19764,7 @@
           "path": "/namespaces/{namespace}/pulls/exports/years/{year}/{timespantype}",
           "pointer": "/paths/~1namespaces~1{namespace}~1pulls~1exports~1years~1{year}~1{timespantype}/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets a list of timespans of the given type that have data for the given namespace and year.",
             "operationId": "getNamespaceTimespans",
             "parameters": [
@@ -19826,7 +19832,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -19834,7 +19840,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get timespans with data",
@@ -19891,12 +19897,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years/\u003cYEAR\u003e/\u003cTIMESPANTYPE\u003e/\u003cTIMESPAN\u003e'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years/\u003cYEAR\u003e/\u003cTIMESPANTYPE\u003e/\u003cTIMESPAN\u003e'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets info about data for the given namespace and timespan.",
           "id": "getNamespaceTimespanMetadata",
-          "line": 385,
+          "line": 633,
           "method": "GET",
           "parameters": [
             {
@@ -19943,6 +19949,7 @@
           "path": "/namespaces/{namespace}/pulls/exports/years/{year}/{timespantype}/{timespan}",
           "pointer": "/paths/~1namespaces~1{namespace}~1pulls~1exports~1years~1{year}~1{timespantype}~1{timespan}/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets info about data for the given namespace and timespan.",
             "operationId": "getNamespaceTimespanMetadata",
             "parameters": [
@@ -20022,7 +20029,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -20030,7 +20037,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get namespace metadata for timespan",
@@ -20082,12 +20089,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years/\u003cYEAR\u003e/\u003cTIMESPANTYPE\u003e/\u003cTIMESPAN\u003e/\u003cDATAVIEW\u003e'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/pulls/exports/years/\u003cYEAR\u003e/\u003cTIMESPANTYPE\u003e/\u003cTIMESPAN\u003e/\u003cDATAVIEW\u003e'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets a list of URLs that can be used to download the pull data for the given namespace and timespan.",
           "id": "getNamespaceDataByTimespan",
-          "line": 426,
+          "line": 675,
           "method": "GET",
           "parameters": [
             {
@@ -20144,6 +20151,7 @@
           "path": "/namespaces/{namespace}/pulls/exports/years/{year}/{timespantype}/{timespan}/{dataview}",
           "pointer": "/paths/~1namespaces~1{namespace}~1pulls~1exports~1years~1{year}~1{timespantype}~1{timespan}~1{dataview}/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets a list of URLs that can be used to download the pull data for the given namespace and timespan.",
             "operationId": "getNamespaceDataByTimespan",
             "parameters": [
@@ -20247,7 +20255,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -20255,7 +20263,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get namespace data for timespan",
@@ -20295,12 +20303,716 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/namespaces/\u003cNAMESPACE\u003e/repos/\u003cREPO\u003e/pulls'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/reports'",
           "curlNotes": [],
           "deprecated": null,
+          "description": "Returns the reports available for a namespace. Each report is a CSV file, optionally gzip-compressed, generated on a weekly or monthly cadence. You can filter results by report type, period, and (for benchmark reports) aggregation, and optionally paginate them.\n\nBy default, with no `page` query parameter, all matching reports are returned in a `ResponseReports` object. Passing `page` switches the response to a `PaginatedReportsResponse`, which also includes the `page`, `page_size`, and `total` fields.\n",
+          "id": "getReports",
+          "line": 225,
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Namespace",
+              "in": "path",
+              "name": "namespace",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/0",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "description": "Filter by report type",
+              "in": "query",
+              "name": "type",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/1",
+              "required": false,
+              "schema": {
+                "$ref": "#/components/schemas/ReportType"
+              }
+            },
+            {
+              "description": "Filter by year, for example 2025",
+              "in": "query",
+              "name": "year",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/2",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "description": "Filter by report cadence: `monthly` or `weekly`",
+              "in": "query",
+              "name": "timespan",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/3",
+              "required": false,
+              "schema": {
+                "enum": [
+                  "monthly",
+                  "weekly"
+                ],
+                "type": "string"
+              }
+            },
+            {
+              "description": "Filter by month (1-12). Only matches monthly reports. Combine with `timespan=monthly` to restrict results to monthly reports only.",
+              "in": "query",
+              "name": "month",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/4",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "description": "Filter by ISO week number (1-53). Only matches weekly reports. Combine with `timespan=weekly` to restrict results to weekly reports only.",
+              "in": "query",
+              "name": "week",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/5",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "description": "Filter benchmark reports by aggregation level. Only valid when `type=benchmark`. Mutually exclusive with `repository` when `aggregation=namespace`, and with `namespace` when `aggregation=repository`.",
+              "in": "query",
+              "name": "aggregation",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/6",
+              "required": false,
+              "schema": {
+                "$ref": "#/components/schemas/AggregationType"
+              }
+            },
+            {
+              "description": "Filter benchmark reports by namespace. Only valid when `type=benchmark`. Mutually exclusive with `repository`.",
+              "in": "query",
+              "name": "namespace",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/7",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "description": "Filter benchmark reports by repository. Only valid when `type=benchmark`. Mutually exclusive with `namespace`.",
+              "in": "query",
+              "name": "repository",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/8",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "description": "Page number, starting at 1. When omitted or 0, pagination is disabled and every matching report is returned.",
+              "in": "query",
+              "name": "page",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/9",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "description": "Number of reports per page (default: 25, max: 100). Only applies when `page` is set.",
+              "in": "query",
+              "name": "page_size",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/parameters/10",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            }
+          ],
+          "path": "/namespaces/{namespace}/reports",
+          "pointer": "/paths/~1namespaces~1{namespace}~1reports/get",
+          "raw": {
+            "description": "Returns the reports available for a namespace. Each report is a CSV file, optionally gzip-compressed, generated on a weekly or monthly cadence. You can filter results by report type, period, and (for benchmark reports) aggregation, and optionally paginate them.\n\nBy default, with no `page` query parameter, all matching reports are returned in a `ResponseReports` object. Passing `page` switches the response to a `PaginatedReportsResponse`, which also includes the `page`, `page_size`, and `total` fields.\n",
+            "operationId": "getReports",
+            "parameters": [
+              {
+                "description": "Namespace",
+                "in": "path",
+                "name": "namespace",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "description": "Filter by report type",
+                "in": "query",
+                "name": "type",
+                "required": false,
+                "schema": {
+                  "$ref": "#/components/schemas/ReportType"
+                }
+              },
+              {
+                "description": "Filter by year, for example 2025",
+                "in": "query",
+                "name": "year",
+                "required": false,
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              {
+                "description": "Filter by report cadence: `monthly` or `weekly`",
+                "in": "query",
+                "name": "timespan",
+                "required": false,
+                "schema": {
+                  "enum": [
+                    "monthly",
+                    "weekly"
+                  ],
+                  "type": "string"
+                }
+              },
+              {
+                "description": "Filter by month (1-12). Only matches monthly reports. Combine with `timespan=monthly` to restrict results to monthly reports only.",
+                "in": "query",
+                "name": "month",
+                "required": false,
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              {
+                "description": "Filter by ISO week number (1-53). Only matches weekly reports. Combine with `timespan=weekly` to restrict results to weekly reports only.",
+                "in": "query",
+                "name": "week",
+                "required": false,
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              {
+                "description": "Filter benchmark reports by aggregation level. Only valid when `type=benchmark`. Mutually exclusive with `repository` when `aggregation=namespace`, and with `namespace` when `aggregation=repository`.",
+                "in": "query",
+                "name": "aggregation",
+                "required": false,
+                "schema": {
+                  "$ref": "#/components/schemas/AggregationType"
+                }
+              },
+              {
+                "description": "Filter benchmark reports by namespace. Only valid when `type=benchmark`. Mutually exclusive with `repository`.",
+                "in": "query",
+                "name": "namespace",
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "description": "Filter benchmark reports by repository. Only valid when `type=benchmark`. Mutually exclusive with `namespace`.",
+                "in": "query",
+                "name": "repository",
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "description": "Page number, starting at 1. When omitted or 0, pagination is disabled and every matching report is returned.",
+                "in": "query",
+                "name": "page",
+                "required": false,
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              {
+                "description": "Number of reports per page (default: 25, max: 100). Only applies when `page` is set.",
+                "in": "query",
+                "name": "page_size",
+                "required": false,
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "content": {
+                  "application/json": {
+                    "examples": {
+                      "paginated": {
+                        "summary": "page query parameter set",
+                        "value": {
+                          "page": 1,
+                          "page_size": 25,
+                          "reports": [
+                            {
+                              "month": 1,
+                              "type": "trend",
+                              "url": "https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/acme/reports/dvp_trend_monthly_2025_01.csv",
+                              "year": 2025
+                            }
+                          ],
+                          "total": 1
+                        }
+                      },
+                      "unpaginated": {
+                        "summary": "Default (no page parameter)",
+                        "value": {
+                          "reports": [
+                            {
+                              "month": 1,
+                              "type": "trend",
+                              "url": "https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/acme/reports/dvp_trend_monthly_2025_01.csv",
+                              "year": 2025
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "schema": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/ResponseReports"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PaginatedReportsResponse"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "description": "OK"
+              },
+              "400": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Bad Request"
+              },
+              "401": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Missing or invalid access token, the caller cannot read the namespace's reports, or no report type is enabled for the namespace"
+              },
+              "404": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Not Found"
+              },
+              "500": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Internal Server Error"
+              }
+            },
+            "summary": "Get namespace reports",
+            "tags": [
+              "reports"
+            ]
+          },
+          "references": [
+            {
+              "ref": "#/components/schemas/AggregationType",
+              "url": "/reference/api/dvp/latest/schemas/AggregationType/"
+            },
+            {
+              "ref": "#/components/schemas/ErrorResponse",
+              "url": "/reference/api/dvp/latest/schemas/ErrorResponse/"
+            },
+            {
+              "ref": "#/components/schemas/PaginatedReportsResponse",
+              "url": "/reference/api/dvp/latest/schemas/PaginatedReportsResponse/"
+            },
+            {
+              "ref": "#/components/schemas/ReportType",
+              "url": "/reference/api/dvp/latest/schemas/ReportType/"
+            },
+            {
+              "ref": "#/components/schemas/ResponseReports",
+              "url": "/reference/api/dvp/latest/schemas/ResponseReports/"
+            }
+          ],
+          "requestSchema": null,
+          "security": [
+            {
+              "HubAuth": []
+            }
+          ],
+          "securitySchemes": {
+            "HubAuth": {
+              "bearerFormat": "JWT",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "scheme": "bearer",
+              "type": "http",
+              "x-displayName": "Docker Hub Authentication"
+            }
+          },
+          "servers": [
+            {
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
+            }
+          ],
+          "summary": "Get namespace reports",
+          "tags": [
+            "reports"
+          ],
+          "url": "/reference/api/dvp/latest/operations/getReports/",
+          "variants": [
+            {
+              "description": "OK",
+              "direction": "Response",
+              "examples": [
+                {
+                  "language": "json",
+                  "name": "paginated",
+                  "text": "{\n  \"page\": 1,\n  \"page_size\": 25,\n  \"reports\": [\n    {\n      \"month\": 1,\n      \"type\": \"trend\",\n      \"url\": \"https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/acme/reports/dvp_trend_monthly_2025_01.csv\",\n      \"year\": 2025\n    }\n  ],\n  \"total\": 1\n}",
+                  "value": {
+                    "page": 1,
+                    "page_size": 25,
+                    "reports": [
+                      {
+                        "month": 1,
+                        "type": "trend",
+                        "url": "https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/acme/reports/dvp_trend_monthly_2025_01.csv",
+                        "year": 2025
+                      }
+                    ],
+                    "total": 1
+                  }
+                },
+                {
+                  "language": "json",
+                  "name": "unpaginated",
+                  "text": "{\n  \"reports\": [\n    {\n      \"month\": 1,\n      \"type\": \"trend\",\n      \"url\": \"https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/acme/reports/dvp_trend_monthly_2025_01.csv\",\n      \"year\": 2025\n    }\n  ]\n}",
+                  "value": {
+                    "reports": [
+                      {
+                        "month": 1,
+                        "type": "trend",
+                        "url": "https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/acme/reports/dvp_trend_monthly_2025_01.csv",
+                        "year": 2025
+                      }
+                    ]
+                  }
+                }
+              ],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/responses/200/content/application~1json",
+              "required": null,
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ResponseReports"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PaginatedReportsResponse"
+                  }
+                ]
+              },
+              "status": "200"
+            },
+            {
+              "description": "Bad Request",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/responses/400/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "400"
+            },
+            {
+              "description": "Missing or invalid access token, the caller cannot read the namespace's reports, or no report type is enabled for the namespace",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/responses/401/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "401"
+            },
+            {
+              "description": "Not Found",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/responses/404/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "404"
+            },
+            {
+              "description": "Internal Server Error",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports/get/responses/500/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "500"
+            }
+          ]
+        },
+        {
+          "acceptMedia": "",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/reports/\u003cFILENAME\u003e'",
+          "curlNotes": [],
+          "deprecated": null,
+          "description": "Redirects to a pre-signed, time-limited download URL for a specific report file. The filename must match one of the values returned by `GET /namespaces/{namespace}/reports`. It encodes the report type, cadence (monthly or weekly), and period, for example `dvp_trend_weekly_2025_01_01.csv.gz` or `dvp_benchmark_repository_library-nginx_monthly_2025_01.csv`.\n",
+          "id": "getReport",
+          "line": 358,
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Namespace",
+              "in": "path",
+              "name": "namespace",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/parameters/0",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "description": "Report filename, for example `dvp_trend_weekly_2025_01_01.csv.gz`",
+              "in": "path",
+              "name": "filename",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/parameters/1",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "path": "/namespaces/{namespace}/reports/{filename}",
+          "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get",
+          "raw": {
+            "description": "Redirects to a pre-signed, time-limited download URL for a specific report file. The filename must match one of the values returned by `GET /namespaces/{namespace}/reports`. It encodes the report type, cadence (monthly or weekly), and period, for example `dvp_trend_weekly_2025_01_01.csv.gz` or `dvp_benchmark_repository_library-nginx_monthly_2025_01.csv`.\n",
+            "operationId": "getReport",
+            "parameters": [
+              {
+                "description": "Namespace",
+                "in": "path",
+                "name": "namespace",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "description": "Report filename, for example `dvp_trend_weekly_2025_01_01.csv.gz`",
+                "in": "path",
+                "name": "filename",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "responses": {
+              "302": {
+                "description": "Redirect to a pre-signed download URL for the report",
+                "headers": {
+                  "Location": {
+                    "description": "Pre-signed download URL for the report",
+                    "schema": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Missing or invalid filename, or the filename doesn't match a supported report format"
+              },
+              "401": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Missing or invalid access token, the caller cannot read the namespace's reports, or the report type is not enabled for the namespace"
+              },
+              "404": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "The report file does not exist"
+              },
+              "500": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Internal Server Error"
+              }
+            },
+            "summary": "Get namespace report",
+            "tags": [
+              "reports"
+            ]
+          },
+          "references": [
+            {
+              "ref": "#/components/schemas/ErrorResponse",
+              "url": "/reference/api/dvp/latest/schemas/ErrorResponse/"
+            }
+          ],
+          "requestSchema": null,
+          "security": [
+            {
+              "HubAuth": []
+            }
+          ],
+          "securitySchemes": {
+            "HubAuth": {
+              "bearerFormat": "JWT",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "scheme": "bearer",
+              "type": "http",
+              "x-displayName": "Docker Hub Authentication"
+            }
+          },
+          "servers": [
+            {
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
+            }
+          ],
+          "summary": "Get namespace report",
+          "tags": [
+            "reports"
+          ],
+          "url": "/reference/api/dvp/latest/operations/getReport/",
+          "variants": [
+            {
+              "description": "Redirect to a pre-signed download URL for the report",
+              "direction": "Response",
+              "examples": [],
+              "headers": {
+                "Location": {
+                  "description": "Pre-signed download URL for the report",
+                  "schema": {
+                    "format": "uri",
+                    "type": "string"
+                  }
+                }
+              },
+              "media": "",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/responses/302",
+              "status": "302"
+            },
+            {
+              "description": "Missing or invalid filename, or the filename doesn't match a supported report format",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/responses/400/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "400"
+            },
+            {
+              "description": "Missing or invalid access token, the caller cannot read the namespace's reports, or the report type is not enabled for the namespace",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/responses/401/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "401"
+            },
+            {
+              "description": "The report file does not exist",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/responses/404/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "404"
+            },
+            {
+              "description": "Internal Server Error",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1namespaces~1{namespace}~1reports~1{filename}/get/responses/500/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "500"
+            }
+          ]
+        },
+        {
+          "acceptMedia": "application/json",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/namespaces/\u003cNAMESPACE\u003e/repos/\u003cREPO\u003e/pulls'",
+          "curlNotes": [],
+          "deprecated": true,
           "description": "Gets pulls for the given repo.",
           "id": "getRepoPulls",
-          "line": 284,
+          "line": 529,
           "method": "GET",
           "parameters": [
             {
@@ -20357,6 +21069,7 @@
           "path": "/namespaces/{namespace}/repos/{repo}/pulls",
           "pointer": "/paths/~1namespaces~1{namespace}~1repos~1{repo}~1pulls/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets pulls for the given repo.",
             "operationId": "getRepoPulls",
             "parameters": [
@@ -20453,7 +21166,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -20461,7 +21174,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get pull data",
@@ -20528,12 +21241,12 @@
         },
         {
           "acceptMedia": "application/json",
-          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/analytics/v1/repos/pulls?repos=%3CREPOS%3E'",
+          "curl": "curl \\\n  --request GET \\\n  --header \"Authorization: Bearer ${TOKEN}\" \\\n  --header 'Accept: application/json' \\\n  'https://hub.docker.com/api/publisher/proxylytics/v1/repos/pulls?repos=%3CREPOS%3E'",
           "curlNotes": [],
-          "deprecated": null,
+          "deprecated": true,
           "description": "Gets pull for the given repos.",
           "id": "getManyReposPulls",
-          "line": 479,
+          "line": 729,
           "method": "GET",
           "parameters": [
             {
@@ -20583,6 +21296,7 @@
           "path": "/repos/pulls",
           "pointer": "/paths/~1repos~1pulls/get",
           "raw": {
+            "deprecated": true,
             "description": "Gets pull for the given repos.",
             "operationId": "getManyReposPulls",
             "parameters": [
@@ -20670,7 +21384,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -20678,7 +21392,7 @@
           },
           "servers": [
             {
-              "url": "https://hub.docker.com/api/publisher/analytics/v1"
+              "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
             }
           ],
           "summary": "Get pull data for multiple repos",
@@ -20750,12 +21464,164 @@
         },
         {
           "acceptMedia": "application/json",
+          "curl": "curl \\\n  --request POST \\\n  --header 'Accept: application/json' \\\n  --header 'Content-Type: application/json' \\\n  --data-raw '{\n  \"identifier\": \"myusername\",\n  \"secret\": \"dckr_pat_124509ugsdjga93\"\n}' \\\n  'https://hub.docker.com/v2/auth/token'",
+          "curlNotes": [],
+          "deprecated": null,
+          "description": "Creates and returns a short-lived access token in JWT format for use as a bearer when calling Docker APIs.\n\nIf successful, the access token returned should be used in the HTTP Authorization header like\n`Authorization: Bearer {access_token}`.\n\nIf your organization has SSO enforced, you must use a personal access token (PAT) instead of a password.\n",
+          "id": "AuthCreateAccessToken",
+          "line": 191,
+          "method": "POST",
+          "parameters": [],
+          "path": "/v2/auth/token",
+          "pointer": "/paths/~1v2~1auth~1token/post",
+          "raw": {
+            "description": "Creates and returns a short-lived access token in JWT format for use as a bearer when calling Docker APIs.\n\nIf successful, the access token returned should be used in the HTTP Authorization header like\n`Authorization: Bearer {access_token}`.\n\nIf your organization has SSO enforced, you must use a personal access token (PAT) instead of a password.\n",
+            "operationId": "AuthCreateAccessToken",
+            "requestBody": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/AuthCreateTokenRequest"
+                  }
+                }
+              },
+              "description": "Request to create access token",
+              "required": true
+            },
+            "responses": {
+              "200": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/AuthCreateTokenResponse"
+                    }
+                  }
+                },
+                "description": "Authentication successful"
+              },
+              "401": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  }
+                },
+                "description": "Authentication failed"
+              }
+            },
+            "security": [],
+            "summary": "Create access token",
+            "tags": [
+              "authentication"
+            ]
+          },
+          "references": [
+            {
+              "ref": "#/components/schemas/AuthCreateTokenRequest",
+              "url": "/reference/api/dvp/latest/schemas/AuthCreateTokenRequest/"
+            },
+            {
+              "ref": "#/components/schemas/AuthCreateTokenResponse",
+              "url": "/reference/api/dvp/latest/schemas/AuthCreateTokenResponse/"
+            },
+            {
+              "ref": "#/components/schemas/ErrorResponse",
+              "url": "/reference/api/dvp/latest/schemas/ErrorResponse/"
+            }
+          ],
+          "requestSchema": {
+            "$ref": "#/components/schemas/AuthCreateTokenRequest"
+          },
+          "security": [],
+          "securitySchemes": {
+            "HubAuth": {
+              "bearerFormat": "JWT",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "scheme": "bearer",
+              "type": "http",
+              "x-displayName": "Docker Hub Authentication"
+            }
+          },
+          "servers": [
+            {
+              "url": "https://hub.docker.com"
+            }
+          ],
+          "summary": "Create access token",
+          "tags": [
+            "authentication"
+          ],
+          "url": "/reference/api/dvp/latest/operations/AuthCreateAccessToken/",
+          "variants": [
+            {
+              "description": "Request to create access token",
+              "direction": "Request",
+              "examples": [
+                {
+                  "language": "json",
+                  "name": "Schema example",
+                  "text": "{\n  \"identifier\": \"myusername\",\n  \"secret\": \"dckr_pat_124509ugsdjga93\"\n}",
+                  "value": {
+                    "identifier": "myusername",
+                    "secret": "dckr_pat_124509ugsdjga93"
+                  }
+                }
+              ],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1v2~1auth~1token/post/requestBody/content/application~1json",
+              "required": true,
+              "schema": {
+                "$ref": "#/components/schemas/AuthCreateTokenRequest"
+              },
+              "status": ""
+            },
+            {
+              "description": "Authentication successful",
+              "direction": "Response",
+              "examples": [
+                {
+                  "language": "json",
+                  "name": "Schema example",
+                  "text": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\"\n}",
+                  "value": {
+                    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                  }
+                }
+              ],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1v2~1auth~1token/post/responses/200/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/AuthCreateTokenResponse"
+              },
+              "status": "200"
+            },
+            {
+              "description": "Authentication failed",
+              "direction": "Response",
+              "examples": [],
+              "headers": null,
+              "media": "application/json",
+              "pointer": "/paths/~1v2~1auth~1token/post/responses/401/content/application~1json",
+              "required": null,
+              "schema": {
+                "$ref": "#/components/schemas/ErrorResponse"
+              },
+              "status": "401"
+            }
+          ]
+        },
+        {
+          "acceptMedia": "application/json",
           "curl": "curl \\\n  --request POST \\\n  --header 'Accept: application/json' \\\n  --header 'Content-Type: application/json' \\\n  --data-raw '{\n  \"code\": \"123456\",\n  \"login_2fa_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\"\n}' \\\n  'https://hub.docker.com/v2/users/2fa-login'",
           "curlNotes": [],
           "deprecated": null,
           "description": "When a user has 2FA enabled, this is the second call to perform after\n`/v2/users/login` call.\n\nCreates and returns a bearer token in JWT format that you can use to authenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
           "id": "PostUsers2FALogin",
-          "line": 135,
+          "line": 153,
           "method": "POST",
           "parameters": [],
           "path": "/v2/users/2fa-login",
@@ -20823,7 +21689,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -20913,16 +21779,17 @@
           "acceptMedia": "application/json",
           "curl": "curl \\\n  --request POST \\\n  --header 'Accept: application/json' \\\n  --header 'Content-Type: application/json' \\\n  --data-raw '{\n  \"password\": \"hunter2\",\n  \"username\": \"myusername\"\n}' \\\n  'https://hub.docker.com/v2/users/login'",
           "curlNotes": [],
-          "deprecated": null,
-          "description": "Creates and returns a bearer token in JWT format that you can use to\nauthenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
+          "deprecated": true,
+          "description": "Creates and returns a bearer token in JWT format that you can use to\nauthenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n\nDeprecated: Use [Create access token](/reference/api/dvp/latest/operations/AuthCreateAccessToken/) instead.\n",
           "id": "PostUsersLogin",
-          "line": 99,
+          "line": 114,
           "method": "POST",
           "parameters": [],
           "path": "/v2/users/login",
           "pointer": "/paths/~1v2~1users~1login/post",
           "raw": {
-            "description": "Creates and returns a bearer token in JWT format that you can use to\nauthenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
+            "deprecated": true,
+            "description": "Creates and returns a bearer token in JWT format that you can use to\nauthenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n\nDeprecated: Use [Create access token](/reference/api/dvp/latest/operations/AuthCreateAccessToken/) instead.\n",
             "operationId": "PostUsersLogin",
             "requestBody": {
               "content": {
@@ -20984,7 +21851,7 @@
           "securitySchemes": {
             "HubAuth": {
               "bearerFormat": "JWT",
-              "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+              "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
               "scheme": "bearer",
               "type": "http",
               "x-displayName": "Docker Hub Authentication"
@@ -21073,25 +21940,34 @@
       ],
       "owner": "docker/docs",
       "product": "dvp",
-      "schemaCount": 69,
+      "schemaCount": 104,
       "schemaURLs": {
+        "#/components/schemas/AggregationType": "/reference/api/dvp/latest/schemas/AggregationType/",
+        "#/components/schemas/AuthCreateTokenRequest": "/reference/api/dvp/latest/schemas/AuthCreateTokenRequest/",
+        "#/components/schemas/AuthCreateTokenResponse": "/reference/api/dvp/latest/schemas/AuthCreateTokenResponse/",
         "#/components/schemas/DatasetModel": "/reference/api/dvp/latest/schemas/DatasetModel/",
         "#/components/schemas/DatasetType": "/reference/api/dvp/latest/schemas/DatasetType/",
         "#/components/schemas/DataviewType": "/reference/api/dvp/latest/schemas/DataviewType/",
+        "#/components/schemas/ErrorResponse": "/reference/api/dvp/latest/schemas/ErrorResponse/",
+        "#/components/schemas/ErrorResponseDetails": "/reference/api/dvp/latest/schemas/ErrorResponseDetails/",
         "#/components/schemas/GroupType": "/reference/api/dvp/latest/schemas/GroupType/",
         "#/components/schemas/MonthData": "/reference/api/dvp/latest/schemas/MonthData/",
         "#/components/schemas/MonthModel": "/reference/api/dvp/latest/schemas/MonthModel/",
         "#/components/schemas/NamespaceData": "/reference/api/dvp/latest/schemas/NamespaceData/",
         "#/components/schemas/NamespaceMetadata": "/reference/api/dvp/latest/schemas/NamespaceMetadata/",
+        "#/components/schemas/PaginatedReportsResponse": "/reference/api/dvp/latest/schemas/PaginatedReportsResponse/",
         "#/components/schemas/PeriodType": "/reference/api/dvp/latest/schemas/PeriodType/",
         "#/components/schemas/PostUsers2FALoginErrorResponse": "/reference/api/dvp/latest/schemas/PostUsers2FALoginErrorResponse/",
         "#/components/schemas/PostUsersLoginErrorResponse": "/reference/api/dvp/latest/schemas/PostUsersLoginErrorResponse/",
         "#/components/schemas/PostUsersLoginSuccessResponse": "/reference/api/dvp/latest/schemas/PostUsersLoginSuccessResponse/",
         "#/components/schemas/PullData": "/reference/api/dvp/latest/schemas/PullData/",
         "#/components/schemas/PullModel": "/reference/api/dvp/latest/schemas/PullModel/",
+        "#/components/schemas/ReportModel": "/reference/api/dvp/latest/schemas/ReportModel/",
+        "#/components/schemas/ReportType": "/reference/api/dvp/latest/schemas/ReportType/",
         "#/components/schemas/ReposPullData": "/reference/api/dvp/latest/schemas/ReposPullData/",
         "#/components/schemas/ResponseData": "/reference/api/dvp/latest/schemas/ResponseData/",
         "#/components/schemas/ResponseDataFile": "/reference/api/dvp/latest/schemas/ResponseDataFile/",
+        "#/components/schemas/ResponseReports": "/reference/api/dvp/latest/schemas/ResponseReports/",
         "#/components/schemas/TimespanData": "/reference/api/dvp/latest/schemas/TimespanData/",
         "#/components/schemas/TimespanModel": "/reference/api/dvp/latest/schemas/TimespanModel/",
         "#/components/schemas/TimespanType": "/reference/api/dvp/latest/schemas/TimespanType/",
@@ -21103,6 +21979,69 @@
         "#/components/schemas/YearModel": "/reference/api/dvp/latest/schemas/YearModel/"
       },
       "schemas": [
+        {
+          "name": "AggregationType",
+          "pointer": "/components/schemas/AggregationType",
+          "schema": {
+            "enum": [
+              "namespace",
+              "repository"
+            ],
+            "type": "string"
+          },
+          "url": "/reference/api/dvp/latest/schemas/AggregationType/"
+        },
+        {
+          "name": "AuthCreateTokenRequest",
+          "pointer": "/components/schemas/AuthCreateTokenRequest",
+          "schema": {
+            "description": "Request to create access token",
+            "examples": [
+              {
+                "identifier": "myusername",
+                "secret": "dckr_pat_124509ugsdjga93"
+              }
+            ],
+            "properties": {
+              "identifier": {
+                "description": "The identifier of the account to create an access token for. If using a password or personal access token, this must be a username. If using an organization access token, this must be an organization name.",
+                "example": "myusername",
+                "type": "string"
+              },
+              "secret": {
+                "description": "The secret of the account to create an access token for. This can be a password, personal access token, or organization access token.",
+                "example": "dckr_pat_124509ugsdjga93",
+                "type": "string"
+              }
+            },
+            "required": [
+              "identifier",
+              "secret"
+            ],
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/AuthCreateTokenRequest/"
+        },
+        {
+          "name": "AuthCreateTokenResponse",
+          "pointer": "/components/schemas/AuthCreateTokenResponse",
+          "schema": {
+            "examples": [
+              {
+                "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+              }
+            ],
+            "properties": {
+              "access_token": {
+                "description": "The access token. This expires in 10 minutes.",
+                "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/AuthCreateTokenResponse/"
+        },
         {
           "name": "DatasetModel",
           "pointer": "/components/schemas/DatasetModel",
@@ -21158,6 +22097,32 @@
             "type": "string"
           },
           "url": "/reference/api/dvp/latest/schemas/DataviewType/"
+        },
+        {
+          "name": "ErrorResponse",
+          "pointer": "/components/schemas/ErrorResponse",
+          "schema": {
+            "properties": {
+              "details": {
+                "$ref": "#/components/schemas/ErrorResponseDetails"
+              },
+              "message": {
+                "description": "Description of the error.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/ErrorResponse/"
+        },
+        {
+          "name": "ErrorResponseDetails",
+          "pointer": "/components/schemas/ErrorResponseDetails",
+          "schema": {
+            "description": "Additional information about the error.",
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/ErrorResponseDetails/"
         },
         {
           "name": "GroupType",
@@ -21337,6 +22302,41 @@
           "url": "/reference/api/dvp/latest/schemas/NamespaceMetadata/"
         },
         {
+          "name": "PaginatedReportsResponse",
+          "pointer": "/components/schemas/PaginatedReportsResponse",
+          "schema": {
+            "properties": {
+              "page": {
+                "description": "Current page number, starting at 1.",
+                "type": "integer"
+              },
+              "page_size": {
+                "description": "Number of reports per page.",
+                "type": "integer"
+              },
+              "reports": {
+                "description": "Reports on the current page.",
+                "items": {
+                  "$ref": "#/components/schemas/ReportModel"
+                },
+                "type": "array"
+              },
+              "total": {
+                "description": "Total number of reports matching the request filters, across all pages.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "reports",
+              "page",
+              "page_size",
+              "total"
+            ],
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/PaginatedReportsResponse/"
+        },
+        {
           "name": "PeriodType",
           "pointer": "/components/schemas/PeriodType",
           "schema": {
@@ -21506,6 +22506,73 @@
           "url": "/reference/api/dvp/latest/schemas/PullModel/"
         },
         {
+          "name": "ReportModel",
+          "pointer": "/components/schemas/ReportModel",
+          "schema": {
+            "properties": {
+              "aggregation": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AggregationType"
+                  }
+                ],
+                "description": "Aggregation level of the report. Only set for benchmark reports."
+              },
+              "month": {
+                "description": "Month the report covers (1-12). For weekly reports, this is the month in which the week starts.",
+                "type": "integer"
+              },
+              "namespace": {
+                "description": "Namespace the benchmark report is scoped to. Only set for benchmark reports with `aggregation=namespace`.",
+                "type": "string"
+              },
+              "repository": {
+                "description": "Repository the benchmark report is scoped to. Only set for benchmark reports with `aggregation=repository`.",
+                "type": "string"
+              },
+              "type": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReportType"
+                  }
+                ],
+                "description": "Type of report. `consuming_domains` lists the domains consuming the namespace's content. `technographic_domains` lists the domains behind the namespace's technographic data."
+              },
+              "url": {
+                "description": "URL to fetch the report with `GET /namespaces/{namespace}/reports/{filename}`.",
+                "type": "string"
+              },
+              "week": {
+                "description": "ISO week number the report covers. Only set for weekly reports, omitted for monthly reports.",
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year the report covers, for example 2025.",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/ReportModel/"
+        },
+        {
+          "name": "ReportType",
+          "pointer": "/components/schemas/ReportType",
+          "schema": {
+            "enum": [
+              "consuming_domains",
+              "benchmark",
+              "impressions",
+              "technographics",
+              "technographic_domains",
+              "trend",
+              "summary"
+            ],
+            "type": "string"
+          },
+          "url": "/reference/api/dvp/latest/schemas/ReportType/"
+        },
+        {
           "name": "ReposPullData",
           "pointer": "/components/schemas/ReposPullData",
           "schema": {
@@ -21600,6 +22667,24 @@
             "type": "object"
           },
           "url": "/reference/api/dvp/latest/schemas/ResponseDataFile/"
+        },
+        {
+          "name": "ResponseReports",
+          "pointer": "/components/schemas/ResponseReports",
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "reports": {
+                "description": "All reports matching the request filters.",
+                "items": {
+                  "$ref": "#/components/schemas/ReportModel"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "url": "/reference/api/dvp/latest/schemas/ResponseReports/"
         },
         {
           "name": "TimespanData",
@@ -21829,7 +22914,7 @@
       "securitySchemes": {
         "HubAuth": {
           "bearerFormat": "JWT",
-          "description": "JWT Bearer Authentication is required to access the Docker DVP Data API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
+          "description": "JWT Bearer Authentication is required to access the Docker Verified Publishers API.  \n  \nThis authentication documentation is duplicated from the [Hub API Authentication docs](https://docs.docker.com/reference/api/hub/latest/#authentication)\n",
           "scheme": "bearer",
           "type": "http",
           "x-displayName": "Docker Hub Authentication"
@@ -21837,7 +22922,7 @@
       },
       "servers": [
         {
-          "url": "https://hub.docker.com/api/publisher/analytics/v1"
+          "url": "https://hub.docker.com/api/publisher/proxylytics/v1"
         }
       ],
       "source": "content/reference/api/dvp/latest.yaml",
@@ -21848,6 +22933,12 @@
           "kind": "nav",
           "name": "authentication",
           "summary": "Authentication Endpoints"
+        },
+        {
+          "description": "Reports reference.",
+          "kind": "nav",
+          "name": "reports",
+          "summary": "Reports"
         },
         {
           "description": "Namespace data reference.",
@@ -21886,9 +22977,9 @@
           "summary": "Week Data Model"
         }
       ],
-      "title": "Publisher analytics",
+      "title": "Docker Verified Publishers",
       "url": "/reference/api/dvp/latest/",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "authoredOverview": false,

@@ -13,7 +13,7 @@
     {
       "id": "dvp",
       "product": "dvp",
-      "title": "Publisher analytics",
+      "title": "Docker Verified Publishers",
       "source": "content/reference/api/dvp/latest.yaml",
       "owner": "docker/docs",
       "manual": "/manuals/docker-hub/repos/manage/trusted-content/insights-analytics.md",

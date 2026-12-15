@@ -24,9 +24,35 @@ The endpoint may be removed, disabled, or change behavior in a future release.
 
 ---
 
-| Status | Feature                                                       | Date       |
-|--------|---------------------------------------------------------------|------------|
-|        | [Create deprecation log table](#create-deprecation-log-table) | 2025-06-27 |
+| Status     | Feature                                                                                               | Date       |
+|------------|-------------------------------------------------------------------------------------------------------|------------|
+| Deprecated | [Deprecate discovery and namespace data endpoints](#deprecate-discovery-and-namespace-data-endpoints) | 2026-12-15 |
+| Deprecated | [Deprecate legacy login endpoint](#deprecate-legacy-login-endpoint)                                   | 2026-12-15 |
+|            | [Create deprecation log table](#create-deprecation-log-table)                                         | 2025-06-27 |
+---
+
+### Deprecate discovery and namespace data endpoints
+
+Deprecate the following endpoints. Use the
+[Get namespace reports](/reference/api/dvp/latest/operations/getReports/) endpoint instead.
+
+- `GET /`
+- `GET /namespaces`
+- `GET /namespaces/{namespace}`
+- `GET /namespaces/{namespace}/pulls`
+- `GET /namespaces/{namespace}/repos/{repo}/pulls`
+- `GET /namespaces/{namespace}/pulls/exports/years`
+- `GET /namespaces/{namespace}/pulls/exports/years/{year}/{timespantype}`
+- `GET /namespaces/{namespace}/pulls/exports/years/{year}/{timespantype}/{timespan}`
+- `GET /namespaces/{namespace}/pulls/exports/years/{year}/{timespantype}/{timespan}/{dataview}`
+- `GET /repos/pulls`
+
+---
+
+### Deprecate legacy login endpoint
+
+Deprecate `POST /v2/users/login`, replaced by
+[Create access token](/reference/api/dvp/latest/operations/AuthCreateAccessToken/).
 
 ---
 
