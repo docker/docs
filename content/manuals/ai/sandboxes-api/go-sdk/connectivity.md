@@ -32,7 +32,8 @@ fmt.Println(port.URL, port.Bindings)
 
 Connect to the service before the function returns. The deferred
 `DeletePort` call unpublishes the port when the function exits. To look up
-an existing publication, call `GetPort` or `ListPorts`.
+a published port by number, call `box.Port(ctx, 8080)`. To list all published
+ports, iterate over `box.Ports(ctx, sandbox.ListPortsOptions{})`.
 
 The HTTP reference covers
 [endpoint tokens](/reference/api/sandboxes/latest/operations/createEndpointToken/)

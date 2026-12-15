@@ -24,7 +24,7 @@ to connect to the API.
 | [TCP port publishing](go-sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
 | [Managed volumes](go-sdk/volumes.md) | [Check support](#check-your-target) | Yes |
 | [Stored secrets](go-sdk/secrets.md) | Yes | Yes |
-| Host-path mounts over HTTP | Yes | No |
+| [Mount a local directory](go-sdk/volumes.md#mount-a-local-directory) | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
 | [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | Yes, `sbx` v0.57.0-rc3 or later | Yes |
 | [Capture](/reference/api/sandboxes/latest/operations/createSnapshot/) or [restore snapshots](/reference/api/sandboxes/latest/operations/restoreSnapshot/) and [manage images](/reference/api/sandboxes/latest/operations/listImages/) | No | Yes |
@@ -48,6 +48,8 @@ that action. Cloud checks your account permissions when you call the action.
 
 - To create and attach a managed volume locally, look for `volume.create`
   with `served: true` and `bindings.volumes` in the `sandbox.create` inputs.
+- To mount a local directory, look for `storage.host_path` in the
+  `sandbox.create` inputs.
 - For individual files, check `file.get_content` and `file.replace_content`.
   For archives, check `file.import` and `file.export`.
 - To create a Cloud schedule, check `schedule.create`. To list schedules,

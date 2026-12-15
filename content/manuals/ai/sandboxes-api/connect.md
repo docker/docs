@@ -38,16 +38,15 @@ sbx daemon restart
 sbx daemon status
 ```
 
-Package-level Go functions such as `sandbox.CreateSandbox` connect to the
-local daemon by default. If you need a client instance, call
-`sandbox.NewLocalClient()`.
+`sandbox.CreateSandbox` connects to the local daemon by default. To list
+sandboxes or manage other resources, create a local client.
 
 ```go
 client, err := sandbox.NewLocalClient()
 ```
 
 To connect your Go client to a different daemon, pass that daemon's socket
-path to `sandbox.WithSocketPath`. Get the path from `sbx daemon status`.
+path to `sandbox.WithLocalSocketPath`. Get the path from `sbx daemon status`.
 
 The [REST API quickstart](http-api/get-started.md#run-a-command-locally) shows
 how to send requests to the local daemon on macOS, Linux, and Windows.
@@ -67,9 +66,9 @@ sbx daemon restart
 Follow [Cloud authentication](authentication.md) to set up a Cloud
 client in Go or get a bearer token for direct HTTP requests.
 
-To use package-level functions such as `sandbox.CreateSandbox` with Cloud, pass
-the Cloud client to `sandbox.SetDefaultClient`. Use Cloud resource IDs for Cloud
-requests.
+To make `sandbox.CreateSandbox` use Cloud by default, pass your Cloud client
+to `sandbox.SetDefaultClient`. If your application uses both environments,
+call `client.Sandboxes.Create` on the client for the environment you want.
 
 ## Check support
 

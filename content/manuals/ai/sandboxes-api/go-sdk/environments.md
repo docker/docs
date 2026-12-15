@@ -23,18 +23,18 @@ mixin and prints the resulting capabilities and warnings.
 
 ```go
 spec := sandbox.NewSpec(
-    sandbox.WithKit("sbx/claude"),
-    sandbox.WithKit("sbx/github-cli"),
+    sandbox.WithSpecKit("sbx/claude"),
+    sandbox.WithSpecKit("sbx/github-cli"),
 )
-preview, err := sandbox.ResolveKits(ctx, spec)
+preview, err := client.Kits.Resolve(ctx, spec)
 if err != nil {
     return err
 }
 fmt.Println(preview.Capabilities, preview.Warnings)
 ```
 
-Pass `spec` to `sandbox.CreateSandbox` when you're ready to use the composition.
-Set kit arguments with `WithKitArgs` and supply credentials through
+To create a sandbox with the same kits, call `client.Sandboxes.Create(ctx, spec)`.
+Set kit arguments with `WithSpecKitArgs` and supply credentials through
 [secrets](secrets.md). The sandbox's `KitCommands` method gives you the
 commands the kit declares, such as its entrypoint or interactive command.
 
@@ -42,10 +42,10 @@ commands the kit declares, such as its entrypoint or interactive command.
 
 | Intent | Go option |
 | --- | --- |
-| Pass workload configuration | `WithEnvironment` |
-| Choose compute | `WithSize`, or `WithCPUs` and `WithMemoryMiB` |
-| Set a sandbox lifetime | `WithTimeout` |
-| Add labels for application metadata | `WithLabels` |
+| Pass workload configuration | `WithSpecEnvironment` |
+| Choose compute | `WithSpecSize`, or `WithSpecCPUs` and `WithSpecMemoryMiB` |
+| Set a sandbox lifetime | `WithSpecTimeout` |
+| Add labels for application metadata | `WithSpecLabels` |
 
 Check [deployment features](operations.md#check-what-your-deployment-serves)
 for the options and limits that apply. Use secrets for credentials that

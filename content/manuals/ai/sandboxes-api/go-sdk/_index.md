@@ -28,15 +28,13 @@ show how to run commands and attach a terminal.
 ## Use the examples
 
 Import the Go SDK as `sandbox` and pass a context such as
-`context.Background()` as `ctx`. Package-level calls such as
-`sandbox.CreateSandbox` connect to the local daemon by default.
-To use the same calls in Cloud, [set up a Cloud client](../connect.md#cloud)
-and pass it to `sandbox.SetDefaultClient` first.
+`context.Background()` as `ctx`. The [quickstart](get-started.md) uses
+`sandbox.CreateSandbox`, which connects to the local daemon by default.
 
-When an example uses `client` directly, use a client for the same environment.
-For examples that start with an existing sandbox, get `box` with
-`sandbox.GetSandbox(ctx, id)`. Check [feature availability](../cloud-vs-local.md)
-for differences between local and Cloud.
+For examples that use `client`, create a [local or Cloud client](../connect.md).
+Use the same client to create a sandbox and work with its resources. If you
+already have a sandbox ID, get the `box` handle with
+`client.Sandboxes.Get(ctx, id)`.
 
 ## SDK topics
 
@@ -45,7 +43,7 @@ for differences between local and Cloud.
 | `Client.Sandboxes`, `Sandbox`, `SandboxSpec` | [Lifecycle](lifecycle.md) and [environments](environments.md) |
 | `Client.Kits`, `KitCommands` | [Kits and environments](environments.md) |
 | `Cmd`, `Process`, `Attachment`, `Console` | [Processes and output](processes.md) |
-| `Client.Volumes`, `Volume` | [Volumes](volumes.md) |
+| `Client.Volumes`, `Volume`, `StorageMount` | [Volumes and host directories](volumes.md) |
 | `Sandbox.CreatePort`, `Port` | [Connectivity](connectivity.md) |
 | `Client.Secrets`, `Secret` | [Secrets](secrets.md) |
 | `Client.Features`, `Operation[T]` | [Deployment features and asynchronous operations](operations.md) |

@@ -48,8 +48,8 @@ If you replay a write that supports idempotency, send the original
 
 For HTTP `429` responses, the Go SDK retries only those classified as
 `RATE_LIMITED`. By default, it makes up to four attempts and waits up to
-30 seconds between them, within the call's context deadline. `Cmd.Exec`
-returns the rate-limit error immediately. Check for it with
+30 seconds between them, within the call's context deadline. Check for a
+rate-limit error with
 `errors.Is(err, sandbox.ErrRateLimited)`.
 
 ## Inspect an error in your client
@@ -59,7 +59,7 @@ Use `errors.Is` to check for a specific SDK error, such as
 `sandbox.ErrNotSupported` or `sandbox.ErrOutcomeUnknown`.
 
 ```go
-_, err := sandbox.GetSandbox(ctx, id)
+_, err := client.Sandboxes.Get(ctx, id)
 var apiErr *sandbox.Error
 if errors.As(err, &apiErr) {
     fmt.Printf("HTTP %d, code %s, request %s\n",
@@ -68,6 +68,6 @@ if errors.As(err, &apiErr) {
 ```
 
 Set a context deadline to bound SDK calls and retries. The SDK reuses the
-idempotency key when the operation supports replay. If an exec response is
-lost, the command may already have run. Check its effects before sending
-the request again.
+idempotency key when the operation supports replay. If you lose the response to a
+REST API [`exec` request](/reference/api/sandboxes/latest/operations/execProcess/),
+check whether the command ran before sending it again.

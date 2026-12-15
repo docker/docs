@@ -1,7 +1,7 @@
 ---
-title: Persistent volumes
+title: Persistent volumes and local directories
 linkTitle: Volumes
-description: Create a managed volume and attach it to the path a kit declares.
+description: Reuse files across sandboxes with a managed volume or mount a local directory as the workspace.
 keywords: Docker Sandboxes, volumes, persistent storage, Go SDK
 weight: 50
 aliases:
@@ -30,9 +30,9 @@ if err != nil {
     return err
 }
 box, err := client.Sandboxes.Create(ctx,
-    sandbox.WithKit("sbx/shell"),
-    sandbox.WithKit("sbx/vibe-mixin"),
-    sandbox.WithVolume("/home/agent/.vibe", volume.ID()),
+    sandbox.WithSpecKit("sbx/shell"),
+    sandbox.WithSpecKit("sbx/vibe-mixin"),
+    sandbox.WithSpecVolume("/home/agent/.vibe", volume.ID()),
 )
 if err != nil {
     return err
@@ -53,3 +53,33 @@ To remove both resources, delete the sandbox first and wait for deletion.
 Then delete the volume by ID when you no longer need its data. Use
 `client.Volumes.Get`, `List`, and `Delete` to find and remove volumes.
 Rename a detached volume with `Volume.Update`.
+
+## Mount a local directory
+
+To work on files from your machine, mount a directory as the workspace
+when you create a local sandbox. The sandbox can write to this directory,
+so changes are visible on your host.
+
+Use a [local client](../connect.md#local) and specify an absolute path.
+This example mounts the current directory.
+
+```go
+dir, err := os.Getwd()
+if err != nil {
+    return err
+}
+box, err := client.Sandboxes.Create(ctx,
+    sandbox.WithSpecStorageMount(sandbox.StorageMount{
+        Role:     sandbox.StorageRoleWorkspace,
+        HostPath: dir,
+    }),
+)
+if err != nil {
+    return err
+}
+fmt.Println(box.ID())
+```
+
+If you mount more than one directory, use `StorageRoleWorkspace` for exactly
+one writable directory and `StorageRoleAttachment` for the others. Set
+`ReadOnly: true` on any attachment the sandbox only needs to read.

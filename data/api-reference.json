@@ -29910,7 +29910,7 @@
       "authoredOverview": false,
       "connection": "hosted",
       "description": "The shared `/v0` API for sandboxes and orchestration.\n\nCloud requests require a bearer token (`Authorization: Bearer \u003ctoken\u003e`). Local requests use the daemon socket and its Docker sign-in. See [Connect to a local or Cloud sandbox](/ai/sandboxes-api/connect/).\n\nEvery response carries an `X-Request-Id` header; a well-formed inbound `X-Request-Id` is echoed, otherwise one is generated. Responses with status 503 carry `Retry-After`; a 429 carries it only for a known rate limit, whose `details.reason` is `RATE_LIMITED`.\n\nJSON responses, including errors, carry an advisory `_info` string for humans and agents. Do not parse it. The OpenAPI document returned by `GET /v0/openapi` is the exception.\n\nOnly documented query parameters and conditional or idempotency headers are accepted; unsupported ones return 400 `unsupported`. Query parameters may appear only once unless documented otherwise. Invalid parameter values return 400.\n\nJSON request bodies reject unknown fields, duplicate keys and field names with incorrect casing, except within maps and opaque payloads declared by the schema. The default request body limit is 1 MiB; operations with other limits document them.\n\nEvery error uses the one `Error` envelope. Error responses are sent with `Cache-Control: no-store`; 401 responses add `WWW-Authenticate: Bearer realm=\"public-api\"`.\n\nEvery `GET` route also answers `HEAD` through the HTTP server's implicit handling; `HEAD` operations are not listed.\n",
-      "digest": "19a6f65d696234e0c1b164caa12a7001652cfb6d7001d2b86a6f2a98713c5bbf",
+      "digest": "c61da9c3b92c49998e903a60f2d160480373440ca8bcc5388fc7bd9a2e7387eb",
       "exampleCount": 7,
       "experimental": true,
       "guides": [
@@ -31254,13 +31254,13 @@
               }
             },
             {
-              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `id` (a resource id), `display_name` and `status` (one of the image statuses). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `display_name` and `status` (one of the image statuses). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1images/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^(status=(pending|waiting_for_push|preparing|ready|failed|deleted)|id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+)(,(status=(pending|waiting_for_push|preparing|ready|failed|deleted)|id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+))*$",
+                "pattern": "^(status=(pending|waiting_for_push|preparing|ready|failed|deleted)|display_name=[^,=\\x00-\\x1f\\x7f]+)(,(status=(pending|waiting_for_push|preparing|ready|failed|deleted)|display_name=[^,=\\x00-\\x1f\\x7f]+))*$",
                 "type": "string"
               }
             },
@@ -34984,13 +34984,13 @@
               }
             },
             {
-              "description": "Comma-separated terms, all of which must match; each key and operator must be unique. Terms: `id=\u003cid\u003e`; `status=` `pending`, `ready` or `failed`; `sign_in=` `not_required`, `required`, `signed_in`, `unavailable` or `unknown`; `attachable=` `true` or `false`; `created_at\u003e=\u003ctimestamp\u003e` (created at or after the RFC 3339 instant, inclusive); `created_at\u003c\u003ctimestamp\u003e` (created strictly before it). Percent-encode `\u003c`, `\u003e` and `+` in the query string. Any other term is rejected with 400 `invalid_argument`.",
+              "description": "Comma-separated terms, all of which must match; each key and operator must be unique. Terms: `status=` `pending`, `ready` or `failed`; `sign_in=` `not_required`, `required`, `signed_in`, `unavailable` or `unknown`; `attachable=` `true` or `false`; `created_at\u003e=\u003ctimestamp\u003e` (created at or after the RFC 3339 instant, inclusive); `created_at\u003c\u003ctimestamp\u003e` (created strictly before it). Percent-encode `\u003c`, `\u003e` and `+` in the query string. Any other term is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1mcp-servers/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^(id=[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?|status=(pending|ready|failed)|sign_in=(not_required|required|signed_in|unavailable|unknown)|attachable=(true|false)|created_at(\u003e=|\u003c)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2}))(,(id=[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?|status=(pending|ready|failed)|sign_in=(not_required|required|signed_in|unavailable|unknown)|attachable=(true|false)|created_at(\u003e=|\u003c)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})))*$",
+                "pattern": "^(status=(pending|ready|failed)|sign_in=(not_required|required|signed_in|unavailable|unknown)|attachable=(true|false)|created_at(\u003e=|\u003c)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2}))(,(status=(pending|ready|failed)|sign_in=(not_required|required|signed_in|unavailable|unknown)|attachable=(true|false)|created_at(\u003e=|\u003c)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})))*$",
                 "type": "string"
               }
             },
@@ -38448,13 +38448,13 @@
           "method": "GET",
           "parameters": [
             {
-              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `id` (a resource id), `display_name` and `managed_by` (`owner`, `sandbox` or `unspecified`). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `display_name` and `managed_by` (`owner`, `sandbox` or `unspecified`). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1policies/get/parameters/0",
               "required": false,
               "schema": {
-                "pattern": "^(id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+|managed_by=(owner|sandbox|unspecified))(,(id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+|managed_by=(owner|sandbox|unspecified)))*$",
+                "pattern": "^(display_name=[^,=\\x00-\\x1f\\x7f]+|managed_by=(owner|sandbox|unspecified))(,(display_name=[^,=\\x00-\\x1f\\x7f]+|managed_by=(owner|sandbox|unspecified)))*$",
                 "type": "string"
               }
             },
@@ -41176,13 +41176,13 @@
               }
             },
             {
-              "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `display_name`, `kit_name` (the `name` of the workload kit in `kits`), `id` (a resource id), and `status` (one of the lifecycle statuses except `unspecified`). Values are at most 256 characters and contain no comma. Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `display_name`, `kit_name` (the `name` of the workload kit in `kits`), and `status` (one of the lifecycle statuses except `unspecified`). Values are at most 256 characters and contain no comma. Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1sandboxes/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded))(,(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded)))*$",
+                "pattern": "^(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded))(,(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded)))*$",
                 "type": "string"
               }
             },
@@ -41219,12 +41219,12 @@
                 "$ref": "#/components/parameters/PageCursor"
               },
               {
-                "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `display_name`, `kit_name` (the `name` of the workload kit in `kits`), `id` (a resource id), and `status` (one of the lifecycle statuses except `unspecified`). Values are at most 256 characters and contain no comma. Any other key or value is rejected with 400 `invalid_argument`.",
+                "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `display_name`, `kit_name` (the `name` of the workload kit in `kits`), and `status` (one of the lifecycle statuses except `unspecified`). Values are at most 256 characters and contain no comma. Any other key or value is rejected with 400 `invalid_argument`.",
                 "in": "query",
                 "name": "filter",
                 "required": false,
                 "schema": {
-                  "pattern": "^(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded))(,(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded)))*$",
+                  "pattern": "^(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded))(,(display_name=[^,]{1,256}|kit_name=[^,]{1,256}|status=(creating|starting|running|stopping|stopped|failed|deleting|degraded)))*$",
                   "type": "string"
                 }
               },
@@ -48423,13 +48423,13 @@
               }
             },
             {
-              "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `id` (the port number, 1 to 65535) and `protocol` (one of `tcp`, `tcp4`, `tcp6`; a port matches when any of its bindings has that protocol). Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Exact-match term `protocol=\u003cvalue\u003e` (one of `tcp`, `tcp4`, `tcp6`; a port matches when any of its bindings has that protocol). Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1sandboxes~1{sandbox_id}~1ports/get/parameters/3",
               "required": false,
               "schema": {
-                "pattern": "^(id=([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])|protocol=tcp[46]?)(,(id=([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])|protocol=tcp[46]?))*$",
+                "pattern": "^protocol=tcp[46]?$",
                 "type": "string"
               }
             },
@@ -48466,12 +48466,12 @@
                 "$ref": "#/components/parameters/PageCursor"
               },
               {
-                "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `id` (the port number, 1 to 65535) and `protocol` (one of `tcp`, `tcp4`, `tcp6`; a port matches when any of its bindings has that protocol). Any other key or value is rejected with 400 `invalid_argument`.",
+                "description": "Exact-match term `protocol=\u003cvalue\u003e` (one of `tcp`, `tcp4`, `tcp6`; a port matches when any of its bindings has that protocol). Any other key or value is rejected with 400 `invalid_argument`.",
                 "in": "query",
                 "name": "filter",
                 "required": false,
                 "schema": {
-                  "pattern": "^(id=([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])|protocol=tcp[46]?)(,(id=([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])|protocol=tcp[46]?))*$",
+                  "pattern": "^protocol=tcp[46]?$",
                   "type": "string"
                 }
               },
@@ -50386,13 +50386,13 @@
               }
             },
             {
-              "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `id` (a process id), `tag` (a process `tag`, matched exactly, up to 256 characters) and `status` (`running` or `exited`). Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `tag` (a process `tag`, matched exactly, up to 256 characters) and `status` (`running` or `exited`). Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1sandboxes~1{sandbox_id}~1processes/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^(id=[A-Za-z0-9][A-Za-z0-9_-]{0,127}|tag=[^,]{1,256}|status=(running|exited))(,(id=[A-Za-z0-9][A-Za-z0-9_-]{0,127}|tag=[^,]{1,256}|status=(running|exited)))*$",
+                "pattern": "^(tag=[^,]{1,256}|status=(running|exited))(,(tag=[^,]{1,256}|status=(running|exited)))*$",
                 "type": "string"
               }
             },
@@ -50426,12 +50426,12 @@
                 "$ref": "#/components/parameters/PageCursor"
               },
               {
-                "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `id` (a process id), `tag` (a process `tag`, matched exactly, up to 256 characters) and `status` (`running` or `exited`). Any other key or value is rejected with 400 `invalid_argument`.",
+                "description": "Comma-separated `key=value` terms, all of which must match; keys must be unique. Keys: `tag` (a process `tag`, matched exactly, up to 256 characters) and `status` (`running` or `exited`). Any other key or value is rejected with 400 `invalid_argument`.",
                 "in": "query",
                 "name": "filter",
                 "required": false,
                 "schema": {
-                  "pattern": "^(id=[A-Za-z0-9][A-Za-z0-9_-]{0,127}|tag=[^,]{1,256}|status=(running|exited))(,(id=[A-Za-z0-9][A-Za-z0-9_-]{0,127}|tag=[^,]{1,256}|status=(running|exited)))*$",
+                  "pattern": "^(tag=[^,]{1,256}|status=(running|exited))(,(tag=[^,]{1,256}|status=(running|exited)))*$",
                   "type": "string"
                 }
               },
@@ -59859,13 +59859,13 @@
               }
             },
             {
-              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `id` (a resource id), `display_name` and `sandbox_id` (the id of the sandbox the secret belongs to). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `display_name` and `sandbox_id` (the id of the sandbox the secret belongs to). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1secrets/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^((id|sandbox_id)=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+)(,((id|sandbox_id)=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+))*$",
+                "pattern": "^(sandbox_id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+)(,(sandbox_id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+))*$",
                 "type": "string"
               }
             },
@@ -63160,13 +63160,13 @@
               }
             },
             {
-              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `id` (a resource id) and `display_name`. Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Exact-match term of the form `display_name=\u003cvalue\u003e`. Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1snapshots/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^(id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+)(,(id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+))*$",
+                "pattern": "^display_name=[^,=\\x00-\\x1f\\x7f]+$",
                 "type": "string"
               }
             },
@@ -65015,13 +65015,13 @@
               }
             },
             {
-              "description": "Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `id` (a resource id) and `display_name`. Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
+              "description": "Exact-match term of the form `display_name=\u003cvalue\u003e`. Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.",
               "in": "query",
               "name": "filter",
               "pointer": "/paths/~1v0~1volumes/get/parameters/2",
               "required": false,
               "schema": {
-                "pattern": "^(id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+)(,(id=[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|display_name=[^,=\\x00-\\x1f\\x7f]+))*$",
+                "pattern": "^display_name=[^,=\\x00-\\x1f\\x7f]+$",
                 "type": "string"
               }
             },

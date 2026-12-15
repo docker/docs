@@ -10,31 +10,37 @@ aliases:
 ---
 
 Once you have a [running sandbox](lifecycle.md#create-and-find-a-sandbox),
-choose how to run the command based on when you need its output. You can wait
-for a short command, start a job and come back for the result, or stream
-output as the command runs.
+use `box.Command` to specify the program and its arguments. Choose how to run
+it based on when you need the output.
 
-| If you need to | Use | Go SDK |
-| --- | --- | --- |
-| Run a short command and read its result | Synchronous exec | `Cmd.Exec` |
-| Start a job and read its output now or later | Background process | `Cmd.Start` and `Process.ReadOutput` |
-| Stream output as it arrives | Output stream | `Cmd.Run` with `Cmd.Stdout` and `Cmd.Stderr`, or `Process.FollowOutput` |
-| Send input or use a terminal | WebSocket attach | `Process.Attach`, `Process.AttachConsole`, or `Cmd.Run` with `Cmd.Console` |
+| What you need | Go SDK |
+| --- | --- |
+| Read stdout when the command finishes | `Cmd.Output` |
+| Capture stdout and stderr together | `Cmd.CombinedOutput` |
+| Stream output as the command runs | `Cmd.Run` with `Cmd.Stdout` and `Cmd.Stderr` |
+| Start a job and read its output later | `Cmd.Start` and `Process.ReadOutput` |
+| Follow a running job | `Process.FollowOutput` |
+| Use an interactive terminal | `Cmd.Run` with `WithProcessConsole` or `Process.AttachConsole` |
 
 ## Run a short command
 
-`Exec` waits for the command to finish. Its result has the exit code and the
-bytes captured from stdout and stderr. Check `Incomplete` separately from
-the exit code. The flag tells you if the command hit the output limit.
+`Output` waits for the command to finish and returns its standard output.
 
 ```go
-result, err := box.Command("echo", "hello from the sandbox").Exec(ctx)
+out, err := box.Command("echo", "hello from the sandbox").Output(ctx)
 if err != nil {
     return err
 }
-fmt.Printf("exit=%d incomplete=%t stdout=%s\n",
-    result.ExitCode, result.Incomplete, result.Stdout)
+fmt.Print(string(out))
 ```
+
+If the command exits with a nonzero status, `Output` returns a
+`*sandbox.ExitError` with the exit code and captured stderr. To collect both
+streams in one byte slice, use `CombinedOutput` as in the
+[quickstart](get-started.md#run-a-command-locally).
+
+`Output`, `CombinedOutput`, and `Run` use a WebSocket connection. If your
+proxy blocks WebSockets, use `Start` and `ReadOutput` to run a command over HTTP.
 
 ## Start a job and collect its output
 
@@ -75,7 +81,7 @@ return cmd.Run(ctx)
 ```
 
 For a process you've already started, get a handle from `Start` or
-`box.GetProcess` and call `FollowOutput`. Pass `0` to read from the beginning,
+`box.Process(ctx, id)` and call `FollowOutput`. Pass `0` to read from the beginning,
 or pass a position returned by `ReadOutput` to continue from there.
 
 ```go
@@ -98,8 +104,7 @@ This example runs a shell with the current terminal.
 
 ```go
 cmd := box.Command("sh")
-cmd.Console = sandbox.CurrentConsole()
-return cmd.Run(ctx)
+return cmd.Run(ctx, sandbox.WithProcessConsole(sandbox.CurrentConsole()))
 ```
 
 To handle input and output in your application, use `Process.Attach`.

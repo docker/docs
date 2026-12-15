@@ -14,18 +14,19 @@ same sandbox from another request or application process.
 
 ## Create and find a sandbox
 
-`CreateSandbox` waits until the sandbox is running and gives you a handle.
+Use a [local or Cloud client](../connect.md) to create a sandbox.
+`Create` waits until the sandbox is running and returns a handle.
 To choose what runs inside it, see [Kits and environments](environments.md).
 
 ```go
-box, err := sandbox.CreateSandbox(ctx)
+box, err := client.Sandboxes.Create(ctx)
 if err != nil {
     return err
 }
 fmt.Println(box.ID(), box.Status())
 ```
 
-When you need that sandbox again, pass its ID to `sandbox.GetSandbox(ctx, id)`.
+When you need that sandbox again, pass its ID to `client.Sandboxes.Get(ctx, id)`.
 
 ## List sandboxes
 
@@ -34,7 +35,7 @@ results, the SDK fetches each page. For an application that presents pages
 of its own, use `client.Sandboxes.ListPage`.
 
 ```go
-for box, err := range sandbox.ListSandboxes(ctx, sandbox.SandboxListOptions{
+for box, err := range client.Sandboxes.List(ctx, sandbox.ListSandboxesOptions{
     Status: sandbox.SandboxStatusRunning,
 }) {
     if err != nil {

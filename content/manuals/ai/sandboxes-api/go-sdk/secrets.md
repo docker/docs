@@ -25,16 +25,16 @@ token as `GH_TOKEN` and choose a secret name that's unique in your account.
 The example creates the secret and passes its ID when creating the sandbox.
 
 ```go
-secret, err := sandbox.CreateSecret(ctx, "github-token",
+secret, err := client.Secrets.Create(ctx, "github-token",
     sandbox.TokenMaterial("github", os.Getenv("GH_TOKEN")),
 )
 if err != nil {
     return err
 }
-box, err := sandbox.CreateSandbox(ctx,
-    sandbox.WithKit("sbx/claude"),
-    sandbox.WithKit("sbx/github-cli"),
-    sandbox.WithCredential("github", secret.ID()),
+box, err := client.Sandboxes.Create(ctx,
+    sandbox.WithSpecKit("sbx/claude"),
+    sandbox.WithSpecKit("sbx/github-cli"),
+    sandbox.WithSpecCredential("github", secret.ID()),
 )
 if err != nil {
     return err
@@ -42,10 +42,10 @@ if err != nil {
 fmt.Println(box.ID())
 ```
 
-For an inline token, use `WithInlineSecret` and `InlineToken` if your
+For an inline token, use `WithSpecInlineSecret` and `InlineToken` if your
 [deployment supports it](operations.md#check-what-your-deployment-serves).
 If you leave a kit credential unspecified, the Go client can bind an account
-default. Pass `WithoutAutomaticBinding` to skip those defaults.
+default. Pass `WithoutSpecAutomaticBinding` to skip those defaults.
 
 ## Approve the domains a secret can reach
 
