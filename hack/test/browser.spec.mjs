@@ -563,6 +563,8 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   ).toHaveText(["Question from home box", "Follow-up in drawer"]);
 
   // Asking from search starts a new chat and lets you swap back and forth.
+  // The drawer covers the header, so close it before reaching the search field.
+  await page.keyboard.press("Escape");
   await page.locator(".search-trigger").click();
   await page.locator("#search-query").fill("Fresh topic from search");
   await page.locator(".search-ask").click();

@@ -420,6 +420,9 @@
 
     startNewChat({ focus = true } = {}) {
       this.abortController?.abort()
+      // Focus before the state change, so disabling this button or dropping the
+      // switch bar can't leave focus on the body and break Escape.
+      if (focus) this.$refs.input?.focus()
       const savedMessages = this.messages
         .filter(m => !m.isStreaming || m.content)
         .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
@@ -437,14 +440,12 @@
       this.assistantStatus = ''
       this.error = null
       this.announcement = 'Started a new chat.'
-      if (focus) {
-        this.$nextTick(() => this.$refs.input?.focus())
-      }
     },
 
     resumePreviousThread() {
       if (!this.previousThread) return
       this.abortController?.abort()
+      this.$refs.input?.focus()
       const prev = this.previousThread
       const currentMessages = this.messages
         .filter(m => !m.isStreaming || m.content)
@@ -463,7 +464,6 @@
       this.assistantStatus = ''
       this.error = null
       this.announcement = 'Switched to previous chat.'
-      this.$nextTick(() => this.$refs.input?.focus())
     },
 
     formatMessageContent(message) {
@@ -592,46 +592,17 @@
         <h2 id="gordon-title">Ask Docker</h2>
       </div>
       <div class="flex items-center gap-2">
-        <div data-tooltip-wrapper class="relative">
-          <button
-            type="button"
-            @click="startNewChat()"
-            aria-label="New chat"
-            title="Start a new chat"
-            class="gordon-header-action"
-            :disabled="messages.length === 0"
-          >
-            <span class="ui-icon" aria-hidden="true">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-                <path d="M12 5v14" />
-              </svg>
-            </span>
-            <span class="gordon-btn-label">New chat</span>
-          </button>
-          <div
-            id="gordon-tooltip"
-            data-tooltip-body
-            class="absolute top-0 left-0 hidden rounded-sm bg-gray-900 p-2 text-sm whitespace-nowrap text-white"
-            role="tooltip"
-          >
-            Start a new chat
-            <div
-              data-tooltip-arrow
-              class="absolute h-2 w-2 rotate-45 bg-gray-900"
-            ></div>
-          </div>
-        </div>
+        <button
+          type="button"
+          @click="startNewChat()"
+          aria-label="New chat"
+          title="Start a new chat"
+          class="gordon-header-action"
+          :disabled="messages.length === 0"
+        >
+          {{ partial "ui-icon.html" (dict "name" "plus") }}
+          <span class="gordon-btn-label">New chat</span>
+        </button>
         <button
           @click="$store.gordon.close()"
           title="Close chat drawer"
