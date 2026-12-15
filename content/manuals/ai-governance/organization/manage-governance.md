@@ -43,8 +43,9 @@ To review the activity Docker records, see [Audit logs](audit/_index.md).
 
 ## Configure a support message
 
-Administrators can add an optional support message that appears after the policy denial
-details when an organization policy blocks a sandbox action. If you
+Organization owners can add an optional support message that appears after
+the policy denial details when an organization policy blocks a sandbox action.
+If you
 [block members without an AI Governance license](#block-members-without-a-license),
 Docker also shows the support message to those members when it blocks them
 from using Docker Sandboxes. Use it to point members to an internal support

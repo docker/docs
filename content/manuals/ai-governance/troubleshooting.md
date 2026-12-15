@@ -175,7 +175,7 @@ details, see
 
 ## Audit records are missing
 
-If an organization's audit logs don't include records from a developer, check
+If an organization's audit logs don't include records from a member, check
 the following:
 
 - AI governance isn't off. Records come only from signed-in members of your
@@ -183,11 +183,11 @@ the following:
   policies. In Docker Home, check the mode under **AI Platform** >
   **Manage**. For more details, see
   [Turn on AI governance](organization/manage-governance.md#turn-on-ai-governance).
-- The developer is signed in to your organization. If your organization
-  enforces policies and the developer has an AI Governance license, run
-  `sbx policy ls` on the developer's machine and check for
+- The member is signed in to your organization. If your organization
+  enforces policies and the member has an AI Governance license, run
+  `sbx policy ls` on the member's machine and check for
   `Governance: Managed by <org>` in the status line.
-- The developer runs the latest version of Docker Sandboxes. Run `sbx version`
+- The member runs the latest version of Docker Sandboxes. Run `sbx version`
   to check, and [install](../sandboxes-cli/install.md) a newer version if needed.
 - Cloud delivery is on. Records reach audit events in Docker Home and SIEM
   streaming only through cloud delivery. Organizations that used local audit

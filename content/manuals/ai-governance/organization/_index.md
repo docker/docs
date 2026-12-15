@@ -28,7 +28,8 @@ do, and audit logs record the decisions those policies make.
 
 Organization policies apply to the members of your organization who hold an
 AI Governance license. You assign licenses in Docker Home, either to the
-members you choose or automatically when members sign in to Docker Sandboxes.
+members you choose or automatically when members sign in to Docker Sandboxes,
+if you turn on automatic license assignment.
 For more details, see
 [Manage licenses](/manuals/accounts/organization/manage/manage-licenses.md).
 You can apply each policy to the whole organization or only to selected teams.
