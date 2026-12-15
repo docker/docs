@@ -157,7 +157,7 @@ paths:
       operationId: PostUsers2FALogin
       description: |
         When a user has 2FA enabled, this is the second call to perform after
-        the `/v2/auth/token` call.
+        `/v2/users/login` call.
 
         Creates and returns a bearer token in JWT format that you can use to authenticate with Docker Hub APIs.
 
@@ -941,7 +941,7 @@ components:
         - code
       properties:
         login_2fa_token:
-          description: The intermediate 2FA token returned from `/v2/auth/token` API.
+          description: The intermediate 2FA token returned from `/v2/users/login` API.
           type: string
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
         code:

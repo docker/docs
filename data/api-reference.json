@@ -18971,7 +18971,7 @@
       "authoredOverview": false,
       "connection": "hosted",
       "description": "The Docker Verified Publishers API lets [Docker Verified Publishers](https://docs.docker.com/docker-hub/publish/) retrieve image pull analytics for their namespaces.\n\n#### Reports\n\nReports are CSV files, optionally gzip-compressed, that Docker generates for each namespace every week or month. Use the reports endpoints to list the reports available for a namespace and to download them. Report types are:\n\n- `consuming_domains`\n- `benchmark`\n- `impressions`\n- `technographics`\n- `technographic_domains`\n- `trend`\n- `summary`\n\n#### Deprecated endpoints\n\nThe discovery and namespace data endpoints are deprecated and should no longer be used. They return the data points listed below as raw or summary data.\n\nSummary data can be requested for a complete week (Monday through Sunday) or for a complete month (available on the first day of the following month). There are two levels of summary data:\n\n- Repository-level, a summary of every namespace and repository\n- Tag- or digest-level, a summary of every namespace, repository, and reference\n  (tag or digest)\n\nThe summary data formats contain the following data points:\n\n- Unique IP address count\n- Pulls by tag count\n- Pulls by digest count\n- Version check count\n\nRaw data can be requested for a complete week (Monday through Sunday) or for a complete month (available on the first day of the following month). Each action is represented as a single row. The raw data contains the following data points:\n\n- Type (industry)\n- Host (cloud provider)\n- Country (geolocation)\n- Timestamp\n- Namespace\n- Repository\n- Reference (digest is always included, tag is provided when available)\n- HTTP request method\n- Action, one of the following:\n  - Pull by tag\n  - Pull by digest\n  - Version check\n- User-Agent\n",
-      "digest": "2310b1c3dd140dd351c2ab0438fef86d6a34b79dbde43ece5d120689a9676760",
+      "digest": "0330253f1b804f53b8242e0d98b611f47a70a646defa13638f173d36c5c4ea33",
       "exampleCount": 37,
       "experimental": false,
       "guides": [],
@@ -21619,7 +21619,7 @@
           "curl": "curl \\\n  --request POST \\\n  --header 'Accept: application/json' \\\n  --header 'Content-Type: application/json' \\\n  --data-raw '{\n  \"code\": \"123456\",\n  \"login_2fa_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\"\n}' \\\n  'https://hub.docker.com/v2/users/2fa-login'",
           "curlNotes": [],
           "deprecated": null,
-          "description": "When a user has 2FA enabled, this is the second call to perform after\nthe `/v2/auth/token` call.\n\nCreates and returns a bearer token in JWT format that you can use to authenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
+          "description": "When a user has 2FA enabled, this is the second call to perform after\n`/v2/users/login` call.\n\nCreates and returns a bearer token in JWT format that you can use to authenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
           "id": "PostUsers2FALogin",
           "line": 153,
           "method": "POST",
@@ -21627,7 +21627,7 @@
           "path": "/v2/users/2fa-login",
           "pointer": "/paths/~1v2~1users~12fa-login/post",
           "raw": {
-            "description": "When a user has 2FA enabled, this is the second call to perform after\nthe `/v2/auth/token` call.\n\nCreates and returns a bearer token in JWT format that you can use to authenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
+            "description": "When a user has 2FA enabled, this is the second call to perform after\n`/v2/users/login` call.\n\nCreates and returns a bearer token in JWT format that you can use to authenticate with Docker Hub APIs.\n\nThe returned token is used in the HTTP Authorization header like `Authorization: Bearer {TOKEN}`.\n\nMost Docker Hub APIs require this token either to consume or to get detailed information. For example, to list images in a private repository.\n",
             "operationId": "PostUsers2FALogin",
             "requestBody": {
               "content": {
@@ -22776,7 +22776,7 @@
                 "type": "string"
               },
               "login_2fa_token": {
-                "description": "The intermediate 2FA token returned from `/v2/auth/token` API.",
+                "description": "The intermediate 2FA token returned from `/v2/users/login` API.",
                 "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
                 "type": "string"
               }
