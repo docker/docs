@@ -76,8 +76,8 @@ kit doesn't declare, the error matches `sandbox.ErrNotDeclared`.
 | --- | --- |
 | Pass workload configuration | `WithSpecEnvironment` |
 | Choose compute | `WithSpecSize`, or `WithSpecCPUs` and `WithSpecMemoryMiB` |
-| Set a sandbox lifetime | `WithSpecTimeout` |
-| Choose what happens at the deadline | `WithSpecOnTimeout` |
+| Set a Cloud sandbox lifetime | `WithSpecTimeout` |
+| Choose what happens at the Cloud deadline | `WithSpecOnTimeout` |
 | Add labels for application metadata | `WithSpecLabels` |
 
 In Cloud, choose a preset from `sandbox.SizeMicro` through `sandbox.SizeXXL`.
@@ -87,7 +87,7 @@ For example, `sandbox.WithSpecSize(sandbox.SizeSmall)` allocates 2 CPUs and
 
 ## Choose what happens at the deadline
 
-`WithSpecTimeout` sets how long the sandbox can run from creation.
+In Cloud, `WithSpecTimeout` sets how long the sandbox can run from creation.
 By default, the deployment chooses what happens when that time runs out.
 If the [deployment features](operations.md#check-what-your-deployment-serves)
 list `on_timeout` as an input to `sandbox.create`, you can choose the action

@@ -69,8 +69,8 @@ to create another sandbox from that state.
 | Delete a disposable running sandbox | `box.Delete(ctx)` |
 
 In Cloud, `RenewTimeout` sets the deadline to the current time plus the
-duration you specify. The local daemon doesn't support this operation.
-Use `errors.Is(err, sandbox.ErrNotSupported)` to check for that case.
+duration you specify. Local sandboxes have no deadline, so the local daemon
+accepts the request without changing the sandbox.
 
 If the operation context can be canceled before cleanup runs, give cleanup
 its own context with a deadline.
