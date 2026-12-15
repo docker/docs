@@ -23,7 +23,7 @@ experience.
 
 ## Configure Resource Saver 
 
-Resource Saver is enabled by default but can be disabled by navigating to the **Resource saver** tab, in **Settings**. You can also configure the idle
+Resource Saver is enabled by default but can be disabled by navigating to the **Resource saver** section in **Settings**. You can also configure the idle
 timer as shown below.
 
 If the values available aren't sufficient for your

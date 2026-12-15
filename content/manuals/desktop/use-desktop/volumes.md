@@ -28,7 +28,7 @@ doing the following:
   **In use** or **Unused**.
 - Sort volumes: Select a column name to sort the volumes.
 
-On the **Disk** tab in the **Resources** view, provides a details look at how much disk usage your volumes take up and what is safe to reclaim. 
+The **Disk** tab in the **Resources** view provides a detailed look at how much disk usage your volumes take up and what is safe to reclaim.
 
 ## Create a volume
 

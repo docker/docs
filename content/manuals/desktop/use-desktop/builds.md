@@ -72,7 +72,7 @@ The **Info** tab also provides information on total build time, cache, total ste
 {{< tab name="Classic UI" >}}
 
 
-In the classic UI, the **Source details** section shows information about the frontend
+In the classic UI, the **Source details** section shows information about the
 [frontend](/manuals/build/buildkit/frontend.md) and, if available,
 the source code repository used for the build.
 

@@ -19,7 +19,7 @@ Use the **Search** field to search for any specific image.
 
 Select the checkbox on one or more images to select them, then use the bulk **Delete** action to remove them all at once.
 
-On the **Disk** tab in the **Resources** view, provides a details look at how much disk usage your images take up and what is safe to reclaim. 
+The **Disk** tab in the **Resources** view provides a detailed look at how much disk usage your images take up and what is safe to reclaim.
 
 {{< /tab >}}
 {{< tab name="Classic UI" >}}
@@ -52,7 +52,7 @@ If Gordon is available, each image row can surface AI-suggested diagnostic quest
 
 ## Run an image as a container
 
-From the **Images view**, hover over an image and select **Run**.
+Select the image from the list, select the **More options** button and select **Run**. In the classic UI, hover over the image and select **Run**.
 
 When prompted you can either:
 
@@ -61,19 +61,22 @@ When prompted you can either:
 
 ## Inspect an image
 
-To inspect an image, select the image row. The image's detail page shows information such as:
+To inspect an image, select the image row. In the new UI, the image's detail page has **Info** and **Used by** tabs:
+
+- The **Info** tab shows the repository, architecture, size, creation date, `CMD`, `ENTRYPOINT`, exposed ports, environment variables, and labels.
+- The **Used by** tab lists the containers using this image.
+
+In the classic UI, the detail page shows:
 
 - Image ID
 - Date the image was created
 - Size of the image
 - Layers making up the image
 - Base images used
-
-In the classic you, you can also see:
 - Vulnerabilities found
 - Packages inside the image
 
-You can also select **View container usage** to jump to the Containers view, filtered to containers using that image.
+In the classic UI, you can also select **View container usage** to jump to the Containers view, filtered to containers using that image.
 
 ## Pull the latest image from Docker Hub
 
@@ -103,7 +106,7 @@ To remove an individual image, select the bin icon on its row. To remove several
 
 > [!IMPORTANT]
 >
-> This tab is only available in the classic UI. In the new UI, Hub and local images appear together.
+> This tab is only available in the classic UI. In the new UI, use the search interface to pull images from Hub.
 
 The **Local** and **My Hub** tabs near the top toggles between viewing images in your local image store,
 and images in remote Docker Hub repositories that you have access to.

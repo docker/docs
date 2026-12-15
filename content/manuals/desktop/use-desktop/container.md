@@ -27,7 +27,7 @@ From the **Containers** view, you can:
 
 From a Compose project's row, you get a similar set of actions scoped to the whole project: start/stop, pause, restart, view details, delete.
 
-On the **Disk** tab in the **Resources** view, provides a details look at how much disk usage your containers take up and what is safe to reclaim. 
+The **Disk** tab in the **Resources** view provides a detailed look at how much disk usage your containers take up and what is safe to reclaim.
 
 In the classic UI:
 - If [Gordon](/manuals/ai/gordon/_index.md) is available, each row can surface AI-suggested diagnostic questions and flag detected issues, such as "Container exited with an error" or "Container keeps restarting."
@@ -63,11 +63,11 @@ Select **Info** (**Inspect** in the classic UI) to view low-level information ab
 
 ### Stats
 
-The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time. The **Resources** view in the left-hand sidebar, offers stats on your total usage from all your running containers.
+The **Stats** tab displays information about a container's resource utilization. You can see how much CPU, memory, network and disk space your container is using over time. The **Resources** view in the left-hand sidebar offers stats on your total usage from all your running containers.
 
 ### Shell
 
-If you have not enabled Docker Debug in settings, the **Shell** tab displays (**Exec** tab in the classic UI). It lets you quickly run commands within your running container.
+If you have not enabled Docker Debug in settings, the **Shell** tab is shown (**Exec** tab in the classic UI). It lets you quickly run commands within your running container.
 
 Using the **Shell** tab is the same as running one of the following commands:
 

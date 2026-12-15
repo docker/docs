@@ -30,7 +30,7 @@ grid:
 - title: Troubleshoot
   description: Learn how to troubleshoot issues with Docker Desktop.
   icon: bug
-  link: /offload/troubleshoot/
+  link: /desktop/troubleshoot-and-support/troubleshoot/
 - title: Give feedback
   description: Provide feedback on Docker Desktop or Docker Desktop features.
   icon: message-square
@@ -68,7 +68,7 @@ Docker Desktop integrates with your preferred development tools and languages, a
 >
 > **Docker Desktop has a new look**
 >
-> Docker Desktop version 4.103 and later introduces a faster, cleaner way to work. You can switch back to the classic UI at any time. Select the **Switch to classic UI** button in the top-right of the Dashboard header.
+> Docker Desktop version 4.103.0 introduces a faster, cleaner way to work. You can return to the classic UI with the **Switch to classic UI** button in the top-right of the new dashboard.
 
 ## Key features
 
