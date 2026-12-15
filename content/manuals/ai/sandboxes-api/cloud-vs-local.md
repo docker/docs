@@ -20,7 +20,7 @@ to connect to the API.
 | [Sandbox lifecycle](go-sdk/lifecycle.md) | Yes | Yes |
 | [Kits, environment, and compute](go-sdk/environments.md) | Yes | Yes |
 | [Commands, output, and terminals](go-sdk/processes.md) | Yes | Yes |
-| [Operations and events](go-sdk/operations.md) | Yes | Yes |
+| [Track operations](go-sdk/operations.md) or [stream events over HTTP](/reference/api/sandboxes/latest/operations/getOperationEvents/) | Yes | Yes |
 | [TCP port publishing](go-sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
 | [Managed volumes](go-sdk/volumes.md) | [Check support](#check-your-target) | Yes |
 | [Stored secrets](go-sdk/secrets.md) | Yes | Yes |

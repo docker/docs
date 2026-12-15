@@ -21,8 +21,8 @@ The SDK requires Go 1.27.0 or later. Run this command from your module directory
 go get github.com/docker/sandbox-sdk/go
 ```
 
-The [SDK README](https://github.com/docker/sandbox-sdk/tree/main/go#readme) covers
-client options. The [example programs](https://github.com/docker/sandbox-sdk-samples)
+See the [SDK README](https://github.com/docker/sandbox-sdk/tree/main/go#readme)
+for a quick introduction. The [example programs](https://github.com/docker/sandbox-sdk-samples)
 show how to run commands and attach a terminal.
 
 ## Use the examples

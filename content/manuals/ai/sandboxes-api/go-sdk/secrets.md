@@ -44,8 +44,14 @@ fmt.Println(box.ID())
 
 For an inline token, use `WithSpecInlineSecret` and `InlineToken` if your
 [deployment supports it](operations.md#check-what-your-deployment-serves).
-If you leave a kit credential unspecified, the Go client can bind an account
-default. Pass `WithoutSpecAutomaticBinding` to skip those defaults.
+
+If you don't specify any credentials, the SDK binds matching default secrets
+from your account when the deployment supports automatic binding. Pass
+`sandbox.WithoutSpecAutomaticBinding()` to skip this step.
+
+Binding even one stored or inline secret disables automatic binding for the
+entire sandbox. In the example above, the SDK binds the GitHub token only.
+If another service needs a credential, bind it explicitly too.
 
 ## Approve the domains a secret can reach
 

@@ -20,7 +20,7 @@ when present. The response's `_info` field is a message for readers.
 | `409 Conflict` | Check the reason and the resource's state. If the sandbox is still changing state, wait for the [operation](go-sdk/operations.md). |
 | `412 Precondition Failed` | Fetch the current resource and review the change before retrying with the new ETag. |
 | `429 Too Many Requests` | Check whether you hit a [rate limit or quota](#rate-limits-and-quotas) before retrying. |
-| `503 Service Unavailable` | Confirm it's safe to retry. Wait as directed by `Retry-After` and give retries a deadline. |
+| `503 Service Unavailable` | The [Go SDK retries automatically](#how-the-go-sdk-retries-requests). For direct HTTP requests, follow `Retry-After` and set a deadline. |
 | `504` with `OUTCOME_UNKNOWN` | The request may have changed the resource. Check its state or replay the original request with the same idempotency key and body where supported. |
 | Unsupported action | Check [deployment features](go-sdk/operations.md#check-what-your-deployment-serves) for the action and inputs. |
 | Command failed or output is incomplete | Check the command's [exit status and output](go-sdk/processes.md). An HTTP request can succeed even when the command exits with an error. |
@@ -46,11 +46,22 @@ headers tell you whether to wait or investigate.
 If you replay a write that supports idempotency, send the original
 `Idempotency-Key` and request body.
 
-For HTTP `429` responses, the Go SDK retries only those classified as
-`RATE_LIMITED`. By default, it makes up to four attempts and waits up to
-30 seconds between them, within the call's context deadline. Check for a
-rate-limit error with
-`errors.Is(err, sandbox.ErrRateLimited)`.
+In Go, use `errors.Is(err, sandbox.ErrRateLimited)` to check for a rate limit.
+
+## How the Go SDK retries requests
+
+By default, the SDK makes up to four attempts per HTTP request, including
+the first. Set a context deadline to limit the total time spent on a call.
+
+- For `503` responses and `429` responses marked `RATE_LIMITED`, the SDK
+  waits one second unless the server supplies `Retry-After`. If the server
+  asks it to wait more than 30 seconds, the SDK returns the error.
+- For a `401` response, the SDK retries once without waiting.
+- After a network error, the SDK retries only `GET` requests and requests
+  with an idempotency key.
+
+To change the retry settings, pass `sandbox.WithClientRetryPolicy` when you
+create the client.
 
 ## Inspect an error in your client
 
@@ -67,7 +78,6 @@ if errors.As(err, &apiErr) {
 }
 ```
 
-Set a context deadline to bound SDK calls and retries. The SDK reuses the
-idempotency key when the operation supports replay. If you lose the response to a
-REST API [`exec` request](/reference/api/sandboxes/latest/operations/execProcess/),
+The SDK reuses the idempotency key when the operation supports replay.
+If you lose the response to a REST API [`exec` request](/reference/api/sandboxes/latest/operations/execProcess/),
 check whether the command ran before sending it again.

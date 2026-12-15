@@ -57,12 +57,12 @@ to create another sandbox from that state.
 | --- | --- |
 | Stop | `box.Stop(ctx)` |
 | Start | `box.Start(ctx)` |
-| Extend its Cloud deadline | `box.RenewTimeout(ctx, duration)` |
+| Reset the Cloud deadline | `box.RenewTimeout(ctx, duration)` |
 | Delete a disposable running sandbox | `box.Delete(ctx)` |
 
-Timeout extensions apply in Cloud. On the local daemon, `RenewTimeout`
-returns the sandbox with its original lifetime. See
-[feature availability](../cloud-vs-local.md) for other differences.
+In Cloud, `RenewTimeout` sets the deadline to the current time plus the
+duration you specify. The local daemon doesn't support this operation.
+Use `errors.Is(err, sandbox.ErrNotSupported)` to check for that case.
 
 If the operation context can be canceled before cleanup runs, give cleanup
 its own context with a deadline.
