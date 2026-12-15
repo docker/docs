@@ -46,3 +46,18 @@ images with others or use them in different environments.
    Sign in to [Docker Hub](https://hub.docker.com) and navigate to your
    repository (`my-namespace/my-repo` in this example). Select the **Tags**
    tab to confirm that your tag (`v1.0` in this example) appears in the list.
+
+## Attach security metadata
+
+You can attach an SBOM and provenance attestations to your image when you
+build it. To build the image, attach the attestations, and push it in one step,
+use the `--sbom`, `--provenance`, and `--push` flags:
+
+```console
+$ docker buildx build --sbom=true --provenance=mode=max \
+  --tag my-namespace/my-repo:v1.0 --push .
+```
+
+Docker Hub shows the attestations to anyone who views the tag. For more
+information, see [Security metadata](/manuals/docker-hub/image-library/security-metadata.md)
+and [Build attestations](/manuals/build/metadata/attestations/_index.md).
