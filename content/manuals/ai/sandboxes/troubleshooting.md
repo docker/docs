@@ -112,6 +112,32 @@ $ sbx run --name <SANDBOX_NAME>
 
 Files saved in the sandbox are kept when you stop and start it.
 
+## Sandbox could not be loaded
+
+If a sandbox's network is missing when the daemon starts, the default local
+backend keeps the sandbox. `sbx ls` lists it as `unusable` and warns that it
+`could not be loaded`. You can't start the sandbox or run commands in it with
+`sbx exec`.
+
+If the container filesystem is still available, try to
+[save it as a template](usage.md#saving-a-sandbox-as-a-template) before
+removing the sandbox. The original image must still be in the local image
+store. If prompted, confirm that you want to stop the sandbox.
+
+```console
+$ sbx template save <SANDBOX_NAME> <TEMPLATE_NAME>:<TAG>
+```
+
+The template captures only the container filesystem. It excludes mounted
+host workspaces and volumes, including the Docker store at `/var/lib/docker`.
+Back up any data you need from those mounts separately.
+
+After you've recovered what you need, remove the unusable sandbox.
+
+```console
+$ sbx rm <SANDBOX_NAME>
+```
+
 ## View daemon logs
 
 To investigate local daemon errors, show the last 100 lines of the daemon log:
