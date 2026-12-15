@@ -464,11 +464,10 @@ setting to use the selected image variant.
 
 #### sandbox.disk.dockerVolume {.wrap-anywhere}
 
-{{< setting-metadata type="string" default="Empty string" >}}
+{{< setting-metadata type="string" default="10g" >}}
 
-When you leave this setting empty, the default local backend uses a `10g`
-volume for Docker images, containers, and volumes under `/var/lib/docker`.
-Set a larger size if you need more space. The minimum is 512 MiB:
+Increase this default if sandboxes need more room for Docker images,
+containers, and volumes under `/var/lib/docker`. The minimum is 512 MiB:
 
 ```console
 $ sbx settings set sandbox.disk.dockerVolume 20g
