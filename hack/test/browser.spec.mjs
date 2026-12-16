@@ -494,15 +494,10 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
     name: "Open Ask Docker",
     exact: true,
   });
-  const headerActions = page.locator(".header-actions");
   await expect(headerAsk).toBeVisible();
-  const headerActionsBox = await headerActions.boundingBox();
   await headerAsk.click();
   await expect(page.locator("#gordon-chat")).toBeVisible();
-  await expect(headerAsk).toBeHidden();
-  const openHeaderActionsBox = await headerActions.boundingBox();
-  expect(openHeaderActionsBox?.x).toBe(headerActionsBox?.x);
-  expect(openHeaderActionsBox?.width).toBe(headerActionsBox?.width);
+  await expect(headerAsk).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#gordon-chat")).toBeHidden();
   await expect(headerAsk).toBeVisible();

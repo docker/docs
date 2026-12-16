@@ -126,15 +126,6 @@
   color: var(--color-muted-foreground);
   transition: background-color 0.15s;
 }
-/* Keep the whale slot in layout while the drawer is open so header-actions
-   stay put. Match ask-dock--hidden. */
-.header-ask--hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-.search-split:has(.header-ask--hidden) > .search-trigger {
-  border-radius: 0.75rem;
-}
 .search-split:hover > .header-ask,
 .header-ask:focus-visible {
   color: var(--color-surface-foreground);
