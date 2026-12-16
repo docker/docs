@@ -497,7 +497,13 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await expect(headerAsk).toBeVisible();
   await headerAsk.click();
   await expect(page.locator("#gordon-chat")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Close Ask Docker", exact: true })
+    .click();
+  await expect(page.locator("#gordon-chat")).toBeHidden();
   await expect(headerAsk).toBeVisible();
+  await headerAsk.click();
+  await expect(page.locator("#gordon-chat")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#gordon-chat")).toBeHidden();
   await expect(headerAsk).toBeVisible();
