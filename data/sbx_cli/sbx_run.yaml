@@ -56,8 +56,9 @@ description: |-
     reattach, or pass --new (with an unused --name, if you set one) to create a
     sandbox with the new values.
 
-    Sizing comes from --cpus and --memory and must land on a billable shape; without
-    them a cloud sandbox gets 2 CPUs and 4 GiB. A template named with -t / --template
+    When creating a sandbox, use --type included for the allocation provided by your
+    account, or select a paid shape by name. An existing sandbox keeps its original
+    type. A template named with -t / --template
     must already exist in the cloud registry; the CLI does not upload it. See
     https://docs.docker.com/ai/sandboxes/ for the cloud sandbox model.
 usage: sbx run [flags] [AGENT|SANDBOX_KIT] [PATH...] [-- AGENT_ARGS...]
@@ -99,7 +100,7 @@ options:
       usage: help for run
     - name: image-ref
       usage: |
-        OCI image reference for inline-mode cloud create (mutually exclusive with --template; requires --cpus and --memory)
+        OCI image reference for a cloud sandbox; use --type or both --cpus and --memory (cannot be combined with --template)
     - name: kit
       default_value: '[]'
       experimental: true
@@ -167,6 +168,9 @@ options:
     - name: ttl
       usage: |
         Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side)
+    - name: type
+      usage: |
+        Cloud sandbox type: included, micro, small, medium, large, xl (cloud only; only applies when creating a sandbox; cannot be combined with --cpus or --memory)
     - name: volume
       shorthand: v
       default_value: '[]'

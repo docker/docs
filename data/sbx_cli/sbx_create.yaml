@@ -21,9 +21,10 @@ description: |-
     With --cloud:
     Create a cloud sandbox for an agent.
 
-    Cloud sandboxes have no host workspace, so no path follows the agent. Sizing
-    comes from --cpus and --memory and must land on a billable shape; without them
-    a cloud sandbox gets 2 CPUs and 4 GiB. A template named with -t / --template
+    Cloud sandboxes have no host workspace, so no path follows the agent.
+    Use --type included for the allocation provided by your account, or select a paid
+    shape by name. Without --type, the kit or template supplies the sizing unless
+    explicit dimensions are requested. A template named with -t / --template
     must already exist in the cloud registry.
 
     Cloud sandboxes use cloud network policies. Host network and HTTP policies
@@ -63,7 +64,7 @@ options:
       usage: help for create
     - name: image-ref
       usage: |
-        OCI image reference for inline-mode cloud create (mutually exclusive with --template; requires --cpus and --memory)
+        OCI image reference for a cloud sandbox; use --type or both --cpus and --memory (cannot be combined with --template)
     - name: kit
       default_value: '[]'
       experimental: true
@@ -124,6 +125,9 @@ options:
     - name: ttl
       usage: |
         Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side)
+    - name: type
+      usage: |
+        Cloud sandbox type: included, micro, small, medium, large, xl (cloud only; cannot be combined with --cpus or --memory)
     - name: volume
       shorthand: v
       default_value: '[]'
@@ -183,6 +187,9 @@ example: |4-
 
       # Create a named cloud sandbox with a mixin baked in
       sbx --cloud create --name my-project claude --kit ./my-mixin/
+
+      # Create an included-tier cloud sandbox for claude
+      sbx --cloud create --type included claude
 
       # Create from a template that already exists in the cloud registry
       sbx --cloud create -t TEMPLATE
