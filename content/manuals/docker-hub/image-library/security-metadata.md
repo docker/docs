@@ -6,8 +6,8 @@ weight: 20
 ---
 
 Docker Hub shows when an image carries security metadata, such as signatures,
-software bills of materials (SBOMs), and provenance attestations. Use it to
-check what a publisher attached to an image before you pull it.
+software bills of materials (SBOMs), and provenance attestations. Use Docker
+Hub to check what a publisher attached to an image before you pull it.
 
 ## Supported formats
 
@@ -28,19 +28,19 @@ Docker Hub shows security metadata in the following places:
 - Search results and repository listings: A shield icon marks images that have
   security metadata attached.
 - Repository page: In the tag list, a green dot marks each tag that has
-  security metadata. The security summary shows the number of items attached
-  to the selected tag.
+  security metadata. The security summary has its own **Tag** list and shows
+  the number of items attached to the tag you select there.
 - Tag page: The **Security metadata** tab lists each item attached to the tag.
 
 To view the security metadata for a tag:
 
 1. Go to the repository page on [Docker Hub](https://hub.docker.com).
-2. In the security summary, select a tag.
-3. Select **View security metadata**.
+1. In the security summary, select a tag from the **Tag** list.
+1. Select **View security metadata**.
 
    The **Security metadata** tab opens.
 
-4. Choose a view:
+1. Choose a view:
 
    - **Table**: Lists the type, digest, and size of each item. Expand a row to
      see its annotations.
