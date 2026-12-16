@@ -18,11 +18,7 @@
   </div>
   <div class="header-actions">
     <a class="learn-link" href="https://docs.docker.com/learn">Learn</a>
-    <div
-      class="search-split search-split--joined"
-      x-data
-      :class="{ 'search-split--joined': !$store.gordon.isOpen }"
-    >
+    <div class="search-split search-split--joined" x-data>
       <button
         type="button"
         class="search-trigger"
@@ -37,7 +33,9 @@
         type="button"
         class="header-ask"
         marlin-action="ask-gordon-button"
-        x-show="!$store.gordon.isOpen"
+        :class="{ 'header-ask--hidden': $store.gordon.isOpen }"
+        :aria-hidden="$store.gordon.isOpen"
+        :tabindex="$store.gordon.isOpen ? -1 : 0"
         @click="$store.gordon.open()"
         @mouseenter="$store.gordon.prefetch()"
         @focus="$store.gordon.prefetch()"
