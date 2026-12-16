@@ -33,8 +33,6 @@ tags:
   - name: Ports
   - name: Network policies
   - name: Policies
-  - name: MCP gateway
-  - name: MCP servers
   - name: Images
   - name: Kits
   - name: Volumes
@@ -935,269 +933,6 @@ paths:
         '502': {$ref: '#/components/responses/BadGateway'}
         '503': {$ref: '#/components/responses/ServiceUnavailable'}
         '504': {$ref: '#/components/responses/GatewayTimeout'}
-  /v0/sandboxes/{sandbox_id}/mcp-gateway:
-    get:
-      operationId: getMcpGateway
-      tags: [MCP gateway]
-      summary: Get the MCP gateway of a sandbox
-      description: >-
-        A sandbox has an MCP gateway only when it was created with `mcp`; the read of any other sandbox's gateway
-        answers 404 `not_found`. The `ETag` names the revision of the gateway configuration.
-      parameters:
-        - $ref: '#/components/parameters/IfNoneMatch'
-        - $ref: '#/components/parameters/SandboxId'
-      responses:
-        '200':
-          description: The MCP gateway.
-          headers:
-            ETag: {$ref: '#/components/headers/ETag'}
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/McpGateway'}
-        '304': {$ref: '#/components/responses/NotModified'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
-  /v0/sandboxes/{sandbox_id}/mcp-gateway/servers:
-    post:
-      operationId: attachMcpServer
-      tags: [MCP gateway]
-      summary: Attach an MCP server to the sandbox gateway
-      description: >-
-        Needs a sandbox created with `mcp` whose gateway is ready. Attaching a server already on the gateway changes
-        nothing, and no route detaches one. A server the Docker MCP Catalog does not list is refused with 400
-        `invalid_argument` and `details.reason` `MCP_SERVER_UNKNOWN`, and a server that is not a remote server with 400
-        `invalid_argument` and `MCP_SERVER_UNSUPPORTED`, both with `details.field` `server`; when the control plane reports
-        that no Docker credential is stored for the account, which the gateway needs, the refusal is 409 `conflict` with
-        `details.reason` `DOCKER_CREDENTIAL_REQUIRED`: store one with `POST /v0/identity/exchange`, then retry. Any other
-        refusal of the gateway, one that is not ready in time among them, is 409 `conflict` without a reason.
-      parameters:
-        - $ref: '#/components/parameters/SandboxId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/McpServerAttachRequest'}
-      responses:
-        '200':
-          description: The server was attached.
-          headers:
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/McpServerResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '413': {$ref: '#/components/responses/PayloadTooLarge'}
-        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
-  /v0/mcp-servers:
-    get:
-      operationId: listMcpServers
-      tags: [MCP servers]
-      summary: List the MCP servers of the account
-      description: >-
-        Lists the MCP servers registered for the account with the MCP gateway service, including the servers registered
-        when a Docker MCP Catalog server was attached to a sandbox. Newest first by default (`created_at desc`).
-        `sign_in` is the calling user's.
-      parameters:
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/PageCursor'
-        - $ref: '#/components/parameters/McpServerFilter'
-        - $ref: '#/components/parameters/OrderResources'
-      responses:
-        '200':
-          description: A page of MCP servers.
-          headers:
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/AccountMcpServerList'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
-    post:
-      operationId: createMcpServer
-      tags: [MCP servers]
-      summary: Add a remote MCP server to the account
-      description: >-
-        Registers a remote MCP server for the account with the MCP gateway service under `id`, which you choose and
-        cannot change later. `auth` defaults to `none` and `remote.transport` to `streamable_http`. The MCP gateway
-        service writes the server before it answers: the 201 carries the server as a read gives it, with its `ETag`.
-        `remote.url` is stored as given and
-        returned without user information, so anything in its query string is
-        visible to every caller that can read the account's servers: do not put credentials in the URL. The MCP gateway
-        service refuses a URL whose host does not resolve to public addresses, and any definition it does not accept,
-        with 400 `invalid_argument`; `details.field` names the field when the service names one. An `id` the account
-        already uses answers 409 `already_exists`. The MCP gateway service caps the number of servers of an account; a
-        create over the cap answers 429 `resource_exhausted` without `Retry-After`. `Idempotency-Key`, `If-Match` and
-        `If-None-Match` are rejected with 400 `unsupported`.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/AccountMcpServerCreateRequest'}
-      responses:
-        '201':
-          description: The server was added.
-          headers:
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-            ETag: {$ref: '#/components/headers/ETag'}
-            Location: {$ref: '#/components/headers/Location'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/AccountMcpServerResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '413': {$ref: '#/components/responses/PayloadTooLarge'}
-        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
-  /v0/mcp-servers/{mcp_server_id}:
-    get:
-      operationId: getMcpServer
-      tags: [MCP servers]
-      summary: Get an MCP server of the account
-      description: >-
-        Reads one MCP server by its id, the server's name. A server the account does not hold answers 404 `not_found`.
-        The `ETag` names the revision of the representation, which includes the caller's `sign_in`.
-      parameters:
-        - $ref: '#/components/parameters/McpServerId'
-        - $ref: '#/components/parameters/IfNoneMatch'
-      responses:
-        '200':
-          description: The MCP server.
-          headers:
-            ETag: {$ref: '#/components/headers/ETag'}
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/AccountMcpServerResponse'}
-        '304': {$ref: '#/components/responses/NotModified'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
-    patch:
-      operationId: updateMcpServer
-      tags: [MCP servers]
-      summary: Update an MCP server of the account
-      description: >-
-        Changes any of `title`, `description`, `remote` and `auth`; a field the patch leaves out keeps its value, and so
-        does a part of `remote` it leaves out. The body is a JSON Merge Patch: the content type must be
-        `application/merge-patch+json` (`application/json` is rejected with 415). At least one field is required: an
-        empty object is rejected with 400 `invalid_argument`. A field cannot be unset: null is rejected with 400; `""`
-        clears `title` or `description`. `auth` set to its current value changes nothing; `none` on a server with
-        `oauth` drops every OAuth setting of the server's definition, and a credential a user stored for the server
-        stays stored. Every part of the server's definition this API does not show is kept. `remote.url` is stored as given and
-        returned without user information, so anything in its query string is visible to every caller that
-        can read the account's servers: do not put credentials in the URL. A server the account does not hold answers
-        404 `not_found`. A server that is not remote answers 409 `conflict` with `details.reason`
-        `MCP_SERVER_NOT_REMOTE`, before any `If-Match` comparison. The MCP gateway service refuses a definition it does
-        not accept with 400 `invalid_argument` (`details.field` names the field when the service names one), and a
-        change it cannot make in the server's current state with 409 `conflict` without a reason, for example while a
-        gateway still names the server. With `If-Match`, a value that is not the server's current `etag` is rejected
-        with 412; the `etag` covers your `sign_in`, so signing in or out since your read also gives 412. Without it the
-        update is unconditional. The response carries the server and its new `ETag`. `Idempotency-Key` and
-        `If-None-Match` are rejected with 400 `unsupported`.
-      parameters:
-        - $ref: '#/components/parameters/McpServerId'
-        - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        description: The fields to change.
-        content:
-          application/merge-patch+json:
-            schema: {$ref: '#/components/schemas/AccountMcpServerPatch'}
-      responses:
-        '200':
-          description: The updated MCP server.
-          headers:
-            ETag: {$ref: '#/components/headers/ETag'}
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/AccountMcpServerResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '412': {$ref: '#/components/responses/PreconditionFailed'}
-        '413': {$ref: '#/components/responses/PayloadTooLarge'}
-        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
-    delete:
-      operationId: deleteMcpServer
-      tags: [MCP servers]
-      summary: Remove an MCP server from the account
-      description: >-
-        Removes the server from the account. Deletion is idempotent, so a server the account does not hold answers 204
-        with or without `If-Match`, and nothing is deleted. A server that is not remote is removed like any other. The
-        MCP gateway service refuses to remove a server in some states with 409 `conflict` without a reason, for example while a
-        gateway still names the server. With `If-Match`, a value that is not the server's current
-        `etag` is rejected with 412; without it the delete is unconditional. `Idempotency-Key` and `If-None-Match` are
-        rejected with 400 `unsupported`.
-      parameters:
-        - $ref: '#/components/parameters/McpServerId'
-        - $ref: '#/components/parameters/IfMatch'
-      responses:
-        '204':
-          description: The server was removed, or the account holds no such server.
-          headers:
-            X-Request-Id: {$ref: '#/components/headers/XRequestId'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '412': {$ref: '#/components/responses/PreconditionFailed'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '500': {$ref: '#/components/responses/InternalError'}
-        '501': {$ref: '#/components/responses/NotImplemented'}
-        '502': {$ref: '#/components/responses/BadGateway'}
-        '503': {$ref: '#/components/responses/ServiceUnavailable'}
-        '504': {$ref: '#/components/responses/GatewayTimeout'}
   /v0/schedules:
     get:
       operationId: listSchedules
@@ -1486,13 +1221,6 @@ paths:
                   image.list: {served: false}
                   image.update: {served: false}
                   kit.resolve: {served: false}
-                  mcpgateway.attach_mcp_server: {served: false}
-                  mcpgateway.get: {served: false}
-                  mcpserver.create: {served: false}
-                  mcpserver.delete: {served: false}
-                  mcpserver.get: {served: false}
-                  mcpserver.list: {served: false}
-                  mcpserver.update: {served: false}
                   networkpolicy.get: {served: false}
                   networkpolicy.list_policy_logs: {served: false}
                   networkpolicy.list_sandbox_policy_logs: {served: false}
@@ -1653,7 +1381,7 @@ paths:
       tags: [Sandboxes]
       summary: Create a sandbox.
       description: |
-        Returns 201 with `Location` pointing to the sandbox when it is already past creation, or 202 with `Location` pointing to the operation to poll when its status is `creating` or `starting`. A create whose name is already in use answers 409 `already_exists`, with `details.reason` `NAME_IN_USE` when the name is the cause; a reused `Idempotency-Key` for a different request answers 409 `already_exists` with `details.reason` `REQUEST_ID_IN_USE`, and no name guidance applies to it. When the outcome of the create cannot be confirmed the response is 504 `deadline_exceeded` with `details.reason` `OUTCOME_UNKNOWN`; do not retry blindly. A kit set that Cloud cannot honour answers 400 `invalid_argument` with `details.reason` `KIT_ADMISSION_REJECTED`, a `bindings.credentials` or `bindings.volumes` entry the host cannot accept answers 400 `invalid_argument` with `details.reason` `BINDING_REJECTED`, more than one `bindings.volumes` entry answers 400 `invalid_argument` with `details.field` `bindings.volumes` while Cloud attaches one volume per sandbox, a bound volume that another sandbox holds answers 409 `conflict`, and a required kit credential with no binding answers 400 `invalid_argument` with `details.field` `bindings.credentials` and `details.reason` `CREDENTIAL_UNBOUND`. On a host that serves `secretapproveddomain.replace`, a binding of a `token` or `oauth_refresh` secret whose kit would inject it into a domain that the host does not allow for that credential without approval and that is not an approved domain of the secret answers 409 `conflict` with `details.reason` `BINDING_APPROVAL_REQUIRED` and `details.field` `bindings.credentials[<i>].secret_id`; the message names the kit, the service and the domains to approve with `PUT /v0/secrets/{secret_id}/approved-domains` before a retry. For an inline `token` secret, the approved domains the host holds for the service apply, and a host that keeps one set per secret answers the same refusal on `bindings.credentials[<i>].secret`: store the secret with `createSecret`, approve its domains and bind its id instead. With `mcp`, a server the Docker MCP Catalog does not list answers 400 `invalid_argument` with `details.reason` `MCP_SERVER_UNKNOWN`, and a server that is not a remote server answers 400 `invalid_argument` with `details.reason` `MCP_SERVER_UNSUPPORTED`, both with `details.field` `mcp.servers[<i>]`, or `mcp.servers` when the item cannot be told; an account with no stored Docker credential answers 409 `conflict` with `details.reason` `DOCKER_CREDENTIAL_REQUIRED`: store one with `POST /v0/identity/exchange`, then retry. With `policy_ids`, an id that names no policy the caller can attach answers 400 `invalid_argument` with `details.reason` `POLICY_UNKNOWN` and `details.field` `policy_ids[<i>]`, a policy whose `managed_by` is `sandbox` answers 400 `invalid_argument` with `details.reason` `POLICY_MANAGED_BY_SANDBOX` on the same field, and the sandbox service's refusal of the attach 409 `conflict`. `on_timeout` is chosen here and cannot be changed afterwards. A `timeout_seconds` outside the range the host admits for the action answers 400 `invalid_argument`: the range depends on the action, `stop` admits timeouts at least as long as `delete`, and `restart` admits a narrower range than the other actions; that check comes before the one on the account, so it can precede a 403. `stop` where the sandbox cannot be stopped and resumed answers 400 `invalid_argument`. `restart` for an account that may not keep sandboxes running past their deadline answers 403 `permission_denied`. `restart` where the host cannot keep the sandbox running, and `stop` or `restart` together with `mcp` where the host cannot resume the MCP gateway, answer 409 `conflict`. The inline secrets of `bindings.credentials[].secret` are created with the sandbox, deleted with it and not carried by a snapshot of it. A host keeps no inline secret material in its `Idempotency-Key` replay record, never returns or logs it, and recognises a replay from a hash of the request keyed with a key only the host holds.
+        Returns 201 with `Location` pointing to the sandbox when it is already past creation, or 202 with `Location` pointing to the operation to poll when its status is `creating` or `starting`. A create whose name is already in use answers 409 `already_exists`, with `details.reason` `NAME_IN_USE` when the name is the cause; a reused `Idempotency-Key` for a different request answers 409 `already_exists` with `details.reason` `REQUEST_ID_IN_USE`, and no name guidance applies to it. When the outcome of the create cannot be confirmed the response is 504 `deadline_exceeded` with `details.reason` `OUTCOME_UNKNOWN`; do not retry blindly. A kit set that Cloud cannot honour answers 400 `invalid_argument` with `details.reason` `KIT_ADMISSION_REJECTED`, a `bindings.credentials` or `bindings.volumes` entry the host cannot accept answers 400 `invalid_argument` with `details.reason` `BINDING_REJECTED`, more than one `bindings.volumes` entry answers 400 `invalid_argument` with `details.field` `bindings.volumes` while Cloud attaches one volume per sandbox, a bound volume that another sandbox holds answers 409 `conflict`, and a required kit credential with no binding answers 400 `invalid_argument` with `details.field` `bindings.credentials` and `details.reason` `CREDENTIAL_UNBOUND`. On a host that serves `secretapproveddomain.replace`, a binding of a `token` or `oauth_refresh` secret whose kit would inject it into a domain that the host does not allow for that credential without approval and that is not an approved domain of the secret answers 409 `conflict` with `details.reason` `BINDING_APPROVAL_REQUIRED` and `details.field` `bindings.credentials[<i>].secret_id`; the message names the kit, the service and the domains to approve with `PUT /v0/secrets/{secret_id}/approved-domains` before a retry. For an inline `token` secret, the approved domains the host holds for the service apply, and a host that keeps one set per secret answers the same refusal on `bindings.credentials[<i>].secret`: store the secret with `createSecret`, approve its domains and bind its id instead. With `policy_ids`, an id that names no policy the caller can attach answers 400 `invalid_argument` with `details.reason` `POLICY_UNKNOWN` and `details.field` `policy_ids[<i>]`, a policy whose `managed_by` is `sandbox` answers 400 `invalid_argument` with `details.reason` `POLICY_MANAGED_BY_SANDBOX` on the same field, and the sandbox service's refusal of the attach 409 `conflict`. `on_timeout` is chosen here and cannot be changed afterwards. A `timeout_seconds` outside the range the host admits for the action answers 400 `invalid_argument`: the range depends on the action, `stop` admits timeouts at least as long as `delete`, and `restart` admits a narrower range than the other actions; that check comes before the one on the account, so it can precede a 403. `stop` where the sandbox cannot be stopped and resumed answers 400 `invalid_argument`. `restart` for an account that may not keep sandboxes running past their deadline answers 403 `permission_denied`. `restart` where the host cannot keep the sandbox running answers 409 `conflict`. The inline secrets of `bindings.credentials[].secret` are created with the sandbox, deleted with it and not carried by a snapshot of it. A host keeps no inline secret material in its `Idempotency-Key` replay record, never returns or logs it, and recognises a replay from a hash of the request keyed with a key only the host holds.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -2807,12 +2535,6 @@ components:
       required: true
       description: ID of the network policy.
       schema: {type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'}
-    McpServerId:
-      name: mcp_server_id
-      in: path
-      required: true
-      description: The server's name, a DNS label.
-      schema: {type: string, minLength: 1, maxLength: 63, pattern: '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'}
     OperationId:
       name: operation_id
       in: path
@@ -2901,17 +2623,6 @@ components:
       description: >-
         Comma-separated exact-match terms of the form `key=value`, all of which must match; keys must be unique. Keys: `display_name` and `managed_by` (`owner`, `sandbox` or `unspecified`). Values have no comma or control character. Any other key or value is rejected with 400 `invalid_argument`.
       schema: {type: string, pattern: '^(display_name=[^,=\x00-\x1f\x7f]+|managed_by=(owner|sandbox|unspecified))(,(display_name=[^,=\x00-\x1f\x7f]+|managed_by=(owner|sandbox|unspecified)))*$'}
-    McpServerFilter:
-      name: filter
-      in: query
-      required: false
-      description: >-
-        Comma-separated terms, all of which must match; each key and operator must be unique. Terms:
-        `status=` `pending`, `ready` or `failed`; `sign_in=` `not_required`, `required`, `signed_in`, `unavailable` or
-        `unknown`; `attachable=` `true` or `false`; `created_at>=<timestamp>` (created at or after the RFC 3339 instant,
-        inclusive); `created_at<<timestamp>` (created strictly before it). Percent-encode `<`, `>` and `+` in the query
-        string. Any other term is rejected with 400 `invalid_argument`.
-      schema: {type: string, pattern: '^(status=(pending|ready|failed)|sign_in=(not_required|required|signed_in|unavailable|unknown)|attachable=(true|false)|created_at(>=|<)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2}))(,(status=(pending|ready|failed)|sign_in=(not_required|required|signed_in|unavailable|unknown)|attachable=(true|false)|created_at(>=|<)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})))*$'}
     NoFilter:
       name: filter
       in: query
@@ -3172,7 +2883,7 @@ components:
     ErrorDetails:
       type: object
       properties:
-        reason: {type: string, description: "Uppercase reason naming the classified cause, for example RATE_LIMITED, QUOTA_EXCEEDED, NAME_IN_USE, REQUEST_ID_IN_USE, VOLUME_ATTACHED, POLICY_MANAGED_BY_SANDBOX, MCP_SERVER_NOT_REMOTE, SECRET_MANAGED_BY_SANDBOX, SANDBOX_OWNS_SECRETS, KIT_ADMISSION_REJECTED, CREDENTIAL_UNBOUND, BINDING_REJECTED, BINDING_APPROVAL_REQUIRED, SERVICE_TYPE_IN_USE or SESSION_EXPIRED. Absent when the error has no classified cause."}
+        reason: {type: string, description: "Uppercase reason naming the classified cause, for example RATE_LIMITED, QUOTA_EXCEEDED, NAME_IN_USE, REQUEST_ID_IN_USE, VOLUME_ATTACHED, POLICY_MANAGED_BY_SANDBOX, SECRET_MANAGED_BY_SANDBOX, SANDBOX_OWNS_SECRETS, KIT_ADMISSION_REJECTED, CREDENTIAL_UNBOUND, BINDING_REJECTED, BINDING_APPROVAL_REQUIRED, SERVICE_TYPE_IN_USE or SESSION_EXPIRED. Absent when the error has no classified cause."}
         header: {type: string}
         field: {type: string}
         state: {type: string}
@@ -3926,196 +3637,6 @@ components:
           type: string
           description: Cursor to pass unchanged as `page_cursor` for the next page; omitted on the last page.
         _info: {$ref: '#/components/schemas/Info'}
-    McpServer:
-      type: object
-      required: [name, type]
-      properties:
-        name: {type: string}
-        type:
-          type: string
-          enum: [unspecified, remote, container, stdio]
-    McpServerResponse:
-      allOf:
-        - $ref: '#/components/schemas/McpServer'
-        - type: object
-          required: [_info]
-          properties:
-            _info: {$ref: '#/components/schemas/Info'}
-    McpServerAttachRequest:
-      type: object
-      required: [server]
-      additionalProperties: false
-      properties:
-        server:
-          type: string
-          minLength: 1
-          pattern: '\S'
-          description: >-
-            The Docker MCP Catalog id of a remote server, for example `notion-remote`; must not be blank. Attaching
-            records the server on the gateway; it does not sign the account in to that server.
-    McpGateway:
-      type: object
-      required: [name, url, status, servers, _info]
-      properties:
-        etag: {$ref: '#/components/schemas/ETagValue'}
-        name:
-          type: string
-          description: Resource name of the gateway, `sandboxes/<sandbox_id>/mcp-gateway`.
-        id:
-          type: string
-          description: Immutable identifier of this gateway, distinct from the sandbox id. Omitted when the gateway has none.
-        url: {type: string}
-        status:
-          type: string
-          enum: [unspecified, provisioning, ready, failed]
-        servers:
-          type: array
-          items: {$ref: '#/components/schemas/McpServer'}
-        reused:
-          type: boolean
-          description: Omitted when false.
-        _info: {$ref: '#/components/schemas/Info'}
-    AccountMcpServer:
-      type: object
-      description: An MCP server of the account, registered with the MCP gateway service. It carries no request header; `remote.url` is the URL as stored, without user information.
-      required: [id, etag, auth, status, sign_in, attachable, created_at, updated_at]
-      properties:
-        id:
-          type: string
-          description: >-
-            The server's name: a DNS label of at most 63 characters, unique in the account. For a server registered
-            when a Docker MCP Catalog server was attached to a sandbox, the catalog id.
-        etag: {$ref: '#/components/schemas/ETagValue'}
-        title: {type: string, description: Omitted when empty.}
-        description: {type: string, description: Omitted when empty.}
-        remote:
-          type: object
-          description: Where a remote server runs. Absent for a server that is not remote.
-          required: [url]
-          properties:
-            url:
-              type: string
-              description: >-
-                The server's URL as stored, without user information. Its query string and fragment are returned as
-                stored, so a credential placed in them is visible to every caller that can read the account's servers:
-                do not put credentials in the URL.
-            transport:
-              type: string
-              enum: [streamable_http, sse]
-              description: Absent when the server uses a transport this API does not name.
-        auth:
-          type: string
-          enum: [none, oauth]
-          description: >-
-            What the MCP gateway does to authenticate to the server: `oauth`, the gateway signs the user in to the
-            server and sends the credential; `none`, the gateway adds no credential.
-        status:
-          type: string
-          enum: [pending, ready, failed]
-        failure: {$ref: '#/components/schemas/Failure'}
-        sign_in:
-          type: string
-          enum: [not_required, required, signed_in, unavailable, unknown]
-          description: >-
-            The calling user's sign-in to the server: `not_required` (the gateway brokers no sign-in), `required` (the
-            user can sign in and holds no usable credential), `signed_in`, `unavailable` (the server needs a sign-in
-            the user cannot start) or `unknown` (the gateway could not tell).
-        attachable:
-          type: boolean
-          description: Whether a gateway can name the server.
-        endpoint_url:
-          type: string
-          description: The server's own MCP endpoint on the MCP gateway service. Absent when the gateway does not expose one.
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
-    AccountMcpServerResponse:
-      allOf:
-        - $ref: '#/components/schemas/AccountMcpServer'
-        - type: object
-          required: [_info]
-          properties:
-            _info: {$ref: '#/components/schemas/Info'}
-    AccountMcpServerCreateRequest:
-      type: object
-      description: A remote MCP server to add to the account.
-      additionalProperties: false
-      required: [id, remote]
-      properties:
-        id:
-          type: string
-          minLength: 1
-          maxLength: 63
-          pattern: '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'
-          description: The server's name, which you choose and cannot change later; a DNS label of at most 63 characters, unique in the account.
-        title: {type: string, maxLength: 256, description: Omitted or empty for none.}
-        description: {type: string, maxLength: 2048, description: Omitted or empty for none.}
-        remote: {$ref: '#/components/schemas/AccountMcpServerRemoteCreate'}
-        auth:
-          type: string
-          enum: [none, oauth]
-          description: >-
-            What the MCP gateway does to authenticate to the server: `oauth`, the gateway signs each user in to the
-            server and sends the credential, discovering the provider and registering a client itself; `none`, the
-            gateway adds no credential. Defaults to `none`.
-    AccountMcpServerRemoteCreate:
-      type: object
-      description: Where the remote server runs.
-      additionalProperties: false
-      required: [url]
-      properties:
-        url: &account_mcp_server_url_write
-          type: string
-          maxLength: 2048
-          pattern: '^[Hh][Tt][Tt][Pp][Ss]?://\S+$'
-          description: >-
-            The server's http or https URL. It is stored as given and
-            returned without user information: anything in
-            its query string is visible to every caller that can read the account's servers, so do not put credentials
-            in the URL.
-        transport:
-          type: string
-          enum: [streamable_http, sse]
-          description: Defaults to `streamable_http`.
-    AccountMcpServerPatch:
-      type: object
-      description: JSON Merge Patch of an MCP server. Null values are rejected with 400.
-      additionalProperties: false
-      minProperties: 1
-      properties:
-        title: {type: string, maxLength: 256, description: New title; an empty string clears it.}
-        description: {type: string, maxLength: 2048, description: New description; an empty string clears it.}
-        remote: {$ref: '#/components/schemas/AccountMcpServerRemotePatch'}
-        auth:
-          type: string
-          enum: [none, oauth]
-          description: >-
-            `oauth` makes the gateway sign each user in to the server; `none` makes it add no credential and drops the
-            OAuth settings of the server's definition. The current value changes nothing.
-    AccountMcpServerRemotePatch:
-      type: object
-      description: The parts of `remote` to change; a part left out keeps its value.
-      additionalProperties: false
-      minProperties: 1
-      properties:
-        url: *account_mcp_server_url_write
-        transport: {type: string, enum: [streamable_http, sse]}
-    AccountMcpServerList:
-      type: object
-      description: One page of the account's MCP servers.
-      required: [mcp_servers, total_count, _info]
-      properties:
-        mcp_servers:
-          type: array
-          items: {$ref: '#/components/schemas/AccountMcpServer'}
-        next_page_cursor:
-          type: string
-          description: Cursor for the next page, passed unchanged as `page_cursor`; absent on the last page.
-        total_count:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Number of servers matching `filter` when the page was computed; it may differ between pages of one walk.
-        _info: {$ref: '#/components/schemas/Info'}
     ScheduleWrite:
       type: object
       description: Complete schedule definition, used by create and replace.
@@ -4830,35 +4351,6 @@ components:
           maxLength: 128
           pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$'
           description: Id of the managed volume to attach.
-    SandboxCreateMcp:
-      type: object
-      additionalProperties: false
-      description: >-
-        Asks for a managed MCP gateway, wired before the workload starts; a sandbox has an MCP gateway only when it is
-        created with `mcp`. `{}` asks for a gateway without servers, to which servers are attached afterwards with
-        `POST /v0/sandboxes/{sandbox_id}/mcp-gateway/servers`. The create waits for the gateway to be ready; the gateway is
-        read at `GET /v0/sandboxes/{sandbox_id}/mcp-gateway` and is deleted with the sandbox. Accepted only where
-        `sandbox.create` lists `mcp` in its feature `inputs`; on any other host a request carrying `mcp` is refused with
-        400 `unsupported`. A server the Docker MCP Catalog does not list is refused with 400 `invalid_argument` and
-        `details.reason` `MCP_SERVER_UNKNOWN`, and a server that is not a remote server with 400 `invalid_argument` and
-        `MCP_SERVER_UNSUPPORTED`, both with `details.field` `mcp.servers[<i>]`, or `mcp.servers` when the item cannot be
-        told; an account with no stored Docker credential, which the gateway needs, is refused with 409 `conflict` and
-        `details.reason` `DOCKER_CREDENTIAL_REQUIRED`: store one with `POST /v0/identity/exchange`, then retry.
-      properties:
-        servers:
-          type: array
-          description: >-
-            The servers the gateway starts with, each the Docker MCP Catalog id of a remote server, for example
-            `notion-remote`; an item must not be blank. The list is passed on as sent: no limit on its length and no
-            check for duplicates. A server on the gateway is recorded there; the account is not signed in to it.
-          items: {type: string, minLength: 1, pattern: '\S'}
-        static:
-          type: boolean
-          description: >-
-            False when omitted. By default the workload in the sandbox can add servers to its own gateway at run time;
-            with `true` the gateway serves exactly the requested servers and the workload cannot extend the set. An
-            attach through `POST /v0/sandboxes/{sandbox_id}/mcp-gateway/servers` still works on such a gateway. Cannot
-            be changed after creation and is not shown on the gateway read.
     SandboxCreateRequest:
       type: object
       description: The body must be present; send `{}` to take every default.
@@ -4919,8 +4411,6 @@ components:
             only: `PATCH /v0/sandboxes/{sandbox_id}` cannot change it. When omitted the host chooses, and the sandbox
             shows the action in `on_timeout`. Accepted only where `sandbox.create` lists `on_timeout` in its feature
             `inputs`; on any other host a request carrying it is refused with 400 `unsupported`.
-        mcp:
-          $ref: '#/components/schemas/SandboxCreateMcp'
         policy_ids:
           allOf:
             - $ref: '#/components/schemas/SandboxPolicyIds'
@@ -5338,7 +4828,7 @@ components:
         inputs:
           description: Optional request inputs the host accepts for this operation, from the closed vocabulary below. Each value names an optional request field, and a request that uses one the host did not list is refused with 400 `unsupported`.
           type: array
-          items: {type: string, enum: [storage.host_path, bindings.credentials, bindings.credentials.secret, bindings.volumes, on_timeout, mcp, policy_ids]}
+          items: {type: string, enum: [storage.host_path, bindings.credentials, bindings.credentials.secret, bindings.volumes, on_timeout, policy_ids]}
         secret_types:
           type: array
           uniqueItems: true
@@ -5372,13 +4862,6 @@ components:
         - image.list
         - image.update
         - kit.resolve
-        - mcpgateway.attach_mcp_server
-        - mcpgateway.get
-        - mcpserver.create
-        - mcpserver.delete
-        - mcpserver.get
-        - mcpserver.list
-        - mcpserver.update
         - networkpolicy.get
         - networkpolicy.list_policy_logs
         - networkpolicy.list_sandbox_policy_logs
@@ -5451,13 +4934,6 @@ components:
         image.list: {$ref: '#/components/schemas/FeaturesAction'}
         image.update: {$ref: '#/components/schemas/FeaturesAction'}
         kit.resolve: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpgateway.attach_mcp_server: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpgateway.get: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpserver.create: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpserver.delete: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpserver.get: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpserver.list: {$ref: '#/components/schemas/FeaturesAction'}
-        mcpserver.update: {$ref: '#/components/schemas/FeaturesAction'}
         networkpolicy.get: {$ref: '#/components/schemas/FeaturesAction'}
         networkpolicy.list_policy_logs: {$ref: '#/components/schemas/FeaturesAction'}
         networkpolicy.list_sandbox_policy_logs: {$ref: '#/components/schemas/FeaturesAction'}
