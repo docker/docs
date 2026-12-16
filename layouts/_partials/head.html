@@ -84,6 +84,14 @@
 />
 {{ $theme := resources.Get "js/theme.js" | js.Build (dict "minify" true) }}
 <script>{{ $theme.Content | safeJS }}</script>
+<script>
+  // Paints a placeholder where the chat drawer reopens, until Alpine renders it.
+  try {
+    if (sessionStorage.getItem("gordon-open") === "true") {
+      document.documentElement.dataset.gordonOpen = "";
+    }
+  } catch {}
+</script>
 {{ $js := resources.Get "js/main.js"
   | js.Build (dict "minify" true "targetPath" "scripts.js")
 }}

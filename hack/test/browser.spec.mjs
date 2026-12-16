@@ -527,6 +527,7 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await expect(
     page.locator('#gordon-chat [data-message-role="user"]').last(),
   ).toHaveText("Question from search dialog");
+  await page.keyboard.press("Escape");
 
   await page.goto("/");
   await page.locator("#home-query").fill("Question from home box");
@@ -617,6 +618,54 @@ test("starting a new thread at the question limit keeps focus in the drawer", as
   await expect(page.locator("#question")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#gordon-chat")).toBeHidden();
+});
+
+test("following a link in an answer keeps the chat open", async ({ page }) => {
+  await page.goto("/build/");
+  await page.evaluate(() => {
+    const messages = [];
+    for (let i = 1; i <= 12; i++) {
+      messages.push({ role: "user", content: `Question ${i}` });
+      messages.push({
+        role: "assistant",
+        content:
+          i === 6
+            ? "See [build checks](/build/checks/)."
+            : `Answer ${i}\n\n${"Some detail. ".repeat(40)}`,
+      });
+    }
+    sessionStorage.setItem("gordon-messages", JSON.stringify(messages));
+  });
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Open Ask Docker", exact: true })
+    .click();
+  const chat = page.locator("#gordon-chat");
+  await page.locator("#question").fill("Unsent draft");
+  const link = chat.getByRole("link", { name: "build checks" });
+  await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const scrollTop = await chat
+    .locator(".gordon-messages")
+    .evaluate((el) => el.scrollTop);
+  expect(scrollTop).toBeGreaterThan(0);
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("gordon-scroll")))
+    .toBe(String(scrollTop));
+
+  await link.click();
+  await expect(page).toHaveURL(/\/build\/checks\/$/);
+  await expect(chat).toBeVisible();
+  await expect(page.locator(".gordon-drawer-placeholder")).toHaveCount(0);
+  await expect(chat.locator('[data-message-role="user"]')).toHaveCount(12);
+  await expect(page.locator("#question")).toHaveValue("Unsent draft");
+  await expect
+    .poll(() => chat.locator(".gordon-messages").evaluate((el) => el.scrollTop))
+    .toBe(scrollTop);
+
+  await page.getByRole("button", { name: "Close chat", exact: true }).click();
+  await page.goto("/build/");
+  await expect(page.locator(".header-ask")).toBeVisible();
+  await expect(chat).toBeHidden();
 });
 
 test.describe("without JavaScript", () => {
