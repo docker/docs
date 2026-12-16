@@ -1,6 +1,6 @@
 ---
 title: Docker Agentic Platform
-description: Run agents and tools in isolated cloud sandboxes with Docker Agentic Platform.
+description: Run agents and tools in dedicated cloud microVM sandboxes with Docker Agentic Platform.
 keywords: docker agentic platform, agents, kits, sandboxes, mcp, secrets, network policies
 weight: 5
 params:
@@ -55,9 +55,10 @@ grid:
 > [!NOTE]
 > Docker Agentic Platform is experimental. Features and behavior may change.
 
-Docker Agentic Platform lets you run agents and tools in isolated cloud
-sandboxes. Your agent keeps working when you close the Console, disconnect
-your computer, or put it to sleep.
+Docker Agentic Platform lets you run agents and tools in dedicated cloud
+microVM sandboxes, each with its own Linux kernel and private Docker Engine.
+Your agent keeps working when you close the Console, disconnect your computer,
+or put it to sleep.
 
 The `sbx` CLI supports both
 [local sandboxes](/manuals/ai/sandboxes/get-started.md) and

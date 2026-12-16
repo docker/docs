@@ -1,7 +1,7 @@
 ---
 title: Docker Sandboxes SDK
 linkTitle: Sandboxes API and SDK
-description: Create sandboxes and run commands from your application with the SDK or REST API.
+description: Create dedicated microVM sandboxes and run commands from your application with the Go SDK or REST API, locally or in Docker Cloud Sandboxes.
 keywords: Docker Sandboxes, Cloud, REST API, Go SDK
 weight: 15
 aliases:
@@ -26,9 +26,10 @@ grid:
     icon: terminal
 ---
 
-Use the Go SDK or REST API to create and manage isolated sandboxes from your
-application. Run agents, tools, and jobs on your machine or in Docker Cloud
-Sandboxes.
+Use the Go SDK or REST API to create and manage dedicated microVM sandboxes from
+your application. Each sandbox runs its own Linux kernel and private Docker
+Engine so you can isolate agents, tools, and jobs on your machine or in Docker
+Cloud Sandboxes.
 
 ```go
 package main

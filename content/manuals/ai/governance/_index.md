@@ -1,7 +1,7 @@
 ---
 title: AI governance
 weight: 20
-description: Control what sandboxes can access, from local developer rules to org-wide enforcement.
+description: Enforce network, filesystem, and MCP policies outside each microVM sandbox, from local developer rules to organization-wide enforcement and audit logs.
 keywords: docker sandboxes, governance, policy, network access, filesystem access, mcp policy, organization policy
 params:
   sidebar:

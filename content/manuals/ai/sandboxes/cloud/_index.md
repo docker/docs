@@ -1,13 +1,14 @@
 ---
 title: Cloud sandboxes
-description: Run Docker Sandboxes on Docker-managed cloud infrastructure and understand the cloud-specific command, storage, and billing model.
+description: Run Docker Sandboxes in dedicated cloud microVMs on Docker-managed infrastructure and understand cloud commands, storage, and pay-as-you-go billing.
 keywords: docker sandboxes, cloud sandboxes, sbx cloud, ai agents, agentic platform
 weight: 35
 ---
 
-Cloud sandboxes run AI agents on Docker-managed infrastructure instead of your
-local machine. Use them when you need an isolated environment that doesn't
-depend on the compute resources or virtualization support of your host.
+Cloud sandboxes run AI agents inside dedicated microVMs on Docker-managed
+infrastructure instead of your local machine. Each cloud sandbox boots with its
+own Linux kernel and private Docker Engine, using the same isolation model and
+`sbx` CLI as local sandboxes when you need compute beyond your host.
 
 Cloud sandboxes use the same `sbx` CLI as local sandboxes. Add the global
 `--cloud` flag to send a supported command to the Cloud Sandboxes API:

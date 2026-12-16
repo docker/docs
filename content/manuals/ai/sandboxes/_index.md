@@ -1,6 +1,6 @@
 ---
 title: Docker Sandboxes
-description: Run AI coding agents in isolated environments
+description: Run AI coding agents in dedicated microVMs with their own Linux kernel and private Docker Engine, locally or in the cloud, using the standalone sbx CLI.
 keywords:
   - Docker Sandboxes
   - sbx CLI
@@ -66,9 +66,12 @@ grid:
     icon: book-open
 ---
 
-Docker Sandboxes run AI coding agents in isolated environments on your machine
-or on Docker-managed cloud infrastructure. Use the `sbx` CLI to create and
-manage either kind of sandbox.
+Docker Sandboxes run AI coding agents inside dedicated microVMs on your machine
+or on Docker-managed cloud infrastructure. Unlike containers, each microVM runs
+its own Linux kernel and private Docker Engine, so an agent can install
+packages, run builds, and start Compose stacks without accessing your host OS or
+credentials. Use the standalone `sbx` CLI (no Docker Desktop required) to create
+and move sandboxes between local and cloud.
 
 The `sbx` CLI and local sandbox compute are free to use, including for commercial
 work. Cloud compute uses a
