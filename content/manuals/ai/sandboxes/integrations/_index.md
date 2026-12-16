@@ -23,7 +23,7 @@ that supports remote development over SSH can connect to it.
 
 ## Prerequisites
 
-- The `sbx` CLI installed and signed in. See [Get started](../get-started.md).
+- The `sbx` CLI installed. See [Get started](../get-started.md).
 - An SSH client. macOS and most Linux distributions include OpenSSH. On
   Windows, install the OpenSSH client.
 - The editor or app you want to connect, with its remote-over-SSH support
@@ -193,8 +193,11 @@ Connections don't use a network port or an SSH key:
 
 - A `ProxyCommand` relays the SSH stream to the daemon over its local socket
   (a Unix domain socket on macOS and Linux, a named pipe on Windows).
-- The daemon accepts the connection only while you have an active Docker login.
-  Authentication is tied to your login, not to a stored key.
+- The daemon accepts the connection only from your user account on the host.
+  If your organization
+  [enforces sign-in](/manuals/ai/governance/organization/sign-in-enforcement.md),
+  you also need an active Docker login. Authentication doesn't use a stored
+  key.
 - The host key is verified on every connection, so a rotated daemon key never
   triggers a host-key mismatch.
 
