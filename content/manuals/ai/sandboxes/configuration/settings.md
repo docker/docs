@@ -286,10 +286,20 @@ invocation. See [environment lifecycle commands](environment-files.md#lifecycle)
 Local sandboxes reject host mounts whose resolved paths overlap Docker Sandboxes
 configuration, state, or filesystem credential directories. This includes
 read-only mounts and broad workspaces, such as a home directory that contains
-protected directories. Choose a narrower host source to avoid exposing this data.
+protected directories.
 
-If you intend to grant that access, enable the setting before creating the
-sandbox, adding the mount, or introducing a protected mount through a kit change:
+Protected paths include the directory that contains `credentials.yaml`, where
+`sbx` stores [credential bindings](credentials.md#credential-bindings).
+On macOS and Linux, this directory is `~/.config/sbx`, or
+`$XDG_CONFIG_HOME/sbx` if you set `XDG_CONFIG_HOME`. On Windows, it's
+`%APPDATA%\sbx`.
+
+For example, `sbx` rejects a mount of `~/.config` if it contains the protected
+`sbx` directory. Mount only the subdirectory you need, such as `~/.config/nvim`.
+
+If you intend to grant access to a protected directory, enable the setting
+before creating the sandbox, adding the mount, or introducing a protected
+mount through a kit change:
 
 ```console
 $ sbx settings set mounts.allowSensitiveState true
