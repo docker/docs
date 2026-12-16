@@ -18,6 +18,8 @@ to connect to the API.
 | Feature | Local | Cloud |
 | --- | :---: | :---: |
 | [Sandbox lifecycle](go-sdk/lifecycle.md) | Yes | Yes |
+| What happens when you [stop a sandbox](go-sdk/lifecycle.md#stop-restart-or-delete) | Processes end. Files persist. | Processes, memory, and files persist. |
+| [Process and file requests](go-sdk/lifecycle.md#check-a-stopped-sandbox) start a stopped sandbox | Yes | Only with auto-resume enabled |
 | [Kits, environment, and compute](go-sdk/environments.md) | Yes | Yes |
 | [Commands, output, and terminals](go-sdk/processes.md) | Yes | Yes |
 | [Track operations](go-sdk/operations.md) or [stream events over HTTP](/reference/api/sandboxes/latest/operations/getOperationEvents/) | Yes | Yes |

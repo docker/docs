@@ -23,6 +23,9 @@ it based on when you need the output.
 | Follow a running job | `Process.FollowOutput` |
 | Use an interactive terminal | `Cmd.Run` with `WithProcessConsole` or `Process.AttachConsole` |
 
+If the sandbox is stopped, even listing processes can
+[start it again](lifecycle.md#check-a-stopped-sandbox).
+
 ## Run a short command
 
 `Output` waits for the command to finish and returns its standard output.
@@ -42,6 +45,16 @@ streams in one byte slice, use `CombinedOutput` as in the
 
 `Output`, `CombinedOutput`, and `Run` use a WebSocket connection. If your
 proxy blocks WebSockets, use `Start` and `ReadOutput` to run a command over HTTP.
+
+### Interpret local exit codes
+
+If a command fails to start, the local daemon reports `126` for an unknown
+user or `127` for other startup failures. A command that ran can also return
+either code. Check the `Reason` and `Stderr` fields of `sandbox.ExitError`
+when available before concluding that a command is missing.
+
+An exit code of `-1` means the daemon couldn't determine how the process
+ended. This can happen if you stop a local sandbox while the process runs.
 
 ## Start a job and collect its output
 

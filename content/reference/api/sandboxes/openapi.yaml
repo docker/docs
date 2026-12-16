@@ -3,7 +3,7 @@ info:
   title: Docker Sandboxes API
   version: v0
   description: |
-    The shared `/v0` API for sandboxes and orchestration.
+    The `/v0` API for sandboxes and orchestration is experimental and may introduce breaking changes.
 
     Cloud requests require a bearer token (`Authorization: Bearer <token>`). Local requests use the daemon socket and its Docker sign-in. See [Connect to a local or Cloud sandbox](/ai/sandboxes-api/connect/).
 
@@ -1316,7 +1316,7 @@ paths:
       summary: Get an operation
       description: >-
         Reports whether an asynchronous mutation has reached its target state. Take the operation id from the `Location` header of a 202 response and treat it as opaque. Invalid or unknown resource and operation kinds return 400.
-        If the resource no longer exists, returns 200 with status `succeeded` for a delete or `failed` with reason `not_found` otherwise. Access requires permission to read the resource. Reading a `process-create` operation reads the process, so it starts a `stopped` sandbox as getProcess does; while the sandbox is `stopping`, or its start is not finished within the time the read may wait, the operation is `running`.
+        If the resource no longer exists, returns 200 with status `succeeded` for a delete or `failed` with reason `not_found` otherwise. Access requires permission to read the resource. In Cloud, reading a `process-create` operation reads the process and can resume a stopped sandbox if auto-resume is enabled. While the sandbox is stopping or if it takes too long to start, the operation remains `running`.
       parameters:
         - $ref: '#/components/parameters/OperationId'
         - $ref: '#/components/parameters/IfNoneMatch'
@@ -1348,7 +1348,7 @@ paths:
       description: |
         Streams the progress of an operation as Server-Sent Events (`text/event-stream`) instead of polling it, and closes after the terminal event. Each `data:` line is one `OperationEvent` JSON object and the SSE `event:` field is its `kind`. The first frame of every stream is `retry: 2000`; the stream then carries the current state of the operation, a new event whenever it changes, and a `heartbeat` event every 15 seconds. A stream ends after the terminal event (`operation.completed` or `operation.failed`) or after 10 minutes, whichever comes first; the duration is fixed, so reconnect with `Last-Event-ID` to continue.
         Each event with an `id:` line carries the revision (`etag`) of the operation view at that moment as its id, so a client resumes with the last `id` it saw. A `heartbeat` has no `id:` line, so it never moves the resume position. Resume is best-effort and only the current state is replayable: when the id sent in `Last-Event-ID` is still current and the operation is running the stream continues without repeating it; when the operation already reached a terminal state that the id names, the answer is 204 with no body, which makes a browser `EventSource` stop reconnecting; any other id, or one that is not a valid entity-tag, is treated as absent and the current state is sent.
-        Errors found before the stream starts, including the errors of reading the operation, use the JSON error envelope, and an unknown or finished operation never answers 404: the stream carries its `succeeded` or `failed` state. A failure to read the operation after the stream has started ends the stream without an error event, and the client reconnects to receive the error as a response. Query parameters, `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`. Following a `process-create` operation starts a `stopped` sandbox, as getOperation does.
+        Errors found before the stream starts, including the errors of reading the operation, use the JSON error envelope, and an unknown or finished operation never answers 404: the stream carries its `succeeded` or `failed` state. A failure to read the operation after the stream has started ends the stream without an error event, and the client reconnects to receive the error as a response. Query parameters, `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`. In Cloud, following a `process-create` operation can resume a stopped sandbox if auto-resume is enabled.
       parameters:
         - $ref: '#/components/parameters/OperationId'
         - $ref: '#/components/parameters/LastEventId'
@@ -1550,6 +1550,8 @@ paths:
       tags: [Sandboxes]
       summary: Start a stopped sandbox.
       description: |
+        Starting a local sandbox restores access to its files. Run any interrupted commands again. In Cloud, starting a sandbox resumes its processes with their memory and files intact.
+
         The body is optional and, when present, must be an empty JSON object. Returns 202 while the sandbox is `starting`, with `Location` pointing to the operation to poll, and 200 with the sandbox otherwise. `If-Match` takes one strong quoted ETag; without it the write is unconditional, and with it a stale value is rejected with 412. Query parameters are rejected with 400 `unsupported`.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -1584,6 +1586,8 @@ paths:
       tags: [Sandboxes]
       summary: Stop a running sandbox.
       description: |
+        Stopping a local sandbox ends all running processes and keeps the files. In Cloud, stopping a sandbox hibernates it, preserving processes, memory, and files.
+
         The body is optional and, when present, must be an empty JSON object. Returns 202 while the sandbox is `stopping`, with `Location` pointing to the operation to poll, and 200 with the sandbox otherwise. `If-Match` takes one strong quoted ETag; without it the write is unconditional, and with it a stale value is rejected with 412. Query parameters are rejected with 400 `unsupported`.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -1647,7 +1651,7 @@ paths:
       tags: [Processes]
       summary: List the processes of a sandbox.
       description: |
-        A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. The page cursor travels in `page_cursor` and `next_page_cursor`; a cursor issued for a different `filter` or `order_by` is rejected with 400 `invalid_argument`. Newest first by default (`created_at desc`). Any other undeclared query parameter is rejected with 400 `unsupported`. `total_count` counts every matching process; a list matching more than 1000 processes gives 502 `upstream_error`. A process that starts or exits between two pages may shift the page boundary, so an item can repeat or be skipped across pages.
+        This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The page cursor travels in `page_cursor` and `next_page_cursor`; a cursor issued for a different `filter` or `order_by` is rejected with 400 `invalid_argument`. Newest first by default (`created_at desc`). Any other undeclared query parameter is rejected with 400 `unsupported`. `total_count` counts every matching process; a list matching more than 1000 processes gives 502 `upstream_error`. A process that starts or exits between two pages may shift the page boundary, so an item can repeat or be skipped across pages.
       parameters:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/PageCursor'
@@ -1681,7 +1685,7 @@ paths:
       tags: [Processes]
       summary: Start a process in a sandbox.
       description: |
-        Returns 201 as soon as the process has started; read its output with getProcessOutput. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait.
+        Returns 201 as soon as the process has started; read its output with getProcessOutput. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -1719,7 +1723,7 @@ paths:
       tags: [Processes]
       summary: Run a command to completion and return its output.
       description: |
-        Waits for the command to finish. Combined stdout and stderr are capped at 4 MiB; `incomplete` is true when output was cut. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. `Idempotency-Key` is rejected with 400 `unsupported`; query parameters are rejected with 400 `unsupported`.
+        Waits for the command to finish. Combined stdout and stderr are capped at 4 MiB; `incomplete` is true when output was cut. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. `Idempotency-Key` is rejected with 400 `unsupported`; query parameters are rejected with 400 `unsupported`.
       requestBody:
         required: true
         content:
@@ -1754,7 +1758,7 @@ paths:
       operationId: getProcess
       tags: [Processes]
       summary: Get a process.
-      description: A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. The `ETag` names the revision of the process metadata, including `last_stream_sequence`, so it changes whenever the process writes output. Process output and interact are not versioned.
+      description: This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The `ETag` names the revision of the process metadata, including `last_stream_sequence`, so it changes whenever the process writes output. Process output and interact are not versioned.
       parameters:
         - $ref: '#/components/parameters/IfNoneMatch'
       responses:
@@ -1787,7 +1791,7 @@ paths:
       tags: [Processes]
       summary: Read the output of a process from a cursor.
       description: |
-        Returns the chunks after `resume_from` (from the start when omitted) and the cursor to continue from; `exited` is present once the process has ended. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. Each parameter may be sent at most once; other query parameters are rejected with 400 `unsupported`.
+        Returns the chunks after `resume_from` (from the start when omitted) and the cursor to continue from; `exited` is present once the process has ended. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. Each parameter may be sent at most once; other query parameters are rejected with 400 `unsupported`.
       parameters:
         - name: resume_from
           in: query
@@ -1832,7 +1836,7 @@ paths:
       tags: [Processes]
       summary: Send a signal to a process.
       description: |
-        The response body carries only `_info`. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. Query parameters are rejected with 400 `unsupported`.
+        The response body carries only `_info`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. Query parameters are rejected with 400 `unsupported`.
       requestBody:
         required: true
         content:
@@ -1874,7 +1878,7 @@ paths:
 
         Protocol: the first client frame is `attach` naming the process of the URL, optionally with `resume_from` and `oldest_available`; later frames are `stdin`, `resize` or `close_stdin`, exactly one member per frame (see `InteractClientFrame`). The server sends `chunk`, `exited`, `heartbeat` and `retention` frames, or a failure frame `{code, message}` with an optional `details` (see `InteractServerFrame`). An invalid client frame is answered with a failure frame whose `code` is `invalid_argument`, then a close frame with code 1008, or 1007 when the frame is not valid JSON. Frames larger than 16 MiB close the connection with code 1009. A failure frame for an `attach` the host refuses before streaming starts (`code` `unsupported`, `invalid_argument` or `failed_precondition`) is followed by a close frame with code 1008. A client decides on the `code` of the failure frame, never on the close code that follows it. A failure frame for a server-side or upstream failure is followed by a close frame with code 1011, except the end of a bounded session: a session lasts a limited time, set by the service from a few minutes to several hours, and clients must not rely on a value; when the limit is reached the server sends a failure frame with `code` `deadline_exceeded` and `details.reason` `SESSION_EXPIRED`, then a close frame with code 1001. An open session is not ended when the bearer token that opened it expires, and it can also end by a dropped connection or, when the service shuts down, by a close frame with code 1001 and no failure frame. In each case the session can be resumed: reconnect with a fresh bearer token and send `attach` with `resume_from` set to the `stream_sequence` of the last received `chunk`; output after it is replayed, stdin is not (`resume_from` `0` sends the output from the start). If that output is no longer retained, the resume fails with `failed_precondition`; a `retention` frame, when the host sends one, reports `oldest_available_cursor` and `truncated`. WebSocket pings are relayed end to end: the pong to a client's ping comes from the sandbox's process service with the ping's payload, so a client that pings can detect a dead path and reconnect; the server may ping the client, and pings do not extend a session.
 
-        The handshake is identified by an `Upgrade` header that contains the `websocket` token, matched case-insensitively; the request's `Connection` header is not checked: it may be absent, have any value or be repeated. Errors detected before the upgrade are returned as the JSON error envelope, including a request that is not a valid WebSocket handshake, which is answered with 400 `invalid_argument`. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait.
+        The handshake is identified by an `Upgrade` header that contains the `websocket` token, matched case-insensitively; the request's `Connection` header is not checked: it may be absent, have any value or be repeated. Errors detected before the upgrade are returned as the JSON error envelope, including a request that is not a valid WebSocket handshake, which is answered with 400 `invalid_argument`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`.
       parameters:
         - name: Upgrade
           in: header
@@ -1930,7 +1934,7 @@ paths:
       tags: [Files]
       summary: Download a file from a sandbox
       description: |
-        Streams the bytes of the file at `path` as `application/octet-stream`; HEAD answers the same headers without a body. `Content-Length` is passed on when known and `Content-Disposition` carries the base name of the file. A directory is rejected with 400 `invalid_argument` and `details.reason` `PATH_IS_DIRECTORY`; a missing path is 404. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a file that user may not read is returned; 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. The response is limited to 20 GiB; a failure after streaming has begun aborts the connection instead of producing an error response. A file has no ETag: `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.
+        Streams the bytes of the file at `path` as `application/octet-stream`; HEAD answers the same headers without a body. `Content-Length` is passed on when known and `Content-Disposition` carries the base name of the file. A directory is rejected with 400 `invalid_argument` and `details.reason` `PATH_IS_DIRECTORY`; a missing path is 404. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a file that user may not read is returned; 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The response is limited to 20 GiB; a failure after streaming has begun aborts the connection instead of producing an error response. A file has no ETag: `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.
       responses:
         '200':
           description: The file content.
@@ -1961,7 +1965,7 @@ paths:
       tags: [Files]
       summary: Upload a file to a sandbox
       description: |
-        Replaces the content of the file at `path` with the request body, creating the file and its parent directories when missing. The body is streamed to the sandbox and is limited to 20 GiB; a body over the limit is rejected with 413 `request_too_large`. A body that is not `application/octet-stream` is 415. `mode` is the octal permission bits of the file; when omitted, the sandbox service applies its default mode. A path that is a directory is 400 `invalid_argument` with `details.reason` `PATH_IS_DIRECTORY`. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a directory that user may not write is written to. The file and every directory the write creates are owned by the sandbox user, and so is a file it replaces, except in a sandbox whose user is root, where a replaced file keeps its owner; directories that already exist keep their owner and mode. 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root, such as an immutable file or directory. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait, answered before the body is read. A file has no ETag: `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` and `mode` are rejected with 400 `unsupported`.
+        Replaces the content of the file at `path` with the request body, creating the file and its parent directories when missing. The body is streamed to the sandbox and is limited to 20 GiB; a body over the limit is rejected with 413 `request_too_large`. A body that is not `application/octet-stream` is 415. `mode` is the octal permission bits of the file; when omitted, the sandbox service applies its default mode. A path that is a directory is 400 `invalid_argument` with `details.reason` `PATH_IS_DIRECTORY`. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a directory that user may not write is written to. The file and every directory the write creates are owned by the sandbox user, and so is a file it replaces, except in a sandbox whose user is root, where a replaced file keeps its owner; directories that already exist keep their owner and mode. 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root, such as an immutable file or directory. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The API reports this conflict before reading the request body. A file has no ETag: `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` and `mode` are rejected with 400 `unsupported`.
       parameters:
         - $ref: '#/components/parameters/SandboxFileMode'
       requestBody:
@@ -1999,7 +2003,7 @@ paths:
       tags: [Files]
       summary: Download a file or directory tree from a sandbox as a tar archive
       description: |
-        Streams the file or the directory tree at `path` as an `application/x-tar` archive; HEAD answers 200 or 404 without a body. Entry names are relative to `path`. Symbolic links, modification times and ownership are preserved only where the sandbox service supports it, and are otherwise omitted. A missing path is 404. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a file or directory that user may not read is exported; 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait. The response is limited to 20 GiB and carries no `Content-Length`; a failure after streaming has begun aborts the connection instead of producing an error response. `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.
+        Streams the file or the directory tree at `path` as an `application/x-tar` archive; HEAD answers 200 or 404 without a body. Entry names are relative to `path`. Symbolic links, modification times and ownership are preserved only where the sandbox service supports it, and are otherwise omitted. A missing path is 404. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a file or directory that user may not read is exported; 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The response is limited to 20 GiB and carries no `Content-Length`; a failure after streaming has begun aborts the connection instead of producing an error response. `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.
       responses:
         '200':
           description: The tar archive.
@@ -2031,7 +2035,7 @@ paths:
       tags: [Files]
       summary: Upload a tar archive into a sandbox directory
       description: |
-        Extracts the `application/x-tar` request body under the directory `path`, creating it and its parents when missing; a `path` that exists and is not a directory is 400 `invalid_argument` with `details.reason` `PATH_IS_NOT_DIRECTORY`, answered before the body is read. The body is streamed and is limited to 20 GiB; a body over the limit is rejected with 413 `request_too_large`, and entries committed before the failure stay written. A body that is not `application/x-tar` is 415; an empty body, or one that is not a tar archive, is 400 `invalid_argument` with `details.field` `body`. An entry with an absolute name, a `..` component, a name over 4096 bytes or 255 components, or sparse file data is rejected with 400 `invalid_argument` and `details.reason` `INVALID_ARCHIVE_ENTRY`. An archive holds at most 10,000 entries of any type, counted as the tar reader returns them (skipped entries and PAX global headers included, per-file PAX and GNU long-name metadata not counted separately); the entry at position 10,000 is rejected with 400 `invalid_argument`, `details.reason` `TOO_MANY_ARCHIVE_ENTRIES` and `details.field` `entries[10000]`. An error about one entry identifies it by its 0-based position in the archive, `details.field` `entries[<i>]`; the import stops at that entry and entries committed before it stay written. Entries the sandbox service cannot materialise (symbolic links, hard links, devices and FIFOs) are skipped and counted in `skipped_entries_count`; permission bits are kept, and modification times are preserved only where the sandbox service supports it. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a directory that user may not write is extracted into. Every file and directory the import creates is owned by the sandbox user, whatever owner its entry records, and so is a file it replaces, except in a sandbox whose user is root, where a replaced file keeps its owner; directories that already exist keep their owner and mode. 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root, such as an immutable file or directory. A request to a `stopped` sandbox starts it and is served once it is `running`; 409 `conflict` with `details.reason` `SANDBOX_NOT_RUNNING` and `details.state` can occur while it is `stopping` or when its start is not finished within the time the request may wait, answered before the body is read. `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.
+        Extracts the `application/x-tar` request body under the directory `path`, creating it and its parents when missing; a `path` that exists and is not a directory is 400 `invalid_argument` with `details.reason` `PATH_IS_NOT_DIRECTORY`, answered before the body is read. The body is streamed and is limited to 20 GiB; a body over the limit is rejected with 413 `request_too_large`, and entries committed before the failure stay written. A body that is not `application/x-tar` is 415; an empty body, or one that is not a tar archive, is 400 `invalid_argument` with `details.field` `body`. An entry with an absolute name, a `..` component, a name over 4096 bytes or 255 components, or sparse file data is rejected with 400 `invalid_argument` and `details.reason` `INVALID_ARCHIVE_ENTRY`. An archive holds at most 10,000 entries of any type, counted as the tar reader returns them (skipped entries and PAX global headers included, per-file PAX and GNU long-name metadata not counted separately); the entry at position 10,000 is rejected with 400 `invalid_argument`, `details.reason` `TOO_MANY_ARCHIVE_ENTRIES` and `details.field` `entries[10000]`. An error about one entry identifies it by its 0-based position in the archive, `details.field` `entries[<i>]`; the import stops at that entry and entries committed before it stay written. Entries the sandbox service cannot materialise (symbolic links, hard links, devices and FIFOs) are skipped and counted in `skipped_entries_count`; permission bits are kept, and modification times are preserved only where the sandbox service supports it. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a directory that user may not write is extracted into. Every file and directory the import creates is owned by the sandbox user, whatever owner its entry records, and so is a file it replaces, except in a sandbox whose user is root, where a replaced file keeps its owner; directories that already exist keep their owner and mode. 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root, such as an immutable file or directory. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The API reports this conflict before reading the request body. `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.
       requestBody:
         required: true
         content:
@@ -4481,7 +4485,7 @@ components:
         exit_code:
           type: integer
           format: int32
-          description: Present once the process has exited.
+          description: Present when the process has ended. If a local command fails to start, the daemon reports `126` for an unknown user or `127` for other startup failures. A command that ran can also return either code. The local daemon reports `-1` when it cannot determine the exit status, for example if the sandbox stops. Check `exited.reason` in the process output when available.
         label: {type: string}
         etag: {$ref: '#/components/schemas/ETagValue'}
     Process:
@@ -4511,7 +4515,7 @@ components:
         exit_code:
           type: integer
           format: int32
-          description: Present once the process has exited.
+          description: Present when the process has ended. If a local command fails to start, the daemon reports `126` for an unknown user or `127` for other startup failures. A command that ran can also return either code. The local daemon reports `-1` when it cannot determine the exit status, for example if the sandbox stops. Check `exited.reason` in the process output when available.
         label: {type: string}
         _info: {$ref: '#/components/schemas/Info'}
     ProcessList:
@@ -4606,7 +4610,10 @@ components:
       type: object
       required: [exit_code, stdout, stderr, incomplete, _info]
       properties:
-        exit_code: {type: integer, format: int32}
+        exit_code:
+          type: integer
+          format: int32
+          description: If a local command fails to start, the daemon reports `126` for an unknown user or `127` for other startup failures. A command that ran can also return either code. Check `stderr` for the cause.
         stdout:
           type: string
           format: byte
@@ -4637,7 +4644,10 @@ components:
       type: object
       required: [exit_code]
       properties:
-        exit_code: {type: integer, format: int32}
+        exit_code:
+          type: integer
+          format: int32
+          description: If a local command fails to start, the daemon reports `126` for an unknown user or `127` for other startup failures. A command that ran can also return either code. The local daemon reports `-1` when it cannot determine the exit status, for example if the sandbox stops. Check `reason` when available.
         reason: {type: string}
     ProcessOutputRetention:
       type: object

@@ -8,6 +8,7 @@ weight: 20
 
 Create a sandbox, run a command, and read its output from any HTTP client.
 Those requests use the same `/v0` paths on your machine and in Cloud.
+The `/v0` API is experimental and may introduce breaking changes.
 
 ## Make your first request
 
