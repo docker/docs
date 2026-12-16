@@ -585,6 +585,33 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   ).toHaveText(["Fresh topic from search"]);
   await page.getByRole("button", { name: "Dismiss", exact: true }).click();
   await expect(page.locator(".gordon-thread-bar")).toHaveCount(0);
+  await expect(page.locator("#question")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#gordon-chat")).toBeHidden();
+});
+
+test("starting a new thread at the question limit keeps focus in the drawer", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const messages = [];
+    for (let i = 1; i <= 50; i++) {
+      messages.push({ role: "user", content: `Question ${i}` });
+      messages.push({ role: "assistant", content: `Answer ${i}` });
+    }
+    sessionStorage.setItem("gordon-messages", JSON.stringify(messages));
+  });
+  await page.goto("/build/");
+  await page
+    .getByRole("button", { name: "Open Ask Docker", exact: true })
+    .click();
+  await expect(page.locator("#question")).toBeDisabled();
+
+  await page.getByRole("button", { name: "Start a new thread" }).click();
+  await expect(page.locator("#question")).toBeEnabled();
+  await expect(page.locator("#question")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#gordon-chat")).toBeHidden();
 });
 
 test.describe("without JavaScript", () => {

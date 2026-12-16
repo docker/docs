@@ -420,9 +420,6 @@
 
     startNewChat({ focus = true } = {}) {
       this.abortController?.abort()
-      // Focus before the state change, so disabling this button or dropping the
-      // switch bar can't leave focus on the body and break Escape.
-      if (focus) this.$refs.input?.focus()
       const savedMessages = this.messages
         .filter(m => !m.isStreaming || m.content)
         .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
@@ -440,12 +437,22 @@
       this.assistantStatus = ''
       this.error = null
       this.announcement = 'Started a new chat.'
+      if (focus) this.focusComposer()
+    },
+
+    // Runs after the DOM updates: the control that had focus may be gone or disabled by then,
+    // and focus on the body would stop Escape from reaching the drawer.
+    focusComposer() {
+      this.$nextTick(() => {
+        const input = this.$refs.input
+        if (input && !input.disabled) input.focus()
+        else this.$refs.closeButton?.focus()
+      })
     },
 
     resumePreviousThread() {
       if (!this.previousThread) return
       this.abortController?.abort()
-      this.$refs.input?.focus()
       const prev = this.previousThread
       const currentMessages = this.messages
         .filter(m => !m.isStreaming || m.content)
@@ -464,6 +471,7 @@
       this.assistantStatus = ''
       this.error = null
       this.announcement = 'Switched to previous chat.'
+      this.focusComposer()
     },
 
     formatMessageContent(message) {
@@ -604,6 +612,7 @@
           <span class="gordon-btn-label">New chat</span>
         </button>
         <button
+          x-ref="closeButton"
           @click="$store.gordon.close()"
           title="Close chat drawer"
           class="gordon-header-action"
@@ -636,8 +645,8 @@
         <button
           type="button"
           class="gordon-thread-dismiss"
-          aria-label="Dismiss"
-          @click="previousThread = null"
+          aria-label="Dismiss previous chat"
+          @click="previousThread = null; focusComposer()"
         >
           &times;
         </button>
