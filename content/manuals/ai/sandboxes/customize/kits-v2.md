@@ -11,10 +11,17 @@ aliases:
 
 {{< summary-bar feature_name="Docker Sandboxes sbx" >}}
 
-V2 kits remain supported and are not deprecated. Built-in agent names such
-as `claude` and `codex` select v3 kits and cannot use v2 mixins. This page
-covers v2 kit usage and specification. For new kits, Docker recommends
-[v3](/manuals/ai/sandboxes/customize/_index.md). V1 also remains supported.
+> [!WARNING]
+> The v1 and v2 kit formats are deprecated and no longer maintained. Existing
+> v1 and v2 kits still load, except in a sandbox that also uses v3 kits: a
+> sandbox cannot combine v3 kits with v1 or v2 kits. The v1 and v2 formats get
+> no further features or fixes. Use
+> [v3](/manuals/ai/sandboxes/customize/_index.md) for every kit you write, and
+> see [Move an environment to v3](#move-an-environment-to-v3) to migrate.
+
+Built-in agent names such as `claude` and `codex` select v3 kits and cannot
+use v2 mixins. This page covers v2 kit usage and specification, as a reference
+for kits that have not migrated.
 
 ## Use existing kits
 
@@ -172,7 +179,7 @@ is pending.
 ## Top-level fields
 
 For the normative grammar, see the
-[v2 specification](https://github.com/docker/sbx-kits-contrib/blob/main/spec/SPEC-v2.md).
+[v2 specification](https://github.com/docker/sbx-kits-contrib/blob/v0.19.1/spec/SPEC-v2.md).
 
 | Field           | Required | Description                                                                                     |
 | --------------- | -------- | ----------------------------------------------------------------------------------------------- |
@@ -766,8 +773,8 @@ immutable.
 
 ## Schema versions
 
-Use `schemaVersion: "2"` for the syntax on this page. Version `"1"` remains
-accepted. V3 is a separate format for environments built entirely
+Use `schemaVersion: "2"` for the syntax on this page. Version `"1"` is still
+accepted and is deprecated as well. V3 is a separate format for environments built entirely
 with v3 workloads and mixins. V3 kits can't compose with v1 or v2 kits.
 See [Kits v3](/manuals/ai/sandboxes/customize/_index.md) for that workflow.
 
