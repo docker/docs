@@ -374,7 +374,11 @@ Alpine.store("gordon", {
       .getElementById("gordon-chat")
       ?.contains(document.activeElement);
     this.isOpen = false;
-    if (restoreFocus) this.opener?.focus({ preventScroll: true });
+    if (restoreFocus) {
+      Alpine.nextTick(() => {
+        if (!this.isOpen) this.opener?.focus({ preventScroll: true });
+      });
+    }
   },
   // Downloads the in-browser assistant ahead of time, when a reader hovers over or focuses an
   // "Ask Docker" control, or types in the home page composer (where Enter asks Docker).

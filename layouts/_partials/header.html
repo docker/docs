@@ -18,16 +18,33 @@
   </div>
   <div class="header-actions">
     <a class="learn-link" href="https://docs.docker.com/learn">Learn</a>
-    <button
-      type="button"
-      class="search-trigger"
-      data-open-search
-      aria-keyshortcuts="Control+K Meta+K"
-    >
-      {{ partial "ui-icon.html" (dict "name" "search") }}<span
-        >Search or ask</span
-      ><kbd aria-hidden="true">⌘ K</kbd>
-    </button>
+    <div class="search-split search-split--joined" x-data>
+      <button
+        type="button"
+        class="search-trigger"
+        data-open-search
+        aria-keyshortcuts="Control+K Meta+K"
+      >
+        {{ partial "ui-icon.html" (dict "name" "search") }}<span
+          >Search or ask</span
+        ><kbd aria-hidden="true">⌘ K</kbd>
+      </button>
+      <button
+        type="button"
+        class="header-ask"
+        marlin-action="ask-gordon-button"
+        @click="$store.gordon.toggle()"
+        @mouseenter="$store.gordon.prefetch()"
+        @focus="$store.gordon.prefetch()"
+        :aria-label="$store.gordon.isOpen ? 'Close Ask Docker' : 'Open Ask Docker'"
+        :title="$store.gordon.isOpen ? 'Close Ask Docker' : 'Open Ask Docker'"
+        :aria-expanded="$store.gordon.isOpen.toString()"
+        aria-controls="gordon-chat"
+        aria-haspopup="dialog"
+      >
+        {{ partial "ask-icon.html" }}
+      </button>
+    </div>
     <button
       type="button"
       class="theme-toggle"

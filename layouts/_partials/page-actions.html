@@ -1,14 +1,5 @@
-<div class="page-actions" data-pagefind-ignore x-data="pageActions">
-  <button
-    type="button"
-    marlin-action="ask-gordon-button"
-    @click="$store.gordon.open()"
-    @mouseenter="$store.gordon.prefetch()"
-    @focus="$store.gordon.prefetch()"
-  >
-    {{ partial "ui-icon.html" (dict "name" "bot") }} Ask Docker
-  </button>
-  {{ with .OutputFormats.Get "markdown" }}
+{{ with .OutputFormats.Get "markdown" }}
+  <div class="page-actions" data-pagefind-ignore x-data="pageActions">
     <button
       type="button"
       data-markdown-url="{{ partial "utils/markdown-url.html" $ }}"
@@ -21,5 +12,5 @@
       Markdown</a
     >
     <span role="status" x-text="status"></span>
-  {{ end }}
-</div>
+  </div>
+{{ end }}
