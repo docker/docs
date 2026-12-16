@@ -1,8 +1,10 @@
 openapi: 3.2.0
 info:
-  title: Docker Sandboxes API
+  title: Legacy Docker Sandboxes API
   version: v1
   description: |-
+    This reference is for existing integrations using connect.docker.com/sandboxes. For new integrations, see the [Sandboxes API and SDK](/ai/sandboxes-api/).
+
     Use this API to create sandboxes, run processes, work with files, and manage sandbox resources. Start with a kit through the SDK, or use the HTTP operations here directly.
 
     Management requests use an Authorization bearer token. File and process requests go to the sandbox endpoint in core.endpoint.uri and require a short-lived scoped endpoint credential, not the management token. The SDK obtains that credential for you. Each operation also checks its declared permissions. Direct Unix socket access uses the operating system's socket access controls instead of HTTP authentication. Interactive WebSocket operations describe their supported credential transports separately.
@@ -16,7 +18,6 @@ info:
     Lists use pageSize and pageToken. Continue with nextPageToken until it is empty. Supported filters and ordering are listed on each operation. Resource names contain immutable identifiers; displayName is a label. A 64-bit integer is returned as a JSON string; inputs accept a number or a string.
   contact:
     name: Docker Cloud Sandboxes
-    url: https://github.com/docker/sandboxes-api
 servers:
   - url: https://connect.docker.com/sandboxes
     description: The API base URL. Append the /v1 paths while preserving this URL's path prefix.

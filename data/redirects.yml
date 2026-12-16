@@ -438,6 +438,12 @@
 # Links in Desktop
 
 # Docker Sandboxes
+"/reference/api/sandboxes/latest/operations/getSandboxFileContent/":
+  - /ai/sandboxes-api/guides/files/
+"/reference/api/sandboxes/latest/operations/createSnapshot/":
+  - /ai/sandboxes-api/guides/snapshots-images/
+"/reference/api/sandboxes/latest/operations/createSchedule/":
+  - /ai/sandboxes-api/guides/schedules/
 "/ai/governance/organization/policies/mcp/":
   - /go/mcp-policy/
 "/ai/sandboxes/mcp-gateway/":
