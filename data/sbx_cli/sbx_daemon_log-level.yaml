@@ -19,6 +19,7 @@ inherited_options:
       default_value: "false"
       usage: |
         Never prompt; commands that need an answer fail with the command to run instead
+example: '  sbx daemon log-level'
 see_also:
     - sbx daemon - Manage sandboxd daemon
     - 'sbx daemon log-level set - Set a category''s log level (target: proxy, general, or all)'

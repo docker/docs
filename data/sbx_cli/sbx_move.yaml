@@ -83,7 +83,7 @@ options:
         Destination of the move: 'local' (cloud to local) or 'cloud' (local to cloud)
     - name: ttl
       usage: |
-        Time-to-live for the destination cloud sandbox (15s to 24h, e.g. 30m, 2h; units are case-insensitive; only with --to cloud; default: server-side)
+        Time-to-live for the destination cloud sandbox (e.g. 30m, 2h; units are case-insensitive), from 15s up to your account's maximum (only with --to cloud; default: server-side)
 inherited_options:
     - name: cloud
       default_value: "false"

@@ -10,7 +10,9 @@ description: |-
     Upload a tar file as a cloud template. Takes FILE and NAME; NAME must be
     unique per account. Uploads can take several minutes.
 
-    Cloud uploads require --cpus and --memory-mib to match a billable sandbox shape:
+    Cloud uploads need a billable sandbox shape. Name it with --type, or give
+    --cpus and --memory-mib that match it exactly; --type cannot be combined with
+    either sizing flag:
 
     - micro (1 vCPU / 2048 MiB)
     - small (2 vCPU / 4096 MiB)
@@ -29,7 +31,7 @@ options:
     - name: cpus
       default_value: "0"
       usage: |
-        vCPUs; with --memory-mib must name a billable shape (required with --cloud)
+        vCPUs; with --memory-mib must name a billable shape (with --cloud, required unless --type is set)
     - name: description
       usage: Optional template description (--cloud only)
     - name: help
@@ -39,7 +41,10 @@ options:
     - name: memory-mib
       default_value: "0"
       usage: |
-        Memory in MiB; --cpus/--memory-mib must name a billable shape: micro (1 vCPU / 2048 MiB), small (2 vCPU / 4096 MiB), medium (4 vCPU / 8192 MiB), large (8 vCPU / 16384 MiB), xl (16 vCPU / 32768 MiB) (required with --cloud)
+        Memory in MiB; --cpus/--memory-mib must name a billable shape: micro (1 vCPU / 2048 MiB), small (2 vCPU / 4096 MiB), medium (4 vCPU / 8192 MiB), large (8 vCPU / 16384 MiB), xl (16 vCPU / 32768 MiB) (with --cloud, required unless --type is set)
+    - name: type
+      usage: |
+        Paid cloud sandbox shape: micro, small, medium, large, xl (cloud only; cannot be combined with --cpus or --memory-mib)
 inherited_options:
     - name: cloud
       default_value: "false"
@@ -62,6 +67,9 @@ example: |4-
       sbx run --pull never -t myimage:v1.0 claude
 
       # Cloud: upload a tar as a cloud-managed template (disk capture, faster load)
+      sbx --cloud template load /tmp/myimage.tar my-template --type small
+
+      # Cloud: the same shape, sized explicitly
       sbx --cloud template load /tmp/myimage.tar my-template --cpus 2 --memory-mib 4096
 
       # Cloud: capture memory + disk + microVM checkpoint for sub-second resume

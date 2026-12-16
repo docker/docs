@@ -16,6 +16,81 @@ the full release history, including pre-releases and downloads, see the
 
 <!-- BEGIN GENERATED RELEASES -->
 
+## 0.57.0
+
+{{< release-date date="2026-12-16" >}}
+
+[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.57.0)
+
+### Highlights
+
+Docker Sandboxes v0.57.0 adds named compute sizes for cloud sandboxes and improves cloud terminal reconnection. This release also retires the `SBX_NO_TELEMETRY` environment variable.
+
+### Deprecations
+
+Sandbox kit formats v1 and v2 are deprecated. Use v3 for new kits and migrate existing kits to v3. [Customize with kits](https://docs.docker.com/ai/sandboxes/customize/)
+
+### Breaking changes and upgrade actions
+
+#### Save your telemetry opt-out
+
+Version 0.57 retires `SBX_NO_TELEMETRY`. If you relied on it to disable usage analytics, save the setting and restart the daemon:
+
+```console
+$ sbx settings set telemetry.disabled true
+$ sbx daemon restart
+```
+
+If you upgrade first, commands can fail until you save the opt-out. The saved setting applies to the next CLI invocation and to the daemon after restart.
+
+#### Narrow mounts that overlap the credentials configuration directory
+
+Local sandboxes now reject new mounts that overlap the Sandboxes credentials bindings directory, including read-only mounts and mounts of a parent directory. For example, mounting all of `~/.config` can overlap `~/.config/sbx`. If a mount is refused after upgrading, mount the specific project or configuration directory you need.
+
+### What's new
+
+#### Choose a cloud compute size
+
+Use `--type` to choose a named size when creating a cloud sandbox. The paid sizes are `micro`, `small`, `medium`, `large`, and `xl`.
+
+```console
+$ sbx --cloud create --type medium --name cloud-project claude
+```
+
+Use either `--type` or explicit CPU and memory settings. On commands that can reuse a sandbox, the flag applies when creating a new one. Paid presets also work with cloud schedule creation and updates, and with `sbx --cloud template load`.
+
+#### Manage cloud sandbox lifetimes
+
+Use `--ttl none` at creation to run a cloud sandbox without a deadline. Stop or remove it when you're done. You can also set a longer initial lifetime with a duration and `--on-timeout stop`, within the limits of your account.
+
+When you move a sandbox to the cloud, `--ttl` accepts the range the service allows for the chosen expiration action. The service also sets the renewal limit for existing sandboxes, and `sbx --cloud ttl --help` now reflects that.
+
+### Bug fixes and improvements
+
+#### Sandbox lifecycle and networking
+
+- If a local sandbox's network is missing when the daemon starts, the sandbox remains listed as unusable. If its container filesystem is still available, try `sbx template save` before removing the sandbox with `sbx rm`. A template captures the container filesystem. Keep a separate copy of data in host mounts and attached volumes.
+- Repeating `sbx port publish` for a port that was assigned a host port automatically reuses the existing binding.
+- Local network rules reject unsupported host wildcards when you save them and preserve port restrictions on IPv6 addresses.
+- `sbx cp` exits when you stop a local sandbox during an upload, even if the client has paused sending data.
+
+#### Cloud sessions and sign-in
+
+- Interactive cloud terminals reconnect after a dropped connection, usually within about 30 seconds.
+- A temporary token refresh timeout, such as when a Mac wakes from sleep, no longer signs you out. Cloud sandbox credential errors explain when to retry and how to report repeated failures.
+
+#### Credentials and MCP
+
+- The local credential proxy keeps long-lived registry refresh tokens out of sandboxes when authenticating with host credentials.
+- The MCP gateway supports MCP protocol version 2026-07-28 alongside earlier versions.
+- After a temporary OAuth refresh outage, `sbx mcp auth` can restore access to the MCP server without restarting the sandbox. Adding a Docker MCP Gateway URL now lists its tools, and sign-in to Entra-backed shared gateways requests the required scope automatically.
+
+#### Kits and CLI
+
+- The kit builder uses the frontend named in the kit's `# syntax=` line and can build source kits when Docker is installed but its daemon is stopped. Concurrent creates using the same source kit wait for the shared build and show progress while they wait.
+- Local `sbx ls --json` includes `effective_working_dir` when available. It gives the path where new processes start.
+- `sbx run` keeps terminal-title, screen-clear, and terminal-reset sequences out of redirected output. CLI hints also paste correctly in more PowerShell and fish cases.
+
 ## 0.56.0
 
 {{< release-date date="2026-12-09" >}}
@@ -249,106 +324,6 @@ Cloud network policy uses Docker governance. Account-level `sbx --cloud policy` 
 - Startup status distinguishes a daemon still starting its backend from a stopped daemon. On macOS, opening Docker Sandboxes from Finder or Launchpad opens Terminal with CLI help and an interactive shell. The retired `sbx gui` command has been removed.
 - Pending policy approvals are available in JSON and YAML. Policy setup messages, kit builder diagnostics, and warnings from daemon restart and secret import no longer mix with command results.
 - `sbx skills update --help` warns that updating a skill replaces local edits. Kit startup and install messages identify where to find logs inside the sandbox.
-
-## 0.54.1
-
-{{< release-date date="2026-11-24" >}}
-
-[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.54.1)
-
-### What's New
-
-- On macOS, secrets saved before an upgrade can be removed without manually deleting their Keychain entries.
-
-## 0.54.0
-
-{{< release-date date="2026-11-16" >}}
-
-[GitHub release](https://github.com/docker/sbx-releases/releases/tag/v0.54.0)
-
-### 0.54.0
-
-#### Highlights
-
-Docker Sandboxes v0.54.0 adds dedicated port management commands and a TLS compatibility setting for networks that block post-quantum key exchange. It also strengthens generated SSH configuration and clone-mode Git access, improves cloud sandbox creation, and makes CLI errors and output more consistent.
-
-#### Breaking changes and upgrade actions
-
-##### Refresh generated SSH configuration
-
-Generated SSH configuration prevents crafted host or user names from executing shell commands with older OpenSSH clients. After upgrading, rerun `sbx setup ssh` for local connections and `sbx --cloud setup ssh` for cloud connections to update existing configuration.
-
-##### Storage paths when running as root
-
-On Unix, running `sbx` as root uses root's registered home directory and the default storage, credential, and daemon endpoint locations. Inherited overrides, including `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`, `SANDBOXES_STORAGE_ROOT`, and `DOCKER_SANDBOXES_API`, are ignored. Ordinary users retain their existing paths and environment overrides.
-
-Before upgrading, stop any older root daemon that uses custom storage. The custom storage data is left untouched.
-
-##### Clone-mode Git remote transport
-
-Fetching from a clone-mode sandbox's `sandbox-<name>` Git remote now uses the daemon socket, restricted to your host user, instead of an unauthenticated localhost TCP port. Starting the sandbox refreshes its remote configuration. Fetching requires the sandbox to be running.
-
-For Git clients that ignore the remote's `uploadpack` setting, enable TCP compatibility with `sbx settings set clone.legacyTcpRemote true`. This takes effect the next time the sandbox starts and exposes the repository and its history to other local accounts on the host. Leave the setting disabled to use the daemon socket. Clone-mode sandboxes using the default transport reject publishing sandbox TCP port 9418.
-
-#### What's new
-
-##### Port management
-
-Use dedicated subcommands to manage ports on local and cloud sandboxes:
-
-- `sbx port ls <SANDBOX>` lists published ports.
-- `sbx port publish <SANDBOX> <HOST_PORT>:<SANDBOX_PORT>` publishes a port. Omit the host port to assign one automatically.
-- `sbx port unpublish <SANDBOX> <SANDBOX_PORT>` removes all host mappings for that sandbox port. Specify `<HOST_PORT>:<SANDBOX_PORT>` to remove a single mapping.
-
-The legacy `sbx ports` command still works but is deprecated.
-
-##### Networking and policy
-
-- Set `tls.postQuantumKeyExchange` to `false` if a firewall or TLS-inspecting proxy drops or stalls Sandboxes HTTPS connections because it cannot handle post-quantum key exchange. Run `sbx settings set tls.postQuantumKeyExchange false`, then `sbx daemon restart`. The setting defaults to `true`; restore it and restart the daemon to re-enable post-quantum key exchange.
-- `sbx policy check network` names the rule that allowed a target. Policy checks explain when further evaluation is needed and how to check a specific HTTP request.
-- `sbx policy --help` explains hostname-blocking limitations when an allowed and denied host share an IP address.
-- SSH reverse port forwarding no longer consumes a CPU core after its input socket is half-closed.
-
-##### Sandbox lifecycle, kits, and agents
-
-- `sbx run` no longer fails with “network already exists” after an earlier start failed partway.
-- When a saved mount's source resolves to a different directory, startup refuses the mount. Remove it with `sbx umount`, then mount the intended directory again.
-- Kit installation failures preserve command diagnostics and report network denials observed during installation.
-- Image cleanup preserves assembled images referenced by saved kit locks or containers.
-- Kit validation checks inherited configuration and reports inherited warnings.
-- Existing kit permissions may require confirmation again after upgrading because permission checks use stronger service digests.
-- Reattaching to a Kiro or Cursor sandbox relaunches the agent with the command used by its published kit.
-
-##### Authentication and MCP
-
-- `sbx login` reports failure with diagnostic steps when it cannot reach Docker's sign-in service after browser sign-in. Settings errors suggest signing in when administrator settings are unavailable.
-- OAuth secret sign-in respects `--no-input` instead of opening browser authorization.
-- Declining secret replacement or environment removal cancels the command with a nonzero exit status.
-- `sbx inspect` shows a local sandbox's static or dynamic MCP mode and connected servers. These describe the sandbox gateway; use `sbx mcp ls` to list host registrations.
-- Loading an MCP server into a cloud sandbox prints a success acknowledgment.
-
-##### Cloud sandboxes
-
-- Creating a sandbox honors the requested architecture when combining published kits with locally built mixins.
-- A kit's network allow list no longer replaces the account's network policy when neither `--allow-network` nor `--deny-network` is supplied.
-- Cloud creation rejects TTL values outside 15 seconds to 24 hours, explicitly empty timeout actions, and explicitly empty sandbox names before provisioning.
-- Declining a sandbox move cancels it with a nonzero exit status. An explicitly empty destination name is rejected before work starts.
-- Cloud API connection failures behind HTTP proxies report that the API is unreachable and suggest `sbx --cloud diagnose`, instead of returning a generic 500 error.
-- File copies distinguish failed path checks from missing source paths.
-- Cloud exec rejects `--detach-keys`, matching local exec. Omit this flag for both `sbx exec` and `sbx env exec`.
-- Scheduled runs accept `--workdir` and `-w`. Schedule durations accept case-insensitive units.
-- Help clarifies cloud template selection, inherited sizing, incompatible launch options, and the supported cloud SSH setup workflow.
-
-##### CLI and diagnostics
-
-- `sbx diagnose --format json` and `--format yaml` include a stable `id` for each check. Match checks by `id` in scripts; `name` is display text that can change.
-- Diagnostic bundles use unique output files so existing workspace links cannot cause other host files to be overwritten.
-- MCP progress, warnings, client-secret guidance, and secret-list diagnostics go to stderr, preserving stdout for command results.
-- Sandbox and kit inspection report output write failures instead of succeeding silently.
-- Cloud-only commands report the required mode without starting a local daemon.
-- Installed skills can be removed with the `sbx skills delete` alias.
-- Argument validation, shell completion, and secret-removal help more consistently reflect supported options. Kit signing rejects conflicting credential sources, and kit push rejects signing options unless signing is enabled.
-- A sandbox with a saved mount no longer restarts when the mount's source path now resolves to a different directory; remove the mount with `sbx umount` and mount the directory again. (CVE-2026-126139)
 
 <!-- END GENERATED RELEASES -->
 
