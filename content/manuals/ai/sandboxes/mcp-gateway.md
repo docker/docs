@@ -28,7 +28,6 @@ loading, live updates, and organization governance.
 
 ## Prerequisites
 
-- Sign in with `sbx login`.
 - Use an agent integration that configures MCP at startup: Claude Code, Codex,
   Devin, Kiro, or OpenCode.
 - For remote servers that require OAuth without Dynamic Client Registration,
