@@ -620,7 +620,9 @@ test("starting a new thread at the question limit keeps focus in the drawer", as
   await expect(page.locator("#gordon-chat")).toBeHidden();
 });
 
-test("following a link in an answer keeps the chat open", async ({ page }) => {
+test("following a link in an answer keeps the chat", async ({
+  page,
+}, testInfo) => {
   await page.goto("/build/");
   await page.evaluate(() => {
     const messages = [];
@@ -654,8 +656,15 @@ test("following a link in an answer keeps the chat open", async ({ page }) => {
 
   await link.click();
   await expect(page).toHaveURL(/\/build\/checks\/$/);
-  await expect(chat).toBeVisible();
   await expect(page.locator(".gordon-drawer-placeholder")).toHaveCount(0);
+  if (testInfo.project.name === "mobile") {
+    // The drawer covers narrow screens, so it closes to show the linked page.
+    await expect(chat).toBeHidden();
+    await page
+      .getByRole("button", { name: "Open Ask Docker", exact: true })
+      .click();
+  }
+  await expect(chat).toBeVisible();
   await expect(chat.locator('[data-message-role="user"]')).toHaveCount(12);
   await expect(page.locator("#question")).toHaveValue("Unsent draft");
   await expect

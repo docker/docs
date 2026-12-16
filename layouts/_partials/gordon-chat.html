@@ -508,6 +508,14 @@
       this.askQuestion()
     },
 
+    // On narrow screens the drawer covers the page, so it closes when a link opens in this tab.
+    // The conversation, draft and scroll position are kept for when it reopens.
+    followLink(event) {
+      const link = event.target.closest('a[href]')
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      if (window.matchMedia('(width < 700px)').matches) this.$store.gordon.close()
+    },
+
     async getCopyText(content) {
       if (!content.includes('```openui-lang')) {
         return content
@@ -675,7 +683,7 @@
     <!-- Messages container -->
     <div
       x-ref="messagesContainer"
-      @click="askFollowUp($event)"
+      @click="askFollowUp($event); followLink($event)"
       @scroll.debounce.100ms="$gordonStorage.setItem('gordon-scroll', $el.scrollTop)"
       class="gordon-messages"
     >
