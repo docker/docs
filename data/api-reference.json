@@ -29910,7 +29910,7 @@
       "authoredOverview": false,
       "connection": "hosted",
       "description": "The `/v0` API for sandboxes and orchestration is experimental and may introduce breaking changes.\n\nCloud requests require a bearer token (`Authorization: Bearer \u003ctoken\u003e`). Local requests use the daemon socket and its Docker sign-in. See [Connect to a local or Cloud sandbox](/ai/sandboxes-api/connect/).\n\nEvery response carries an `X-Request-Id` header; a well-formed inbound `X-Request-Id` is echoed, otherwise one is generated. Responses with status 503 carry `Retry-After`; a 429 carries it only for a known rate limit, whose `details.reason` is `RATE_LIMITED`.\n\nJSON responses, including errors, carry an advisory `_info` string for humans and agents. Do not parse it. The OpenAPI document returned by `GET /v0/openapi` is the exception.\n\nOnly documented query parameters and conditional or idempotency headers are accepted; unsupported ones return 400 `unsupported`. Query parameters may appear only once unless documented otherwise. Invalid parameter values return 400.\n\nJSON request bodies reject unknown fields, duplicate keys and field names with incorrect casing, except within maps and opaque payloads declared by the schema. The default request body limit is 1 MiB; operations with other limits document them.\n\nEvery error uses the one `Error` envelope. Error responses are sent with `Cache-Control: no-store`; 401 responses add `WWW-Authenticate: Bearer realm=\"public-api\"`.\n\nEvery `GET` route also answers `HEAD` through the HTTP server's implicit handling; `HEAD` operations are not listed.\n",
-      "digest": "ebc199df9a653d171de0e570393afdb9955dab83109ce805f7dee8547be76026",
+      "digest": "5a00d74ecd3181ad6c01437b2413b1a807cd6f18163cc33bd29e10cd2fa1be9b",
       "exampleCount": 7,
       "experimental": true,
       "guides": [
@@ -42150,7 +42150,7 @@
           "deprecated": null,
           "description": "Streams the bytes of the file at `path` as `application/octet-stream`; HEAD answers the same headers without a body. `Content-Length` is passed on when known and `Content-Disposition` carries the base name of the file. A directory is rejected with 400 `invalid_argument` and `details.reason` `PATH_IS_DIRECTORY`; a missing path is 404. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a file that user may not read is returned; 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The response is limited to 20 GiB; a failure after streaming has begun aborts the connection instead of producing an error response. A file has no ETag: `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.\n",
           "id": "getSandboxFileContent",
-          "line": 1933,
+          "line": 1928,
           "method": "GET",
           "parameters": [
             {
@@ -42600,7 +42600,7 @@
           "deprecated": null,
           "description": "Replaces the content of the file at `path` with the request body, creating the file and its parent directories when missing. The body is streamed to the sandbox and is limited to 20 GiB; a body over the limit is rejected with 413 `request_too_large`. A body that is not `application/octet-stream` is 415. `mode` is the octal permission bits of the file; when omitted, the sandbox service applies its default mode. A path that is a directory is 400 `invalid_argument` with `details.reason` `PATH_IS_DIRECTORY`. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a directory that user may not write is written to. The file and every directory the write creates are owned by the sandbox user, and so is a file it replaces, except in a sandbox whose user is root, where a replaced file keeps its owner; directories that already exist keep their owner and mode. 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root, such as an immutable file or directory. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The API reports this conflict before reading the request body. A file has no ETag: `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` and `mode` are rejected with 400 `unsupported`.\n",
           "id": "replaceSandboxFileContent",
-          "line": 1964,
+          "line": 1959,
           "method": "PUT",
           "parameters": [
             {
@@ -43127,7 +43127,7 @@
           "deprecated": null,
           "description": "Streams the file or the directory tree at `path` as an `application/x-tar` archive; HEAD answers 200 or 404 without a body. Entry names are relative to `path`. Symbolic links, modification times and ownership are preserved only where the sandbox service supports it, and are otherwise omitted. A missing path is 404. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a file or directory that user may not read is exported; 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The response is limited to 20 GiB and carries no `Content-Length`; a failure after streaming has begun aborts the connection instead of producing an error response. `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.\n",
           "id": "exportSandboxFiles",
-          "line": 2002,
+          "line": 1997,
           "method": "GET",
           "parameters": [
             {
@@ -43563,7 +43563,7 @@
           "deprecated": null,
           "description": "Extracts the `application/x-tar` request body under the directory `path`, creating it and its parents when missing; a `path` that exists and is not a directory is 400 `invalid_argument` with `details.reason` `PATH_IS_NOT_DIRECTORY`, answered before the body is read. The body is streamed and is limited to 20 GiB; a body over the limit is rejected with 413 `request_too_large`, and entries committed before the failure stay written. A body that is not `application/x-tar` is 415; an empty body, or one that is not a tar archive, is 400 `invalid_argument` with `details.field` `body`. An entry with an absolute name, a `..` component, a name over 4096 bytes or 255 components, or sparse file data is rejected with 400 `invalid_argument` and `details.reason` `INVALID_ARCHIVE_ENTRY`. An archive holds at most 10,000 entries of any type, counted as the tar reader returns them (skipped entries and PAX global headers included, per-file PAX and GNU long-name metadata not counted separately); the entry at position 10,000 is rejected with 400 `invalid_argument`, `details.reason` `TOO_MANY_ARCHIVE_ENTRIES` and `details.field` `entries[10000]`. An error about one entry identifies it by its 0-based position in the archive, `details.field` `entries[\u003ci\u003e]`; the import stops at that entry and entries committed before it stay written. Entries the sandbox service cannot materialise (symbolic links, hard links, devices and FIFOs) are skipped and counted in `skipped_entries_count`; permission bits are kept, and modification times are preserved only where the sandbox service supports it. The route acts with the sandbox's root authority, as `docker cp` does: the permission bits of the sandbox user, the user the sandbox's processes run as, are not enforced, so a directory that user may not write is extracted into. Every file and directory the import creates is owned by the sandbox user, whatever owner its entry records, and so is a file it replaces, except in a sandbox whose user is root, where a replaced file keeps its owner; directories that already exist keep their owner and mode. 403 `permission_denied` is left for a path the sandbox filesystem refuses even to root, such as an immutable file or directory. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. The API reports this conflict before reading the request body. `If-Match`, `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`, and query parameters other than `path` are rejected with 400 `unsupported`.\n",
           "id": "importSandboxFiles",
-          "line": 2034,
+          "line": 2029,
           "method": "POST",
           "parameters": [
             {
@@ -48475,9 +48475,9 @@
             "This operation upgrades the HTTP connection. Use a client that supports the protocol described for this operation."
           ],
           "deprecated": null,
-          "description": "Upgrades to a WebSocket and relays process input and output as JSON text frames; binary frames close the connection with code 1003. Query parameters and a bare `?` are rejected with 400 `unsupported`.\n\nAuthentication: send `Authorization: Bearer \u003ctoken\u003e`, or offer the subprotocol `sandboxes.bearer.v1.\u003ctoken\u003e` where `\u003ctoken\u003e` is the bearer token in unpadded base64url, at most 4096 bytes once decoded; offering both is rejected with 400. The request must also offer the `sandboxes.v1` subprotocol, which the server selects. A refused `Sec-WebSocket-Protocol` (an empty, duplicate or unrecognized subprotocol, an offer without `sandboxes.v1`, a malformed bearer subprotocol or one whose token exceeds 4096 bytes once decoded) and a bearer subprotocol sent with an `Authorization` header are answered before authentication: 400 `invalid_argument` without `details`, never 401.\n\nProtocol: the first client frame is `attach` naming the process of the URL, optionally with `resume_from` and `oldest_available`; later frames are `stdin`, `resize` or `close_stdin`, exactly one member per frame (see `InteractClientFrame`). The server sends `chunk`, `exited`, `heartbeat` and `retention` frames, or a failure frame `{code, message}` with an optional `details` (see `InteractServerFrame`). An invalid client frame is answered with a failure frame whose `code` is `invalid_argument`, then a close frame with code 1008, or 1007 when the frame is not valid JSON. Frames larger than 16 MiB close the connection with code 1009. A failure frame for an `attach` the host refuses before streaming starts (`code` `unsupported`, `invalid_argument` or `failed_precondition`) is followed by a close frame with code 1008. A client decides on the `code` of the failure frame, never on the close code that follows it. A failure frame for a server-side or upstream failure is followed by a close frame with code 1011, except the end of a bounded session: a session lasts a limited time, set by the service from a few minutes to several hours, and clients must not rely on a value; when the limit is reached the server sends a failure frame with `code` `deadline_exceeded` and `details.reason` `SESSION_EXPIRED`, then a close frame with code 1001. An open session is not ended when the bearer token that opened it expires, and it can also end by a dropped connection or, when the service shuts down, by a close frame with code 1001 and no failure frame. In each case the session can be resumed: reconnect with a fresh bearer token and send `attach` with `resume_from` set to the `stream_sequence` of the last received `chunk`; output after it is replayed, stdin is not (`resume_from` `0` sends the output from the start). If that output is no longer retained, the resume fails with `failed_precondition`; a `retention` frame, when the host sends one, reports `oldest_available_cursor` and `truncated`. WebSocket pings are relayed end to end: the pong to a client's ping comes from the sandbox's process service with the ping's payload, so a client that pings can detect a dead path and reconnect; the server may ping the client, and pings do not extend a session.\n\nThe handshake is identified by an `Upgrade` header that contains the `websocket` token, matched case-insensitively; the request's `Connection` header is not checked: it may be absent, have any value or be repeated. Errors detected before the upgrade are returned as the JSON error envelope, including a request that is not a valid WebSocket handshake, which is answered with 400 `invalid_argument`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`.\n",
+          "description": "Upgrades to a WebSocket and relays process input and output as JSON text frames; binary frames close the connection with code 1003. Query parameters and a bare `?` are rejected with 400 `unsupported`.\n\nAuthentication: send `Authorization: Bearer \u003ctoken\u003e`, or offer the subprotocol `sandboxes.bearer.v1.\u003ctoken\u003e` where `\u003ctoken\u003e` is the bearer token in unpadded base64url, at most 4096 bytes once decoded; offering both is rejected with 400. The request must also offer the `sandboxes.v1` subprotocol, which the server selects. A refused `Sec-WebSocket-Protocol` (an empty, duplicate or unrecognized subprotocol, an offer without `sandboxes.v1`, a malformed bearer subprotocol or one whose token exceeds 4096 bytes once decoded) and a bearer subprotocol sent with an `Authorization` header are answered before authentication: 400 `invalid_argument` without `details`, never 401.\n\nProtocol: the first client frame is `attach` naming the process of the URL, optionally with `resume_from`; later frames are `stdin`, `resize` or `close_stdin`, exactly one member per frame (see `InteractClientFrame`). The server sends `chunk`, `exited`, `heartbeat` and `retention` frames, or a failure frame `{code, message}` with an optional `details` (see `InteractServerFrame`). An invalid client frame is answered with a failure frame whose `code` is `invalid_argument`, then a close frame with code 1008, or 1007 when the frame is not valid JSON. Frames larger than 16 MiB close the connection with code 1009. A failure frame for an `attach` the host refuses before streaming starts (`code` `unsupported`, `invalid_argument` or `failed_precondition`) is followed by a close frame with code 1008. A client decides on the `code` of the failure frame, never on the close code that follows it. A failure frame for a server-side or upstream failure is followed by a close frame with code 1011, except the end of a bounded session: a session lasts a limited time, set by the service from a few minutes to several hours, and clients must not rely on a value; when the limit is reached the server sends a failure frame with `code` `deadline_exceeded` and `details.reason` `SESSION_EXPIRED`, then a close frame with code 1001. An open session is not ended when the bearer token that opened it expires, and it can also end by a dropped connection or, when the service shuts down, by a close frame with code 1001 and no failure frame. In each case the session can be resumed: reconnect with a fresh bearer token and send `attach` with `resume_from` set to the `stream_sequence` of the last received `chunk`; output after it is replayed, stdin is not (`resume_from` `0` sends the output from the start). If that output is no longer retained, the resume fails with `failed_precondition`; a `retention` frame, when the host sends one, reports `oldest_available_cursor` and `truncated`. WebSocket pings are relayed end to end: the pong to a client's ping comes from the sandbox's process service with the ping's payload, so a client that pings can detect a dead path and reconnect; the server may ping the client, and pings do not extend a session.\n\nThe handshake is identified by an `Upgrade` header that contains the `websocket` token, matched case-insensitively; the request's `Connection` header is not checked: it may be absent, have any value or be repeated. Errors detected before the upgrade are returned as the JSON error envelope, including a request that is not a valid WebSocket handshake, which is answered with 400 `invalid_argument`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`.\n",
           "id": "interactProcess",
-          "line": 1871,
+          "line": 1866,
           "method": "GET",
           "parameters": [
             {
@@ -48553,7 +48553,7 @@
           "path": "/v0/sandboxes/{sandbox_id}/processes/{process_id}/interact",
           "pointer": "/paths/~1v0~1sandboxes~1{sandbox_id}~1processes~1{process_id}~1interact/get",
           "raw": {
-            "description": "Upgrades to a WebSocket and relays process input and output as JSON text frames; binary frames close the connection with code 1003. Query parameters and a bare `?` are rejected with 400 `unsupported`.\n\nAuthentication: send `Authorization: Bearer \u003ctoken\u003e`, or offer the subprotocol `sandboxes.bearer.v1.\u003ctoken\u003e` where `\u003ctoken\u003e` is the bearer token in unpadded base64url, at most 4096 bytes once decoded; offering both is rejected with 400. The request must also offer the `sandboxes.v1` subprotocol, which the server selects. A refused `Sec-WebSocket-Protocol` (an empty, duplicate or unrecognized subprotocol, an offer without `sandboxes.v1`, a malformed bearer subprotocol or one whose token exceeds 4096 bytes once decoded) and a bearer subprotocol sent with an `Authorization` header are answered before authentication: 400 `invalid_argument` without `details`, never 401.\n\nProtocol: the first client frame is `attach` naming the process of the URL, optionally with `resume_from` and `oldest_available`; later frames are `stdin`, `resize` or `close_stdin`, exactly one member per frame (see `InteractClientFrame`). The server sends `chunk`, `exited`, `heartbeat` and `retention` frames, or a failure frame `{code, message}` with an optional `details` (see `InteractServerFrame`). An invalid client frame is answered with a failure frame whose `code` is `invalid_argument`, then a close frame with code 1008, or 1007 when the frame is not valid JSON. Frames larger than 16 MiB close the connection with code 1009. A failure frame for an `attach` the host refuses before streaming starts (`code` `unsupported`, `invalid_argument` or `failed_precondition`) is followed by a close frame with code 1008. A client decides on the `code` of the failure frame, never on the close code that follows it. A failure frame for a server-side or upstream failure is followed by a close frame with code 1011, except the end of a bounded session: a session lasts a limited time, set by the service from a few minutes to several hours, and clients must not rely on a value; when the limit is reached the server sends a failure frame with `code` `deadline_exceeded` and `details.reason` `SESSION_EXPIRED`, then a close frame with code 1001. An open session is not ended when the bearer token that opened it expires, and it can also end by a dropped connection or, when the service shuts down, by a close frame with code 1001 and no failure frame. In each case the session can be resumed: reconnect with a fresh bearer token and send `attach` with `resume_from` set to the `stream_sequence` of the last received `chunk`; output after it is replayed, stdin is not (`resume_from` `0` sends the output from the start). If that output is no longer retained, the resume fails with `failed_precondition`; a `retention` frame, when the host sends one, reports `oldest_available_cursor` and `truncated`. WebSocket pings are relayed end to end: the pong to a client's ping comes from the sandbox's process service with the ping's payload, so a client that pings can detect a dead path and reconnect; the server may ping the client, and pings do not extend a session.\n\nThe handshake is identified by an `Upgrade` header that contains the `websocket` token, matched case-insensitively; the request's `Connection` header is not checked: it may be absent, have any value or be repeated. Errors detected before the upgrade are returned as the JSON error envelope, including a request that is not a valid WebSocket handshake, which is answered with 400 `invalid_argument`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`.\n",
+            "description": "Upgrades to a WebSocket and relays process input and output as JSON text frames; binary frames close the connection with code 1003. Query parameters and a bare `?` are rejected with 400 `unsupported`.\n\nAuthentication: send `Authorization: Bearer \u003ctoken\u003e`, or offer the subprotocol `sandboxes.bearer.v1.\u003ctoken\u003e` where `\u003ctoken\u003e` is the bearer token in unpadded base64url, at most 4096 bytes once decoded; offering both is rejected with 400. The request must also offer the `sandboxes.v1` subprotocol, which the server selects. A refused `Sec-WebSocket-Protocol` (an empty, duplicate or unrecognized subprotocol, an offer without `sandboxes.v1`, a malformed bearer subprotocol or one whose token exceeds 4096 bytes once decoded) and a bearer subprotocol sent with an `Authorization` header are answered before authentication: 400 `invalid_argument` without `details`, never 401.\n\nProtocol: the first client frame is `attach` naming the process of the URL, optionally with `resume_from`; later frames are `stdin`, `resize` or `close_stdin`, exactly one member per frame (see `InteractClientFrame`). The server sends `chunk`, `exited`, `heartbeat` and `retention` frames, or a failure frame `{code, message}` with an optional `details` (see `InteractServerFrame`). An invalid client frame is answered with a failure frame whose `code` is `invalid_argument`, then a close frame with code 1008, or 1007 when the frame is not valid JSON. Frames larger than 16 MiB close the connection with code 1009. A failure frame for an `attach` the host refuses before streaming starts (`code` `unsupported`, `invalid_argument` or `failed_precondition`) is followed by a close frame with code 1008. A client decides on the `code` of the failure frame, never on the close code that follows it. A failure frame for a server-side or upstream failure is followed by a close frame with code 1011, except the end of a bounded session: a session lasts a limited time, set by the service from a few minutes to several hours, and clients must not rely on a value; when the limit is reached the server sends a failure frame with `code` `deadline_exceeded` and `details.reason` `SESSION_EXPIRED`, then a close frame with code 1001. An open session is not ended when the bearer token that opened it expires, and it can also end by a dropped connection or, when the service shuts down, by a close frame with code 1001 and no failure frame. In each case the session can be resumed: reconnect with a fresh bearer token and send `attach` with `resume_from` set to the `stream_sequence` of the last received `chunk`; output after it is replayed, stdin is not (`resume_from` `0` sends the output from the start). If that output is no longer retained, the resume fails with `failed_precondition`; a `retention` frame, when the host sends one, reports `oldest_available_cursor` and `truncated`. WebSocket pings are relayed end to end: the pong to a client's ping comes from the sandbox's process service with the ping's payload, so a client that pings can detect a dead path and reconnect; the server may ping the client, and pings do not extend a session.\n\nThe handshake is identified by an `Upgrade` header that contains the `websocket` token, matched case-insensitively; the request's `Connection` header is not checked: it may be absent, have any value or be repeated. Errors detected before the upgrade are returned as the JSON error envelope, including a request that is not a valid WebSocket handshake, which is answered with 400 `invalid_argument`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`.\n",
             "operationId": "interactProcess",
             "parameters": [
               {
@@ -49082,20 +49082,6 @@
                 "minimum": 0,
                 "type": "integer"
               }
-            },
-            {
-              "description": "Selects the oldest retained output when the host supports resume for this action (see `resume` in `/v0/features`). On a host without resume support, a non-empty value is rejected with 400 `unsupported`.",
-              "in": "query",
-              "name": "oldest_available",
-              "pointer": "/paths/~1v0~1sandboxes~1{sandbox_id}~1processes~1{process_id}~1output/get/parameters/2",
-              "required": false,
-              "schema": {
-                "enum": [
-                  "true",
-                  "false"
-                ],
-                "type": "string"
-              }
             }
           ],
           "path": "/v0/sandboxes/{sandbox_id}/processes/{process_id}/output",
@@ -49125,19 +49111,6 @@
                   "maximum": 8388608,
                   "minimum": 0,
                   "type": "integer"
-                }
-              },
-              {
-                "description": "Selects the oldest retained output when the host supports resume for this action (see `resume` in `/v0/features`). On a host without resume support, a non-empty value is rejected with 400 `unsupported`.",
-                "in": "query",
-                "name": "oldest_available",
-                "required": false,
-                "schema": {
-                  "enum": [
-                    "true",
-                    "false"
-                  ],
-                  "type": "string"
                 }
               }
             ],
@@ -49531,7 +49504,7 @@
           "deprecated": null,
           "description": "The response body carries only `_info`. This request starts a stopped local sandbox. In Cloud, it resumes a stopped sandbox only if auto-resume is enabled. If the sandbox is stopping or takes too long to start, the API can return 409 `conflict` with `details.reason` set to `SANDBOX_NOT_RUNNING` and the current state in `details.state`. Query parameters are rejected with 400 `unsupported`.\n",
           "id": "signalProcess",
-          "line": 1835,
+          "line": 1830,
           "method": "POST",
           "parameters": [
             {
@@ -50521,7 +50494,7 @@
           "deprecated": null,
           "description": "Returns 202 with `Location` pointing to the operation to poll while the snapshot is still `creating`, and 201 with `Location` pointing to the snapshot otherwise. `If-Match` and `If-None-Match` are rejected with 400 `unsupported`. A snapshot with `capture_mode` `disk` or `unspecified` of a sandbox booted from a private image (one read with the caller's own credentials) is refused with 409 `conflict` and `details.reason` `PRIVATE_IMAGE_SNAPSHOT_UNSUPPORTED`, whatever the sandbox's state; the refusal does not apply to `capture_mode` `all`. A snapshot with `capture_mode` `all` ends the sandbox it captures, and the operation in `Location` reports only the snapshot. The sandbox is deleted once the capture completes; the delete can lag the snapshot reading `ready` (it is retried when it fails), and until it succeeds the sandbox still reads `running`, after which a read of it answers 404 `not_found`. Restoring the snapshot creates a new sandbox.",
           "id": "createSnapshot",
-          "line": 2306,
+          "line": 2301,
           "method": "POST",
           "parameters": [
             {
@@ -56466,7 +56439,7 @@
           "deprecated": null,
           "description": "Secrets that belong to a sandbox (`sandbox_id`) are listed with the others; `filter=sandbox_id=\u003cid\u003e` lists one sandbox's own secrets. Returns secret metadata, newest first by default (`created_at desc`). Secret material is never returned. The list includes the `oauth_refresh` secrets the host originated, also for services that `oauth_service_types` in `/v0/features` does not name. A host lists an `oauth_refresh` secret for a service whenever it holds OAuth material for it, with or without an access token: a secret whose access token has expired, or was never minted, is listed, with `oauth.expires_at` in the past or absent.",
           "id": "listSecrets",
-          "line": 2067,
+          "line": 2062,
           "method": "GET",
           "parameters": [
             {
@@ -56895,7 +56868,7 @@
           "deprecated": null,
           "description": "It takes no `sandbox_id`: a secret that belongs to a sandbox is created only inline in `bindings.credentials` of `createSandbox`. The one-secret-per-service rule above holds per owner, among the secrets that belong to no sandbox and among each sandbox's own, so a sandbox's own secret never causes this 409. Stores the secret material, which is never returned. `If-Match` and `If-None-Match` are rejected with 400 `unsupported`. On a host that keeps the API key and the OAuth credentials of a service in one secret, a create with `token` or `oauth` answers 409 `conflict` with `details.reason` `SERVICE_TYPE_IN_USE` and `details.field` `service_type` when that secret already exists for the `service_type`, of either kind, one the host originated included: replace it with `replaceSecret` instead.",
           "id": "createSecret",
-          "line": 2098,
+          "line": 2093,
           "method": "POST",
           "parameters": [
             {
@@ -57389,7 +57362,7 @@
           "deprecated": null,
           "description": "Returns secret metadata only.",
           "id": "getSecret",
-          "line": 2138,
+          "line": 2133,
           "method": "GET",
           "parameters": [
             {
@@ -57826,7 +57799,7 @@
           "deprecated": null,
           "description": "A secret that belongs to a sandbox (`sandbox_id`) answers 409 `conflict` with `details.reason` `SECRET_MANAGED_BY_SANDBOX`, before any `If-Match` comparison. Replaces the stored material with the one given. Without `If-Match` the write is unconditional; with it, a stale value is rejected with 412. An unknown secret answers 404. `If-None-Match` is rejected with 400 `unsupported`. On a host that serves the approved-domains operations, a replace clears the secret's approved domains when it changes `service_type`, and keeps them otherwise. The host's refresh of an `oauth_refresh` secret also changes its `ETag`, so an `If-Match` read before a refresh is stale. On a host that keeps the API key and the OAuth credentials of a service in one secret, a replace of that secret with the other kind of material switches the mechanism in place: the secret keeps its id and takes the new `type`, the host discards the old material, and the `ETag` changes. The request must then name the stored `service_type`; another answers 400 `invalid_argument` with `details.field` `service_type`.",
           "id": "replaceSecret",
-          "line": 2165,
+          "line": 2160,
           "method": "PUT",
           "parameters": [
             {
@@ -58394,7 +58367,7 @@
           "deprecated": null,
           "description": "Deletion is idempotent, so an unknown or already deleted secret answers 204. Without `If-Match` the delete is unconditional; with it, a stale value is rejected with 412. `Idempotency-Key` and `If-None-Match` are rejected with 400 `unsupported`. A secret that belongs to a sandbox (`sandbox_id`) answers 409 `conflict` with `details.reason` `SECRET_MANAGED_BY_SANDBOX`, before any `If-Match` comparison; it goes with its sandbox.",
           "id": "deleteSecret",
-          "line": 2205,
+          "line": 2200,
           "method": "DELETE",
           "parameters": [
             {
@@ -58808,7 +58781,7 @@
           "deprecated": null,
           "description": "Returns the domains the user approves a `token` or `oauth_refresh` secret to be injected into, as one set: `domains` is sorted and empty when nothing is approved. The `ETag` is a hash of the entries, deduplicated and sorted, so two requests that store the same set in a different order give the same `ETag`. A host may keep one set for all the secrets of a service: replacing it through one secret then changes it, and its `ETag`, for the others. A `custom` secret answers 400 `unsupported`; an unknown secret answers 404. `If-Match` and `Idempotency-Key` are rejected with 400 `unsupported`.",
           "id": "getSecretApprovedDomains",
-          "line": 2231,
+          "line": 2226,
           "method": "GET",
           "parameters": [
             {
@@ -59245,7 +59218,7 @@
           "deprecated": null,
           "description": "Replaces the approved domains of a `token` or `oauth_refresh` secret with the set given, and returns it. To add or remove a domain, read the set, change it and replace it with `If-Match`. Without `If-Match` the write is unconditional; with it, a stale value is rejected with 412. A `custom` secret answers 400 `unsupported`; an unknown secret answers 404. `If-None-Match` and `Idempotency-Key` are rejected with 400 `unsupported`.",
           "id": "replaceSecretApprovedDomains",
-          "line": 2265,
+          "line": 2260,
           "method": "PUT",
           "parameters": [
             {
@@ -59767,7 +59740,7 @@
           "deprecated": null,
           "description": "Lists snapshots newest first by default (`created_at desc`).",
           "id": "listSnapshots",
-          "line": 2351,
+          "line": 2346,
           "method": "GET",
           "parameters": [
             {
@@ -60194,7 +60167,7 @@
           "deprecated": null,
           "description": null,
           "id": "getSnapshot",
-          "line": 2381,
+          "line": 2376,
           "method": "GET",
           "parameters": [
             {
@@ -60628,7 +60601,7 @@
           "deprecated": null,
           "description": "Deletion is idempotent, so an unknown or already deleted snapshot answers 204. Without `If-Match` the delete is unconditional; with it, a stale value is rejected with 412. `Idempotency-Key` and `If-None-Match` are rejected with 400 `unsupported`.",
           "id": "deleteSnapshot",
-          "line": 2407,
+          "line": 2402,
           "method": "DELETE",
           "parameters": [
             {
@@ -61044,7 +61017,7 @@
           "deprecated": null,
           "description": "Creates a sandbox from the snapshot; the response has the sandbox create shape (secret-bearing fields omitted). Returns 202 with `Location` pointing to the operation to poll while the sandbox is `creating` or `starting`, 201 with `Location` pointing to the sandbox otherwise. `ETag` is present when a revision is known. Query parameters are rejected with 400, and so are `If-Match` and `If-None-Match` (error code `unsupported`, `details.field` names the header). The body is optional but, when sent, must be `application/json`.",
           "id": "restoreSnapshot",
-          "line": 2433,
+          "line": 2428,
           "method": "POST",
           "parameters": [
             {
@@ -63980,7 +63953,7 @@
       ],
       "owner": "docker/docs",
       "product": "sandboxes",
-      "schemaCount": 345,
+      "schemaCount": 344,
       "schemaURLs": {
         "#/components/schemas/ETagValue": "/reference/api/sandboxes/latest/schemas/ETagValue/",
         "#/components/schemas/EndpointToken": "/reference/api/sandboxes/latest/schemas/EndpointToken/",
@@ -65443,10 +65416,6 @@
           "schema": {
             "additionalProperties": false,
             "properties": {
-              "oldest_available": {
-                "description": "A host may not support it; the attach then fails with a failure frame whose `code` is `unsupported`.",
-                "type": "boolean"
-              },
               "process_id": {
                 "description": "Must equal the `process_id` of the URL.",
                 "maxLength": 128,

@@ -25,7 +25,8 @@ to connect to the API.
 | [Track operations](go-sdk/operations.md) or [stream events over HTTP](/reference/api/sandboxes/latest/operations/getOperationEvents/) | Yes | Yes |
 | [TCP port publishing](go-sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
 | [Managed volumes](go-sdk/volumes.md) | [Check support](#check-your-target) | Yes |
-| [Stored secrets](go-sdk/secrets.md) | Yes | Yes |
+| [Create and read stored secrets](go-sdk/secrets.md) | Yes | Yes |
+| [Rotate a stored secret](go-sdk/secrets.md#rotate-or-remove-the-credential) | No | Yes |
 | [Mount a local directory](go-sdk/volumes.md#mount-a-local-directory) | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
 | [Transfer files](/reference/api/sandboxes/latest/operations/getSandboxFileContent/) or [archives](/reference/api/sandboxes/latest/operations/importSandboxFiles/) | [Use `sbx` nightly](connect.md#local) | Yes |

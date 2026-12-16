@@ -87,8 +87,10 @@ or [Replace approved domains](/reference/api/sandboxes/latest/operations/replace
 If you have the secret ID, call `client.Secrets.Get(ctx, id)` to get a
 handle. You can read the metadata, but you can't retrieve the token.
 
-To rotate the GitHub token, set `GH_TOKEN` to the new value and replace
-the token on the existing secret. The secret keeps its ID and name.
+Only Cloud sandboxes support rotating a stored secret in place. To rotate
+the GitHub token, set `GH_TOKEN` to the new value and use your
+[Cloud client](../authentication.md#go-sdk) to get the secret handle.
+Calling `Replace` keeps the secret's ID and name.
 
 ```go
 token := os.Getenv("GH_TOKEN")
