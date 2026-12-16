@@ -440,14 +440,15 @@
       if (focus) this.focusComposer()
     },
 
-    // Runs after the DOM updates: the control that had focus may be gone or disabled by then,
-    // and focus on the body would stop Escape from reaching the drawer.
+    // The control that had focus may be removed or disabled by the next DOM update, and focus on
+    // the body would stop Escape from reaching the drawer. Focus now, before that update, and again
+    // after it, when the composer may be enabled. $refs resolves from the element that called this,
+    // which the update may remove, so read the refs first.
     focusComposer() {
-      this.$nextTick(() => {
-        const input = this.$refs.input
-        if (input && !input.disabled) input.focus()
-        else this.$refs.closeButton?.focus()
-      })
+      const { input, closeButton } = this.$refs
+      const focus = () => (input && !input.disabled ? input : closeButton)?.focus()
+      focus()
+      this.$nextTick(focus)
     },
 
     resumePreviousThread() {

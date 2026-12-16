@@ -498,6 +498,7 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await headerAsk.click();
   await expect(page.locator("#gordon-chat")).toBeVisible();
   await expect(page.locator(".header-ask")).toBeVisible();
+  await expect(page.locator("#question")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#gordon-chat")).toBeHidden();
   await expect(headerAsk).toBeVisible();
@@ -583,7 +584,9 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await expect(
     page.locator('#gordon-chat [data-message-role="user"]'),
   ).toHaveText(["Fresh topic from search"]);
-  await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Dismiss previous chat", exact: true })
+    .click();
   await expect(page.locator(".gordon-thread-bar")).toHaveCount(0);
   await expect(page.locator("#question")).toBeFocused();
   await page.keyboard.press("Escape");
@@ -607,7 +610,9 @@ test("starting a new thread at the question limit keeps focus in the drawer", as
     .click();
   await expect(page.locator("#question")).toBeDisabled();
 
-  await page.getByRole("button", { name: "Start a new thread" }).click();
+  await page
+    .getByRole("button", { name: "Start a new thread", exact: true })
+    .click();
   await expect(page.locator("#question")).toBeEnabled();
   await expect(page.locator("#question")).toBeFocused();
   await page.keyboard.press("Escape");
