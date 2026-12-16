@@ -56,7 +56,7 @@ C:\Users\<your user name>\.docker
 {{< /tab >}}
 {{< tab name="Mac" >}}
 
-#### From the GUI
+#### From the classic GUI
 
 1. Open Docker Desktop. 
 2. In the top-right corner of the Docker Desktop Dashboard, select the **Troubleshoot** icon.

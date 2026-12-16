@@ -9,6 +9,10 @@ aliases:
 
 {{< summary-bar feature_name="Synchronized file sharing" >}}
 
+> [!IMPORTANT]
+>
+> MCP Toolkit is only available in the classic UI.
+
 Synchronized file shares is an alternative file sharing mechanism that provides fast and flexible host-to-VM file sharing, enhancing bind mount performance through the use of synchronized filesystem caches. 
  
 ## Who is it for?
@@ -37,8 +41,8 @@ After creating a file share instance, any container using a bind mount that poin
 
 To create a file share instance:
 1. Sign in to Docker Desktop.
-2. In **Settings**, navigate to the **File sharing** tab within the **Resources** section. 
-3. In the **Synchronized file shares** section, select **Create share**.
+2. Navigate to **Settings** then select **File sharing**. 
+3. In the **Synchronized file shares** section, select **Create share**. In the new UI, select **Manage** first.
 4. Select a host folder to share. The synchronized file share should initialize and be usable.
 
 File shares take a few seconds to initialize as files are copied into the Docker Desktop VM. During this time, the status indicator displays **Preparing**. There is also a status icon in the footer of the Docker Desktop Dashboard that keeps you updated.

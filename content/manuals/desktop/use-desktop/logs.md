@@ -3,10 +3,12 @@ description: Understand what you can do with the Logs view on Docker Dashboard
 keywords: Docker Dashboard, manage, logs, gui, build logs, container logs, debugging, dashboard
 title: Explore the Logs view in Docker Desktop
 linkTitle: Logs
-weight: 60
+weight: 70
 ---
 
-{{< summary-bar feature_name="Desktop logs" >}}
+> [!IMPORTANT]
+>
+> The **Logs** view is only available in the classic UI.
 
 The **Logs** view provides a unified, real-time log stream from all containers and recent builds in Docker Desktop. Unlike the logs accessible from the [**Containers** view](container.md), the **Logs** view lets you monitor and search log output (up to a maximum of 100 000 entries) across your entire environment from a single interface. 
 
