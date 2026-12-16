@@ -36,7 +36,7 @@ _For checksums, see [Release notes](/manuals/desktop/release-notes.md)_
 >
 > **Which backend should I use?**
 >
-> Docker Desktop for Windows supports three backends: WSL 2, Hyper-V, and Docker VMM. WSL 2 is the default and works for most users without administrator privileges. Hyper-V is only available with all-users installation. Docker VMM is a container-optimized hypervisor that reclaims idle memory and improves file I/O. For more information, see [Virtual Machine Manager](/manuals/desktop/features/vmm/_index.md).
+> Docker Desktop for Windows supports three backends: Docker VMM, WSL 2, and Hyper-V. Docker recommends Docker VMM on x86_64, as it starts faster, reclaims idle memory, and improves file I/O. Use WSL 2 if you need full WSL integration or NVIDIA GPU access. Hyper-V is only available with all-users installation. For more information, see [Why Docker VMM is recommended](/manuals/desktop/features/vmm/_index.md#why-docker-vmm-is-recommended).
 
 {{< tabs >}}
 {{< tab name="WSL 2 backend, x86_64" >}}
