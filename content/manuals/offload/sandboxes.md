@@ -89,8 +89,7 @@ This machine:
 while the sandbox is heading for a pause, and `Kept awake by` appears in its
 place when something is holding it open.
 
-Your sandbox also appears in the [Docker Agentic Platform
-Console](https://agentic-platform.docker.com/) under your account, with a name
+Your sandbox also appears in the [Docker Sandboxes web console](https://sandboxes.docker.com/) under your account, with a name
 that starts with `offload-`. For how it's reported there, see [Docker Offload
 usage](usage.md#find-your-sandbox-in-the-console).
 
@@ -307,7 +306,7 @@ start again when it resumes.
 
 This differs from using cloud sandboxes directly through the `sbx` CLI, where
 there's no path back to your machine. See [Compare local and cloud
-sandboxes](/manuals/ai/sandboxes/cloud/local-vs-cloud.md).
+sandboxes](/manuals/sandboxes/local-and-cloud.md).
 
 <!-- TODO: Confirm how a port published in the sandbox is addressed from the
 host: whether it's localhost:<port> as with a local container, and whether

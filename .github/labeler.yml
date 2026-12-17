@@ -2,6 +2,11 @@ area/ai:
   - changed-files:
       - any-glob-to-any-file:
           - content/manuals/ai/**
+          - content/manuals/ai-governance/**
+          - content/manuals/sandboxes/**
+          - content/manuals/sandboxes-cli/**
+          - content/manuals/sandboxes-web/**
+          - content/manuals/sandboxes-api/**
           - content/reference/cli/model/**
 
 area/release:

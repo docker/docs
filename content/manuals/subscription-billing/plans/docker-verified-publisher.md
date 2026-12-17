@@ -8,7 +8,7 @@ keywords:
   docker verified publisher, dvp, dvp starter, dvp growth, consuming
   domains, publisher analytics, organization subscription, apply
   for dvp, auto-renewal, billing portal, docker hub
-weight: 60
+weight: 50
 aliases:
   - /subscription/plans/docker-verified-publisher/
 ---

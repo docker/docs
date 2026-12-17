@@ -32,7 +32,7 @@ from jinja2 import Template
 PRESETS: dict[str, dict] = {
     "sbx": {
         "repo": "docker/sbx-releases",
-        "file": Path("content/manuals/ai/sandboxes/release-notes.md"),
+        "file": Path("content/manuals/sandboxes-cli/release-notes.md"),
     },
 }
 
