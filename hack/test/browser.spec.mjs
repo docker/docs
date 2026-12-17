@@ -656,7 +656,6 @@ test("following a link in an answer keeps the chat", async ({
 
   await link.click();
   await expect(page).toHaveURL(/\/build\/checks\/$/);
-  await expect(page.locator(".gordon-drawer-placeholder")).toHaveCount(0);
   if (testInfo.project.name === "mobile") {
     // The drawer covers narrow screens, so it closes to show the linked page.
     await expect(chat).toBeHidden();
@@ -675,29 +674,6 @@ test("following a link in an answer keeps the chat", async ({
   await page.goto("/build/");
   await expect(page.locator(".header-ask")).toBeVisible();
   await expect(chat).toBeHidden();
-});
-
-test("the drawer placeholder matches the drawer and expires if scripts fail", async ({
-  page,
-}) => {
-  await page.goto("/build/");
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
-  await expect(page.locator("#question")).toBeFocused();
-  const drawerHeader = await page
-    .locator("#gordon-chat .gordon-header")
-    .boundingBox();
-
-  await page.route("**/scripts.js", (route) => route.abort());
-  await page.reload();
-  const placeholder = page.locator(".gordon-drawer-placeholder");
-  await expect(placeholder).toBeVisible();
-  await expect(placeholder).toContainText("Ask Docker");
-  expect(await placeholder.locator(".gordon-header").boundingBox()).toEqual(
-    drawerHeader,
-  );
-  await expect(placeholder).toBeHidden({ timeout: 5000 });
 });
 
 test.describe("without JavaScript", () => {

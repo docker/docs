@@ -1,5 +1,4 @@
-.gordon-drawer,
-.gordon-drawer-placeholder {
+.gordon-drawer {
   position: fixed;
   inset: 8px 8px 8px auto;
   z-index: 50;
@@ -15,32 +14,16 @@
   box-shadow: 0 20px 60px #0004;
   font-size: 0.875rem;
 }
-.gordon-drawer-placeholder {
-  display: none;
-}
-/* Hidden after a few seconds in case the scripts that replace it with the drawer never run. */
-html[data-gordon-open] .gordon-drawer-placeholder {
-  display: flex;
-  animation: gordon-placeholder-expire 0s 3s forwards;
-}
-@keyframes gordon-placeholder-expire {
-  to {
-    visibility: hidden;
-  }
-}
 .gordon-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  /* Keeps the placeholder's header, which has no buttons, as tall as the drawer's. */
-  min-height: 3.875rem;
   padding: 0.75rem 1.25rem;
   flex: none;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-edge);
 }
-.gordon-header h2,
-.gordon-placeholder-title {
+.gordon-header h2 {
   font-size: 0.875rem;
   font-weight: 600;
 }

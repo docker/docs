@@ -344,7 +344,6 @@ Alpine.magic("markdown", () => {
 
 // Stores
 // The open state is kept for the browser session, so following a link keeps the drawer open.
-// layouts/_partials/head.html reads the same key before first paint.
 Alpine.store("gordon", {
   isOpen: gordonStorage.getItem("gordon-open") === "true",
   opener: null,
