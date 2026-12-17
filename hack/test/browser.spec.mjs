@@ -677,6 +677,29 @@ test("following a link in an answer keeps the chat", async ({
   await expect(chat).toBeHidden();
 });
 
+test("the drawer placeholder matches the drawer and expires if scripts fail", async ({
+  page,
+}) => {
+  await page.goto("/build/");
+  await page
+    .getByRole("button", { name: "Open Ask Docker", exact: true })
+    .click();
+  await expect(page.locator("#question")).toBeFocused();
+  const drawerHeader = await page
+    .locator("#gordon-chat .gordon-header")
+    .boundingBox();
+
+  await page.route("**/scripts.js", (route) => route.abort());
+  await page.reload();
+  const placeholder = page.locator(".gordon-drawer-placeholder");
+  await expect(placeholder).toBeVisible();
+  await expect(placeholder).toContainText("Ask Docker");
+  expect(await placeholder.locator(".gordon-header").boundingBox()).toEqual(
+    drawerHeader,
+  );
+  await expect(placeholder).toBeHidden({ timeout: 5000 });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("navigation and installation links remain available", async ({
