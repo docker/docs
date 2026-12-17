@@ -8,7 +8,7 @@
     "root": "/reference/api/registry"
   },
   {
-    "label": "DVP Data API",
+    "label": "Docker Verified Publishers API",
     "root": "/reference/api/dvp"
   },
   {

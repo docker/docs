@@ -6,7 +6,7 @@
       "product": "Docker Sandboxes",
       "title": "Schedule recurring agent tasks in the cloud",
       "description": "Schedule agent tasks from the Console or sbx CLI without keeping your machine online. Each run starts in a fresh cloud sandbox, which is deleted when the task finishes or reaches its time limit.",
-      "url": "/ai/sandboxes/cloud/schedules/",
+      "url": "/sandboxes-cli/cloud/schedules/",
       "published": "2026-11-09",
       "source_prs": [26522, 26592],
       "featured": true
@@ -23,7 +23,7 @@
     {
       "product": "Docker Offload",
       "title": "Run containers in persistent cloud sandboxes",
-      "description": "Run Docker CLI and Compose workloads in cloud sandboxes that preserve containers, images, and volumes across pauses. Docker Offload is included with Docker Agentic Platform for individual developers, with usage-based billing.",
+      "description": "Run Docker CLI and Compose workloads in cloud sandboxes that preserve containers, images, and volumes across pauses. Docker Offload is included with Docker Sandboxes for individual developers, with usage-based billing.",
       "url": "/offload/",
       "published": "2026-11-03",
       "source_prs": [26521, 26531],
@@ -51,7 +51,7 @@
       "product": "Docker Sandboxes",
       "title": "Compose sandbox environments with kits v3",
       "description": "Build sandbox environments from workload and mixin kits, combine them into reusable kit sets, and publish the result as a container image.",
-      "url": "/ai/sandboxes/customize/",
+      "url": "/sandboxes/kits/",
       "published": "2026-09-24",
       "source_prs": [26065, 26157],
       "featured": false
@@ -69,7 +69,7 @@
       "product": "Docker Sandboxes",
       "title": "Run sandboxes on Docker-managed cloud infrastructure",
       "description": "Run sandboxes on Docker-managed cloud infrastructure using the Console or sbx CLI. An API and TypeScript SDK support commands, file transfers, and resource management from applications.",
-      "url": "/ai/sandboxes/cloud/",
+      "url": "/sandboxes-cli/cloud/",
       "published": "2026-09-24",
       "source_prs": [26142, 26158, 26168],
       "featured": true

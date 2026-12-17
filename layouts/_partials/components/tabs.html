@@ -12,9 +12,8 @@
     '{{ $first }}'
   {{ end }} }"
   {{ with $group }}
-    @tab-select.window=" ($event.detail.group === '{{ . }}' &&
-    options.includes($event.detail.name)) ? selected = $event.detail.name :
-    null"
+    @tab-select.window="$event.detail.group === '{{ . }}' &&
+    options.includes($event.detail.name) && (selected = $event.detail.name)"
   {{ end }}
 >
   <div

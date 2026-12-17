@@ -146,10 +146,6 @@
   margin-top: 28px;
   margin-bottom: -16px;
 }
-.api-lead {
-  font-size: 17px;
-  color: var(--api-muted);
-}
 .api-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

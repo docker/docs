@@ -7,6 +7,10 @@ aliases:
  - /desktop/extensions/marketplace/
 ---
 
+> [!IMPORTANT]
+>
+> Docker Extensions is only available in the classic UI.
+
 There are two types of extensions available in the Extensions Marketplace:
 - Docker-reviewed extensions
 - Self-published extensions

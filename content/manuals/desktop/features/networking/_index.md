@@ -3,7 +3,7 @@ description: Understand how Docker Desktop handles networking, firewalls, file a
 keywords: docker desktop, networking, architecture, firewall, proxies, crowdstrike, vpn
 title: Networking on Docker Desktop
 linkTitle: Networking
-weight: 30
+weight: 40
 ---
 
 This page explains how Docker Desktop routes network traffic and file I/O between containers, the VM, and the host, and how this behavior is visible to firewalls and endpoint protection tools.

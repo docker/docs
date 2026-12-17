@@ -53,7 +53,7 @@
       "id": "com.docker.sandbox/host-mount@1",
       "local": "v0.50.0",
       "cloud": "Unsupported",
-      "restrictions": "Users can [select host directories](../use-kits.md#choose-directories-for-kit-host-mounts) at creation time. Cloud sandboxes reject required entries and skip optional ones."
+      "restrictions": "Users can [select host directories](/manuals/sandboxes-cli/use-kits.md#choose-directories-for-kit-host-mounts) at creation time. Cloud sandboxes reject required entries and skip optional ones."
     },
     {
       "id": "com.docker.sandbox/kit-registry@1",
@@ -125,7 +125,7 @@
       "id": "com.docker.sandbox/volume@1",
       "local": "v0.45.0",
       "cloud": "Limited: v0.45.0",
-      "restrictions": "Local sandboxes provide block storage or tmpfs and [retain block volumes across removal and recreation](../use-kits.md#keep-kit-data-when-recreating-a-sandbox). Cloud sandboxes use ordinary sandbox disk at the declared paths, including for tmpfs requests."
+      "restrictions": "Local sandboxes provide block storage or tmpfs and [retain block volumes across removal and recreation](/manuals/sandboxes-cli/use-kits.md#keep-kit-data-when-recreating-a-sandbox). Cloud sandboxes use ordinary sandbox disk at the declared paths, including for tmpfs requests."
     }
   ]
 }

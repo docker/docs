@@ -15,6 +15,9 @@ description: |-
     Supported protocols: tcp, tcp4, tcp6, udp, udp4, udp6.
 
     When publishing without a HOST_PORT, an ephemeral port is allocated automatically.
+    Publishing the same spec in a later command reuses that port rather than
+    allocating another. A new port is allocated each time the sandbox starts, so
+    it can change.
 
     When publishing without a PROTOCOL, tcp4 is used — so a sandbox service
     listening only on IPv4 is reachable without a host client having to avoid

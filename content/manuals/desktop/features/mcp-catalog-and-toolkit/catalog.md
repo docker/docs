@@ -9,6 +9,10 @@ weight: 20
 
 {{< summary-bar feature_name="Docker MCP Catalog" >}}
 
+> [!IMPORTANT]
+>
+> MCP Catalog is only available in the classic UI.
+
 The [Docker MCP Catalog](https://hub.docker.com/mcp) is a curated collection of
 verified MCP servers, packaged as Docker images and distributed through Docker
 Hub. It solves common challenges with running MCP servers locally: environment

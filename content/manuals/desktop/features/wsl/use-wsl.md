@@ -11,7 +11,7 @@ For the best development experience, store your code inside your default Linux d
 
 ## Develop with Docker and WSL 2
 
-Before you begin, make sure you have enabled WSL 2 integration in Docker Desktop under **Settings** > **Resources** > **WSL Integration**.
+Before you begin, make sure you have enabled WSL 2 integration in Docker Desktop under **Settings** > **VM resources**.
 
 1. Open VS Code and install the [WSL](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) extension. This extension lets you work with a remote server in the Linux distribution and your IDE client still on Windows.
 2. Open your terminal and type:

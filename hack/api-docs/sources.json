@@ -8,12 +8,14 @@
       "owner": "docker/docs",
       "manual": "/manuals/docker-hub/",
       "connection": "hosted",
-      "guides": ["/manuals/security/provisioning/scim/provision-scim.md"]
+      "guides": [
+        "/manuals/security/provisioning/scim/provision-scim.md"
+      ]
     },
     {
       "id": "dvp",
       "product": "dvp",
-      "title": "Publisher analytics",
+      "title": "Docker Verified Publishers",
       "source": "content/reference/api/dvp/latest.yaml",
       "owner": "docker/docs",
       "manual": "/manuals/docker-hub/repos/manage/trusted-content/insights-analytics.md",
@@ -28,7 +30,9 @@
       "owner": "docker/docs",
       "manual": "/manuals/docker-hub/repos/",
       "connection": "hosted",
-      "guides": ["/reference/api/registry/auth.md"]
+      "guides": [
+        "/reference/api/registry/auth.md"
+      ]
     },
     {
       "id": "ai-governance",
@@ -36,7 +40,7 @@
       "title": "AI Governance",
       "source": "content/reference/api/ai-governance/api.yaml",
       "owner": "docker/governor-services",
-      "manual": "/manuals/ai/governance/organization/policies/",
+      "manual": "/manuals/ai-governance/organization/policies/",
       "connection": "hosted",
       "guides": []
     },
@@ -46,23 +50,38 @@
       "title": "AI Governance Audit Logs",
       "source": "content/reference/api/ai-governance-audit-logs/api.yaml",
       "owner": "docker/docs",
-      "manual": "/manuals/ai/governance/organization/audit/",
+      "manual": "/manuals/ai-governance/organization/audit/",
       "connection": "hosted",
-      "guides": ["/manuals/ai/governance/organization/audit/api.md"]
+      "guides": [
+        "/manuals/ai-governance/organization/audit/api.md"
+      ]
     },
     {
       "id": "sandboxes",
       "product": "sandboxes",
       "title": "Docker Sandboxes",
-      "source": "content/reference/api/sandboxes/api.yaml",
-      "owner": "docker/sbx-api",
-      "manual": "/manuals/ai/sandboxes-api/",
+      "source": "content/reference/api/sandboxes/openapi.yaml",
+      "owner": "docker/docs",
+      "manual": "/manuals/sandboxes-api/http-api/",
       "connection": "hosted",
       "experimental": true,
       "guides": [
-        "/manuals/ai/sandboxes-api/authentication.md",
-        "/manuals/ai/sandboxes-api/get-started.md"
-      ]
+        "/manuals/sandboxes-api/http-api/get-started.md",
+        "/manuals/sandboxes-api/authentication.md"
+      ],
+      "bearerTokenVariable": "DOCKER_API_TOKEN"
+    },
+    {
+      "id": "sandboxes-legacy",
+      "product": "sandboxes-legacy",
+      "title": "Legacy Docker Sandboxes",
+      "source": "content/reference/api/sandboxes/api.yaml",
+      "owner": "docker/docs",
+      "manual": "/manuals/sandboxes-api/",
+      "connection": "hosted",
+      "experimental": false,
+      "guides": [],
+      "url": "/reference/api/sandboxes/legacy/"
     },
     {
       "id": "engine-1.57",
@@ -75,7 +94,9 @@
       "owner": "moby/moby",
       "manual": "/manuals/engine/",
       "connection": "unix",
-      "guides": ["/reference/api/engine/sdk/_index.md"]
+      "guides": [
+        "/reference/api/engine/sdk/_index.md"
+      ]
     }
   ],
   "legacyAPIs": []

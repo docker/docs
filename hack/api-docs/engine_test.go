@@ -244,7 +244,7 @@ func TestEngineSampleWarningsDoNotWeakenGenerationContracts(t *testing.T) {
 			}
 			write("schemas/event.yaml", event)
 			write("hack/api-docs/sources.json", encoded(Object{"apis": []Source{{ID: "engine-test", Source: "spec.json", Connection: "unix"}}}))
-			for _, name := range []string{"lock.json", "oas-document.json", "oas-dialect.json", "oas-vocabulary.json"} {
+			for _, name := range []string{"lock.json", "oas-document.json", "oas-document-3.1.json", "oas-dialect.json", "oas-vocabulary.json"} {
 				b, err := os.ReadFile(filepath.Join("validation/dialects", name))
 				if err != nil {
 					t.Fatal(err)

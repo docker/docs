@@ -25,7 +25,7 @@
     @submit.prevent="if (query.trim()) { returnFocus = $refs.dockInput; $store.gordon.open(query.trim(), true); query = ''; }"
     aria-label="Ask a question about Docker"
   >
-    {{ partial "ui-icon.html" (dict "name" "bot") }}
+    {{ partial "ask-icon.html" }}
     <label class="sr-only" for="ask-dock-query"
       >Ask a question about Docker</label
     >
@@ -58,6 +58,6 @@
     aria-controls="gordon-chat"
     aria-haspopup="dialog"
   >
-    {{ partial "ui-icon.html" (dict "name" "bot") }} Ask Docker
+    {{ partial "ask-icon.html" }} Ask Docker
   </button>
 </div>

@@ -50,13 +50,14 @@ Optional source metadata controls routing and overview ownership:
 | Field | Purpose |
 | --- | --- |
 | `url` | Override the overview URL and the base route for operations and schemas. |
+| `bearerTokenVariable` | Name of the bearer token environment variable in generated curl examples. |
 | `sourceURL` | Override the published specification link without changing the input `source`. |
 | `authoredOverview` | Set to `true` to render an authored overview instead of creating one in the adapter. |
 
 `validation/` contains the Vacuum rules and locked official
-schema resources. `testdata/` contains validation fixtures. The presentation model
-version and supported dialect are defined by the processor, not configurable
-manifest fields.
+schema resources for OpenAPI 3.1 and 3.2. `testdata/` contains validation
+fixtures. The processor defines the presentation model version and selects the
+OpenAPI document schema from each specification's version.
 
 ### Authored overviews
 

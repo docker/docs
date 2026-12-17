@@ -6,6 +6,9 @@ description: |-
 
     KIT is an agent name such as claude, or an oci:// kit reference. Each run's sandbox
     denies all egress except the kit's own and --allow-network.
+
+    Each run is sized from the kit unless --type or --cpus and --memory say otherwise:
+    --type micro, small, medium, large or xl picks a paid size.
 usage: sbx schedule create KIT [flags]
 options:
     - name: allow-network
@@ -60,6 +63,9 @@ options:
     - name: timezone
       usage: |
         IANA time zone the cron expression is evaluated in, e.g. Europe/Berlin
+    - name: type
+      usage: |
+        Paid cloud sandbox shape: micro, small, medium, large, xl (cloud only; cannot be combined with --cpus or --memory)
     - name: workdir
       shorthand: w
       usage: Directory the prompt or command runs in
