@@ -39,11 +39,10 @@ only developers your organization governs. For details, see
 
 ### Data freshness and date range
 
-Insights isn't live. Docker refreshes it about every 3 hours, and the page
-shows when the source data was last updated and which dates have insights
-available. If your organization recently started sending audit records to
-Docker Cloud, the page stays empty until Docker generates insights for the
-first time.
+Docker refreshes Insights about every three hours. The page shows when the
+source data was last updated and which dates have insights available. If your
+organization recently started sending audit records to Docker Cloud, the page
+stays empty until Docker generates insights for the first time.
 
 By default, Insights shows the last 7 days. You can choose a range of up to 30
 days from anywhere in the last 90 days. All dates are in UTC.
