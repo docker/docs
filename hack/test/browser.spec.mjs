@@ -559,10 +559,15 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
     name: "Switch to previous chat (2)",
   });
   await expect(switchBtn).toBeVisible();
+  const startedNotice = page
+    .locator(".gordon-thread-bar")
+    .getByText("Started a new chat.");
+  await expect(startedNotice).toBeVisible();
   await switchBtn.click();
   await expect(
     page.locator('#gordon-chat [data-message-role="user"]'),
   ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+  await expect(startedNotice).toBeHidden();
 
   // Asking from search starts a new chat and lets you swap back and forth.
   // The drawer covers the header, so close it before reaching the search field.

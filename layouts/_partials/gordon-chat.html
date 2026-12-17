@@ -488,7 +488,8 @@
         ? {
             messages: currentMessages,
             threadId: this.threadId,
-            assistantThreadId: this.assistantThreadId
+            assistantThreadId: this.assistantThreadId,
+            switched: true
           }
         : null
       this.messages = prev.messages
@@ -669,7 +670,7 @@
     ></p>
     <template x-if="previousThread">
       <div class="gordon-thread-bar" role="group" aria-label="Chats">
-        <span>Started a new chat.</span>
+        <span x-show="!previousThread.switched">Started a new chat.</span>
         <button
           type="button"
           class="gordon-thread-switch"
