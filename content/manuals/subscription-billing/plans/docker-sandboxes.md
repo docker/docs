@@ -38,7 +38,7 @@ To add a Docker Sandboxes plan in the web console:
    individual account.
 1. In the bottom-left corner of the sidebar, select your account name, then
    select **Usage & billing**.
-1. On the **Plan** card, select **Subscribe**.
+1. On the **Plan** card, select **Choose a plan**.
 1. In the **Choose your plan** dialog, pick sbx&nbsp;flex or sbx&nbsp;+.
 1. If you don't have a payment card on file, add one. For sbx&nbsp;+, agree
    to the Subscription Service Agreement.
