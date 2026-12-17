@@ -11,10 +11,13 @@
             "collection": "sandboxes"
           },
           {
-            "collection": "sandboxes-api"
+            "collection": "sandboxes-cli"
           },
           {
             "collection": "agentic-platform"
+          },
+          {
+            "collection": "sandboxes-api"
           },
           {
             "collection": "governance"

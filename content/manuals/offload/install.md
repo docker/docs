@@ -35,8 +35,8 @@ Static archives are available for macOS, Linux, and Windows on `amd64` and
   plugin. You don't need Docker Engine on the host, because your containers run
   in the cloud sandbox.
 - A Docker account.
-- A Docker Agentic Platform subscription. To subscribe, see
-  [Signup and billing](/manuals/agentic-platform/signup.md).
+- A Docker Sandboxes subscription. To subscribe, see
+  [Signup and billing](/manuals/sandboxes-web/signup.md).
 
 ## Install the plugin
 

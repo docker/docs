@@ -36,7 +36,7 @@ allowed by your organization. To manage this setting:
 ### Move to the current version of Docker Offload
 
 To use `docker offload create` and `docker --cloud`, turn off **Enable Docker
-Offload** and make sure your account has a Docker Agentic Platform
+Offload** and make sure your account has a Docker Sandboxes
 subscription. Turning off the setting alone doesn't grant access. For what
 changes, see [Docker Offload](/manuals/offload/_index.md).
 

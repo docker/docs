@@ -17,7 +17,7 @@
   - /learning-paths/
 "/security/access-tokens/":
   - /go/access-tokens/
-"/agentic-platform/":
+"/sandboxes-web/":
   - /go/dap/
 "/reference/api/engine/#deprecated-api-versions":
   - /engine/api/v1.18/
@@ -444,9 +444,9 @@
   - /ai/sandboxes-api/guides/snapshots-images/
 "/reference/api/sandboxes/latest/operations/createSchedule/":
   - /ai/sandboxes-api/guides/schedules/
-"/ai/governance/organization/policies/mcp/":
+"/ai-governance/organization/policies/mcp/":
   - /go/mcp-policy/
-"/ai/sandboxes/mcp-gateway/":
+"/sandboxes-cli/mcp-gateway/":
   - /go/sbx-mcp-gateway/
 "https://www.docker.com/blog/harbor-docker-sandboxes-run-safe-reproducible-agent-evals/":
   - /ai/sandboxes/harbor/
@@ -482,13 +482,6 @@
   - /guides/use-case/rag-ollama/
   - /guides/rag-ollama/containerize/
   - /guides/rag-ollama/develop/
-"/ai/sandboxes/":
-  - /guides/github-sonarqube-sandbox/
-  - /guides/github-sonarqube-sandbox/customize/
-  - /guides/github-sonarqube-sandbox/troubleshoot/
-  - /guides/github-sonarqube-sandbox/workflow/
-  - /ai/mcp-catalog-and-toolkit/e2b-sandboxes/
-  - /ai/mcp-catalog-and-toolkit/sandboxes/
 
 # Docker Desktop - volumes cloud backup
 "/desktop/use-desktop/volumes/#export-a-volume":

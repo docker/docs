@@ -5,7 +5,7 @@ info:
   description: |
     The `/v0` API for sandboxes and orchestration is experimental and may introduce breaking changes.
 
-    Cloud requests require a bearer token (`Authorization: Bearer <token>`). Local requests use the daemon socket and its Docker sign-in. See [Connect to a local or Cloud sandbox](/ai/sandboxes-api/connect/).
+    Cloud requests require a bearer token (`Authorization: Bearer <token>`). Local requests use the daemon socket and its Docker sign-in. See [Connect to a local or Cloud sandbox](/sandboxes-api/connect/).
 
     Every response carries an `X-Request-Id` header; a well-formed inbound `X-Request-Id` is echoed, otherwise one is generated. Responses with status 503 carry `Retry-After`; a 429 carries it only for a known rate limit, whose `details.reason` is `RATE_LIMITED`.
 

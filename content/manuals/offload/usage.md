@@ -9,8 +9,8 @@ keywords: cloud, usage, offload, billing
 {{< summary-bar feature_name="Docker Offload" >}}
 
 Docker Offload is billed for the time your cloud sandbox runs, as part of your
-Docker Agentic Platform subscription. For subscription and payment information,
-see [Signup and billing](/manuals/agentic-platform/signup.md).
+Docker Sandboxes subscription. For subscription and payment information,
+see [Signup and billing](/manuals/sandboxes-web/signup.md).
 
 ## What you're billed for
 
@@ -41,12 +41,11 @@ finished.
 
 ## Monitor your usage
 
-To see your running sandbox and its hourly price, open the [Docker Agentic
-Platform Console](https://agentic-platform.docker.com/).
+To see your running sandbox and its hourly price, open the [Docker Sandboxes web console](https://sandboxes.docker.com/).
 
-### Find your sandbox in the Console
+### Find your sandbox in the console
 
-A sandbox that Docker Offload creates appears in the Console under your account
+A sandbox that Docker Offload creates appears in the console under your account
 with a name that starts with `offload-`. Use that prefix to tell it apart from
 sandboxes you started another way.
 

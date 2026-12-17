@@ -12,7 +12,7 @@ This quickstart covers the steps developers need to get started with Docker
 Offload.
 
 It describes Docker Offload usage with `docker offload create` and
-`docker --cloud`, which requires a Docker Agentic Platform subscription. If you
+`docker --cloud`, which requires a Docker Sandboxes subscription. If you
 start Offload with `docker offload start` or the toggle in the Docker Desktop
 Dashboard header, see [Docker Offload v1](/manuals/offload/v1/_index.md).
 
@@ -22,8 +22,8 @@ Dashboard header, see [Docker Offload v1](/manuals/offload/v1/_index.md).
   version to access the newest features and improvements in Docker Offload. On a
   host without Docker Desktop, [install the Docker Offload
   plugin](install.md) instead.
-- A Docker Agentic Platform subscription. To subscribe, see [Signup and
-  billing](/manuals/agentic-platform/signup.md).
+- A Docker Sandboxes subscription. To subscribe, see [Signup and
+  billing](/manuals/sandboxes-web/signup.md).
 
 ## Step 1: Create a cloud sandbox
 
@@ -74,8 +74,7 @@ If you don't already have a sandbox, `docker --cloud` creates one.
 
 ## Step 3: Check your sandbox
 
-You can view your sandbox, including its hourly price, in the [Docker
-Agentic Platform Console](https://agentic-platform.docker.com/), where its name
+You can view your sandbox, including its hourly price, in the [Docker Sandboxes web console](https://sandboxes.docker.com/), where its name
 starts with `offload-`.
 
 You use one Docker Offload sandbox per account at a time. If you run `docker
@@ -161,7 +160,7 @@ everything on it, run:
 $ docker offload rm
 ```
 
-The sandbox is removed from the Docker Agentic Platform console as well.
+The sandbox is removed from the Docker Sandboxes web console as well.
 
 ## What's next
 

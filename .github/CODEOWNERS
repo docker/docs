@@ -40,8 +40,12 @@
 /content/manuals/platform-release-notes.md @akristen
 
 /content/manuals/ai/ @dvdksn
+/content/manuals/sandboxes/ @dvdksn
+/content/manuals/sandboxes-cli/ @dvdksn
+/content/manuals/sandboxes-web/ @dvdksn
+/content/manuals/sandboxes-api/ @dvdksn
 
-/content/manuals/ai/governance/ @craig-osterhout
+/content/manuals/ai-governance/ @craig-osterhout
 
 /content/reference/api/ai-governance/ @craig-osterhout
 

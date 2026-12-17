@@ -3,7 +3,7 @@ info:
   title: Legacy Docker Sandboxes API
   version: v1
   description: |-
-    This reference is for existing integrations using connect.docker.com/sandboxes. For new integrations, see the [Sandboxes API and SDK](/ai/sandboxes-api/).
+    This reference is for existing integrations using connect.docker.com/sandboxes. For new integrations, see the [Sandboxes API and SDK](/sandboxes-api/).
 
     Use this API to create sandboxes, run processes, work with files, and manage sandbox resources. Start with a kit through the SDK, or use the HTTP operations here directly.
 

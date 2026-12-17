@@ -110,6 +110,19 @@ test("installation tabs work with a keyboard", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).toBeVisible();
 });
 
+test("choosing a sandbox agent updates local and cloud instructions", async ({
+  page,
+}) => {
+  await page.goto("/sandboxes/get-started/");
+  await page.getByRole("tab", { name: "Codex", exact: true }).first().click();
+  const panels = page.getByRole("tabpanel", { name: "Codex", exact: true });
+  await expect(panels).toHaveCount(2);
+  await expect(panels.first()).toContainText("sbx run --name first-local");
+  await expect(panels.last()).toContainText(
+    "sbx --cloud run --name first-cloud",
+  );
+});
+
 test("code copying preserves focus while pending and reports failures", async ({
   page,
 }) => {

@@ -7,42 +7,43 @@ description: >
 keywords:
   docker agentic platform, cloud sandboxes, mcp gateway,
   pay-as-you-go, paygo, metered billing, billing cycle, personal
-  subscription, promotional credit, cancel subscription, sandbox
-  compute, usage and billing
-weight: 20
+  subscription, cancel subscription, sandbox compute, usage and
+  billing
+weight: 60
 aliases:
   - /subscription/plans/docker-agentic-platform/
 ---
 
-> [!TIP]
-> Docker Agentic Platform signups receive a one-time promotional
-> credit toward cloud compute usage. To review your balance, see
-> [Credits](/manuals/subscription-billing/manage/_index.md#credits).
+[Docker Agentic Platform](https://sandboxes.docker.com/) is a
+pay-as-you-go plan for running agent and tool workloads in isolated sandboxes.
+It also includes access to [Docker Offload](/manuals/offload/_index.md). You
+pay for the usage you accrue without a recurring subscription fee.
 
-[Docker Agentic Platform](https://agentic-platform.docker.com/) is a
-pay-as-you-go plan for running agent and tool workloads in isolated
-sandboxes with Docker-managed cloud infrastructure. It also includes access to [Docker Offload](/manuals/offload/_index.md). You pay for the usage you accrue without a recurring
-subscription fee.
+If you're subscribing for the first time, choose a
+[Docker Sandboxes plan](/manuals/subscription-billing/plans/docker-sandboxes.md)
+from the Docker Sandboxes web console. If you have a Docker Agentic Platform
+plan and want to switch to a Docker Sandboxes plan,
+[Add a Docker Sandboxes plan](/manuals/subscription-billing/plans/docker-sandboxes.md#add-a-docker-sandboxes-plan)
+from the web console. It will cancel your Docker Agentic Platform plan and
+migrate you to a Docker Sandboxes plan automatically.
 
-To activate access for the Console, cloud sandbox CLI, Offload, or API and SDKs, follow
-[Signup and billing](/manuals/agentic-platform/signup.md#activate-cloud-access).
+> [!NOTE]
+>
+> Docker charges you through a Docker Sandboxes plan or the Docker Agentic
+> Platform plan, but not both. When you're subscribed to either plan, you can
+> access your sandboxes through the
+> [Docker Sandboxes web console](/manuals/sandboxes-web/_index.md).
 
 ## Usage
 
-> [!NOTE]
-> Subscribe using your individual Docker account, including if you belong to
-> an organization. The subscription is attached to your individual account.
-
-Docker Agentic Platform requires bringing your own API keys for inference. Your inference provider
-handles those costs.
+Docker Agentic Platform lets you bring your own API keys for inference. Your
+inference provider handles those costs. Your subscription is attached to your
+individual Docker account, even if you belong to an organization.
 
 After you subscribe, your invoice reflects metered, pay-as-you-go
 compute usage. Docker meters compute usage in seconds, based on sandbox
 runtime and the vCPU plus memory configuration you choose at setup.
 Different sandbox configurations can produce different costs.
-
-You can track usage and pricing from the
-[Usage & billing](https://agentic-platform.docker.com/usage) page in Agentic Platform.
 
 To track usage for Docker Agentic Platform from Docker Home:
 
@@ -52,6 +53,10 @@ To track usage for Docker Agentic Platform from Docker Home:
    subscriptions**.
 1. Select **Manage** next to **Docker Agentic Platform**.
 1. View the estimated totals and usage for the current pay period.
+
+You can track usage and pricing from the
+[Usage & billing](https://sandboxes.docker.com/usage) page in the web
+console.
 
 ## Billing cycle
 
@@ -94,7 +99,11 @@ date.
 
 ## Next steps
 
-- To add a plan, see
-  [Manage plans](/manuals/subscription-billing/manage/plans.md)
-- To track usage across plans, see
-  [Usage](/manuals/subscription-billing/manage/_index.md#usage)
+- To choose a Docker Sandboxes plan, see
+  [Docker Sandboxes plans](/manuals/subscription-billing/plans/docker-sandboxes.md).
+- To learn about Docker Sandboxes, see the
+  [Docker Sandboxes manual](/manuals/sandboxes/_index.md).
+- To run sandboxes from the command line, see the
+  [sbx CLI manual](/manuals/sandboxes-cli/_index.md).
+- To use the Docker Sandboxes web console, see the
+  [web console manual](/manuals/sandboxes-web/_index.md).
