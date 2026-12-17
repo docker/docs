@@ -482,7 +482,7 @@ download is the usual cause of a failure. To fix it:
 
 - Allow the hosts listed in [Where llama.cpp comes from](#where-llamacpp-comes-from).
   They are in addition to the
-  [domains `sbx` needs](../faq.md#which-domains-do-i-need-to-allow-for-docker-sandboxes-to-work).
+  [domains `sbx` needs](../install.md#network-requirements).
 - Set `HTTPS_PROXY` in the shell that starts the daemon, then run
   `sbx daemon restart`.
 
