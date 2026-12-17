@@ -21,6 +21,7 @@ action.
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `audit_event_id`     | Unique ID for the audit event.                                                                                               |
 | `timestamp`          | UTC time when Docker recorded the event.                                                                                     |
+| `event_time`         | Same value as `timestamp`, for SIEM tools that treat `timestamp` as a reserved field.                                        |
 | `schema_version`     | Version of the record schema. Pin SIEM field mappings to this value.                                                         |
 | `category`           | Event category, such as `AUDIT_CATEGORY_MANAGEMENT`, `AUDIT_CATEGORY_EVALUATION`, or `AUDIT_CATEGORY_EXECUTION`.             |
 | `decision`           | Governance decision for evaluation records.                                                                                  |
@@ -34,7 +35,8 @@ action.
 | `app_version`        | Version of the Docker component that produced the record.                                                                    |
 | `client_name`        | Source component, such as `sbx` for Docker Sandboxes.                                                                        |
 | `hostname`           | Hostname of the machine that produced the record.                                                                            |
-| `sandbox_id`         | Stable ID of the sandbox. It persists across restarts of the same sandbox.                                                   |
+| `sandbox_id`         | Identifies the sandbox. For local sandboxes, this is the sandbox name, which persists across restarts and can be reused.     |
+| `sandbox_uuid`       | Unique ID of a local sandbox, assigned at creation. Unlike its name, it is never reused. Present on MCP decision records.    |
 | `deny_reason`        | Why a denied request was blocked. Present on deny decisions.                                                                 |
 | `policy_rule`        | Name of the policy rule that matched, or `default-deny` when no rule matched.                                                |
 | `policy_id`          | ID of the policy that produced the decision.                                                                                 |
