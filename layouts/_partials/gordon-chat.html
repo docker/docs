@@ -57,9 +57,11 @@
         else message.question = question
       }
 
-      if (this.$store.gordon.isOpen) this.drawerOpened()
+      if (this.$store.gordon.isOpen) this.restoreView()
       this.$watch('$store.gordon.isOpen', (isOpen) => {
-        if (isOpen) this.drawerOpened()
+        if (!isOpen) return
+        this.restoreView()
+        this.warmUpAssistant()
       })
 
       // Watch for query from store and populate input
@@ -87,12 +89,17 @@
 
     // Runs when the drawer opens, and on page load when it was left open. Hiding the drawer
     // resets its scroll position, so the saved one is applied each time.
-    async drawerOpened() {
+    restoreView() {
       this.$nextTick(() => {
         if (this.currentQuestion) this.resizeInput()
         const top = Number(this.$gordonStorage.getItem('gordon-scroll'))
         if (top && this.$refs.messagesContainer) this.$refs.messagesContainer.scrollTop = top
       })
+    },
+
+    // Runs when the reader opens or interacts with the drawer, not when it's left open on page
+    // load: starting the assistant on every page would cost readers who only browse.
+    async warmUpAssistant() {
       if (!this.isBrowserAssistant) return
       this.isBrowserAssistant = await this.$store.gordon.backend() === 'browser'
       if (this.isBrowserAssistant) {
@@ -613,6 +620,9 @@
     aria-labelledby="gordon-title"
     :data-chat-status="isLoading ? 'answering' : (error ? 'error' : 'idle')"
     x-show="$store.gordon.isOpen"
+    @focusin.once="warmUpAssistant()"
+    @pointerenter.once="warmUpAssistant()"
+    @pointerdown.once="warmUpAssistant()"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-x-full"
     x-transition:enter-end="translate-x-0"

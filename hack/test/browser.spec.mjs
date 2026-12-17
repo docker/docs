@@ -676,6 +676,34 @@ test("following a link in an answer keeps the chat", async ({
   await expect(chat).toBeHidden();
 });
 
+test("a drawer left open starts the assistant only when the reader uses it", async ({
+  page,
+}) => {
+  await page.route("**/gordon-web/backend", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { backend: "browser" },
+    }),
+  );
+  let loaderRequests = 0;
+  await page.route("**/web-assistant/loader.js", (route) => {
+    loaderRequests++;
+    return route.fulfill({
+      contentType: "text/javascript",
+      body: "window.gordonAssistant = { load: async () => {} };",
+    });
+  });
+  await page.addInitScript(() => sessionStorage.setItem("gordon-open", "true"));
+  await page.goto("/build/");
+  const chat = page.locator("#gordon-chat");
+  await expect(chat).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(loaderRequests).toBe(0);
+
+  await chat.hover();
+  await expect.poll(() => loaderRequests).toBe(1);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("navigation and installation links remain available", async ({
