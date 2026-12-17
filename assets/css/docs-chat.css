@@ -14,26 +14,12 @@
   color: var(--color-surface-foreground);
   box-shadow: 0 20px 60px #0004;
   font-size: 0.875rem;
-  view-transition-name: gordon-drawer;
 }
 .gordon-drawer-placeholder {
   display: none;
 }
 html[data-gordon-open] .gordon-drawer-placeholder {
   display: block;
-}
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-/* The page cross-fades and the drawer stays in place. */
-::view-transition-group(gordon-drawer),
-::view-transition-new(gordon-drawer) {
-  animation: none;
-}
-::view-transition-old(gordon-drawer) {
-  display: none;
 }
 .gordon-header {
   display: flex;
