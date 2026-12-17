@@ -47,6 +47,10 @@ grid:
 
 {{< summary-bar feature_name="Docker MCP Catalog and Toolkit" >}}
 
+> [!NOTE]
+> For an enterprise gateway with a web console for publishing
+> servers and managing team access, see [Docker MCP Enterprise Gateway](/manuals/ai/mcp-gateway/_index.md).
+
 [Model Context Protocol](https://modelcontextprotocol.io/introduction) (MCP) is
 an open protocol that standardizes how AI applications access external tools
 and data sources. By connecting LLMs to local development tools, databases,
