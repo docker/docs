@@ -9,7 +9,10 @@ keywords: docker sandboxes, sbx, agent skills, shared skills, git repository, cl
 Shared agent skills let you install skills from Git repositories or import
 skills from supported agents on your host for use in local sandboxes. `sbx`
 keeps installed skills in a persistent store that survives sandbox deletion
-and is shared by default with new sandboxes that run a supported agent.
+and is shared by default with new sandboxes that run a supported agent: a
+built-in agent such as `claude` or `codex`, or a v3 kit that declares where its
+agent reads skills. Sandboxes created from a custom v1 or v2 kit don't receive
+the store. See [Use shared skills with custom kits](#use-shared-skills-with-custom-kits).
 
 > [!NOTE]
 > Shared agent skills are experimental.
@@ -122,6 +125,44 @@ the complete skill directory rather than merging files. Run the import command
 again when you want to copy updates from the host. If an import replaces a
 repository-installed skill, `sbx` no longer associates that skill with its
 repository, so `sbx skills update` won't refresh it.
+
+## Use shared skills with custom kits
+
+A sandbox receives the shared store only when Docker Sandboxes knows which
+directory its agent reads skills from. That's the case in two situations:
+
+- The sandbox runs a built-in agent, such as `claude` or `codex`. The table in
+  [Import skills from the host](#import-skills-from-the-host) shows where each
+  agent reads the store.
+- The sandbox runs a v3 kit that declares the directory with the
+  `com.docker.sandbox/agent-skills@1` capability.
+
+A [v1 or v2 kit](../customize/kits-v2.md) can't declare that directory, so a
+sandbox created from a custom v1 or v2 kit doesn't receive the store, even when
+the kit runs Claude Code or Codex. `sbx skills` still adds and lists skills,
+but the agent in that sandbox doesn't see them.
+
+To use shared skills with a custom agent, write the kit in v3 and add an
+`agent-skills@1` entry to its `capabilities` list. Set `path` to the absolute
+directory where the agent reads skills:
+
+```yaml
+capabilities:
+  - type: com.docker.sandbox/agent-skills@1
+    config:
+      path: /home/agent/.claude/skills
+```
+
+Declare the entry on the kit that supplies the agent, whether that kit is a
+workload or a mixin. The kit gets read-only access by default. To let the
+agent modify shared skills, set `mode: readwrite` in `config` and create the
+sandbox with read-write access, for example with `--skills=readwrite`. The
+sandbox gets write access only when both the kit and the sandbox allow it.
+
+To convert a v1 or v2 kit, see
+[Move an environment to v3](../customize/kits-v2.md#move-an-environment-to-v3).
+For the `sbx` versions that support the capability, see
+[Kit capability support](../customize/author/capabilities.md#support-by-capability).
 
 ## Shared store behavior
 
