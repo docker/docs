@@ -35,9 +35,9 @@ options:
     shorthand: a
     value_type: string
     default_value: ""
-    description: The Docker account to use
+    description: The Docker account to use. Without it, your organization that can use Docker Offload, a choice at a terminal if there are several, or your own account if there are none
     deprecated: false
-    hidden: true
+    hidden: false
     experimental: false
     experimentalcli: false
     kubernetes: false

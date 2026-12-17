@@ -12,7 +12,8 @@ This quickstart covers the steps developers need to get started with Docker
 Offload.
 
 It describes Docker Offload usage with `docker offload create` and
-`docker --cloud`, which requires a Docker Agentic Platform subscription. If you
+`docker --cloud`, which requires a Docker Agentic Platform subscription, or
+membership in an organization with a Docker Agentic Platform subscription. If you
 start Offload with `docker offload start` or the toggle in the Docker Desktop
 Dashboard header, see [Docker Offload v1](/manuals/offload/v1/_index.md).
 
@@ -43,7 +44,31 @@ To confirm which context is selected:
 $ docker context ls
 ```
 
+If you have access through an organization, the sandbox is created under the
+organization's account, and the output shows `Account: <organization>
+(organization)`. For how Docker Offload chooses an account, see [Which account
+Docker Offload uses](organizations.md#which-account-docker-offload-uses).
+
+> [!NOTE]
+>
+> If you have both a personal subscription and access through an organization,
+> Docker Offload uses the organization, and the organization pays for the
+> sandbox. To use your personal account instead, pass the `--account` flag:
+>
+> ```console
+> $ docker offload create --account <your-personal-account>
+> ```
+>
+> To check which account a sandbox is under, run `docker offload status`.
+
 ## Step 2: Run a container
+
+> [!IMPORTANT]
+>
+> If your organization uses AI Governance, its network access policy applies to
+> your sandbox. The policy must allow Docker Hub, or pulling images fails. For
+> more information, see [Network access with AI
+> Governance](organizations.md#network-access-with-ai-governance).
 
 Run a container to verify that Docker Offload is working:
 
