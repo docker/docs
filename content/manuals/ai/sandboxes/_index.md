@@ -70,8 +70,7 @@ Docker Sandboxes run AI coding agents in isolated environments on your machine
 or on Docker-managed cloud infrastructure. Use the `sbx` CLI to create and
 manage either kind of sandbox.
 
-The `sbx` CLI and local sandbox compute are free to use, including for commercial
-work. Cloud compute uses a
+The `sbx` CLI and local sandbox compute are free to use, including for commercial and professional work, regardless of company size or annual revenue. Cloud compute uses a
 [pay-as-you-go subscription](/manuals/agentic-platform/signup.md#billing).
 Model-provider charges are separate.
 
