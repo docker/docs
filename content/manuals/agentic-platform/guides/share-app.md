@@ -11,15 +11,15 @@ without setting up the project on your computer.
 
 ## Before you begin
 
-You need a browser and an active
-[Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access).
+Sign in to the [Console](https://agentic-platform.docker.com/). If you need to
+set up an account, follow [Account setup](/manuals/agentic-platform/signup.md).
 This public sample needs no GitHub token, model API key, or MCP tools.
 Use non-sensitive data: the preview URL is public, and Docker account
 authentication doesn't protect it. Add authentication to your application
 before sharing private content or operations that change data.
 
 Docker bills compute while the sandbox runs, including when you disconnect.
-Review the compute price and timer before launching. Choose **Stop** as the
+Review the compute size and timer before launching. Choose **Stop** as the
 timeout action to retain files; **Delete** removes them. A stopped application
 can't serve visitors. See [Sandbox lifecycle](/manuals/agentic-platform/sandboxes.md#manage-the-lifecycle).
 
@@ -27,14 +27,13 @@ can't serve visitors. See [Sandbox lifecycle](/manuals/agentic-platform/sandboxe
 
 1. Open the [Console](https://agentic-platform.docker.com/) and select **+ New sandbox**.
 2. Choose the **shell** kit. Deselect saved credentials and MCP tools.
-3. Select **Balanced** for GitHub, Docker Hub, and npm access. Deselect **Open**
-   if selected; combining it with Balanced doesn't restrict Open's access.
+3. Use **Open** for network access so the sandbox can download the sample and
+   its dependencies from GitHub, Docker Hub, and npm.
 4. Review the compute size, **Run for** duration, and **When the time is up**
    action, then select **Run**.
 
 The browser terminal opens a Bash shell inside the sandbox. Local files aren't
-mounted there. See [Network policies](/manuals/agentic-platform/policies.md)
-if your account applies additional restrictions.
+mounted there.
 
 ## Build and run the sample
 

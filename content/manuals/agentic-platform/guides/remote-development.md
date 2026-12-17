@@ -11,7 +11,8 @@ or Cursor on your computer.
 
 ## Before you begin
 
-You need an active [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access),
+This guide uses a personal Docker account. You need an active
+[Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access),
 the [Docker Sandboxes CLI](/manuals/ai/sandboxes/install.md) version 0.45.0 or
 later, an SSH client, and VS Code or Cursor. The public sample needs no GitHub
 token or model API key. Use the same Docker account in the CLI and Console.

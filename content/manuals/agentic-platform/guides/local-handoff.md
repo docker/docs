@@ -12,7 +12,8 @@ sandbox.
 
 ## Before you begin
 
-You need the [CLI and a supported local runtime](/manuals/ai/sandboxes/install.md),
+This guide uses a personal Docker account. You need the
+[CLI and a supported local runtime](/manuals/ai/sandboxes/install.md),
 version 0.45.0 or later, an active
 [Docker Agentic Platform subscription](/manuals/agentic-platform/signup.md#activate-cloud-access),
 and an Anthropic API key for Claude Code in the cloud. You can use a Claude

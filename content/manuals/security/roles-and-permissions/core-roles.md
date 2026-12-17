@@ -139,12 +139,14 @@ _\* If not part of a company_
 By default, only Owners can use Docker Cloud Sandboxes. To let Members or
 Editors use them, create a
 [custom role](/manuals/security/roles-and-permissions/custom-roles/_index.md)
-that includes the
-[Use Cloud Sandboxes permission](/manuals/security/roles-and-permissions/custom-roles/permissions-reference.md)
-and assign it to those users or to their team.
+that includes **Use Cloud Sandboxes** under **Cloud Sandboxes** and
+**View policies** under **AI Governance**, then assign it to those users or
+to their team. **View policies** is required to read the organization network
+policies when creating a sandbox. See the
+[permissions reference](/manuals/security/roles-and-permissions/custom-roles/permissions-reference.md).
 
-This permission applies to Cloud Sandboxes only. It doesn't apply to local
-sandboxes that you run with `sbx`.
+The **Use Cloud Sandboxes** permission applies to cloud sandboxes only. It
+doesn't apply to local sandboxes that you run with `sbx`.
 
 ## Next steps
 

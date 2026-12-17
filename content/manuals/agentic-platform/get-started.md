@@ -18,11 +18,11 @@ or moving local work to the cloud.
 
 ## Before you begin
 
-You need a personal Docker account with an active
-[Docker Agentic Platform subscription](signup.md#activate-cloud-access).
+Sign in to the [Console](https://agentic-platform.docker.com/). If you need to
+set up an account, follow [Account setup](signup.md), then return here.
 
 Both workflows use a public sample project, so you don't need a GitHub token.
-Review the compute price and timer before launching. Choose **Stop** as the
+Review the compute size and timer before launching. Choose **Stop** as the
 timeout action to keep files. Compute is billed while the sandbox runs;
 closing the browser doesn't stop it.
 
@@ -47,11 +47,9 @@ and [Secrets](secrets.md).
 2. Choose the Claude Code kit.
 3. Add your Anthropic API key if it isn't already saved. Don't enter it in
    the agent's prompt or in a file inside the sandbox.
-4. Keep the defaults and select **Run**.
-
-On your first launch, the default **Open** network policy permits outbound
-access to any host. If you're using a custom policy, make sure it permits
-GitHub and your model provider. See [Network policies](policies.md).
+4. Keep the default **Open** network policy for this walkthrough. If you use
+   custom policies, make sure they permit GitHub and Anthropic access.
+5. Keep the remaining defaults and select **Run**.
 
 When the sandbox is ready, its terminal opens with Claude Code.
 
@@ -91,13 +89,10 @@ The Shell kit starts a Bash shell without an agent.
 2. Open the kit picker and choose **shell**.
 3. If saved secrets or a GitHub token are selected, deselect them for this
    walkthrough. You don't need MCP tools either.
-4. In the network policy picker, select **Balanced** to permit access to
-   GitHub, Docker Hub, and npm. Deselect **Open** if selected: combining it
-   with Balanced doesn't restrict Open's access. Review the compute price and
-   timer, choose **Stop** as the timeout action, and select **Run**.
-
-If you use a custom network policy, make sure it permits GitHub, Docker Hub,
-and npm. See [Network policies](policies.md).
+4. Use **Open** for network access so the sandbox can download the sample and
+   its dependencies from GitHub, Docker Hub, and npm.
+5. Review the compute size and timer, choose **Stop** as the timeout action,
+   and select **Run**.
 
 When the sandbox is ready, its terminal opens with a Bash shell.
 
@@ -144,15 +139,15 @@ Continue to [keep your work](#keep-your-work).
 
 ## Keep your work
 
-The cloned project and any files you create are stored in the sandbox. Files
-don't sync automatically with your computer or a remote repository. They remain available
-when you pause and resume the sandbox, but are lost when you delete it.
+Pause the sandbox to keep the project and any files you created available
+for another session. Files remain when you pause and resume, but are lost when
+you delete the sandbox. They don't sync automatically with your computer or
+a remote repository.
 
-To keep files outside the sandbox, use the CLI to
-[transfer files](/manuals/ai/sandboxes/cloud/usage.md#transfer-files), or commit
-and push changes to a repository. Include a
-[GitHub credential](secrets.md#github-credential) when launching a sandbox that
-needs to push changes.
+Before deleting the sandbox, save any files you need outside it. You can
+install the CLI to [copy files to your computer](/manuals/ai/sandboxes/cloud/usage.md#transfer-files).
+To commit and push changes to a repository, launch the sandbox with a
+[GitHub credential](secrets.md#github-credential).
 
 ## Pause, keep running, or delete the sandbox
 

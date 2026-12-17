@@ -11,6 +11,9 @@ names, resources, and lifecycle controls rather than the local sandbox daemon.
 
 ## Create a sandbox
 
+A sandbox you create with `sbx --cloud run` or `sbx --cloud create` goes into
+the account selected by the CLI. See [Cloud account selection](_index.md#cloud-account-selection).
+
 A cloud sandbox expires after one hour by default. On expiration, the service
 stops sandboxes that can be resumed and deletes the rest. See
 [Configure expiration](#configure-expiration) to choose the timeout and action

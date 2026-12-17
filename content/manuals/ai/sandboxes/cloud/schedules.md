@@ -20,10 +20,12 @@ web interface, see [Schedules in Docker Agentic Platform](/manuals/agentic-platf
 
 ## Create a schedule
 
-Schedules require [cloud access](_index.md), scheduling access for your account,
-and a CLI that provides `sbx --cloud schedule --help`. Sign in with `sbx login`
-to authorize unattended runs. See [Renew schedule credentials](#renew-schedule-credentials)
-for credential lifetime and login requirements.
+Schedules run in your personal Docker account, even when the CLI selects an
+organization for other cloud commands. You need cloud and scheduling access
+for your personal account and a CLI that provides `sbx --cloud schedule --help`.
+Sign in with `sbx login` to authorize unattended runs. See
+[Renew schedule credentials](#renew-schedule-credentials) for credential
+lifetime and login requirements.
 
 Choose a published kit such as `claude` or an `oci://` reference. Local kit
 paths and `git+` references aren't supported. The kit must include the tools
@@ -31,9 +33,11 @@ the task needs and accept a prompt or command without interactive input.
 Kits whose v3 capability config reads `kit.env` can't be scheduled. Run those
 kits directly with `sbx --cloud run <KIT>` instead.
 
-Configure [cloud credentials](credentials.md) for the agent and services it
-uses. For example, an issue-summary task needs an Anthropic API key and a
-GitHub token with permission to read issues and post comments:
+When you create a schedule or replace its run configuration, the CLI looks
+for [cloud secrets](credentials.md) in your personal account. For example, an
+issue-summary task needs an Anthropic API key and a GitHub token with permission
+to read issues and post comments. Use the following commands when the CLI
+[selects your personal account](_index.md#cloud-account-selection).
 
 ```console
 $ sbx --cloud secret set anthropic
@@ -179,9 +183,9 @@ zone, and enabled state with the CLI.
 ## Renew schedule credentials
 
 Interactive `sbx login` enrolls a schedule credential when scheduling is enabled
-for your account. The credential expires after 90 days. Sign in interactively
-again to renew it. PAT login with `--password-stdin` doesn't enroll this
-credential.
+for your personal account. The credential expires after 90 days. Sign in
+interactively again to renew it. PAT login with `--password-stdin` doesn't
+enroll this credential.
 
 A successful login can still report `schedule credential exchange failed`.
 Resolve that warning and test a run before relying on the schedule.

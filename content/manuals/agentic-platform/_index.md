@@ -10,14 +10,14 @@ params:
       color: violet
       text: Experimental
 grid:
-  - title: Sign up
-    description: Activate cloud access and review billing.
-    icon: credit-card
-    link: /agentic-platform/signup/
   - title: Get started
     description: Start your first sandbox.
     icon: rocket
     link: /agentic-platform/get-started/
+  - title: Account setup
+    description: Subscribe, sign in through an organization, or give members access.
+    icon: credit-card
+    link: /agentic-platform/signup/
   - title: Kits
     description: Find a kit or run your own public kit.
     icon: box
@@ -59,29 +59,15 @@ Docker Agentic Platform lets you run agents and tools in isolated cloud
 sandboxes. Your agent keeps working when you close the Console, disconnect
 your computer, or put it to sleep.
 
-The `sbx` CLI supports both
-[local sandboxes](/manuals/ai/sandboxes/get-started.md) and
-[cloud sandboxes](/manuals/ai/sandboxes/cloud/_index.md). These pages describe
-the web Console experience. The Console and CLI use different secret names;
-see [Cloud credentials](/manuals/ai/sandboxes/cloud/credentials.md).
+From your browser, you can review a project with a coding agent or build and
+preview an application without setting up a local development environment.
 
-In the Console, choose a [kit](/manuals/agentic-platform/kits.md) and configure
-the sandbox's credentials, network access, tools, and compute size. Once it
-starts, use its terminal to work with the agent. You can return to running or
-paused sandboxes from **Sandboxes**.
+You can use Docker Agentic Platform on your own or through your Docker
+organization. Each member runs their own sandboxes, and administrators can
+manage network access centrally.
 
-You can reuse these settings across sandboxes:
-
-- [MCP](/manuals/agentic-platform/mcp.md) connects external tools.
-- [Secrets](/manuals/agentic-platform/secrets.md) provide credentials
-  without placing their values inside a sandbox.
-- [Network policies](/manuals/agentic-platform/policies.md) control
-  which hosts and services a sandbox can reach.
-
-To begin, [activate your subscription](signup.md#activate-cloud-access), then
-[start a sandbox](get-started.md). You pay for compute by the second while your
-sandbox runs. See [Signup and billing](signup.md) for account and payment
-information.
+[Start your first sandbox](get-started.md) in the Console. If you need access,
+see [Account setup](signup.md).
 
 ## Explore the docs
 
