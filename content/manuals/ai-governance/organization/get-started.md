@@ -61,8 +61,9 @@ pilot team with the rules you're confident about, then review your audit logs
 for requests your policies deny and add allow rules where developers need them.
 To see this activity across your organization before you enforce anything,
 configure audit delivery and turn on AI governance in Audit only mode. Docker
-then records activity for every member, without a license or a policy. For
-more details, see [Step 4](#step-4-turn-on-ai-governance).
+then records activity for every member, including members you haven't
+assigned a license to yet. For more details, see
+[Step 4](#step-4-turn-on-ai-governance).
 
 Then decide how to scope your policies. Use org-wide policies for guardrails
 that must apply everywhere, such as deny rules that block a destination even

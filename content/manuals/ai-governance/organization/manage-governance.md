@@ -15,8 +15,10 @@ whether members without an AI Governance license can use Docker Sandboxes.
 
 ## Turn on AI governance
 
-Your organization policies take effect only when AI governance enforces them.
-To choose how sandboxes are governed:
+With an AI Governance plan, you choose whether Docker only audits
+sandbox activity across your organization or also enforces your organization
+policies. Your organization policies take effect only when AI governance
+enforces them. To choose how sandboxes are governed:
 
 1. Sign in to [Docker Home](https://app.docker.com) and select your
    organization.
@@ -29,8 +31,8 @@ To choose how sandboxes are governed:
      your policies are ready.
    - **Audit and enforce policies** records activity for every member and
      enforces organization policies for members with an AI Governance license.
-     Anything those policies don't allow is denied. Select **Enforce** to
-     confirm.
+     Anything those policies don't allow is denied. Choose it when your
+     policies are ready. Select **Enforce** to confirm.
 
 1. Select **Save**.
 
