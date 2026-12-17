@@ -87,17 +87,6 @@ For example, `sandbox.WithSpecSize(sandbox.SizeSmall)` allocates 2 CPUs and
 
 ## Choose what happens at the deadline
 
-In Cloud, `WithSpecTimeout` sets how long the sandbox can run from creation.
-By default, the deployment chooses what happens when that time runs out.
-If the [deployment features](operations.md#check-what-your-deployment-serves)
-list `on_timeout` as an input to `sandbox.create`, you can choose the action
-when you create the sandbox.
-
-| Action | What happens |
-| --- | --- |
-| `sandbox.OnTimeoutStop` | Stop the sandbox so you can start it again later. |
-| `sandbox.OnTimeoutDelete` | Delete the sandbox and its files. Keep data you need in a [managed volume](volumes.md). |
-| `sandbox.OnTimeoutRestart` | Restart the sandbox. This action requires account permission. |
-
-You can [reset the deadline in Cloud](lifecycle.md#stop-restart-or-delete).
-The action stays the same for the lifetime of the sandbox.
+Use `WithSpecTimeout` and `WithSpecOnTimeout` together to control how long a
+Cloud sandbox runs and whether it stops, restarts, or gets deleted. See
+[Set a timeout](lifecycle.md#set-a-timeout) for the defaults and a Go example.
