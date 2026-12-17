@@ -1,16 +1,44 @@
+const ranking = {
+  termFrequency: 0,
+  termSimilarity: 2,
+  pageLength: 0,
+  termSaturation: 1,
+  metaWeights: { title: 10, description: 4, keywords: 6 },
+};
+
+// Docker Learn publishes its own Pagefind index at /learn/pagefind/. Merging it
+// at query time returns Learn results alongside Docs without coupling the builds.
+// Both sites must use the same Pagefind version, because the primary index's
+// runtime reads the merged index.
+const mergeLearnIndex = async (api) => {
+  try {
+    // Pagefind registers a merged index before loading it. Reject a missing
+    // manifest first so an unavailable optional index can't stall Docs search.
+    const manifest = await fetch("/learn/pagefind/pagefind-entry.json", {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!manifest.ok)
+      throw new Error(`Learn index returned ${manifest.status}`);
+    await manifest.json();
+    await api.mergeIndex("/learn/pagefind/", {
+      baseUrl: "/learn/",
+      ranking,
+      mergeFilter: { site: "Learn" },
+    });
+  } catch (error) {
+    console.warn(
+      "Docker Learn search is unavailable; using Docs results.",
+      error,
+    );
+  }
+};
+
 let pagefind;
 const loadPagefind = () =>
   (pagefind ??= import("/pagefind/pagefind.js")
     .then(async (api) => {
-      await api.options({
-        ranking: {
-          termFrequency: 0,
-          termSimilarity: 2,
-          pageLength: 0,
-          termSaturation: 1,
-          metaWeights: { title: 10, description: 4, keywords: 6 },
-        },
-      });
+      await api.options({ ranking });
+      await mergeLearnIndex(api);
       return api;
     })
     .catch((error) => {
