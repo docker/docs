@@ -5,6 +5,7 @@ ARG ALPINE_VERSION=3.23
 ARG GO_VERSION=1.27
 ARG HTMLTEST_VERSION=0.17.0
 ARG VALE_VERSION=3.17.0
+# Keep netlify.toml and .sbx/kits/hugo/hugo.dockerfile in sync with this version.
 ARG HUGO_VERSION=0.169.0
 ARG NODE_VERSION=24
 ARG PAGEFIND_VERSION=1.5.2

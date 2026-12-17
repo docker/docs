@@ -1,0 +1,26 @@
+# Run `sbx env run` from the repository root. Rerun it to reattach.
+# Use `sbx env run .` to skip settings in ~/.sbxenv.yaml.
+schemaVersion: "1"
+name: docker-docs-dev
+agent: codex
+
+kits:
+  # Clone the GitHub default branch into /home/agent/workspace on creation.
+  - source: docker.io/sbx/github-clone:latest
+    args:
+      repo: docker/docs
+      dir: /home/agent/workspace
+  - ./.sbx/kits/hugo
+  - docker.io/sbx/vale:latest
+  - docker.io/sbx/playwright:latest
+  - docker.io/sbx/codex-sessions:latest
+
+  # Load a GitHub SSH key in your host SSH agent for Git access and signing.
+  - docker.io/sbx/github-ssh:latest
+  - docker.io/sbx/git-ssh-sign:latest
+
+# Inside the sandbox, run `npm ci` for project dependencies and pinned rumdl.
+# Start the preview with `hugo server --bind 0.0.0.0` and open http://localhost:1313.
+ports:
+  - sandbox: 1313
+    host: 1313
