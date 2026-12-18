@@ -86,7 +86,7 @@ another destination. For more details, see
 
 Docker can't determine which organization governs your account. For example,
 this happens when your account belongs to more than one organization with AI
-governance turned on, in either Audit only or Audit and enforce policies. A `Details` line below the status explains the cause.
+governance turned on, in either Audit only or Enforce policies. A `Details` line below the status explains the cause.
 
 Policy enforcement fails closed until the conflict is resolved, so local allow
 rules can't grant access. Contact an administrator for the affected
@@ -179,7 +179,7 @@ If an organization's audit logs don't include records from a member, check
 the following:
 
 - AI governance isn't off. Records come only from signed-in members of your
-  organization while the governance mode is Audit only or Audit and enforce
+  organization while the governance mode is Audit only or Enforce
   policies. In Docker Home, check the mode under **AI Platform** >
   **Manage**. For more details, see
   [Turn on AI governance](organization/manage-governance.md#turn-on-ai-governance).

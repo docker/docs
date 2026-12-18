@@ -96,7 +96,7 @@ Your policies take effect only when AI governance enforces them. In Docker
 Home, go to **AI Platform** > **Manage** and choose a mode. Start with
 **Audit only** to record what sandboxes do without enforcing your policies,
 then review your audit logs and adjust your policies. When they're ready,
-switch to **Audit and enforce policies**. For the steps, see
+switch to **Enforce policies**. For the steps, see
 [Turn on AI governance](manage-governance.md#turn-on-ai-governance).
 
 Both modes apply only to members who hold an AI Governance license. If you
@@ -111,7 +111,7 @@ instead. Blocking applies to every member without a license, including members
 outside your pilot team, so you might turn it on only after you roll out
 licenses in [Step 9](#step-9-roll-out-to-more-teams).
 
-With **Audit and enforce policies** selected, consider also
+With **Enforce policies** selected, consider also
 [configuring a support message](manage-governance.md#configure-a-support-message)
 on the same page. Developers see it when your policy blocks a request, or when
 they're blocked because they don't have a license, so you can tell them how to

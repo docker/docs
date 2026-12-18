@@ -37,7 +37,7 @@ and what the policy decided. They never contain prompt content, agent output,
 or parameter values. For every field a record can contain, see the
 [Audit record reference](../../reference/audit-records.md).
 
-When AI governance is on, in either Audit only or Audit and enforce policies,
+When AI governance is on, in either Audit only or Enforce policies,
 Docker records activity for every signed-in member of your organization who
 can use Docker Sandboxes and has an AI Governance license. When AI
 governance is off, members don't generate records for your organization, so

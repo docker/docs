@@ -29,7 +29,7 @@ enforces them. To choose how sandboxes are governed:
      license, without enforcing organization policies. Local rules on each
      machine still apply. Choose it to review what sandboxes do before
      your policies are ready.
-   - **Audit and enforce policies** records activity and enforces
+   - **Enforce policies** records activity and enforces
      organization policies for members with an AI Governance license.
      Anything those policies don't allow is denied. Choose it when your
      policies are ready. Select **Enforce** to confirm.
@@ -37,7 +37,7 @@ enforces them. To choose how sandboxes are governed:
 1. Select **Save**.
 
 Changes take effect within a few minutes. If you select
-**Audit and enforce policies** and haven't created a filesystem policy, Docker
+**Enforce policies** and haven't created a filesystem policy, Docker
 Home warns you first, because governed developers can't use Docker Sandboxes
 without one.
 
@@ -60,7 +60,7 @@ To set the message:
 1. In the left-hand navigation, expand **AI Platform** and select **Manage**.
 1. In **Support message**, enter up to 500 characters.
 
-   You can edit **Support message** only when **Audit and enforce policies**
+   You can edit **Support message** only when **Enforce policies**
    is selected. For more details, see
    [Turn on AI governance](#turn-on-ai-governance).
 1. Select **Save**.
@@ -85,7 +85,7 @@ To block members without a license:
 1. Select **Block Docker Sandboxes for members without an AI governance
    license**.
 
-   You can select this option only when **Audit and enforce policies** is
+   You can select this option only when **Enforce policies** is
    selected. For more details, see
    [Turn on AI governance](#turn-on-ai-governance).
 1. Select **Block members** to confirm.
