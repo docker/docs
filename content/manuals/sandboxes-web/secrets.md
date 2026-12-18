@@ -39,13 +39,40 @@ kit's definition.
 
 ## GitHub credential
 
-Use `GITHUB_TOKEN` for Copilot and for cloning private repositories or pushing
-changes to GitHub. The token you enter in the launcher is also saved under
-**Secrets**. All curated kits offer this option. Custom kits must declare a
-GitHub credential to use it.
+The web console saves one `GITHUB_TOKEN` per account under **Secrets**,
+including when you enter it in the launcher. All [GitHub triggers](triggers.md)
+use that token. Before replacing it,
+check which repositories and permissions your triggers and other sandboxes
+need. Granting the token write access so you can push from one sandbox
+also gives your trigger agents that access.
 
-For Copilot, the token you provide to run the agent also authenticates GitHub
-repository access. You don't need to provide a separate token.
+All curated kits offer the **GitHub token** option in the launcher. Custom
+kits must declare a GitHub credential to offer it. Copilot uses the same
+token to run the agent and access GitHub repositories.
+
+### Use SSH for Git
+
+If your trigger only reads pull requests, you can keep the saved token
+read-only and push changes over SSH from a separate sandbox.
+
+1. In the sandbox where you want to push, set up a dedicated
+   [GitHub deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#set-up-deploy-keys)
+   for that repository. Select **Allow write access** when you add the
+   public key to GitHub. Keep the private key out of the trigger's sandbox.
+2. Check that the sandbox's [network policy](policies.md) permits SSH to
+   `github.com` on port 22.
+3. Clone the repository using its SSH URL. If you already cloned it over
+   HTTPS, update the remote. Replace `OWNER` and `REPO` with the repository
+   owner and name.
+
+   ```console
+   $ git remote set-url origin git@github.com:OWNER/REPO.git
+   ```
+
+For [commit signing](sandboxes.md#sign-git-commits), use the signing key
+in **Settings**. Signing a commit and authenticating a push use separate
+keys. GitHub API operations, such as posting a pull request review, still
+require a token with the corresponding permissions.
 
 ## Configure a secret
 

@@ -99,13 +99,11 @@ for what happens to files and running processes when you pause a sandbox.
 Clone your repository from the sandbox terminal. To bring in files from your
 computer or retrieve a result, [copy files with the CLI](/manuals/sandboxes-cli/cloud/usage.md#transfer-files).
 
-To clone a private repository or push changes, use the **GitHub token**
-control in the launcher. Copilot uses this token for both the agent and GitHub
-repository access. A custom kit must declare a GitHub credential to offer this
-option.
-Make sure your token has the required repository permissions. You can clone
-public repositories without a token, but pushing to them still requires
-authentication.
+To clone a private repository or push changes over HTTPS, use the
+[GitHub token](secrets.md#github-credential) in the launcher. If you need
+to push changes while keeping the token read-only for triggers, you can
+[use SSH for Git](secrets.md#use-ssh-for-git) in a separate sandbox.
+You can clone public repositories without a token.
 
 ## Open additional shells
 
