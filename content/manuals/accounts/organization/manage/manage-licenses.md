@@ -126,7 +126,7 @@ When the toggle is on:
   - Members can still use Docker Desktop, but organization policies for
     Docker Desktop won't affect their usage.
   - Unless you
-    [block Docker Sandboxes for members without an AI Governance license](/manuals/ai-governance/organization/policies/create-manage.md#block-members-without-a-license),
+    [block Docker Sandboxes for members without an AI Governance license](/manuals/ai-governance/organization/manage-governance.md#block-members-without-a-license),
     members can still use Docker Sandboxes. Organization policies for
     Docker Sandboxes won't affect their usage. Only the
     [local policies](/manuals/ai-governance/local/_index.md) on their own

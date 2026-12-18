@@ -85,7 +85,8 @@ back to a daemon session.
 ## Enforcement modes
 
 The `enforcement_mode` field shows how governance applied to the request when
-Docker evaluated it.
+Docker evaluated it. In Docker Home, the **Enforcement mode** column of audit
+events shows these values as Enforced, Audited, and Off.
 
 | Mode      | Description                                                                     |
 | --------- | ------------------------------------------------------------------------------- |
