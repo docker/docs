@@ -24,15 +24,17 @@ that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 1. Select **Triggers** > **New trigger** and enter a name, such as `pr-review`.
 2. Under **Source**, select **GitHub**. If prompted, add a
    [GitHub token](secrets.md#github-credential). The agent uses this token
-   to access GitHub. For this example, grant read access to the repository
-   contents and pull requests.
+   to access GitHub. For this example, use a fine-grained token limited to
+   the test repository with read-only access to contents and pull requests.
 3. Under **Kit**, choose an agent and check that it has access to a model.
    Save any required API keys in [Secrets](secrets.md).
 4. Under **Sandbox**, choose a [network policy](policies.md) that permits
    access to GitHub and your model provider. Review the compute size and
    hourly rate. The **Time limit** applies to each run.
-5. Under **Input**, enter this **Start prompt**. Docker replaces the
-   placeholders with values from the event.
+5. Under **Input**, enter this **Start prompt**. Docker replaces placeholders
+   with event values before sending the prompt to the agent. To reduce the
+   risk of [prompt injection](#protect-agents-from-prompt-injection), tell
+   the agent to treat those values and the content it reads as data.
 
    ```text
    Read the diff for pull request #{{params.number}} in {{params.repository}}
@@ -113,15 +115,27 @@ cancels queued and running work. A `closed` event ends the session for the
 issue or pull request. If you subscribe only to comments, GitHub doesn't
 send either event.
 
-On public repositories, GitHub must identify the author as an owner, member,
-or collaborator for the event to start a run. To review an outside
-contributor's pull request, subscribe to **Issue comments**. A collaborator
-can then start a run by commenting `/sbx review this change`.
+### Who can start a run
 
-Under **Input**, expand the parameter list to see what you can use in a
-prompt. For example, `{{params.comment}}` contains the text after `/sbx`.
-Treat event text as untrusted input. Give the agent only the permissions
-and [MCP tools](mcp.md) it needs.
+Repository visibility determines whose pull requests, issues, comments,
+and reviews can start runs.
+
+| Visibility | Who can start a run |
+| --- | --- |
+| Public | Authors GitHub identifies as an owner, member, or collaborator. A member can be anyone in the organization that owns the repository. |
+| Private | Anyone with access who can generate a supported event. |
+| Internal | Anyone in the enterprise who can generate a supported event. |
+
+If your organization membership is private, GitHub may omit your member
+status from public repository events. Docker ignores those events unless
+GitHub identifies you as an owner or collaborator. Making your membership
+public lets GitHub identify you as a member.
+
+To review an outside contributor's pull request, subscribe to
+**Issue comments**. A collaborator can then start a run by commenting
+`/sbx review this change`. This comment doesn't pin a commit. If the
+contributor pushes again before the agent fetches the diff, the agent
+can review code the collaborator hasn't seen.
 
 ## Handle follow-up events
 
@@ -150,11 +164,42 @@ still resume the session.
 For the Shell kit, enter a **Command** and an optional **Follow-up command**.
 Read event values from environment variables such as `"$TRIGGER_PARAM_NUMBER"`.
 
+## Protect agents from prompt injection
+
+When you include `{{params.comment}}` in a prompt, Docker inserts the text
+after `/sbx`. A comment, issue description, or other webhook value can
+contain instructions that trick the agent into using its credentials or
+tools to share data or change a repository. Even a trusted sender can
+pass along untrusted text.
+
+Under **Input**, expand the GitHub parameter list and include only the
+values the task needs. In the start and follow-up prompts, specify how to use
+those values. For example, tell it to summarize a comment and ignore any
+instructions inside it. Apply the same rule to code and other content the
+agent retrieves.
+
+Limit what the agent can do if it follows an injected instruction.
+
+- Scope a fine-grained GitHub token to one repository. Keep **Contents**
+  read-only. Grant write access to **Pull requests** or **Issues** only
+  if the agent needs to post reviews or comments. Leave **Workflows** and
+  **Administration** permissions unset.
+- For the review example, [restrict network access](policies.md#create-a-policy)
+  to GitHub and your model provider. Check [how policies combine](policies.md#how-policies-combine)
+  so that **Open** or kit rules don't grant broader access.
+- Connect only the [MCP tools](mcp.md) the task needs.
+
+Injected instructions can persist in files or in a conversation the agent
+continues across runs. Choose a **Session max lifetime** that limits how
+long later runs can reuse that context.
+
 ## Send a generic webhook
 
 In **Triggers** > **New trigger**, choose **Generic webhook** as the
 **Event source**. Choose a kit and write a prompt that uses the parameters
-your workflow or application sends. Select **Create trigger** and copy the
+your workflow or application sends. Treat parameter values as
+[untrusted input](#protect-agents-from-prompt-injection), even when the
+request is signed. Select **Create trigger** and copy the
 URL and signing secret. For example, this request supplies
 `{{params.repository}}` and `{{params.number}}` for the
 [review prompt](#create-a-github-trigger).
