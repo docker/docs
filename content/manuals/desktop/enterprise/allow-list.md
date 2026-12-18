@@ -31,6 +31,7 @@ This page contains the domain URLs that you need to add to a firewall allowlist 
 | https://docker-pinata-support.s3.amazonaws.com                                       | Troubleshooting                              |
 | https://api.dso.docker.com                                                           | Docker Scout service                         |
 | https://api.docker.com                                                               | New API                                      |
+| https://marlin-2.docker.com                                                          | Analytics                                    |
 | https://api.offload.docker.com                                                       | Docker Offload                               |
 | https://api.sandboxes-cloud.docker.com                                               | Docker Offload                               |
 | https://dhi.io                                                                       | Docker Hardened Images                       |
