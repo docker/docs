@@ -79,3 +79,14 @@ example, a scheduled review can post its findings to a GitHub issue.
 
 Create a schedule with the [CLI](/manuals/sandboxes-cli/cloud/schedules.md)
 or in the [web console](/manuals/sandboxes-web/schedules.md).
+
+## Triggered runs
+
+A [webhook trigger](/manuals/sandboxes-web/triggers.md) groups related events
+into a session. For example, when you open a pull request and then push another
+commit, both runs use the same cloud sandbox. Docker stops the sandbox between
+runs when the queue is empty. The next run resumes it with its files intact.
+
+Closing the pull request or reaching the session's maximum lifetime ends the
+session. Docker cancels any remaining work and deletes the sandbox. Save results
+you want to keep outside the sandbox before the session ends.
