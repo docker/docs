@@ -17,9 +17,8 @@ following ways:
 - Attestation manifests that BuildKit embeds in the image index
 - OCI referrers, such as the signed attestations that Docker Hardened Images
   use
-- Attestations pushed as tags next to the image, such as a
-  `sha256-<digest>.att` tag for each image digest
-- Bitnami metadata tags, such as `latest-metadata`
+- Attestations pushed as tags next to the image, such as
+  `sha256-<digest>.att` or `<tag>-metadata`
 
 ## View security metadata
 
