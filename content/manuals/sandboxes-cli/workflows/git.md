@@ -129,8 +129,8 @@ mode exposes the repository and its history through an unauthenticated
 localhost Git port, which other local accounts on the host can access.
 
 Clone-mode sandboxes using the default transport reject publishing sandbox
-TCP port 9418 through `sbx ports --publish` or `sbx create -p`. That port is
-reserved for the compatibility mode's Git daemon.
+TCP port 9418 with `sbx port publish SANDBOX 9418/tcp` or `sbx create -p`.
+That port is reserved for the compatibility mode's Git daemon.
 
 ### Single task
 
