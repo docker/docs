@@ -29,7 +29,7 @@ needing an invitation.
 
 The following diagram shows SSO sign-in with and without JIT:
 
-```mermaid {title="SSO authentication with and without JIT provisioning" caption="With JIT provisioning, JIT adds users to organizations and teams at sign-in. Without it, only members can sign in. Highlighted steps happen only with JIT."}
+```mermaid {title="SSO authentication with and without JIT provisioning" caption="JIT provisioning adds users to organizations and teams at sign-in. Without it, only members can sign in. Highlighted steps happen only with JIT."}
 ---
 config:
   themeVariables:
