@@ -45,7 +45,7 @@ interfaces:
     link: /sandboxes-cli/
     icon: terminal
   - title: Web console
-    description: Open a cloud sandbox in your browser and use its terminal to work with your agent.
+    description: Work with an agent in your browser. Automate cloud sandbox tasks with schedules and webhook triggers.
     link: /sandboxes-web/
     icon: monitor
   - title: API and SDK

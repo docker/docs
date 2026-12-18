@@ -73,16 +73,27 @@ in the GitHub documentation.
 
 Open a pull request that's ready for review in the test repository. In the
 web console, open **Triggers**, select `pr-review`, and open **Runs**.
-Check the result and duration. If the run fails, check the failure reason
-and verify the agent's credentials and network access.
+Check the result and duration.
 
-Under **Sessions**, find the sandbox ID for the pull request. Go to
-**Sandboxes** and [open the sandbox](sandboxes.md#open-a-sandbox).
-If it's paused, resume it. Run `cat ~/review.md`
-in a [shell](sandboxes.md#open-additional-shells) to read the review.
+- If **Runs** is empty, check **Recent Deliveries** in GitHub for the
+  `pull_request` event. If GitHub delivered it, check
+  [which events start runs](#choose-which-github-events-start-runs).
+- If the run fails, check the failure reason and verify the agent's
+  credentials and network access.
+
+Each run handles one event. Docker groups runs for the same pull request
+or issue into a [session](/manuals/sandboxes/lifecycle.md#triggered-runs)
+that shares one sandbox.
+
+1. Under **Sessions**, copy the sandbox ID for your pull request.
+2. Open **Sandboxes**, paste the ID into the search box, and
+   [open the sandbox](sandboxes.md#open-a-sandbox). If it's paused, resume it.
+3. Run `cat ~/review.md` in a [shell](sandboxes.md#open-additional-shells)
+   to read the review.
+
 [Copy the file](sandboxes.md#source-code-and-files) before closing the pull
-request if you want to keep it. Closing the pull request ends the session
-and deletes the sandbox.
+request if you want to keep it. When Docker receives the `closed` event,
+it ends the session and deletes the sandbox.
 
 ## Choose which GitHub events start runs
 
@@ -99,8 +110,10 @@ run by commenting `/sbx review this change`.
 | Issue comments | Someone posts a comment starting with `/sbx` on an issue or pull request. |
 | Pull request reviews and review comments | Someone submits a review or posts a review comment. The text must start with `/sbx`. |
 
-Converting a pull request to a draft cancels pending and running work.
-Closing an issue or pull request ends its session.
+When Docker receives a `converted_to_draft` event for a pull request, it
+cancels queued and running work. A `closed` event ends the session for the
+issue or pull request. If you subscribe only to comments, GitHub doesn't
+send either event.
 
 Under **Input**, expand the parameter list to see what you can use in a
 prompt. For example, `{{params.comment}}` contains the text after `/sbx`.
@@ -109,7 +122,6 @@ and [MCP tools](mcp.md) it needs.
 
 ## Handle follow-up events
 
-Each pull request or issue has its own [session](/manuals/sandboxes/lifecycle.md#triggered-runs).
 By default, each run starts a fresh conversation with the start prompt.
 To continue the conversation, add a **Follow-up prompt**. For example, ask
 the agent to update its earlier review.

@@ -87,6 +87,9 @@ into a session. For example, when you open a pull request and then push another
 commit, both runs use the same cloud sandbox. Docker stops the sandbox between
 runs when the queue is empty. The next run resumes it with its files intact.
 
-Closing the pull request or reaching the session's maximum lifetime ends the
-session. Docker cancels any remaining work and deletes the sandbox. Save results
-you want to keep outside the sandbox before the session ends.
+A session ends when Docker receives a finish event or the session reaches
+its maximum lifetime. For example, if you subscribe to pull request events,
+GitHub sends a `closed` event when you close or merge the pull request.
+
+When the session ends, Docker cancels any remaining work and deletes the
+sandbox. Save any results you want to keep outside the sandbox before then.

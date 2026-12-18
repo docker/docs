@@ -56,7 +56,9 @@ On the **New sandbox** page, open the timer and choose a duration under
   Selecting it hides the timeout actions.
 
 Pay-as-you-go compute charges continue while the sandbox runs, even after
-you close the browser. Scheduled and triggered runs require a time limit.
+you close the browser. [Scheduled runs](/manuals/sandboxes/lifecycle.md#scheduled-runs)
+and [triggered runs](/manuals/sandboxes/lifecycle.md#triggered-runs) require a
+time limit.
 
 ## Open a sandbox
 
@@ -64,7 +66,7 @@ After you select **Run**, the console shows provisioning progress. When the
 sandbox is ready, its detail page opens. Use the terminal to work with your
 agent or shell. Reloading the launch page resumes tracking the launch.
 
-Open **Sandboxes** to find a sandbox by name using search, or filter by
+Open **Sandboxes** to search by sandbox name or ID, or filter by
 **Running**, **Creating**, **Paused**, **Error**, or **Expired** status. Review
 its **Kit**, **Cost**, **Time left**, and **On Timeout** action. For a running
 sandbox without a timer, the list and detail page show **no deadline**.
