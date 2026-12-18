@@ -46,9 +46,12 @@ Copilot uses the same token to run the agent and access GitHub repositories.
 
 The web console saves one `GITHUB_TOKEN` per account under **Secrets**, even
 when you enter it in the launcher. Every sandbox that uses this token gets
-the same repository access. If only one sandbox needs to push changes, you
-can [use SSH for Git](sandboxes.md#use-ssh-for-git) in that sandbox and
-keep the shared token read-only.
+the same repository access.
+
+For example, you might use a [trigger](triggers.md) to review pull requests
+and a separate sandbox to push fixes. GitHub triggers use the shared token.
+To give only the second sandbox permission to push, keep the token read-only
+and [use SSH for Git](sandboxes.md#use-ssh-for-git) in that sandbox.
 
 ## Configure a secret
 
