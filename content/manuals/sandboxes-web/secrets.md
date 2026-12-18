@@ -39,13 +39,21 @@ kit's definition.
 
 ## GitHub credential
 
-Use `GITHUB_TOKEN` for Copilot and for cloning private repositories or pushing
-changes to GitHub. The token you enter in the launcher is also saved under
-**Secrets**. All curated kits offer this option. Custom kits must declare a
-GitHub credential to use it.
+Use the **GitHub token** option in the launcher to give a sandbox access
+to private repositories or let it push changes over HTTPS. All curated kits
+offer this option. Custom kits must declare a GitHub credential to offer it.
+Copilot uses the same token to run the agent and access GitHub repositories.
 
-For Copilot, the token you provide to run the agent also authenticates GitHub
-repository access. You don't need to provide a separate token.
+The web console saves one `GITHUB_TOKEN` per account under **Secrets**, even
+when you enter it in the launcher. Every sandbox that uses this token gets
+the same repository access.
+
+For example, you might use a [trigger](triggers.md) to review pull requests
+and a separate sandbox to push fixes. To let the agent post reviews,
+grant the shared token write access to **Pull requests**. Keep **Contents**
+read-only. Set up an [SSH deploy key](sandboxes.md#use-ssh-for-git)
+with write access to the repository and keep the private key only in the
+sandbox where you push fixes.
 
 ## Configure a secret
 

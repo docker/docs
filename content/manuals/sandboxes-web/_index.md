@@ -32,6 +32,10 @@ grid:
     description: Run recurring tasks in a fresh sandbox.
     icon: clock
     link: /sandboxes-web/schedules/
+  - title: Triggers
+    description: Run tasks when GitHub or another service sends a webhook.
+    icon: zap
+    link: /sandboxes-web/triggers/
   - title: MCP
     description: Connect predefined or custom MCP servers.
     icon: cpu

@@ -79,3 +79,15 @@ example, a scheduled review can post its findings to a GitHub issue.
 
 Create a schedule with the [CLI](/manuals/sandboxes-cli/cloud/schedules.md)
 or in the [web console](/manuals/sandboxes-web/schedules.md).
+
+## Triggered runs
+
+A [webhook trigger](/manuals/sandboxes-web/triggers.md) runs a prompt or
+command when another service sends an event. The first run starts a fresh
+cloud sandbox. Related runs share that sandbox.
+
+The sandbox stops when no work is queued and resumes with its files intact
+for the next related run. The sandbox and its files are deleted when the
+sender signals that the work is complete or when the
+[maximum lifetime for related runs](/manuals/sandboxes-web/triggers.md#how-long-files-are-available)
+expires.
