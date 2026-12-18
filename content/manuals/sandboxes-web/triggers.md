@@ -52,8 +52,9 @@ that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
 ## Connect the GitHub repository
 
-GitHub uses the signing secret to sign deliveries so Docker can verify them.
-Keep your GitHub token in Docker Sandboxes.
+Use the trigger's signing secret in GitHub so Docker can verify webhook
+deliveries. The GitHub token you saved in Docker Sandboxes lets the agent
+read the pull request.
 
 1. In your GitHub repository, open **Settings** > **Webhooks** and select
    **Add webhook**.
@@ -109,6 +110,7 @@ Choose the events to send in the GitHub webhook settings.
 | Issues | Someone opens or reopens an issue. |
 | Issue comments | Someone posts a comment starting with `/sbx` on an issue or pull request. |
 | Pull request reviews and review comments | Someone submits a review or posts a review comment. The text must start with `/sbx`. |
+{aria-label="GitHub events that start a trigger run"}
 
 When Docker receives a `converted_to_draft` event for a pull request, it
 cancels queued and running work. A `closed` event ends the session for the
@@ -125,6 +127,7 @@ and reviews can start runs.
 | Public | Authors GitHub identifies as an owner, member, or collaborator. A member can be anyone in the organization that owns the repository. |
 | Private | Anyone with access who can generate a supported event. |
 | Internal | Anyone in the enterprise who can generate a supported event. |
+{aria-label="Who can start a run by GitHub repository visibility"}
 
 If your organization membership is private, GitHub may omit your member
 status from public repository events. Docker ignores those events unless
@@ -225,6 +228,7 @@ headers.
 | `webhook-id` | A unique event ID. Reuse it when retrying the same event to avoid duplicate runs. |
 | `webhook-timestamp` | Unix time in seconds, within five minutes of the server's clock. |
 | `webhook-signature` | `v1,` followed by the Base64-encoded HMAC-SHA256 signature of `id.timestamp.body`. Use the signing secret as-is and send the exact bytes you signed. |
+{aria-label="Required headers for a generic webhook request"}
 
 {{< accordion title="Example GitHub Actions workflow" >}}
 
