@@ -187,9 +187,11 @@ Limit what the agent can do if it follows an injected instruction.
 - Scope a fine-grained GitHub token to one repository. Keep **Contents**
   read-only. Grant write access to **Pull requests** or **Issues** only
   if the agent needs to post reviews or comments. Leave **Workflows** and
-  **Administration** permissions unset. If you need to push changes from
-  another sandbox, [use SSH for Git](sandboxes.md#use-ssh-for-git) there
-  to avoid giving your triggers write access.
+  **Administration** permissions unset.
+- If another sandbox needs to push changes, grant write access to an
+  [SSH deploy key](sandboxes.md#use-ssh-for-git) for that repository.
+  Keep the private key only in that sandbox and leave **Contents**
+  read-only on the token your triggers share.
 - For the review example, [restrict network access](policies.md#create-a-policy)
   to GitHub and your model provider. Check [how policies combine](policies.md#how-policies-combine)
   so that **Open** or kit rules don't grant broader access.

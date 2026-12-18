@@ -49,9 +49,10 @@ when you enter it in the launcher. Every sandbox that uses this token gets
 the same repository access.
 
 For example, you might use a [trigger](triggers.md) to review pull requests
-and a separate sandbox to push fixes. GitHub triggers use the shared token.
-To give only the second sandbox permission to push, keep the token read-only
-and [use SSH for Git](sandboxes.md#use-ssh-for-git) in that sandbox.
+and a separate sandbox to push fixes. GitHub triggers use the shared token,
+so keep that token read-only. Set up an [SSH deploy key](sandboxes.md#use-ssh-for-git)
+with write access to the repository and keep the private key only in the
+sandbox where you push fixes.
 
 ## Configure a secret
 
