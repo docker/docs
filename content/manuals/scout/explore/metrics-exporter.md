@@ -306,7 +306,7 @@ For a comprehensive list of options, take a look at this [example config file](h
 
 Once the agent is configured to grab Prometheus metrics, you can use them to build comprehensive Datadog graphs, dashboards, and alerts.
 
-Go into your [Metric summary page](https://app.datadoghq.com/metric/summary?filter=scout_prometheus_exporter)
+Go into your [Metric summary page](https://app.datadoghq.com/metric/summary?filter=scout_metrics_exporter)
 to see the metrics collected from this example. This configuration will collect
 all exposed metrics starting with `scout_` under the namespace
 `scout_metrics_exporter`.
