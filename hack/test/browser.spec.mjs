@@ -488,6 +488,8 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
 
   await page.goto("/build/");
   const headerAsk = page.getByTestId("gordon-chat-toggle");
+  // The Gordon uptime probe opens the chat through this hook.
+  await expect(headerAsk).toHaveCount(1);
   const closeChat = page.getByRole("button", {
     name: "Close chat",
     exact: true,
