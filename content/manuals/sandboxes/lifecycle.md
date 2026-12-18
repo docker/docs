@@ -83,15 +83,11 @@ or in the [web console](/manuals/sandboxes-web/schedules.md).
 ## Triggered runs
 
 A [webhook trigger](/manuals/sandboxes-web/triggers.md) runs a prompt or
-command in a cloud sandbox when another service sends an event. Related
-runs can reuse the same sandbox. For example, when you push another commit
-to a pull request, the agent can update the review it saved on the first run.
+command when another service sends an event. Docker creates a cloud sandbox
+for the first run and reuses it for related events.
 
-When a run finishes and no work is queued, Docker stops the sandbox.
-Compute charges pause, but the files stay available for the next run.
-
-Copy important results out of the sandbox before Docker deletes it. In
-the pull request example, Docker deletes the sandbox when it receives
-the `closed` event from GitHub or when the
+When no more work is queued, Docker stops the sandbox. The next related
+run resumes it with its files intact. Docker deletes the sandbox when
+the sender signals that the work is complete or when the
 [maximum lifetime for related runs](/manuals/sandboxes-web/triggers.md#how-long-files-are-available)
-expires, whichever comes first.
+expires.
