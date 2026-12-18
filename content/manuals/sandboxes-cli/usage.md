@@ -10,9 +10,8 @@ aliases:
 Use `sbx` to manage sandboxes on your machine. Add `--cloud` to the same
 command to manage cloud sandboxes. For cloud launch options and expiration,
 see [Use cloud sandboxes](cloud/usage.md). For task walkthroughs, see
-[Workflow patterns](workflows/). For script
-output and the v0.48.0 CLI migration, see
-[CI and headless use](workflows/automation.md#update-scripts-for-v0480).
+[Workflow patterns](workflows/). To use `sbx` in scripts, see
+[Parse command output](workflows/automation.md#parse-command-output).
 
 ## Sign in
 

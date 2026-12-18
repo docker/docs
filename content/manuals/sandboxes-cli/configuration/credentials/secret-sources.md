@@ -13,16 +13,18 @@ needs it, configure a dynamic source.
 ## Import from environment variables
 
 Use `sbx secret import` to save credentials from your shell environment
-in the local secret store. The CLI checks these variables and asks you to
-confirm each credential it finds:
+in the local secret store. For each service, the CLI uses the first non-empty
+variable in the order shown and asks you to confirm the import.
 
 | Service | Environment variables |
 | --- | --- |
 | `anthropic` | `ANTHROPIC_API_KEY` |
+| `copilot` | `COPILOT_GITHUB_TOKEN` |
 | `cursor` | `CURSOR_API_KEY` |
+| `devin` | None. [Sign in to Devin inside the sandbox](../../agents/devin.md#authentication). |
 | `droid` | `FACTORY_API_KEY` |
 | `github` | `GH_TOKEN`, `GITHUB_TOKEN` |
-| `google` | `GOOGLE_API_KEY` |
+| `google` | `GOOGLE_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` |
 | `groq` | `GROQ_API_KEY` |
 | `mistral` | `MISTRAL_API_KEY` |
 | `nebius` | `NEBIUS_API_KEY` |
