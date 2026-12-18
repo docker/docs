@@ -16,32 +16,34 @@ from another service, [use a generic webhook](#send-a-generic-webhook).
 
 ## Create a GitHub trigger
 
-In this example, the agent saves its review in the sandbox so you can
-read it before sharing it. Use a test repository where you can configure
-webhooks. Sign in to the
+In this example, an agent reads the diff for a pull request and saves its
+review in the sandbox. You can read the review before deciding whether to share
+it on GitHub.
+
+Use a test repository where you can configure webhooks. Sign in to the
 [web console](https://sandboxes.docker.com/) with a personal Docker account
 that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
+Webhook events can contain untrusted text. To
+[protect agents from prompt injection](#protect-agents-from-prompt-injection),
+limit the agent's permissions and tell it to treat event values as data.
+
 1. Select **Triggers** > **New trigger** and enter a name, such as `pr-review`.
 2. Under **Source**, select **GitHub**. If prompted, add a
-   [GitHub token](secrets.md#github-credential).
+   [GitHub token](secrets.md#github-credential) with the permissions your
+   agent needs.
 
-   All GitHub triggers on your account share one token. To limit what an
-   agent can do if it follows [injected instructions](#protect-agents-from-prompt-injection),
-   use a fine-grained token with only the repository access and permissions
-   your triggers need. An agent that reads pull requests and saves reviews
-   in the sandbox needs only read access to **Contents** and **Pull requests**.
+   If your agent reviews pull requests and saves its findings in the
+   sandbox, it only needs read access to **Contents** and **Pull requests**
+   in the repository.
 
 3. Under **Kit**, choose an agent and check that it has access to a model.
    Save any required API keys in [Secrets](secrets.md).
 4. Under **Sandbox**, choose a [network policy](policies.md) that permits
    access to GitHub and your model provider. Review the compute size and
    hourly rate. The **Time limit** applies to each run.
-5. Under **Input**, enter this **Start prompt**. The agent sees the pull
-   request number and repository name from the webhook in place of the
-   placeholders. To reduce the risk of
-   [prompt injection](#protect-agents-from-prompt-injection), tell the
-   agent to treat those values and the content it reads as data.
+5. Under **Input**, enter this **Start prompt**. The placeholders stand
+   for the pull request number and repository name from the webhook.
 
    ```text
    Read the diff for pull request #{{params.number}} in {{params.repository}}
@@ -206,7 +208,8 @@ those values. For example, ask the agent to summarize a comment and
 ignore any instructions in it. Apply the same rule to code and other
 content the agent retrieves.
 
-Limit what the agent can do if it follows an injected instruction.
+All GitHub triggers on your account share one token. Limit what an agent
+can do if it follows an injected instruction.
 
 - Scope a fine-grained GitHub token to one repository. Keep **Contents**
   read-only. Grant write access to **Pull requests** or **Issues** only
@@ -216,7 +219,7 @@ Limit what the agent can do if it follows an injected instruction.
   [SSH deploy key](sandboxes.md#use-ssh-for-git) for that repository.
   Keep the private key only in that sandbox and leave **Contents**
   read-only on the token your triggers share.
-- For the review example, [restrict network access](policies.md#create-a-policy)
+- For a pull request review, [restrict network access](policies.md#create-a-policy)
   to GitHub and your model provider. Check [how policies combine](policies.md#how-policies-combine)
   so that **Open** or kit rules don't grant broader access.
 - Connect only the [MCP tools](mcp.md) the task needs.
