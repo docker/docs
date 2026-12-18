@@ -371,7 +371,7 @@ html:has(.ask-dock-form input:focus) {
   display: flex;
   padding: 0.5rem 0.625rem 0.5rem 1rem;
 }
-.ask-dock-form:focus-within {
+.ask-dock-form:has(input:focus-visible) {
   outline: 2px solid var(--docs-focus-ring);
   outline-offset: 2px;
 }
