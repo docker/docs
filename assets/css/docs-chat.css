@@ -385,14 +385,41 @@ html:has(.ask-dock-form input:focus) {
 .ask-dock-form input::placeholder {
   color: var(--color-muted-foreground);
 }
-.ask-dock-form button {
+.ask-dock-form > .ask-dock-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  margin: 0 -0.25rem 0 -0.5rem;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--color-muted-foreground);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.ask-dock-form:hover > .ask-dock-open,
+.ask-dock-form:focus-within > .ask-dock-open {
+  color: var(--color-surface-foreground);
+}
+.ask-dock-form > .ask-dock-open:hover {
+  background: var(--color-accent);
+}
+.ask-dock-form > .ask-dock-open:focus-visible {
+  outline: 2px solid var(--docs-focus-ring);
+  outline-offset: 1px;
+}
+.ask-dock-form button[type="submit"] {
   display: flex;
   padding: 0.5rem;
   border-radius: 0.5rem;
   background: var(--color-muted);
   color: var(--color-surface-foreground);
 }
-.ask-dock-form button:enabled:hover {
+.ask-dock-form button[type="submit"]:enabled:hover {
   background: var(--color-accent);
 }
 .ask-dock-mobile {
