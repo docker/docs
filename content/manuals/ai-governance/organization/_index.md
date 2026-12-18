@@ -26,8 +26,8 @@ do, and audit logs record the decisions those policies make.
 
 ### Licenses and sign-in enforcement
 
-Organization policies apply to the members of your organization who hold an
-AI Governance license. You assign licenses in Docker Home, either to the
+Organization governance applies to the members of your organization who hold
+an AI Governance license. You assign licenses in Docker Home, either to the
 members you choose or automatically when members sign in to Docker Sandboxes,
 if you turn on automatic license assignment.
 For more details, see

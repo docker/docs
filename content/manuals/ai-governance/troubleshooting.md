@@ -183,12 +183,13 @@ the following:
   policies. In Docker Home, check the mode under **AI Platform** >
   **Manage**. For more details, see
   [Turn on AI governance](organization/manage-governance.md#turn-on-ai-governance).
-- The member is signed in to your organization. If your organization
-  enforces policies and the member has an AI Governance license, run
-  `sbx policy ls` on the member's machine and check for
-  `Governance: Managed by <org>` in the status line.
-- The member runs the latest version of Docker Sandboxes. Run `sbx version`
-  to check, and [install](../sandboxes-cli/install.md) a newer version if needed.
+- The member is signed in to your organization and has an AI Governance
+  license. If your organization enforces policies, run `sbx policy ls` on the
+  member's machine and check for `Governance: Managed by <org>` in the status
+  line.
+- The member runs Docker Sandboxes 0.39.0 or later, or 0.47.0 or later if
+  your organization uses Audit only. Run `sbx version` to check, and
+  [install](../sandboxes-cli/install.md) a newer version if needed.
 - Cloud delivery is on. Records reach audit events in Docker Home and SIEM
   streaming only through cloud delivery. Organizations that used local audit
   logging before hosted audit logs were available start with cloud delivery

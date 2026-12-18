@@ -39,7 +39,7 @@ or parameter values. For every field a record can contain, see the
 
 When AI governance is on, in either Audit only or Audit and enforce policies,
 Docker records activity for every signed-in member of your organization who
-can use Docker Sandboxes, with or without an AI Governance license. When AI
+can use Docker Sandboxes and has an AI Governance license. When AI
 governance is off, members don't generate records for your organization, so
 they don't appear in audit events or SIEM forwarding output. For more details,
 see

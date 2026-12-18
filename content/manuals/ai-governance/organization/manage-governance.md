@@ -25,12 +25,12 @@ enforces them. To choose how sandboxes are governed:
 1. In the left-hand navigation, expand **AI Platform** and select **Manage**.
 1. Select a mode:
 
-   - **Audit only** records activity for every member, with or without an AI
-     Governance license, without enforcing organization policies. Local rules
-     on each machine still apply. Choose it to review what sandboxes do before
-     your policies are ready.
-   - **Audit and enforce policies** records activity for every member and
-     enforces organization policies for members with an AI Governance license.
+   - **Audit only** records activity for members with an AI Governance
+     license, without enforcing organization policies. Local rules on each
+     machine still apply. Members need Docker Sandboxes 0.47.0 or later.
+     Choose it to review what sandboxes do before your policies are ready.
+   - **Audit and enforce policies** records activity and enforces
+     organization policies for members with an AI Governance license.
      Anything those policies don't allow is denied. Choose it when your
      policies are ready. Select **Enforce** to confirm.
 
