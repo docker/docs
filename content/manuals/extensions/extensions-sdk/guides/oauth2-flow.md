@@ -45,10 +45,9 @@ Use the [ddClient.host.openExternal](../dev/api/dashboard.md#open-a-url) API to 
 example:
 
 ```typescript
-window.ddClient.openExternal("https://authorization-server.com/authorize?
-  response_type=code
-  &client_id=T70hJ3ls5VTYG8ylX3CZsfIu
-  &redirect_uri=${REDIRECT_URI});
+window.ddClient.openExternal(
+  `https://authorization-server.com/authorize?response_type=code&client_id=T70hJ3ls5VTYG8ylX3CZsfIu&redirect_uri=${REDIRECT_URI}`
+);
 ```
 
 ## Get the authorization code and access token
