@@ -514,6 +514,7 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await headerAsk.click();
   await expect(page.locator("#gordon-chat")).toBeVisible();
   await expect(page.locator(".header-ask")).toBeVisible();
+  await expect(page.locator("#question")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#gordon-chat")).toBeHidden();
   await expect(headerAsk).toBeVisible();
@@ -542,14 +543,186 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await expect(
     page.locator('#gordon-chat [data-message-role="user"]').last(),
   ).toHaveText("Question from search dialog");
+  await page.keyboard.press("Escape");
 
   await page.goto("/");
   await page.locator("#home-query").fill("Question from home box");
   await page.locator("#home-query").press("Enter");
   await expect(page.locator("#gordon-chat")).toBeVisible();
   await expect(
-    page.locator('#gordon-chat [data-message-role="user"]').last(),
-  ).toHaveText("Question from home box");
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box"]);
+
+  // Follow-ups typed inside the drawer continue the current chat.
+  await page.locator("#question").fill("Follow-up in drawer");
+  await page.locator("#question").press("Enter");
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+
+  // New chat starts a blank session without a confirm dialog and offers previous-chat restore.
+  const dialogs = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    dialog.dismiss();
+  });
+  await page.getByRole("button", { name: "New chat", exact: true }).click();
+  expect(dialogs).toEqual([]);
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveCount(0);
+  const switchBtn = page.getByRole("button", {
+    name: "Switch to previous chat (2)",
+  });
+  await expect(switchBtn).toBeVisible();
+  const startedNotice = page
+    .locator(".gordon-thread-bar")
+    .getByText("Started a new chat.");
+  await expect(startedNotice).toBeVisible();
+  await switchBtn.click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+  await expect(startedNotice).toBeHidden();
+
+  // Asking from search starts a new chat and lets you swap back and forth.
+  // The drawer covers the header, so close it before reaching the search field.
+  await page.keyboard.press("Escape");
+  await page.locator(".search-trigger").click();
+  await page.locator("#search-query").fill("Fresh topic from search");
+  await page.locator(".search-ask").click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Fresh topic from search"]);
+  await page
+    .getByRole("button", { name: "Switch to previous chat (2)" })
+    .click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Question from home box", "Follow-up in drawer"]);
+  await page
+    .getByRole("button", { name: "Switch to previous chat (1)" })
+    .click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]'),
+  ).toHaveText(["Fresh topic from search"]);
+  await page
+    .getByRole("button", { name: "Dismiss previous chat", exact: true })
+    .click();
+  await expect(page.locator(".gordon-thread-bar")).toHaveCount(0);
+  await expect(page.locator("#question")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#gordon-chat")).toBeHidden();
+});
+
+test("starting a new thread at the question limit keeps focus in the drawer", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const messages = [];
+    for (let i = 1; i <= 50; i++) {
+      messages.push({ role: "user", content: `Question ${i}` });
+      messages.push({ role: "assistant", content: `Answer ${i}` });
+    }
+    sessionStorage.setItem("gordon-messages", JSON.stringify(messages));
+  });
+  await page.goto("/build/");
+  await page
+    .getByRole("button", { name: "Open Ask Docker", exact: true })
+    .click();
+  await expect(page.locator("#question")).toBeDisabled();
+
+  await page
+    .getByRole("button", { name: "Start a new thread", exact: true })
+    .click();
+  await expect(page.locator("#question")).toBeEnabled();
+  await expect(page.locator("#question")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#gordon-chat")).toBeHidden();
+});
+
+test("following a link in an answer keeps the chat", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/build/");
+  await page.evaluate(() => {
+    const messages = [];
+    for (let i = 1; i <= 12; i++) {
+      messages.push({ role: "user", content: `Question ${i}` });
+      messages.push({
+        role: "assistant",
+        content:
+          i === 6
+            ? "See [build checks](/build/checks/)."
+            : `Answer ${i}\n\n${"Some detail. ".repeat(40)}`,
+      });
+    }
+    sessionStorage.setItem("gordon-messages", JSON.stringify(messages));
+  });
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Open Ask Docker", exact: true })
+    .click();
+  const chat = page.locator("#gordon-chat");
+  await page.locator("#question").fill("Unsent draft");
+  const link = chat.getByRole("link", { name: "build checks" });
+  await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const scrollTop = await chat
+    .locator(".gordon-messages")
+    .evaluate((el) => el.scrollTop);
+  expect(scrollTop).toBeGreaterThan(0);
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("gordon-scroll")))
+    .toBe(String(scrollTop));
+
+  await link.click();
+  await expect(page).toHaveURL(/\/build\/checks\/$/);
+  if (testInfo.project.name === "mobile") {
+    // The drawer covers narrow screens, so it closes to show the linked page.
+    await expect(chat).toBeHidden();
+    await page
+      .getByRole("button", { name: "Open Ask Docker", exact: true })
+      .click();
+  }
+  await expect(chat).toBeVisible();
+  await expect(chat.locator('[data-message-role="user"]')).toHaveCount(12);
+  await expect(page.locator("#question")).toHaveValue("Unsent draft");
+  await expect
+    .poll(() => chat.locator(".gordon-messages").evaluate((el) => el.scrollTop))
+    .toBe(scrollTop);
+
+  await page.getByRole("button", { name: "Close chat", exact: true }).click();
+  await page.goto("/build/");
+  await expect(page.locator(".header-ask")).toBeVisible();
+  await expect(chat).toBeHidden();
+});
+
+test("a drawer left open starts the assistant only when the reader uses it", async ({
+  page,
+}) => {
+  await page.route("**/gordon-web/backend", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { backend: "browser" },
+    }),
+  );
+  let loaderRequests = 0;
+  await page.route("**/web-assistant/loader.js", (route) => {
+    loaderRequests++;
+    return route.fulfill({
+      contentType: "text/javascript",
+      body: "window.gordonAssistant = { load: async () => {} };",
+    });
+  });
+  await page.addInitScript(() => sessionStorage.setItem("gordon-open", "true"));
+  await page.goto("/build/");
+  const chat = page.locator("#gordon-chat");
+  await expect(chat).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(loaderRequests).toBe(0);
+
+  await chat.hover();
+  await expect.poll(() => loaderRequests).toBe(1);
 });
 
 test.describe("without JavaScript", () => {

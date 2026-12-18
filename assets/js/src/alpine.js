@@ -343,8 +343,9 @@ Alpine.magic("markdown", () => {
 });
 
 // Stores
+// The open state is kept for the browser session, so following a link keeps the drawer open.
 Alpine.store("gordon", {
-  isOpen: false,
+  isOpen: gordonStorage.getItem("gordon-open") === "true",
   opener: null,
   query: "",
   autoSubmit: false,
@@ -361,6 +362,7 @@ Alpine.store("gordon", {
       menu.open = false;
     });
     this.isOpen = true;
+    gordonStorage.setItem("gordon-open", "true");
     Alpine.nextTick(() => {
       if (this.isOpen) document.getElementById("question")?.focus();
     });
@@ -374,6 +376,7 @@ Alpine.store("gordon", {
       .getElementById("gordon-chat")
       ?.contains(document.activeElement);
     this.isOpen = false;
+    gordonStorage.setItem("gordon-open", "false");
     if (restoreFocus) {
       Alpine.nextTick(() => {
         if (!this.isOpen) this.opener?.focus({ preventScroll: true });

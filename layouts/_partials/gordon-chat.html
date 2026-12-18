@@ -32,11 +32,12 @@
     error: null,
     announcement: '',
     messages: $persist([]).using($gordonStorage).as('gordon-messages'),
-    currentQuestion: '',
+    currentQuestion: $persist('').using($gordonStorage).as('gordon-draft'),
     threadId: $persist(null).using($gordonStorage).as('gordon-threadId'),
     // Thread of the in-browser assistant. Kept apart from threadId, which only the legacy
     // backend knows.
     assistantThreadId: $persist(null).using($gordonStorage).as('gordon-assistant-threadId'),
+    previousThread: $persist(null).using($gordonStorage).as('gordon-previous-thread'),
     includePageContext: $persist(true).using($gordonStorage).as('gordon-includePageContext'),
     maxTurnsPerThread: 50,
     isBrowserAssistant: window.GORDON_BACKEND === 'browser',
@@ -56,17 +57,19 @@
         else message.question = question
       }
 
-      this.$watch('$store.gordon.isOpen', async (isOpen) => {
-        if (!isOpen || !this.isBrowserAssistant) return
-        this.isBrowserAssistant = await this.$store.gordon.backend() === 'browser'
-        if (this.isBrowserAssistant) {
-          this.startAssistant().catch((err) => console.error('Gordon:', err))
-        }
+      if (this.$store.gordon.isOpen) this.restoreView()
+      this.$watch('$store.gordon.isOpen', (isOpen) => {
+        if (!isOpen) return
+        this.restoreView()
+        this.warmUpAssistant()
       })
 
       // Watch for query from store and populate input
       this.$watch('$store.gordon.query', (query) => {
         if (query) {
+          if (this.messages.length > 0) {
+            this.startNewChat({ focus: false })
+          }
           this.currentQuestion = query
           const shouldAutoSubmit = this.$store.gordon.autoSubmit
           this.$nextTick(() => {
@@ -82,6 +85,33 @@
           this.$store.gordon.autoSubmit = false
         }
       })
+    },
+
+    // Runs when the drawer opens, and on page load when it was left open. Hiding the drawer
+    // resets its scroll position, so the saved one is applied each time.
+    restoreView() {
+      this.$nextTick(() => {
+        if (this.currentQuestion) this.resizeInput()
+        const top = Number(this.$gordonStorage.getItem('gordon-scroll'))
+        if (top && this.$refs.messagesContainer) this.$refs.messagesContainer.scrollTop = top
+      })
+    },
+
+    // Runs when the reader opens or interacts with the drawer, not when it's left open on page
+    // load: starting the assistant on every page would cost readers who only browse.
+    async warmUpAssistant() {
+      if (!this.isBrowserAssistant) return
+      this.isBrowserAssistant = await this.$store.gordon.backend() === 'browser'
+      if (this.isBrowserAssistant) {
+        this.startAssistant().catch((err) => console.error('Gordon:', err))
+      }
+    },
+
+    resizeInput() {
+      const input = this.$refs.input
+      if (!input) return
+      input.style.height = 'auto'
+      input.style.height = Math.min(160, input.scrollHeight) + 'px'
     },
 
     getTurnCount() {
@@ -414,17 +444,62 @@
       })
     },
 
-    clearChat() {
-      if (confirm('Clear all messages?')) {
-        this.abortController?.abort()
-        this.messages = []      // $persist auto-saves empty array
-        this.threadId = null    // $persist auto-removes from sessionStorage
-        this.assistantThreadId = null
-        this.isLoading = false
-        this.announcement = 'Chat cleared.'
-        this.$nextTick(() => this.$refs.input?.focus())
-        this.error = null
+    startNewChat({ focus = true } = {}) {
+      this.abortController?.abort()
+      const savedMessages = this.messages
+        .filter(m => !m.isStreaming || m.content)
+        .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
+      if (savedMessages.length > 0) {
+        this.previousThread = {
+          messages: savedMessages,
+          threadId: this.threadId,
+          assistantThreadId: this.assistantThreadId
+        }
       }
+      this.messages = []      // $persist auto-saves empty array
+      this.threadId = null    // $persist auto-removes from sessionStorage
+      this.assistantThreadId = null
+      this.isLoading = false
+      this.assistantStatus = ''
+      this.error = null
+      this.announcement = 'Started a new chat.'
+      if (focus) this.focusComposer()
+    },
+
+    // The control that had focus may be removed or disabled by the next DOM update, and focus on
+    // the body would stop Escape from reaching the drawer. Focus now, before that update, and again
+    // after it, when the composer may be enabled. $refs resolves from the element that called this,
+    // which the update may remove, so read the refs first.
+    focusComposer() {
+      const { input, closeButton } = this.$refs
+      const focus = () => (input && !input.disabled ? input : closeButton)?.focus()
+      focus()
+      this.$nextTick(focus)
+    },
+
+    resumePreviousThread() {
+      if (!this.previousThread) return
+      this.abortController?.abort()
+      const prev = this.previousThread
+      const currentMessages = this.messages
+        .filter(m => !m.isStreaming || m.content)
+        .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
+      this.previousThread = currentMessages.length > 0
+        ? {
+            messages: currentMessages,
+            threadId: this.threadId,
+            assistantThreadId: this.assistantThreadId,
+            switched: true
+          }
+        : null
+      this.messages = prev.messages
+      this.threadId = prev.threadId ?? null
+      this.assistantThreadId = prev.assistantThreadId ?? null
+      this.isLoading = false
+      this.assistantStatus = ''
+      this.error = null
+      this.announcement = 'Switched to previous chat.'
+      this.focusComposer()
     },
 
     formatMessageContent(message) {
@@ -439,6 +514,14 @@
       this.currentQuestion = chip.dataset.gordonFollowUp
       this.$refs.input?.focus()
       this.askQuestion()
+    },
+
+    // On narrow screens the drawer covers the page, so it closes when a link opens in this tab.
+    // The conversation, draft and scroll position are kept for when it reopens.
+    followLink(event) {
+      const link = event.target.closest('a[href]')
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      if (window.matchMedia('(width < 700px)').matches) this.$store.gordon.close()
     },
 
     async getCopyText(content) {
@@ -538,6 +621,9 @@
     aria-labelledby="gordon-title"
     :data-chat-status="isLoading ? 'answering' : (error ? 'error' : 'idle')"
     x-show="$store.gordon.isOpen"
+    @focusin.once="warmUpAssistant()"
+    @pointerenter.once="warmUpAssistant()"
+    @pointerdown.once="warmUpAssistant()"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-x-full"
     x-transition:enter-end="translate-x-0"
@@ -553,29 +639,19 @@
         <h2 id="gordon-title">Ask Docker</h2>
       </div>
       <div class="flex items-center gap-2">
-        <div data-tooltip-wrapper class="relative">
-          <button
-            @click="clearChat()"
-            aria-label="Start a new chat"
-            class="gordon-header-action"
-            :disabled="messages.length === 0"
-          >
-            {{ partial "ui-icon.html" (dict "name" "refresh-cw") }}
-          </button>
-          <div
-            id="gordon-tooltip"
-            data-tooltip-body
-            class="absolute top-0 left-0 hidden rounded-sm bg-gray-900 p-2 text-sm whitespace-nowrap text-white"
-            role="tooltip"
-          >
-            Start a new chat
-            <div
-              data-tooltip-arrow
-              class="absolute h-2 w-2 rotate-45 bg-gray-900"
-            ></div>
-          </div>
-        </div>
         <button
+          type="button"
+          @click="startNewChat()"
+          aria-label="New chat"
+          title="Start a new chat"
+          class="gordon-header-action"
+          :disabled="messages.length === 0"
+        >
+          {{ partial "ui-icon.html" (dict "name" "plus") }}
+          <span class="gordon-btn-label">New chat</span>
+        </button>
+        <button
+          x-ref="closeButton"
           @click="$store.gordon.close()"
           title="Close chat drawer"
           class="gordon-header-action"
@@ -592,10 +668,34 @@
       aria-atomic="true"
       x-text="announcement"
     ></p>
+    <template x-if="previousThread">
+      <div class="gordon-thread-bar" role="group" aria-label="Chats">
+        <span x-show="!previousThread.switched">Started a new chat.</span>
+        <button
+          type="button"
+          class="gordon-thread-switch"
+          @click="resumePreviousThread()"
+        >
+          Switch to previous chat (<span
+            x-text="previousThread.messages.filter(m => m.role === 'user').length"
+          ></span
+          >)
+        </button>
+        <button
+          type="button"
+          class="gordon-thread-dismiss"
+          aria-label="Dismiss previous chat"
+          @click="previousThread = null; focusComposer()"
+        >
+          &times;
+        </button>
+      </div>
+    </template>
     <!-- Messages container -->
     <div
       x-ref="messagesContainer"
-      @click="askFollowUp($event)"
+      @click="askFollowUp($event); followLink($event)"
+      @scroll.debounce.100ms="$gordonStorage.setItem('gordon-scroll', $el.scrollTop)"
       class="gordon-messages"
     >
       <!-- Welcome message when empty -->
@@ -827,7 +927,7 @@
             <span x-text="maxTurnsPerThread"></span> questions per thread. For
             better answer quality, start a new thread.
           </p>
-          <button @click="clearChat()" class="gordon-restart">
+          <button @click="startNewChat()" class="gordon-restart">
             Start a new thread
           </button>
         </div>
@@ -844,7 +944,7 @@
             aria-label="Ask a question about Docker"
             aria-describedby="gordon-privacy-notice"
             x-model="currentQuestion"
-            @input="$el.style.height = 'auto'; $el.style.height = Math.min(160, $el.scrollHeight) + 'px'"
+            @input="resizeInput()"
             @keydown.enter="if (!$event.shiftKey && !$event.isComposing) { $event.preventDefault(); askQuestion() }"
             placeholder="Ask a question about Docker..."
             rows="3"
