@@ -19,8 +19,12 @@ you can use your host's Docker sign-in instead.
 ## Authenticate with a personal access token
 
 [Create a PAT](/manuals/security/access-tokens/personal-access-tokens.md) with
-**Allow Cloud Sandboxes access** selected (`sandbox:use`). Exchange the PAT
-for a short-lived bearer token to send with each API request.
+**Allow Cloud Sandboxes access** selected (`sandbox:use`). To resolve kits,
+including when you create a sandbox in the SDK quickstart, also select
+**Repo Read-only** under **Repository permissions**. The examples don't
+require write access.
+
+Exchange the PAT for a short-lived bearer token to send with each API request.
 
 For the following examples, set the environment variable
 `DOCKER_API_USERNAME` to your Docker username and `DOCKER_API_PAT` to your PAT.

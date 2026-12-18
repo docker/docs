@@ -22,9 +22,14 @@ the sandbox and is deleted with it.
 
 ## Store and bind a token
 
-The GitHub CLI mixin declares a service named `github`. Export your GitHub
-token as `GH_TOKEN` and choose a secret name that's unique in your account.
-The example creates the secret and passes its ID when creating the sandbox.
+The GitHub CLI mixin declares a service named `github`. If you already have
+a secret for that service, creating another can return `409 Conflict` even
+with a different name. Reuse the existing secret ID or omit credentials
+to let the SDK bind the default secret where supported.
+
+If you need to create a secret, export your GitHub token as `GH_TOKEN` and
+choose a unique secret name. This example creates the secret and passes
+its ID when creating the sandbox.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
@@ -98,6 +103,10 @@ If another service needs a credential, bind it explicitly too.
 
 ## Approve the domains a secret can reach
 
+Before you manage approved domains, [check that your deployment serves](operations.md#check-what-your-deployment-serves)
+both `secretapproveddomain.get` and `secretapproveddomain.replace`.
+Support can differ between your local daemon and Cloud.
+
 A kit declares where it sends a bound credential. The runtime checks those
 domains when you create the sandbox. If a domain needs approval, Go returns
 an error that matches `sandbox.ErrBindingApprovalRequired`. In TypeScript,
@@ -106,9 +115,7 @@ names the kit, the service, and the domains to review.
 
 Review the domains before approving them. For example, if your kit sends a
 token to `ghe.example.com`, add that domain to the secret and retry the create
-request. Check that your
-[deployment serves](operations.md#check-what-your-deployment-serves)
-`secretapproveddomain.get` and `secretapproveddomain.replace` before approving domains.
+request.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}

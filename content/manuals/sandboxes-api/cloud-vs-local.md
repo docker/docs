@@ -28,6 +28,7 @@ to connect to the API.
 | [TCP port publishing](sdk/connectivity.md#publish-a-tcp-port) | Yes | Yes |
 | [Managed volumes](sdk/volumes.md) | [Check support](#check-your-target) | Yes |
 | [Create and read stored secrets](sdk/secrets.md) | Yes | Yes |
+| [Manage approved domains](sdk/secrets.md#approve-the-domains-a-secret-can-reach) | [Check support](#check-your-target) | [Check support](#check-your-target) |
 | [Rotate a stored secret](sdk/secrets.md#rotate-or-remove-the-credential) | No | Yes |
 | [Mount a local directory](sdk/volumes.md#mount-a-local-directory) | Yes | No |
 | Sandbox updates and deadlines | No | Yes |
@@ -59,6 +60,8 @@ that action. Cloud checks your account permissions when you call the action.
 - To create a Cloud schedule, check `schedule.create`. To list schedules,
   check `schedule.list`.
 - To exchange a Docker identity token in Cloud, check `identity.exchange`.
+- To manage approved domains, check `secretapproveddomain.get` and
+  `secretapproveddomain.replace`.
 - To delete a stored secret locally, check `secret.delete`. For supported
   secret types, look for `secret_types` on `secret.create` for stored secrets
   or on `sandbox.create` for inline secrets.

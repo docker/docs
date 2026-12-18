@@ -22,24 +22,28 @@ To capture a sandbox for later restore, see
 
 ## Create a volume and mount it with a kit
 
-Check that your deployment supports creating and attaching managed volumes.
-Choose a volume name that's unique in your account and a path the kit declares.
-This example combines the shell kit with the Vibe mixin, which declares a volume
-at `/home/agent/.vibe`. You can
-[resolve the kits](environments.md#preview-a-composition) to check the path.
+[Check that your deployment supports creating and attaching managed volumes](../cloud-vs-local.md#check-your-target).
+A kit must declare a volume at the mount path. Every kit that declares that
+path must mark the volume as optional.
+
+Before running the example, replace the placeholder `example/data-mixin`
+with your mixin and `/home/agent/data` with its volume path.
+[Resolve the kits](environments.md#preview-a-composition) and check that
+the volume capability for that path has `optional: true`. Choose a volume
+name that's unique in your account.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
 
 ```go
-volume, err := client.Volumes.Create(ctx, "vibe-state")
+volume, err := client.Volumes.Create(ctx, "agent-data")
 if err != nil {
     return err
 }
 box, err := client.Sandboxes.Create(ctx,
     sandbox.WithSpecKit("sbx/shell"),
-    sandbox.WithSpecKit("sbx/vibe-mixin"),
-    sandbox.WithSpecVolume("/home/agent/.vibe", volume.ID()),
+    sandbox.WithSpecKit("example/data-mixin"),
+    sandbox.WithSpecVolume("/home/agent/data", volume.ID()),
 )
 if err != nil {
     return err
@@ -51,10 +55,10 @@ fmt.Println(box.ID(), volume.ID())
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const volume = await client.volumes.create("vibe-state");
+const volume = await client.volumes.create("agent-data");
 const box = await client.sandboxes.create({
-  kits: ["sbx/shell", "sbx/vibe-mixin"],
-  volumes: [{ path: "/home/agent/.vibe", volumeId: volume.id }],
+  kits: ["sbx/shell", "example/data-mixin"],
+  volumes: [{ path: "/home/agent/data", volumeId: volume.id }],
 });
 console.log(box.id, volume.id);
 ```

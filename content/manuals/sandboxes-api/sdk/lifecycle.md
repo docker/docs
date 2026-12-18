@@ -17,9 +17,8 @@ program can pick up the work, check the sandbox's status, or delete it.
 ## Create and find a sandbox
 
 Use a [local or Cloud client](../connect.md) to create a sandbox.
-Give it a display name you can recognize and use labels to associate it
-with your application. This example creates a build worker and records
-the ID of the CI job that uses it.
+This example creates a sandbox named `build-worker` and prints its ID
+and status.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
@@ -27,7 +26,6 @@ the ID of the CI job that uses it.
 ```go
 box, err := client.Sandboxes.Create(ctx,
     sandbox.WithCreateDisplayName("build-worker"),
-    sandbox.WithSpecLabels(map[string]string{"job-id": "ci-4821"}),
 )
 if err != nil {
     return err
@@ -41,7 +39,6 @@ fmt.Println(box.ID(), box.Status())
 ```typescript
 const box = await client.sandboxes.create({
   displayName: "build-worker",
-  labels: { "job-id": "ci-4821" },
 });
 console.log(box.id, box.status);
 ```
@@ -56,6 +53,10 @@ it, check that the service is ready before sending requests to it.
 
 The ID stays the same even if someone renames the sandbox.
 
+In Cloud, you can also add labels when you create a sandbox, for example
+to record the ID of a CI job. The local daemon in `sbx` v0.57.0 rejects
+creation requests that include labels with HTTP `400 Bad Request`.
+
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
 
@@ -64,7 +65,8 @@ If you only know the name, use `client.Sandboxes.GetByDisplayName(ctx, "build-wo
 It returns `sandbox.ErrNotFound` if there's no exact match and
 `sandbox.ErrDisplayNameNotUnique` if more than one sandbox matches.
 
-Read the job ID with `box.Info().Labels["job-id"]`.
+In Cloud, pass `sandbox.WithSpecLabels(map[string]string{"job-id": "ci-4821"})`
+to `client.Sandboxes.Create`. Read the job ID with `box.Info().Labels["job-id"]`.
 
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
@@ -74,12 +76,13 @@ If you only know the name, use `await client.sandboxes.getByDisplayName("build-w
 The SDK throws a `SandboxError` with code `not_found` if there's no exact
 match and a `DisplayNameNotUniqueError` if more than one sandbox matches.
 
-Read the job ID with `box.info().labels?.["job-id"]`.
+In Cloud, add `labels: { "job-id": "ci-4821" }` to the options you pass to
+`client.sandboxes.create`. Read the job ID with `box.info().labels?.["job-id"]`.
 
 {{< /tab >}}
 {{< /tabs >}}
 
-You can store up to 32 labels on a sandbox. To find a sandbox by an external ID,
+Cloud supports up to 32 labels per sandbox. To find a sandbox by an external ID,
 store the sandbox ID alongside it in your application. The list API can
 filter by display name, kit name, and status, but not by label.
 

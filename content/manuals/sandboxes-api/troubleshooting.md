@@ -17,9 +17,10 @@ when present. The response's `_info` field is a message for readers.
 
 | Symptom | What to check |
 | --- | --- |
-| `401 Unauthorized` | Locally, sign in to the daemon with `sbx login`. In Cloud, check the endpoint and refresh the bearer token. See [Setup](connect.md). |
+| `400 Bad Request` with `BINDING_REJECTED` for a volume | [Resolve the kits](sdk/environments.md#preview-a-composition). Check that the [mount path](sdk/volumes.md#create-a-volume-and-mount-it-with-a-kit) matches a declared volume and that every kit declaring it marks it optional. |
+| `401 Unauthorized` | Locally, sign in to the daemon with `sbx login`. In Cloud, check the endpoint and refresh the bearer token. If kit resolution fails, check that your [PAT has repository read access](authentication.md#authenticate-with-a-personal-access-token). |
 | `403 Forbidden` | Check that the account has Cloud access and permission for the operation or resource. |
-| `409 Conflict` | Check the reason and the resource's state. If the sandbox is still changing state, wait for the [operation](sdk/operations.md). |
+| `409 Conflict` | If a [secret already exists for the service](sdk/secrets.md#store-and-bind-a-token), reuse it. If the sandbox is still changing state, wait for the [operation](sdk/operations.md). |
 | `412 Precondition Failed` | Fetch the current resource and review the change before retrying with the new ETag. |
 | `429 Too Many Requests` | Check whether you hit a [rate limit or quota](#rate-limits-and-quotas) before retrying. |
 | `503 Service Unavailable` | The [SDK retries automatically](#how-the-sdk-retries-requests). For direct HTTP requests, follow `Retry-After` and set a deadline. |

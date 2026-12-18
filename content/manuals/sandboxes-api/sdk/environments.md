@@ -121,7 +121,7 @@ If the kit doesn't declare the command, the SDK throws `NotDeclaredError`.
 | Choose compute | `WithSpecSize`, or `WithSpecCPUs` and `WithSpecMemoryMiB` | `size`, or `resources.cpus` and `resources.memoryMib` |
 | Set a Cloud sandbox lifetime | `WithSpecTimeout` | `timeoutSeconds` |
 | Choose what happens at the Cloud deadline | `WithSpecOnTimeout` | `onTimeout` |
-| Add labels for application metadata | `WithSpecLabels` | `labels` |
+| Add [labels in Cloud](lifecycle.md#ids-names-and-labels) | `WithSpecLabels` | `labels` |
 
 In Cloud, a preset sets both CPU and memory. Omit individual CPU and memory
 requests when you use a preset. Available sizes depend on your account.
