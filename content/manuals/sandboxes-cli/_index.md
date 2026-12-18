@@ -76,8 +76,9 @@ for local sandboxes across developers' machines.
 
 ## Get started
 
-[Install the CLI](install.md) and sign in. To launch a coding agent,
-[choose a model source](start.md).
+[Install the CLI](install.md). To launch a coding agent,
+[choose a model source](start.md). Cloud sandboxes and Docker AI Models
+require you to [sign in](install.md#sign-in) first.
 
 | Environment | Use it for | Start here |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: Quick install Docker Sandboxes
 linkTitle: Docker Sandboxes
-description: Install the sbx CLI, sign in, and prepare to run an AI coding agent in a Docker Sandbox.
+description: Install the sbx CLI and prepare to run an AI coding agent in a Docker Sandbox.
 keywords: Docker Sandboxes, sbx, quick install, AI agents
 ---
 
@@ -54,10 +54,15 @@ not require local virtualization.
 For manual downloads, machine-wide deployment, and troubleshooting, see the
 [full Sandboxes installation instructions](/manuals/sandboxes-cli/install.md).
 
-## Check the installation and sign in
+## Check the installation
 
 ```console
 $ sbx version
+```
+
+To use Docker AI Models or cloud sandboxes, sign in to Docker:
+
+```console
 $ sbx login
 ```
 

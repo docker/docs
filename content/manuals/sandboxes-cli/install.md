@@ -163,13 +163,16 @@ tests or supports the corresponding distribution.
 
 ## Sign in
 
-Sign in to Docker:
+Local sandboxes don't require sign-in, unless your organization
+[enforces sign-in](/manuals/ai-governance/organization/sign-in-enforcement.md)
+on your machine. Cloud sandboxes and other features that use your Docker
+account do. To sign in to Docker:
 
 ```console
 $ sbx login
 ```
 
-The command opens a browser for Docker OAuth. See [Why do I need to sign in?](/manuals/sandboxes/faq.md#why-do-i-need-to-sign-in)
+The command opens a browser for Docker OAuth. See [When do I need to sign in?](/manuals/sandboxes/faq.md#when-do-i-need-to-sign-in)
 for how Docker Sandboxes uses your account.
 
 For CI or headless environments without a browser, see

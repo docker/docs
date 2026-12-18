@@ -14,7 +14,7 @@ For cloud sandboxes, use remote server IDs from the Docker MCP Catalog.
 
 ## Prerequisites
 
-- Sign in with `sbx login` and [choose a model source](start.md) for your agent.
+- [Choose a model source](start.md) for your agent.
 - Use an agent integration that configures MCP at startup: Claude Code, Codex,
   Devin, Kiro, or OpenCode.
 - For a cloud sandbox, use the account with your

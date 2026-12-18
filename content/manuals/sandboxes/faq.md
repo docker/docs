@@ -18,12 +18,20 @@ or pay for [Docker AI Models](models.md) from your prepaid balance.
 
 {{% /question %}}
 
-{{% question title="Why do I need to sign in?" %}}
+{{% question title="When do I need to sign in?" %}}
 
-Your Docker account authenticates the CLI when it pulls kits and images from
-Docker. In the cloud, your account identifies the sandboxes you can open
-and the resources you can use. For local sandboxes managed by an organization,
-sign-in also identifies which governance policies apply to you.
+You can create and run local sandboxes without signing in, unless your
+organization
+[enforces sign-in](/manuals/ai-governance/organization/sign-in-enforcement.md)
+on your machine. Sign in with `sbx login` to use features that need a Docker
+account:
+
+- Cloud sandboxes. Your account identifies the sandboxes you can open and the
+  resources you can use.
+- [Docker AI Models](models.md). Model requests draw from your account's
+  inference balance.
+- Organization governance. For local sandboxes managed by an organization,
+  sign-in identifies which governance policies apply to you.
 
 {{% /question %}}
 
