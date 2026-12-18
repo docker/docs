@@ -37,8 +37,9 @@ request when you open it and each time you push a commit. Use a test
 repository so you can refine the prompt before sharing automated reviews
 with your team.
 
-You'll need permission to configure webhooks in the test repository and a
-personal Docker account with an active [Docker Sandboxes plan](signup.md#choose-a-plan).
+You'll need permission to configure webhooks in the test repository and
+an active [Docker Sandboxes plan](signup.md#choose-a-plan). Triggers
+aren't available during a trial.
 
 ### Create the trigger
 
@@ -115,8 +116,6 @@ the feedback is useful. Before connecting another repository,
 If no review appears, open **Triggers** in the web console, select
 `pr-review`, and check **Runs**.
 
-- If you can't find **Triggers**, switch from your organization to your
-  personal account. Triggers are unavailable during a trial.
 - If **Runs** is empty, check **Recent Deliveries** in GitHub for the
   `pull_request` event. If GitHub delivered it, check
   [which events start runs](#choose-which-github-events-start-runs).
