@@ -6,36 +6,46 @@ keywords: docker sandboxes, triggers, webhooks, github, pull requests, github ac
 weight: 27
 ---
 
-Use a trigger to run a prompt or command in a cloud sandbox when another
-service sends a webhook. For example, you can have an agent review a pull
-request when it opens and check the changes each time you push a commit.
+A webhook trigger runs a task in a cloud sandbox in response to an event
+in another service. For example, an agent can triage an issue when someone
+opens it or review a pull request each time you push a commit.
 
-For GitHub pull requests and issues, connect a repository webhook directly
-to Docker Sandboxes. To choose which branches start a run or send events
-from another service, [use a generic webhook](#send-a-generic-webhook).
+When you create a trigger, you choose a kit, configure the sandbox, and
+save a prompt or command. You then give the sending service the trigger's
+webhook URL and signing secret.
+
+When an event occurs, the service sends a signed request to the webhook
+URL. The trigger can pass details from the event, such as a pull request
+number, to the agent. Related runs can
+[reuse the same sandbox](/manuals/sandboxes/lifecycle.md#triggered-runs).
+
+- [Connect a GitHub repository](#set-up-a-pull-request-review-trigger) to
+  respond directly to pull requests, issues, comments, or reviews.
+- [Use a generic webhook](#send-a-generic-webhook) to send events from
+  another service or control which events reach the trigger. For example,
+  a GitHub Actions workflow can limit reviews to pull requests targeting
+  `main`.
 
 Webhook events can contain untrusted text. To
 [protect agents from prompt injection](#protect-agents-from-prompt-injection),
 limit the agent's permissions and tell it to treat event values as data.
 
-## Create a GitHub trigger
+## Set up a pull request review trigger
 
-Use a test repository where you can configure webhooks. Sign in to the
-[web console](https://sandboxes.docker.com/) with a personal Docker account
-that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
+In this walkthrough, you'll set up an agent to review pull requests in a
+test repository. The agent reads the diff and saves its findings to
+`~/review.md` in the sandbox. You decide whether to share them on GitHub.
 
-Follow these steps to set up a trigger that asks an agent to review pull
-requests and save its findings in the sandbox.
+You'll need permission to configure webhooks in the test repository and a
+personal Docker account with an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
-1. Select **Triggers** > **New trigger** and enter a name, such as `pr-review`.
-2. Under **Source**, select **GitHub**. If prompted, add a
-   [GitHub token](secrets.md#github-credential) with the permissions your
-   agent needs.
+### Create the trigger
 
-   If your agent reviews pull requests and saves its findings in the
-   sandbox, it only needs read access to **Contents** and **Pull requests**
-   in the repository.
-
+1. Sign in to the [web console](https://sandboxes.docker.com/), select
+   **Triggers** > **New trigger**, and name the trigger `pr-review`.
+2. Under **Source**, select **GitHub**. If prompted, add a fine-grained
+   [GitHub token](secrets.md#github-credential) with read-only access to
+   **Contents** and **Pull requests** in the test repository.
 3. Under **Kit**, choose an agent and check that it has access to a model.
    Save any required API keys in [Secrets](secrets.md).
 4. Under **Sandbox**, choose a [network policy](policies.md) that permits
@@ -52,25 +62,24 @@ requests and save its findings in the sandbox.
    Leave the repository and pull request unchanged.
    ```
 
-6. Select **Test prompt** to preview the prompt with sample values. You can
-   edit the sample JSON to try a different repository or pull request number.
-   Previewing the prompt doesn't start a sandbox.
+6. Select **Test prompt**. Check that the sample pull request number and
+   repository name appear in the preview. This step doesn't start a sandbox.
 7. Select **Create trigger**. Copy the **Webhook URL** and **Signing secret**
    before selecting **Done**. You can only view the secret once.
 
-## Connect the GitHub repository
+### Connect the test repository
 
 GitHub signs each webhook delivery with the trigger's signing secret.
 The trigger uses the same secret to verify the signature. The agent uses
 your GitHub token to read the pull request.
 
-1. In your GitHub repository, open **Settings** > **Webhooks** and select
+1. In the test repository on GitHub, open **Settings** > **Webhooks** and select
    **Add webhook**.
 2. Paste the trigger's webhook URL into **Payload URL**, select
    `application/json` for **Content type**, and paste the signing secret
    into **Secret**.
-3. Select **Let me select individual events**. For this example, select
-   only **Pull requests**.
+3. Select **Let me select individual events**. Select only
+   **Pull requests**.
 4. Keep **Active** selected and select **Add webhook**.
 
 GitHub sends a ping to check the connection. The ping appears under
@@ -78,11 +87,11 @@ GitHub sends a ping to check the connection. The ping appears under
 [Creating webhooks](https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks)
 in the GitHub documentation.
 
-## Check the first run
+### Read the first review
 
 Open a pull request that's ready for review in the test repository. In the
 web console, open **Triggers**, select `pr-review`, and open **Runs**.
-Check the result and duration.
+Wait for the run to finish and check that it succeeded.
 
 To read the review, find the session for your pull request. A session
 groups related runs that share a sandbox.
@@ -91,7 +100,7 @@ groups related runs that share a sandbox.
 2. Open **Sandboxes**, paste the ID into the search box, and
    [open the sandbox](sandboxes.md#open-a-sandbox). If it's paused, resume it.
 3. Run `cat ~/review.md` in a [shell](sandboxes.md#open-additional-shells)
-   to read the review.
+   to read the review. Look for potential bugs and suggested tests.
 
 To keep the review, [copy the file](sandboxes.md#source-code-and-files)
 before you close or merge the pull request. The `closed` event ends the
@@ -236,7 +245,7 @@ your workflow or application sends. Treat parameter values as
 request is signed. Select **Create trigger** and copy the
 URL and signing secret. For example, this request supplies
 `{{params.repository}}` and `{{params.number}}` for the
-[review prompt](#create-a-github-trigger).
+[pull request review prompt](#create-the-trigger).
 
 ```json
 {
