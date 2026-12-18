@@ -28,6 +28,7 @@
     <button
       type="button"
       class="ask-dock-open"
+      marlin-action="ask-gordon-button"
       @click="returnFocus = $el; $store.gordon.open()"
       @mouseenter="$store.gordon.prefetch()"
       @focus="$store.gordon.prefetch()"
