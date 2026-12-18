@@ -5,6 +5,10 @@ name: docker-docs-dev
 agent: codex
 
 kits:
+  # Declare the workload so sbx env run can resolve mixins when reattaching.
+  # https://github.com/docker/sbx-releases/issues/932
+  - docker.io/sbx/codex:latest
+
   # Clone the GitHub default branch into /home/agent/workspace on creation.
   - source: docker.io/sbx/github-clone:latest
     args:
