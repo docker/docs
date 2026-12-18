@@ -82,14 +82,16 @@ or in the [web console](/manuals/sandboxes-web/schedules.md).
 
 ## Triggered runs
 
-A [webhook trigger](/manuals/sandboxes-web/triggers.md) groups related events
-into a session. For example, when you open a pull request and then push another
-commit, both runs use the same cloud sandbox. Docker stops the sandbox between
-runs when the queue is empty. The next run resumes it with its files intact.
+A [webhook trigger](/manuals/sandboxes-web/triggers.md) runs a prompt or
+command in a cloud sandbox when another service sends an event. Related
+runs can reuse the same sandbox. For example, when you push another commit
+to a pull request, the agent can update the review it saved on the first run.
 
-A session ends when Docker receives a finish event or the session reaches
-its maximum lifetime. For example, if you subscribe to pull request events,
-GitHub sends a `closed` event when you close or merge the pull request.
+When a run finishes and no work is queued, Docker stops the sandbox.
+Compute charges pause, but the files stay available for the next run.
 
-When the session ends, Docker cancels any remaining work and deletes the
-sandbox. Save any results you want to keep outside the sandbox before then.
+Copy important results out of the sandbox before Docker deletes it. In
+the pull request example, Docker deletes the sandbox when it receives
+the `closed` event from GitHub or when the
+[maximum lifetime for related runs](/manuals/sandboxes-web/triggers.md#how-long-files-are-available)
+expires, whichever comes first.
