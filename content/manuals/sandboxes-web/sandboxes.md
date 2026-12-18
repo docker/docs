@@ -99,11 +99,34 @@ for what happens to files and running processes when you pause a sandbox.
 Clone your repository from the sandbox terminal. To bring in files from your
 computer or retrieve a result, [copy files with the CLI](/manuals/sandboxes-cli/cloud/usage.md#transfer-files).
 
-To clone a private repository or push changes over HTTPS, use the
-[GitHub token](secrets.md#github-credential) in the launcher. If you need
-to push changes while keeping the token read-only for triggers, you can
-[use SSH for Git](secrets.md#use-ssh-for-git) in a separate sandbox.
-You can clone public repositories without a token.
+You can clone public GitHub repositories over HTTPS without a token.
+To clone a private repository or push changes over HTTPS, select
+**GitHub token** in the launcher and check that the
+[saved token](secrets.md#github-credential) has the required permissions.
+
+### Use SSH for Git
+
+To give one sandbox write access to a repository without changing the
+permissions of your account's GitHub token, use an SSH deploy key.
+
+1. In the sandbox where you want to push, set up a dedicated
+   [GitHub deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#set-up-deploy-keys)
+   for that repository. Select **Allow write access** when you add the
+   public key to GitHub. Keep the private key in that sandbox only.
+2. Check that the sandbox's [network policy](policies.md) permits SSH to
+   `github.com` on port 22.
+3. Clone the repository using its SSH URL. If you already cloned it over
+   HTTPS, update the remote. Replace `OWNER` and `REPO` with the repository
+   owner and name.
+
+   ```console
+   $ git remote set-url origin git@github.com:OWNER/REPO.git
+   ```
+
+For [commit signing](#sign-git-commits), use the signing key
+in **Settings**. Signing a commit and authenticating a push use separate
+keys. GitHub API operations, such as posting a pull request review, still
+require a token with the corresponding permissions.
 
 ## Open additional shells
 

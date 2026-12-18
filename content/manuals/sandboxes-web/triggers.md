@@ -22,12 +22,11 @@ it. Use a test repository where you can configure webhooks. Sign in to the
 that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
 1. Select **Triggers** > **New trigger** and enter a name, such as `pr-review`.
-2. Under **Source**, select **GitHub**. The web console shares one
-   [GitHub token](secrets.md#github-credential) across your GitHub triggers
-   and other sandboxes that use it. If prompted, add a token. For this
-   review, use a fine-grained token with read-only access to contents and
-   pull requests in the test repository. If you also need to push changes
-   from another sandbox, [use SSH for Git](secrets.md#use-ssh-for-git).
+2. Under **Source**, select **GitHub**. If prompted, add a
+   [GitHub token](secrets.md#github-credential). The web console saves one
+   GitHub token per account. Every GitHub trigger inherits its permissions.
+   For this review, use a fine-grained token with read-only access to
+   contents and pull requests in the test repository.
 3. Under **Kit**, choose an agent and check that it has access to a model.
    Save any required API keys in [Secrets](secrets.md).
 4. Under **Sandbox**, choose a [network policy](policies.md) that permits
@@ -188,7 +187,9 @@ Limit what the agent can do if it follows an injected instruction.
 - Scope a fine-grained GitHub token to one repository. Keep **Contents**
   read-only. Grant write access to **Pull requests** or **Issues** only
   if the agent needs to post reviews or comments. Leave **Workflows** and
-  **Administration** permissions unset.
+  **Administration** permissions unset. If you need to push changes from
+  another sandbox, [use SSH for Git](sandboxes.md#use-ssh-for-git) there
+  to avoid giving your triggers write access.
 - For the review example, [restrict network access](policies.md#create-a-policy)
   to GitHub and your model provider. Check [how policies combine](policies.md#how-policies-combine)
   so that **Open** or kit rules don't grant broader access.
