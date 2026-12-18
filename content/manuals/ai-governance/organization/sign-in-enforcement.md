@@ -159,6 +159,10 @@ configuration profile. MDM-deployed profiles take precedence over user-level
 preferences and can only be removed by removing the device from MDM management,
 so users can't override them.
 
+A property list file copied to `/Library/Preferences/com.docker.sbx.plist`
+isn't an enforcement method. A value in the user's own preferences can
+override it, so deploy the configuration as a configuration profile.
+
 The following `.mobileconfig` payload sets the allowed organization and admin
 contact details:
 
@@ -254,6 +258,10 @@ passes these checks.
 
 {{< /tab >}}
 {{< /tabs >}}
+
+Enforcement isn't instant for sandboxes that are already running. After the
+configuration reaches a machine, a running sandbox can keep the network rules
+its user allowed locally for up to about 5 minutes.
 
 ## Check what denied developers see
 
