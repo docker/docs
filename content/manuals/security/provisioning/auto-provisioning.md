@@ -35,7 +35,7 @@ When auto-provisioning is enabled for a verified domain:
 
 ### Enable auto-provisioning
 
-Auto-provisioning is configured per domain. To enable it:
+You configure auto-provisioning per domain. To enable it:
 
 1. Sign in to [Docker Home](https://app.docker.com) and select
    your company or organization.

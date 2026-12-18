@@ -56,7 +56,7 @@ SCIM automates:
 
 ## Choose how SCIM works with JIT
 
-Docker turns on Just-in-Time (JIT) provisioning when you configure an SSO
+Just-in-Time (JIT) provisioning is on by default when you configure an SSO
 connection. Before you enable SCIM, choose whether SCIM or JIT will own user
 provisioning.
 

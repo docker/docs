@@ -19,8 +19,8 @@ weight: 20
 
 Group mapping synchronizes groups from your identity provider (IdP) with teams
 in your Docker organization. For example, when you add a developer to the
-`moby:backend` group in your IdP, Docker adds them to the `backend` team in the
-`moby` organization.
+`moby:backend` group in your IdP, group mapping adds them to the `backend` team
+in the `moby` organization.
 
 Use group mapping to manage team membership through SAML SSO, SCIM, or both.
 
@@ -44,9 +44,9 @@ Group mapping uses IdP attributes to keep Docker Team membership synchronized:
 - With SAML SSO, the IdP sends group membership when a user signs in.
 - With SCIM, the IdP synchronizes group membership on its provisioning
   schedule.
-- Docker identifies users by email address. Each Docker account must have a
-  unique email address.
-- Docker creates teams when a mapped group references a team that doesn't
+- Group mapping identifies users by email address. Each Docker account must have
+  a unique email address.
+- Group mapping creates teams when a mapped group references a team that doesn't
   exist.
 
 ## Set up group mapping
@@ -70,7 +70,7 @@ For example:
 - For the "developers" team in the "moby" organization: `moby:developers`
 - For multi-organization access: `moby:backend` and `whale:desktop`
 
-Docker creates teams automatically if they don't already exist when groups sync.
+Group mapping creates teams automatically if they don't already exist when groups sync.
 
 ### Supported attributes
 
@@ -110,7 +110,7 @@ To set up group mapping:
    organization and team names.
 1. Assign users to the groups.
 
-The next time users sign in, Docker maps them to the teams you defined.
+The next time users sign in, group mapping assigns them to the teams you defined.
 
 {{< /tab >}}
 {{< tab name="Entra ID" >}}
@@ -134,7 +134,7 @@ To set up group mapping:
 1. Select **Groups** > **All groups** > **New group** to create your groups.
 1. Assign users to the groups.
 
-The next time users sign in, Docker maps them to the teams you defined.
+The next time users sign in, group mapping assigns them to the teams you defined.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -209,8 +209,8 @@ Home, confirm that members appear in the mapped teams.
 {{< /tab >}}
 {{< /tabs >}}
 
-After synchronization, Docker adds users to the organizations and teams mapped
-in the IdP.
+After synchronization, group mapping adds users to the organizations and teams
+mapped in the IdP.
 
 > [!TIP]
 >

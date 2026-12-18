@@ -56,12 +56,14 @@ Docker offers several methods to secure your account. You can choose how you sig
 
 ## Secure your organization
 
-Owners can choose how members sign in, how Docker adds them, and what they can do.
+Owners choose how members sign in, how to add them to the organization, and
+what they can do.
 
 - [Single sign-on](/manuals/security/authentication/single-sign-on/_index.md)
   (SSO) allows members to sign-in through your identity provider.
 - [Provisioning](/manuals/security/provisioning/_index.md) adds users with
-  SCIM, Just-in-Time (JIT) provisioning, or auto-provisioning. Once an SSO connection exists, Docker enables JIT by default, or you can configure SCIM.
+  SCIM, Just-in-Time (JIT) provisioning, or auto-provisioning. Once an SSO
+  connection exists, JIT is on by default, or you can configure SCIM.
 - An [organization access token](/manuals/security/access-tokens/organization-access-tokens.md)
   (OAT) gives automation access on Docker Hub to selected repositories,
   organization settings, Docker Build Cloud, and Docker Governance. It

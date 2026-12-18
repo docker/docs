@@ -25,7 +25,7 @@ Docker supports the following SCIM attributes:
 | Attribute | Description |
 | :--- | :--- |
 | `userName` | User's primary email address, used as the unique identifier |
-| `externalId` | Identifier for the user in your IdP. Docker stores the value |
+| `externalId` | Identifier for the user in your IdP. SCIM stores the value |
 | `name.givenName` | User's first name |
 | `name.familyName` | User's surname |
 | `active` | Indicates whether a user is enabled. Set to `false` to deprovision a user |
@@ -35,8 +35,8 @@ For additional details about supported attributes and SCIM, see
 
 > [!IMPORTANT]
 >
-> Docker turns on Just-in-Time (JIT) provisioning by default when you configure
-> SSO. Before setting up SCIM, review
+> Just-in-Time (JIT) provisioning is on by default when you configure SSO.
+> Before setting up SCIM, review
 > [how SCIM works with JIT](./_index.md#choose-how-scim-works-with-jit), then
 > decide which method manages provisioning.
 
@@ -170,7 +170,7 @@ The following table lists the supported optional user-level attributes:
 | :--- | :--- | :--- |
 | `dockerRole` | `member`, `editor`, or `owner` | Overrides the default role. If unset, the user has the `member` role |
 | `dockerOrg` | Docker organization name, such as `moby` | Overrides the default organization. If `dockerOrg` and `dockerTeam` are set, the user is provisioned to the team in this organization |
-| `dockerTeam` | Docker Team name, such as `developers` | Provisions the user to the team in the default or specified organization. Docker creates the team if it doesn't exist. You can also use [group mapping](group-mapping.md) to assign users to multiple teams or organizations |
+| `dockerTeam` | Docker Team name, such as `developers` | Provisions the user to the team in the default or specified organization. SCIM creates the team if it doesn't exist. You can also use [group mapping](group-mapping.md) to assign users to multiple teams or organizations |
 
 The external namespace for these attributes is
 `urn:ietf:params:scim:schemas:extension:docker:2.0:User`. Enter this value when
