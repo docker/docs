@@ -14,19 +14,18 @@ For GitHub pull requests and issues, connect a repository webhook directly
 to Docker Sandboxes. To choose which branches start a run or send events
 from another service, [use a generic webhook](#send-a-generic-webhook).
 
-## Create a GitHub trigger
+Webhook events can contain untrusted text. To
+[protect agents from prompt injection](#protect-agents-from-prompt-injection),
+limit the agent's permissions and tell it to treat event values as data.
 
-In this example, an agent reads the diff for a pull request and saves its
-review in the sandbox. You can read the review before deciding whether to share
-it on GitHub.
+## Create a GitHub trigger
 
 Use a test repository where you can configure webhooks. Sign in to the
 [web console](https://sandboxes.docker.com/) with a personal Docker account
 that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
-Webhook events can contain untrusted text. To
-[protect agents from prompt injection](#protect-agents-from-prompt-injection),
-limit the agent's permissions and tell it to treat event values as data.
+Follow these steps to set up a trigger that asks an agent to review pull
+requests and save its findings in the sandbox.
 
 1. Select **Triggers** > **New trigger** and enter a name, such as `pr-review`.
 2. Under **Source**, select **GitHub**. If prompted, add a
