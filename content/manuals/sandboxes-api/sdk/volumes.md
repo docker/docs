@@ -2,9 +2,10 @@
 title: Persistent volumes and local directories
 linkTitle: Volumes
 description: Reuse files across sandboxes with a managed volume or mount a local directory as the workspace.
-keywords: Docker Sandboxes, volumes, persistent storage, Go SDK
+keywords: Docker Sandboxes, volumes, persistent storage, Go SDK, TypeScript SDK
 weight: 50
 aliases:
+  - /sandboxes-api/go-sdk/volumes/
   - /ai/sandboxes-api/go-sdk/volumes/
   - /ai/sandboxes-api/guides/volumes/
   - /ai/sandboxes-api/go-sdk/guides/volumes/
@@ -27,6 +28,9 @@ This example combines the shell kit with the Vibe mixin, which declares a volume
 at `/home/agent/.vibe`. You can
 [resolve the kits](environments.md#preview-a-composition) to check the path.
 
+{{< tabs group="sandboxes-sdk" persist=true >}}
+{{< tab name="Go" >}}
+
 ```go
 volume, err := client.Volumes.Create(ctx, "vibe-state")
 if err != nil {
@@ -43,6 +47,21 @@ if err != nil {
 fmt.Println(box.ID(), volume.ID())
 ```
 
+{{< /tab >}}
+{{< tab name="TypeScript" >}}
+
+```typescript
+const volume = await client.volumes.create("vibe-state");
+const box = await client.sandboxes.create({
+  kits: ["sbx/shell", "sbx/vibe-mixin"],
+  volumes: [{ path: "/home/agent/.vibe", volumeId: volume.id }],
+});
+console.log(box.id, volume.id);
+```
+
+{{< /tab >}}
+{{< /tabs >}}
+
 In Cloud, each sandbox can attach one managed volume. Only one sandbox can
 hold a volume at a time, so release the first attachment before reusing it.
 
@@ -53,9 +72,27 @@ files in a later sandbox, attach the same volume by ID. An existing attachment
 can cause an attach, rename, or delete request to return a conflict.
 
 To remove both resources, delete the sandbox first and wait for deletion.
-Then delete the volume by ID when you no longer need its data. Use
-`client.Volumes.Get`, `List`, and `Delete` to find and remove volumes.
+Then delete the volume by ID when you no longer need its data.
+
+{{< tabs group="sandboxes-sdk" persist=true >}}
+{{< tab name="Go" >}}
+
+Use `client.Volumes.Get`, `List`, and `Delete` to find and remove volumes.
 Rename a detached volume with `Volume.Update`.
+
+{{< /tab >}}
+{{< tab name="TypeScript" >}}
+
+Use `client.volumes.get(id)` or iterate over `client.volumes.list()` to
+find a volume. Rename a detached volume with `await volume.update({ displayName })`.
+
+```typescript
+await box.delete();
+await client.volumes.delete(volume.id);
+```
+
+{{< /tab >}}
+{{< /tabs >}}
 
 ## Mount a local directory
 
@@ -65,6 +102,9 @@ so changes are visible on your host.
 
 Use a [local client](../connect.md#local) and specify an absolute path.
 This example mounts the current directory.
+
+{{< tabs group="sandboxes-sdk" persist=true >}}
+{{< tab name="Go" >}}
 
 ```go
 dir, err := os.Getwd()
@@ -83,6 +123,32 @@ if err != nil {
 fmt.Println(box.ID())
 ```
 
-If you mount more than one directory, use `StorageRoleWorkspace` for exactly
-one writable directory and `StorageRoleAttachment` for the others. Set
-`ReadOnly: true` on any attachment the sandbox only needs to read.
+{{< /tab >}}
+{{< tab name="TypeScript" >}}
+
+```typescript
+const box = await client.sandboxes.create({
+  storageMounts: [{ role: "workspace", hostPath: process.cwd() }],
+});
+console.log(box.id);
+```
+
+{{< /tab >}}
+{{< /tabs >}}
+
+If you mount more than one directory, choose exactly one writable workspace.
+
+{{< tabs group="sandboxes-sdk" persist=true >}}
+{{< tab name="Go" >}}
+
+Use `StorageRoleWorkspace` for the workspace and `StorageRoleAttachment` for
+the others. Set `ReadOnly: true` on attachments the sandbox only needs to read.
+
+{{< /tab >}}
+{{< tab name="TypeScript" >}}
+
+Use `role: "workspace"` for the workspace and `role: "attachment"` for the
+others. Set `readOnly: true` on attachments the sandbox only needs to read.
+
+{{< /tab >}}
+{{< /tabs >}}

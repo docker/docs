@@ -2,7 +2,7 @@
 title: Authenticate to Docker Sandboxes
 linkTitle: Cloud authentication
 description: Authenticate to Docker Cloud Sandboxes with a personal access token or use your Docker sign-in from inside a sandbox.
-keywords: Docker Sandboxes, authentication, bearer token, Go SDK
+keywords: Docker Sandboxes, authentication, bearer token, Go SDK, TypeScript SDK
 weight: 40
 params:
   sidebar:
@@ -26,7 +26,12 @@ For the following examples, set the environment variable
 `DOCKER_API_USERNAME` to your Docker username and `DOCKER_API_PAT` to your PAT.
 In PowerShell, use `$env:DOCKER_API_USERNAME` and `$env:DOCKER_API_PAT`.
 
-### Go SDK
+<span id="go-sdk"></span>
+
+### SDK
+
+{{< tabs group="sandboxes-sdk" persist=true >}}
+{{< tab name="Go" >}}
 
 Create a Cloud client with `sandbox.PATAuth`. The client exchanges your PAT for
 a bearer token and refreshes it as needed.
@@ -41,6 +46,28 @@ client, err := sandbox.NewCloudClient(sandbox.PATAuth(
 If you already have a bearer token, pass
 `sandbox.TokenAuth(sandbox.StaticToken(token))` to `NewCloudClient`.
 For a token that needs refreshing, provide a renewing token source to `TokenAuth`.
+
+{{< /tab >}}
+{{< tab name="TypeScript" >}}
+
+Pass your username and PAT to `Client.cloud`. The SDK exchanges the PAT
+for a bearer token.
+
+```typescript
+import { Client } from "@docker/sandbox-sdk";
+
+const username = process.env.DOCKER_API_USERNAME;
+const pat = process.env.DOCKER_API_PAT;
+if (!username || !pat) {
+  throw new Error("Set DOCKER_API_USERNAME and DOCKER_API_PAT");
+}
+const client = Client.cloud({ username, pat });
+```
+
+If you already have a bearer token, use `Client.cloud({ token })`.
+
+{{< /tab >}}
+{{< /tabs >}}
 
 ### HTTP API
 
