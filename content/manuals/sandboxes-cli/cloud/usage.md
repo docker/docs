@@ -336,9 +336,12 @@ $ sbx --cloud template load my-template.tar cloud-template \
   --cpus 2 --memory-mib 4096
 ```
 
-Both resource flags are required and must match a
-[cloud size](#choose-resources-and-platform). Like `template save`,
-`template load` uses disk capture by default and accepts `--capture-mode all` to capture
+Specify a [pay-as-you-go size](#choose-resources-and-platform) with
+`--type`, or use `--cpus` and `--memory-mib` together to match a supported
+size. In this example, `--type small` is equivalent to `--cpus 2 --memory-mib 4096`.
+
+Like `template save`, `template load` uses disk capture by default and
+accepts `--capture-mode all` to capture
 memory and checkpoint state as well. Uploading or saving large templates can
 take several minutes.
 
