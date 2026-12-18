@@ -24,10 +24,14 @@ that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
 1. Select **Triggers** > **New trigger** and enter a name, such as `pr-review`.
 2. Under **Source**, select **GitHub**. If prompted, add a
-   [GitHub token](secrets.md#github-credential). The web console saves one
-   GitHub token per account. Every GitHub trigger inherits its permissions.
-   For this review, use a fine-grained token with read-only access to
-   contents and pull requests in the test repository.
+   [GitHub token](secrets.md#github-credential).
+
+   All GitHub triggers on your account share one token. To limit what an
+   agent can do if it follows [injected instructions](#protect-agents-from-prompt-injection),
+   use a fine-grained token with only the repository access and permissions
+   your triggers need. An agent that reads pull requests and saves reviews
+   in the sandbox needs only read access to **Contents** and **Pull requests**.
+
 3. Under **Kit**, choose an agent and check that it has access to a model.
    Save any required API keys in [Secrets](secrets.md).
 4. Under **Sandbox**, choose a [network policy](policies.md) that permits
