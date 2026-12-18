@@ -35,4 +35,6 @@ This page contains the domain URLs that you need to add to a firewall allowlist 
 | https://api.sandboxes-cloud.docker.com                                               | Docker Offload                               |
 | https://dhi.io                                                                       | Docker Hardened Images                       |
 | https://registry.scout.docker.com                                                    | Docker Scout registry for DHI attestations   |
+| https://api.scout.docker.com                                                         | Docker Scout API                             |
 | https://ai-backend-service.docker.com                                                | [Gordon](/manuals/ai/gordon/_index.md)       |
+| https://mcp.docker.com                                                               | MCP Toolkit                                  |
