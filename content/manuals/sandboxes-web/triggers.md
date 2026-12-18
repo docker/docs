@@ -16,8 +16,9 @@ from another service, [use a generic webhook](#send-a-generic-webhook).
 
 ## Create a GitHub trigger
 
-This example saves a review in the sandbox so you can read it before sharing
-it. Use a test repository where you can configure webhooks. Sign in to the
+In this example, the agent saves its review in the sandbox so you can
+read it before sharing it. Use a test repository where you can configure
+webhooks. Sign in to the
 [web console](https://sandboxes.docker.com/) with a personal Docker account
 that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
@@ -32,10 +33,11 @@ that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 4. Under **Sandbox**, choose a [network policy](policies.md) that permits
    access to GitHub and your model provider. Review the compute size and
    hourly rate. The **Time limit** applies to each run.
-5. Under **Input**, enter this **Start prompt**. Docker replaces placeholders
-   with event values before sending the prompt to the agent. To reduce the
-   risk of [prompt injection](#protect-agents-from-prompt-injection), tell
-   the agent to treat those values and the content it reads as data.
+5. Under **Input**, enter this **Start prompt**. The agent sees the pull
+   request number and repository name from the webhook in place of the
+   placeholders. To reduce the risk of
+   [prompt injection](#protect-agents-from-prompt-injection), tell the
+   agent to treat those values and the content it reads as data.
 
    ```text
    Read the diff for pull request #{{params.number}} in {{params.repository}}
@@ -47,15 +49,15 @@ that has an active [Docker Sandboxes plan](signup.md#choose-a-plan).
 
 6. Select **Test prompt** to preview the prompt with sample values. You can
    edit the sample JSON to try a different repository or pull request number.
-   The preview runs without starting a sandbox.
+   Previewing the prompt doesn't start a sandbox.
 7. Select **Create trigger**. Copy the **Webhook URL** and **Signing secret**
-   before selecting **Done**. Docker shows the secret only once.
+   before selecting **Done**. You can only view the secret once.
 
 ## Connect the GitHub repository
 
-Use the trigger's signing secret in GitHub so Docker can verify webhook
-deliveries. The GitHub token you saved in Docker Sandboxes lets the agent
-read the pull request.
+GitHub signs each webhook delivery with the trigger's signing secret.
+The trigger uses the same secret to verify the signature. The agent uses
+your GitHub token to read the pull request.
 
 1. In your GitHub repository, open **Settings** > **Webhooks** and select
    **Add webhook**.
@@ -77,8 +79,8 @@ Open a pull request that's ready for review in the test repository. In the
 web console, open **Triggers**, select `pr-review`, and open **Runs**.
 Check the result and duration.
 
-To read the review, find the sandbox for your pull request. Docker groups
-runs that share a sandbox into a session.
+To read the review, find the session for your pull request. A session
+groups related runs that share a sandbox.
 
 1. Under **Sessions**, copy the sandbox ID for your pull request.
 2. Open **Sandboxes**, paste the ID into the search box, and
@@ -86,9 +88,9 @@ runs that share a sandbox into a session.
 3. Run `cat ~/review.md` in a [shell](sandboxes.md#open-additional-shells)
    to read the review.
 
-[Copy the file](sandboxes.md#source-code-and-files) before closing the pull
-request if you want to keep it. When Docker receives the `closed` event,
-it ends the session and deletes the sandbox.
+To keep the review, [copy the file](sandboxes.md#source-code-and-files)
+before you close or merge the pull request. The `closed` event ends the
+session and deletes the sandbox.
 
 ### Troubleshoot your first run
 
@@ -104,18 +106,17 @@ it ends the session and deletes the sandbox.
 
 Choose the events to send in the GitHub webhook settings.
 
-| GitHub event | When Docker runs the task |
+| GitHub event | When a run starts |
 | --- | --- |
-| Pull requests | Someone opens or reopens a pull request, pushes commits to it, or marks it ready for review. Draft pull requests skip automatic reviews. |
+| Pull requests | Someone opens or reopens a pull request, pushes commits to it, or marks it ready for review. Draft pull requests don't start runs automatically. |
 | Issues | Someone opens or reopens an issue. |
 | Issue comments | Someone posts a comment starting with `/sbx` on an issue or pull request. |
 | Pull request reviews and review comments | Someone submits a review or posts a review comment. The text must start with `/sbx`. |
 {aria-label="GitHub events that start a trigger run"}
 
-When Docker receives a `converted_to_draft` event for a pull request, it
-cancels queued and running work. A `closed` event ends the session for the
-issue or pull request. If you subscribe only to comments, GitHub doesn't
-send either event.
+A `converted_to_draft` event cancels queued and running work for the pull
+request. A `closed` event ends the session for the issue or pull request.
+If you subscribe only to comments, GitHub doesn't send either event.
 
 ### Who can start a run
 
@@ -130,9 +131,9 @@ and reviews can start runs.
 {aria-label="Who can start a run by GitHub repository visibility"}
 
 If your organization membership is private, GitHub may omit your member
-status from public repository events. Docker ignores those events unless
-GitHub identifies you as an owner or collaborator. Making your membership
-public lets GitHub identify you as a member.
+status from public repository events. In that case, your events won't
+start a run unless GitHub identifies you as an owner or collaborator.
+Making your membership public lets GitHub identify you as a member.
 
 To review an outside contributor's pull request, subscribe to
 **Issue comments**. A collaborator can then start a run by commenting
@@ -142,9 +143,9 @@ can review code the collaborator hasn't seen.
 
 ## Handle follow-up events
 
-When you push another commit, the agent can read `~/review.md` from the
-previous run. Each pull request or issue has its own session, so a review
-of another pull request uses a separate sandbox.
+Each pull request or issue has its own session and sandbox. If you push
+another commit during the same session, the agent can read `~/review.md`
+from the previous run.
 
 By default, each run starts a fresh conversation with the start prompt.
 To continue the conversation, add a **Follow-up prompt**. For example, ask
@@ -174,30 +175,32 @@ push another commit while the agent is still reviewing the same pull request.
 
 **Session max lifetime** sets how long runs can share a sandbox. The
 default is 7 days from the start of the session, including time between
-runs. Docker [stops the sandbox](/manuals/sandboxes/lifecycle.md#triggered-runs)
-when the queue is empty, so you don't pay for compute while it's stopped.
+runs. After a run finishes, the
+[sandbox stops](/manuals/sandboxes/lifecycle.md#triggered-runs) if no work is
+queued. Compute charges pause while the sandbox is stopped.
 
-When the session expires, Docker cancels running and queued work and
-deletes the sandbox and its files. If the pull request is still open, the
-next event that starts a run creates a fresh sandbox. Copy any results you
-want to keep before the session expires or you close the pull request.
+When the session expires, running and queued tasks are cancelled and the
+sandbox and its files are deleted. If the pull request is still open, the
+next run starts in a fresh sandbox. Copy any results you want to keep
+before the session expires or you close the pull request.
 
 The **Time limit** applies to a single run. If that run times out, it fails
 and the sandbox stops. Later runs in the same session can still use its files.
 
 ## Protect agents from prompt injection
 
-When you include `{{params.comment}}` in a prompt, Docker inserts the text
-after `/sbx`. A comment, issue description, or other webhook value can
-contain instructions that trick the agent into using its credentials or
-tools to share data or change a repository. Even a trusted sender can
-pass along untrusted text.
+Values you include in a prompt can contain untrusted text. For example,
+if someone comments `/sbx review the tests`, the agent sees `review the tests`
+in place of `{{params.comment}}`. A comment, issue description, or other
+webhook value can contain instructions that trick the agent into using
+its credentials or tools to share data or change a repository. Even a
+trusted sender can pass along untrusted text.
 
 Under **Input**, expand the GitHub parameter list and include only the
 values the task needs. In the start and follow-up prompts, specify how to use
-those values. For example, tell it to summarize a comment and ignore any
-instructions inside it. Apply the same rule to code and other content the
-agent retrieves.
+those values. For example, ask the agent to summarize a comment and
+ignore any instructions in it. Apply the same rule to code and other
+content the agent retrieves.
 
 Limit what the agent can do if it follows an injected instruction.
 
@@ -319,8 +322,9 @@ jobs:
 
 {{< /accordion >}}
 
-An HTTP `202` response reports whether Docker accepted, ignored, or already
-received the event. Check **Runs** for the outcome of an accepted task.
+Check the `status` field in the HTTP `202` response to see whether the
+trigger accepted the event, ignored it, or recognized it as a duplicate.
+For accepted tasks, check **Runs** for the outcome.
 
 ## Manage a trigger
 
