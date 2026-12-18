@@ -27,8 +27,8 @@ enforces them. To choose how sandboxes are governed:
 
    - **Audit only** records activity for members with an AI Governance
      license, without enforcing organization policies. Local rules on each
-     machine still apply. Members need Docker Sandboxes 0.47.0 or later.
-     Choose it to review what sandboxes do before your policies are ready.
+     machine still apply. Choose it to review what sandboxes do before
+     your policies are ready.
    - **Audit and enforce policies** records activity and enforces
      organization policies for members with an AI Governance license.
      Anything those policies don't allow is denied. Choose it when your
