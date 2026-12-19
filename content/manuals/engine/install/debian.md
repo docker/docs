@@ -296,9 +296,13 @@ To upgrade Docker Engine, download the newer package files and repeat the
 3. Remove source list and keyrings
 
    ```console
-   $ sudo rm /etc/apt/sources.list.d/docker.sources
+   $ sudo rm -f /etc/apt/sources.list.d/docker.sources /etc/apt/sources.list.d/docker.list
    $ sudo rm /etc/apt/keyrings/docker.asc
    ```
+
+   If you installed Docker using the convenience script, the repository is
+   configured in `docker.list` instead of `docker.sources`. The `-f` flag
+   makes the command succeed even if one of the files doesn't exist.
 
 You have to delete any edited configuration files manually.
 
