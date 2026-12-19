@@ -1,7 +1,7 @@
 ---
 title: "Evaluators"
 description: "Reusable provider-backed assessments, separate from chat models and decision policies."
-keywords: docker agent, evaluators, typesafe, jev, openai, decisions, gateway, classification, tool guards
+keywords: docker agent, evaluators, typesafe, jev, openai, gemini, google, decisions, gateway, classification, tool guards
 weight: 65
 canonical: https://docs.docker.com/ai/docker-agent/configuration/evaluators/
 ---
@@ -12,7 +12,8 @@ means: an evaluator reports a probability; a tool guard decides whether to ask
 for approval.
 
 Providers include [TypeSafe's Jev](https://docs.typesafe.ai/) and
-[OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions). Named evaluators
+[OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions), and
+[Gemini Decisions](https://aistudio.google.com/docs/decisions-api). Named evaluators
 are shared across agents in a loaded team. Imported agents keep their source
 configuration’s evaluator bindings, even when the parent uses the same names. Configurations using this feature
 require version `16` or an omitted version (latest).
@@ -31,15 +32,15 @@ evaluators:
 
 | Field | Meaning |
 | --- | --- |
-| `provider` | Required backend type (`typesafe` or `openai`) or named entry in `providers`. |
-| `model` | Required provider model ID, such as `jev-latest` or `gpt-6-luna`. Pin a versioned ID for reproducible evaluations. |
+| `provider` | Required backend type (`typesafe`, `openai`, or `google`) or named entry in `providers`. |
+| `model` | Required provider model ID, such as `jev-latest`, `gpt-6-luna`, or `gemini-decision-1`. Pin a versioned ID for reproducible evaluations. |
 | `type` | Required: `boolean`, `choice`, or `score`. |
 | `instructions` | Required assessment question or rubric instructions. |
 | `choices` | For `choice`: map of 2–255 outcome keys to descriptions. |
 | `levels` | For `score`: 2–10 descriptions ordered from lowest to highest. |
-| `base_url` | Optional API base URL. TypeSafe defaults to `https://api.typesafe.ai` with `/v1/systemone`; OpenAI defaults to `https://api.openai.com/v1` with `/decisions`. |
+| `base_url` | Optional API base URL. TypeSafe defaults to `https://api.typesafe.ai` with `/v1/systemone`; OpenAI defaults to `https://api.openai.com/v1` with `/decisions`; Google defaults to `https://generativelanguage.googleapis.com` with `/v1beta/decisions`. |
 | `endpoint` | Optional exact HTTP(S) request URL. Overrides `base_url`, including a named provider's default; no path is appended. Credentials, query strings, and fragments are not allowed. |
-| `token_key` | Environment variable containing the API key; defaults to `TYPESAFE_API_KEY` for TypeSafe or `OPENAI_API_KEY` for OpenAI. Used only for direct calls. |
+| `token_key` | Environment variable containing the API key; defaults to `TYPESAFE_API_KEY` for TypeSafe, `OPENAI_API_KEY` for OpenAI, or `GOOGLE_API_KEY` (falling back to `GEMINI_API_KEY`) for Google. Used only for direct calls. |
 | `bypass_models_gateway` | Connect directly even when a gateway is configured; defaults to `false`. |
 | `timeout` | Request timeout as a duration such as `3s`; defaults to `10s`. |
 | `cost` | Optional USD prices per million tokens: `input` and `output`. Overrides automatic pricing; `cost: {}` explicitly declares free evaluations. |
@@ -80,10 +81,11 @@ once. Docker tokens and encrypted agent configurations are never forwarded to
 third-party gateways. Requests carry the current session and install identifiers,
 provider/model metadata, and gateway query parameters through the shared transport.
 
-The gateway must support the native `POST /v1/systemone` (TypeSafe) or
-`POST /v1/decisions` (OpenAI) protocol and have its own upstream credentials.
-The Docker AI gateway additionally requires the corresponding `typesafe` or
-`openai-decisions` capability to be enabled, with applicable model/prompt policies.
+The gateway must support the native `POST /v1/systemone` (TypeSafe),
+`POST /v1/decisions` (OpenAI), or `POST /v1beta/decisions` (Gemini) protocol and
+have its own upstream credentials. The Docker AI gateway additionally requires
+the corresponding `typesafe` or `openai-decisions` capability (or Gemini
+Decisions support) to be enabled, with applicable model/prompt policies.
 A gateway rejection is an error; clients never silently fall back to a direct call.
 Without an upstream gateway, recording captures the built-in provider endpoints;
 private evaluator origins stay direct rather than failing because the recorder
@@ -119,6 +121,43 @@ missing answers, invalid distributions, and mismatched types are errors, not saf
 or zero-valued assessments.
 
 See the [OpenAI evaluator example](https://github.com/docker/docker-agent/blob/main/examples/evaluators-openai.yaml).
+
+## Gemini Decisions
+
+Use `provider: google` with the `gemini-decision-1` model:
+
+```yaml
+evaluators:
+  credential_exposure:
+    provider: google
+    model: gemini-decision-1
+    type: boolean
+    instructions: Does this operation disclose credentials outside a trusted boundary?
+```
+
+Credentials are resolved like Google chat models: `GOOGLE_API_KEY`, then
+`GEMINI_API_KEY`. An explicit `token_key` of `GOOGLE_API_KEY` behaves the same;
+any other `token_key` is used on its own. Direct calls send the key in the
+`x-goog-api-key` header, never in the URL.
+
+Boolean, choice, and score questions use the same shapes as TypeSafe. String
+state is sent as text; objects and arrays are serialized to JSON text in `input`.
+Choice names must follow Gemini's option-key rules (at most 128 characters, no
+leading or trailing whitespace, no control characters or non-ASCII spaces); invalid
+names are rejected when the configuration loads. Probabilities are accepted
+within 0.02 of one because the service rounds them. Blocked inputs, whether the
+API reports a `prompt_feedback.block_reason` or a safety `400`, are errors that
+name only the documented reason.
+
+Things to know:
+
+- The Decisions API is in beta (`/v1beta`) and is not available on Vertex AI.
+- Yes/no probabilities are limited to 0.01–0.99, so a tool-guard `min_probability`
+  above 0.99 can never match.
+- On Google's free tier, inputs may be used to improve its products. Use a paid
+  key for tool guards that can see sensitive data.
+
+See the [Gemini evaluator example](https://github.com/docker/docker-agent/blob/main/examples/evaluators-gemini.yaml).
 
 In HCL, use `evaluator "name" { ... }` for a top-level named evaluator.
 
@@ -214,7 +253,9 @@ version. OpenAI Decisions `gpt-6-luna` uses the published base input rate of
 rates also apply when the official upstream is reached through a gateway. Unknown
 or future models and custom endpoints have no assumed price. Regional processing
 and long-context modifiers may increase the OpenAI charge; use a `cost` override
-for applicable rates.
+for applicable rates. Gemini Decisions `gemini-decision-1` uses the published
+input rate of **$0.10 per million tokens** on the official endpoint, with output
+free; the free tier is reported at this list price.
 
 Set an evaluator-level override for private deployments, negotiated rates, or
 models without built-in pricing:
