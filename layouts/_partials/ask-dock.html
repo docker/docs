@@ -25,7 +25,20 @@
     @submit.prevent="if (query.trim()) { returnFocus = $refs.dockInput; $store.gordon.open(query.trim(), true); query = ''; }"
     aria-label="Ask a question about Docker"
   >
-    {{ partial "ask-icon.html" }}
+    <button
+      type="button"
+      class="ask-dock-open"
+      marlin-action="ask-gordon-button"
+      @click="returnFocus = $el; $store.gordon.open()"
+      @mouseenter="$store.gordon.prefetch()"
+      @focus="$store.gordon.prefetch()"
+      aria-label="Open Ask Docker"
+      title="Open Ask Docker"
+      aria-controls="gordon-chat"
+      aria-haspopup="dialog"
+    >
+      {{ partial "ask-icon.html" }}
+    </button>
     <label class="sr-only" for="ask-dock-query"
       >Ask a question about Docker</label
     >
