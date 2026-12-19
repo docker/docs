@@ -1,7 +1,8 @@
 ---
 title: Docker Sandboxes SDK samples on GitHub
-linkTitle: SDK samples on GitHub
-description: Explore runnable examples that use the Docker Sandboxes SDK.
+linkTitle: Go SDK samples on GitHub
+description: Explore runnable examples that use the Docker Sandboxes Go SDK.
+keywords: Docker Sandboxes, Go SDK, samples
 weight: 60
 build:
   render: never
