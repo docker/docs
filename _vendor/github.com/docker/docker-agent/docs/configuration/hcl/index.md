@@ -52,7 +52,7 @@ These two configs are equivalent:
 models:
   claude:
     provider: anthropic
-    model: claude-sonnet-4-5
+    model: claude-sonnet-5-5
 
 agents:
   root:
@@ -67,7 +67,7 @@ agents:
 ```hcl
 model "claude" {
   provider = "anthropic"
-  model    = "claude-sonnet-4-5"
+  model    = "claude-sonnet-5-5"
 }
 
 agent "root" {
@@ -102,7 +102,7 @@ In YAML, several sections are maps keyed by name. In HCL, those become labeled b
 ```hcl
 model "claude" {
   provider = "anthropic"
-  model    = "claude-sonnet-4-5"
+  model    = "claude-sonnet-5-5"
 }
 
 agent "root" {
@@ -273,7 +273,7 @@ model "smart_router" {
   model    = "gpt-5"
 
   routing {
-    model    = "anthropic/claude-sonnet-4-5"
+    model    = "anthropic/claude-sonnet-5-5"
     examples = [
       "Write a detailed technical document",
       "Review this code for security issues",
