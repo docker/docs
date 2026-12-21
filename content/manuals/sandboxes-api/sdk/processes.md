@@ -203,6 +203,9 @@ _, err = job.Wait(ctx)
 return err
 ```
 
+The Go [nohup sample](https://github.com/docker/sandbox-sdk-samples/tree/main/cmd/nohup)
+shows how to start a job and check its logs from a later invocation.
+
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
@@ -214,9 +217,6 @@ await job.wait();
 
 {{< /tab >}}
 {{< /tabs >}}
-
-The Go [nohup sample](https://github.com/docker/sandbox-sdk-samples/tree/main/cmd/nohup)
-shows how to start a job and check its logs from a later invocation.
 
 ## Stream output as it arrives
 

@@ -23,8 +23,8 @@ or in Docker Cloud. [Run your first command](get-started.md) to try it locally.
 
 The SDK requires Go 1.27.0 or later. Run this command from your module directory.
 
-```bash
-go get github.com/docker/sandbox-sdk/go
+```console
+$ go get github.com/docker/sandbox-sdk/go
 ```
 
 See the [Go SDK README](https://github.com/docker/sandbox-sdk/tree/main/go#readme)
@@ -37,8 +37,8 @@ The [TypeScript SDK](https://www.npmjs.com/package/@docker/sandbox-sdk)
 requires Node.js 20 or later and uses ES modules. Run this command in your
 project directory.
 
-```bash
-npm install @docker/sandbox-sdk
+```console
+$ npm install @docker/sandbox-sdk
 ```
 
 {{< /tab >}}

@@ -3,7 +3,7 @@ title: Get started with the Sandboxes SDK
 linkTitle: Get started
 description: Run your first command in a local sandbox using the Go or TypeScript SDK.
 keywords: Docker Sandboxes, Go SDK, TypeScript SDK, local sandbox, quickstart
-weight: 10
+weight: 5
 aliases:
   - /sandboxes-api/go-sdk/get-started/
   - /ai/sandboxes-api/go-sdk/get-started/
@@ -80,11 +80,11 @@ deletes the sandbox when `main` exits.
 In an empty directory, create an ES module project. Install the SDK and
 `tsx` to run TypeScript.
 
-```bash
-npm init -y
-npm pkg set type=module
-npm install @docker/sandbox-sdk
-npm install --save-dev tsx
+```console
+$ npm init -y
+$ npm pkg set type=module
+$ npm install @docker/sandbox-sdk
+$ npm install --save-dev tsx
 ```
 
 Save the following program as `main.ts`.
