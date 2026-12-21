@@ -13,8 +13,8 @@ aliases:
 
 {{< summary-bar feature_name="Docker Sandboxes sbx" >}}
 
-If your kit's `spec.yaml` contains `schemaVersion: "2"`, it uses the deprecated
-v2 format. Docker's `sbx/kit-skills` mixin gives your agent the
+If your kit's `spec.yaml` contains `schemaVersion: "2"`, it uses the v2 format.
+Docker's `sbx/kit-skills` mixin gives your agent the
 `migrate-kit-to-v3` skill to convert the kit's source files.
 
 ## Migrate the kit

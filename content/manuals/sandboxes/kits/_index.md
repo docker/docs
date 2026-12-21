@@ -14,9 +14,9 @@ start the agent. If you usually install other tools or copy in project
 instructions before you start working, you can put those in a kit too and
 reuse them across sandboxes.
 
-This documentation covers v3, the current kit format. The v2 format is
-deprecated. If you maintain a v2 kit, see
-[Migrate a kit from v2 to v3](migrate.md).
+This documentation covers v3, the current kit format. The v1 and v2
+formats are deprecated and no longer maintained. If you have a v2 kit,
+see [Migrate a kit from v2 to v3](migrate.md).
 
 ## Workloads and mixins
 
@@ -68,9 +68,8 @@ supplies each required tool. For details, see
 ## Version compatibility
 
 To run v3 kits with the CLI, use `sbx` v0.45 or later. Built-in names such
-as `claude` and `codex` select v3 workloads and accept only v3 mixins. The v1
-and v2 formats are deprecated and no longer maintained. You can't combine
-v1 or v2 kits with v3 kits.
+as `claude` and `codex` select v3 workloads and accept only v3 mixins. You
+can't combine v1 or v2 kits with v3 kits.
 
 A kit's capabilities can require a later release or a local sandbox. See
 [Kit capability support](/manuals/sandboxes/kits/author/capabilities.md)

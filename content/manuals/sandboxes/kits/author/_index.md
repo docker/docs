@@ -9,12 +9,9 @@ aliases:
 
 {{< summary-bar feature_name="Docker Sandboxes sbx" >}}
 
-Build a kit to give your team a repeatable sandbox environment. You can
+Build a v3 kit to give your team a repeatable sandbox environment. You can
 package an agent, add a tool to use with different agents, or combine existing
 kits into one kit your team can run.
-
-These guides use the v3 kit format. To update an existing v2 kit, see
-[Migrate a kit from v2 to v3](../migrate.md).
 
 ## Choose what to author
 
@@ -27,6 +24,8 @@ These guides use the v3 kit format. To update an existing v2 kit, see
 - [Build an agent workload](/manuals/sandboxes/kits/author/build-an-agent.md)
   to control the base environment, agent installation, and launch command.
   You can also [use an existing agent image](/manuals/sandboxes/kits/author/base-images.md#use-an-image-in-a-workload).
+- [Migrate a kit from v2 to v3](../migrate.md) to use it with v3 workloads
+  and mixins.
 - [Debug a kit](/manuals/sandboxes/kits/author/debug.md) when one of its
   install or startup commands fails. Read the progress output and the logs
   inside the sandbox.

@@ -19,8 +19,7 @@ a [CLI command](/manuals/sandboxes-cli/use-kits.md#run-a-kit) to copy.
 Kits curated by Docker include agents such as Claude Code, Codex, Antigravity,
 and Hermes, as well as a Shell kit for working without a pre-installed agent.
 
-Check the format badge for [v3 kits](/manuals/sandboxes/kits/_index.md).
-The v2 format is deprecated.
+Use the format badge to identify [v3 kits](/manuals/sandboxes/kits/_index.md).
 When available, Docker Hub details include the publisher, pull and star counts,
 last update, architectures, and a security attestations indicator.
 

@@ -14,11 +14,11 @@ To start an agent, give `sbx run` a workload kit. Use a built-in name such
 as `claude`, or supply a published workload reference from a teammate.
 To add tools when creating the sandbox, select compatible mixins with
 `--kit`. See [Kits](/manuals/sandboxes/kits/_index.md) for kit
-types and version compatibility.
+types.
 
-The examples use v3 kits. Built-in agents accept only v3 mixins. If you have
-a v2 mixin, [migrate it to v3](/manuals/sandboxes/kits/migrate.md) before
-using it with a built-in agent.
+Built-in agents accept only v3 mixins. If you have a v2 mixin,
+[migrate it to v3](/manuals/sandboxes/kits/migrate.md) before using it with
+a built-in agent.
 
 ## Run a kit
 
@@ -77,9 +77,8 @@ For more source examples, see
 
 Use a version tag to select a kit release, or a digest to identify exact
 content. A `latest` tag can move to a kit that needs a later `sbx` release.
-V3 format support starts at v0.45, but a kit's capabilities can require a
-later version or a local sandbox. Check
-[Kit capability support](/manuals/sandboxes/kits/author/capabilities.md)
+Check [version compatibility](/manuals/sandboxes/kits/_index.md#version-compatibility),
+[kit capability support](/manuals/sandboxes/kits/author/capabilities.md),
 and the publisher's requirements before choosing a kit.
 
 ### Choose a kit source
