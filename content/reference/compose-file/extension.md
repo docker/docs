@@ -129,7 +129,8 @@ This section is informative. At the time of writing, the following prefixes are 
 ## Specifying byte values
 
 Values express a byte value as a string in `{amount}{byte unit}` format:
-The supported units are `b` (bytes), `k` or `kb` (kilo bytes), `m` or `mb` (mega bytes) and `g` or `gb` (giga bytes).
+The supported units are `b` (bytes), `k` or `kb` (kilobytes), `m` or `mb` (megabytes) and `g` or `gb` (gigabytes).
+The units are binary: a kilobyte is 1024 bytes, a megabyte is 1024 kilobytes, and a gigabyte is 1024 megabytes.
 
 ```text
     2b
