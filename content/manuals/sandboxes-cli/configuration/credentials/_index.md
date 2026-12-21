@@ -93,6 +93,10 @@ Choose the service identifier for the credential you want to set.
 | `openrouter` | `openrouter.ai` | Use a [custom secret](custom-secrets.md#set-a-custom-secret) |
 | `xai` | `api.x.ai` | API key |
 
+For GitHub Copilot, use a `github` secret with Copilot access. Set a
+`copilot` secret only if you want Copilot CLI to use a separate token for
+Copilot API requests.
+
 ### Services declared by kits
 
 If your local kit declares a service, use its identifier with
