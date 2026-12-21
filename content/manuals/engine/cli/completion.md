@@ -109,8 +109,8 @@ $ docker completion fish > ~/.config/fish/completions/docker.fish
 
 ## PowerShell
 
-To make this work with PowerShell, run the following script as-is in a Terminal window, then restart the terminal:
+Add the following line to your [PowerShell profile](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles#how-to-create-a-profile), then restart PowerShell.
 
-```console
-Add-Content -Path "$PROFILE" -Value 'Invoke-Expression (&docker completion powershell | Out-String)'
+```powershell
+Invoke-Expression (& docker completion powershell | Out-String)
 ```
