@@ -54,9 +54,9 @@ try {
 }
 ```
 
-The `finally` block unpublishes the port. To look up a published port,
-call `await sandbox.port(8080)`. To list published ports, iterate over
-`sandbox.ports()` with `for await...of`.
+`port.delete()` unpublishes the port and leaves the service running.
+Use `await sandbox.port(8080)` to look up a published port or iterate over
+`sandbox.ports()` to list all published ports.
 
 {{< /tab >}}
 {{< /tabs >}}

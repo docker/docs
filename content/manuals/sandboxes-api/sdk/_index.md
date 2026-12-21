@@ -54,7 +54,7 @@ If you have a sandbox ID, use the same client to get a handle to the sandbox.
 {{< tab name="Go" >}}
 
 Import `github.com/docker/sandbox-sdk/go` as `sandbox` and pass a context
-such as `context.Background()` as `ctx`. The examples call the handle `box`.
+such as `context.Background()` as `ctx`.
 
 ```go
 box, err := client.Sandboxes.Get(ctx, id)
@@ -65,9 +65,6 @@ if err != nil {
 
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
-
-The examples use top-level `await` in an ES module and call the handle
-`sandbox`. Replace `sandboxId` with the ID of your sandbox.
 
 ```typescript
 const sandbox = await client.sandboxes.get(sandboxId);

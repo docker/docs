@@ -284,9 +284,8 @@ for await (const chunk of job.followOutput({ resumeFrom: "0" })) {
 }
 ```
 
-When the stream's buffer fills, the loop waits for `drain` before writing
-more data. Use `await job.wait()` to get the exit status. Both streaming
-examples require WebSocket support.
+Use `await job.wait()` to get the exit status. Both streaming examples
+require WebSocket support.
 
 {{< /tab >}}
 {{< /tabs >}}
