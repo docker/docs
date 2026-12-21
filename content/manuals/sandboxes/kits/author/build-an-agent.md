@@ -1,7 +1,7 @@
 ---
 title: Build an agent workload
 linkTitle: Build an agent workload
-description: Build a schema v3 agent workload from your own Linux base image, prepare its sandbox environment, and configure credentials and agent instructions.
+description: Build an agent workload from your own Linux base image, prepare its sandbox environment, and configure credentials and agent instructions.
 keywords: sandboxes, sbx, kits, agent, tutorial, claude, workload, build
 weight: 10
 aliases:
@@ -13,7 +13,7 @@ aliases:
 
 Build a kit that runs Claude Code on a Linux base image of your choice.
 You'll install the agent, give it access to the Anthropic API, and add model
-settings and instructions for your team. The result is a v3 workload kit you
+settings and instructions for your team. The result is a workload kit you
 can run locally or publish for others to use. You can follow the same steps
 for other agents or your organization's own base images.
 
@@ -23,7 +23,7 @@ To combine a published agent kit with tools, [author a kit set](/manuals/sandbox
 
 If you're starting with kits, read [Author kits](/manuals/sandboxes/kits/author/_index.md)
 for an introduction to the files you'll create. Field definitions are in the
-[upstream v3 specification](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md).
+[Docker Sandbox Kit Specification](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md).
 
 ## Prepare the kit directory
 
@@ -49,8 +49,7 @@ run, such as network access and credentials. The Markdown file contains
 instructions for the agent. Give the YAML file and Dockerfile the same name
 before the extension so the build can find both files.
 
-This kit uses v3 and is independent of the built-in `claude` kit.
-Any mixins you add must also use v3.
+This kit runs independently of the built-in `claude` kit.
 
 ## Use your own base image
 
@@ -175,8 +174,8 @@ You'll create its settings file in [Write the model settings](#write-the-model-s
 
 Each sandbox created from this image gets the same Claude Code binary.
 The next steps configure how Docker Sandboxes runs it. Any mixins you add
-must use v3 and contain tools compatible with this workload's operating
-system and architecture.
+must provide tools compatible with the workload's operating system and
+architecture.
 
 ## Describe the workload and its inputs
 

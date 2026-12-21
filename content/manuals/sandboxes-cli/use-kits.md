@@ -1,7 +1,7 @@
 ---
 title: Run a sandbox with a kit
 linkTitle: Run a kit
-description: Run published v3 kit sets and workloads, add compatible mixins, and configure kit arguments and runtime access.
+description: Run published kit sets and workloads, add compatible mixins, and configure kit arguments and runtime access.
 keywords: sandboxes, sbx, kits, v3, workloads, mixins
 weight: 45
 aliases:
@@ -24,14 +24,12 @@ using it with a built-in agent.
 
 Built-in names such as `claude` and `codex` resolve to kits published on
 Docker Hub under `docker.io/sbx/<NAME>:latest`. For example, `codex` resolves
-to `docker.io/sbx/codex:latest`. These references differ from the versioned
-v3 workloads listed below.
-
-To run another kit, replace the agent name with that kit's reference. For
-example, run Docker's published v3 Codex workload:
+to `docker.io/sbx/codex:latest`. To run a specific version,
+replace the agent name with a tagged workload reference. This example runs
+Codex 0.155.1.
 
 ```console
-$ sbx run docker.io/sbx/codex:0.155.1 --name codex-v3-kit
+$ sbx run docker.io/sbx/codex:0.155.1 --name codex-project
 ```
 
 To run the same workload in the cloud, sign in with the account that
@@ -45,16 +43,16 @@ Check the workload's required [capabilities](/manuals/sandboxes/kits/author/capa
 before choosing a target. For example, a kit that requires a host directory
 needs a local sandbox.
 
-### Published v3 workloads
+### Published workloads {#published-v3-workloads}
 
-Built-in shortcuts accept v3 mixins with `sbx run` or `sbx create`. You can
-also select one of these versioned workloads to pin an agent version.
+Use one of these references with `sbx run` or `sbx create` to pin the agent
+version.
 
 A workload's agent name comes from the last component of its repository name.
 For example, `sbx/claude` registers `claude`.
 Changing the sandbox's `--name` doesn't change the agent name.
 
-| Built-in agent | V3 workload OCI reference |
+| Built-in agent | Workload OCI reference |
 | --- | --- |
 | `claude` | `docker.io/sbx/claude:2.1.267` |
 | `codex` | `docker.io/sbx/codex:0.155.1` |
@@ -126,12 +124,13 @@ A sandbox keeps the kit configuration it was created with. To return to the
 sandbox from the previous example, specify its name:
 
 ```console
-$ sbx run --name codex-v3-kit
+$ sbx run --name codex-project
 ```
 
 You don't need to specify the kit reference again. To try a different workload,
 mixin combination, or argument value, create a sandbox with a different name
-or recreate the existing one. For v3, include the workload and any mixins when you create the replacement.
+or recreate the existing one. Include the workload and any mixins when
+you create the replacement.
 
 ## Runtime access and instructions
 
@@ -197,7 +196,7 @@ names in a composition.
 
 ### Change a sandbox's mixins
 
-To use a different combination of v3 kits, create another sandbox with a
+To use a different combination of kits, create another sandbox with a
 different name. Pass the workload as the first argument to `sbx create` or
 `sbx run`, and repeat `--kit` for each mixin you want to use.
 
@@ -318,10 +317,10 @@ Host-directory bindings are available only for local sandboxes.
 
 ### Keep kit data when recreating a sandbox
 
-Local block volumes declared by v3 kits with
-`volume@1` survive `sbx rm`. On the same local installation, recreating a
-sandbox with the same name reattaches retained volumes at the paths the kit
-requests, even if the kit comes from a different source. Sandbox names match
+Local block volumes that kits declare with `volume@1` survive `sbx rm`.
+On the same local installation, recreating a sandbox with the same name
+reattaches retained volumes at the paths the kit requests, even if the kit
+comes from a different source. Sandbox names match
 regardless of letter case, and equivalent paths such as `/data` and `/data/`
 match. If the kit drops a path, its volume stays on disk for later reuse.
 
@@ -446,8 +445,8 @@ $ sbx settings set kit.trustedSigners \
 $ sbx settings set kit.requireSignature true
 ```
 
-V3 source directories and Git sources don't support the source-signing
-workflow. Use a signed OCI image when signatures are required.
+When signatures are required, use a signed OCI image. You can't sign a
+local directory or Git source for a v3 kit.
 
 ## Debug kits
 
@@ -464,5 +463,5 @@ find blocked package registries or API hosts. If downloads fail after adding a k
 credentials, ask its author to check that credential injection targets only
 the service hosts that need it.
 
-To try an updated v3 kit, create a sandbox with a different name. Reusing
+To try an updated kit, create a sandbox with a different name. Reusing
 an existing sandbox keeps its recorded kit configuration.

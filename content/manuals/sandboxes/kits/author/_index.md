@@ -166,7 +166,7 @@ minimum `sbx` versions, and Docker-specific restrictions.
 
 The guides here show how to use capabilities with Docker Sandboxes. For all
 descriptor fields and the rules for combining kits, see the
-[upstream v3 specification](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md).
+[Docker Sandbox Kit Specification](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md).
 
 ## Choose when setup runs
 
@@ -194,7 +194,7 @@ In `sbx`, install hooks receive a limited set of environment variables:
 basic process variables, proxy settings, and certificate paths. If your command
 needs another variable, name it in the hook's `env` list.
 
-For a v3 kit in a local sandbox, list each sandbox-provided identity variable
+In a local sandbox, list each sandbox-provided identity variable
 your startup hook uses in the hook's `env` field. This applies to
 `WORKSPACE_DIR`, `SANDBOX_NAME`, `SANDBOX_ID`, and `IS_SANDBOX`. Startup hooks
 inherit other sandbox environment variables.
@@ -215,7 +215,7 @@ capabilities:
 To see the printed path, check the [startup hook log](debug.md#find-the-logs-inside-the-sandbox).
 
 Sandbox containers set `SBX_AGENT` to the provisioned agent's name, such
-as `claude` or `codex`. For a v3 workload from a registry, the value is the
+as `claude` or `codex`. For a workload from a registry, the value is the
 last component of the kit's repository name. For example,
 `sbx run --name foo docker.io/me/my-custom-kit` sets `SBX_AGENT` to
 `my-custom-kit`. The `--name` flag names the sandbox and does not change

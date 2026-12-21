@@ -333,17 +333,17 @@ second time.
 The following examples combine environment file fields into configurations you
 can adapt for a project.
 
-### Add v3 kits
+### Add mixins to a built-in agent {#add-v3-kits}
 
 To add mixins to a built-in agent, list the mixins in `kits` and use the
 built-in name in `agent`.
 
-For example, save this as `web-app-env/v3.sbxenv.yaml` to use a Claude Code
+For example, save this as `web-app-env/playwright.sbxenv.yaml` to use a Claude Code
 workload with the Playwright mixin:
 
 ```yaml
 schemaVersion: "1"
-name: web-app-v3
+name: web-app-playwright
 agent: claude
 workspace: ./web-app
 
@@ -354,13 +354,13 @@ kits:
 From `web-app-env`, run:
 
 ```console
-$ sbx env run v3.sbxenv.yaml
+$ sbx env run playwright.sbxenv.yaml
 ```
 
 The `agent` value selects the built-in Claude Code workload.
-The `web-app-v3` name creates a separate sandbox.
+The `web-app-playwright` name creates a separate sandbox.
 For other agents, see the
-[published v3 workloads](/manuals/sandboxes-cli/use-kits.md#published-v3-workloads).
+[published workloads](/manuals/sandboxes-cli/use-kits.md#published-v3-workloads).
 
 ### Set the launch command
 
@@ -753,8 +753,7 @@ true`.
 `kits` accepts local directories, ZIP archives, OCI registry references, and
 Git URLs prefixed with `git+https://` or `git+ssh://`. Kits can install tools,
 configure the sandbox, and give the agent project-specific instructions.
-To add mixins to built-in agents, see
-[Add v3 kits](#add-v3-kits).
+See how to [add mixins to a built-in agent](#add-v3-kits).
 
 An environment file selects kits and configures a sandbox's host resources.
 A kit descriptor defines the package itself. The environment file's

@@ -21,7 +21,7 @@ to use API-key authentication. The upstream example also includes OAuth,
 session storage, and MCP configuration.
 
 You need `sbx`, Docker with Buildx, and an Anthropic API key. To publish the
-mixin, you also need a registry namespace you can push to. Choose a v3
+mixin, you also need a registry namespace you can push to. Choose a
 workload such as `shell` that doesn't already provide Claude Code. The mixin
 declares `claude` in `provides`, and two kits that provide the same feature
 conflict. See

@@ -83,7 +83,7 @@ for details.
 - [Author kits](/manuals/sandboxes/kits/author/_index.md) to build an agent environment,
   package a tool, or combine kits into a set to share with your team.
 - Explore the [sandbox-kit-spec repository](https://github.com/docker/sandbox-kit-spec)
-  for the authoritative v3 specification, build frontend, and examples.
+  for the kit specification, build frontend, and examples.
 
 To save an environment you've configured inside a sandbox,
 see [Save a sandbox as a template](/manuals/sandboxes-cli/usage.md#saving-a-sandbox-as-a-template).
