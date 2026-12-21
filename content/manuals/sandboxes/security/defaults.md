@@ -16,9 +16,26 @@ each have their own defaults.
 
 ## Network defaults
 
-All outbound TCP traffic, including HTTP, HTTPS, and SSH, is blocked unless an
-explicit rule allows the destination. Outbound UDP is disabled by default. To
-use it, turn on the [experimental UDP feature](/manuals/ai-governance/local/network-rules.md#allow-outbound-udp)
+Outbound TCP traffic, including HTTP, HTTPS, and SSH, is governed by the network
+preset you choose. When no preset is set, the CLI prompts you to choose one when
+you run a sandbox in an interactive terminal:
+
+- Open (`allow-all`): Allows all outbound TCP traffic.
+- Balanced (`balanced`): Blocks destinations by default, with a baseline
+  allowlist covering AI provider APIs, package managers, OS package
+  repositories, code hosts, container registries, cloud services, and
+  certificate validation.
+- Locked Down (`deny-all`): Includes no baseline allow rules, so destinations
+  need an allow rule from you or a kit.
+
+Under Balanced and Locked Down, outbound TCP destinations are blocked unless a
+rule allows them. If an organization network policy applies, only the
+organization's rules can grant access, even under Open. See
+[Start from a preset](/manuals/ai-governance/local/_index.md#start-from-a-preset)
+for details on how presets work and how to change your choice.
+
+Outbound UDP is disabled by default. To use it, turn on the
+[experimental UDP feature](/manuals/ai-governance/local/network-rules.md#allow-outbound-udp)
 and add UDP allow rules. ICMP is blocked. DNS queries use the sandbox's internal
 resolver, which enforces network policy.
 
@@ -107,5 +124,6 @@ policy configuration:
 - Direct network communication between sandboxes
 - Direct external ICMP connections
 
-Outbound TCP to destinations not in the allow list is also blocked by default,
-but you can add allow rules with `sbx policy allow`.
+Under Balanced and Locked Down, outbound TCP to destinations not in the allow
+list is also blocked by default, and you can add allow rules with
+`sbx policy allow`.

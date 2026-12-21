@@ -71,11 +71,14 @@ sandbox's internal resolver. The resolver answers a query when an allow rule
 matches the name, even if a deny rule blocks connections to that name. For
 details, see
 [DNS resolution and deny rules](../../ai-governance/local/network-rules.md#dns-resolution-and-deny-rules).
-TCP connections are allowed only when a policy rule matches the destination.
+Under Balanced and Locked Down, TCP connections are allowed only when a policy
+rule matches the destination. Under Open, all outbound TCP traffic is allowed
+unless a deny rule or organization policy restricts it.
 
-For the default set of allowed domains, see
-[Default security posture](/manuals/sandboxes/security/defaults.md). To forward allowed traffic through a
-corporate or upstream proxy, see
+For how network presets set the starting rules, see
+[Start from a preset](/manuals/ai-governance/local/_index.md#start-from-a-preset),
+or run `sbx policy ls` to list the active rules on your machine. To forward
+allowed traffic through a corporate or upstream proxy, see
 [Configure an upstream proxy](/manuals/sandboxes-cli/configuration/upstream-proxy.md).
 
 ## Docker Engine isolation
