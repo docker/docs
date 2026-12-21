@@ -26,7 +26,7 @@ These guides use the v3 kit format. To update an existing v2 kit, see
   package a reusable tool with its network access and credentials.
 - [Build an agent workload](/manuals/sandboxes/kits/author/build-an-agent.md)
   to control the base environment, agent installation, and launch command.
-  You can also [use an existing agent image](/manuals/sandboxes/kits/author/base-images.md#use-an-image-in-a-v3-workload).
+  You can also [use an existing agent image](/manuals/sandboxes/kits/author/base-images.md#use-an-image-in-a-workload).
 - [Debug a kit](/manuals/sandboxes/kits/author/debug.md) when one of its
   install or startup commands fails. Read the progress output and the logs
   inside the sandbox.

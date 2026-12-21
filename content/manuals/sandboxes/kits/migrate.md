@@ -43,6 +43,6 @@ Existing sandboxes keep their original kit configuration. If you use a
 workload with mixins, migrate or replace every v2 component before testing.
 All kits in the sandbox must use v3.
 
-If you use an [environment file](/manuals/sandboxes-cli/configuration/environment-files.md#add-v3-kits),
+If you use an [environment file](/manuals/sandboxes-cli/configuration/environment-files.md#add-mixins-to-a-built-in-agent),
 update its kit references and keep `schemaVersion: "1"`. The environment
 file and the kits have separate version numbers.

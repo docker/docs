@@ -43,7 +43,7 @@ Check the workload's required [capabilities](/manuals/sandboxes/kits/author/capa
 before choosing a target. For example, a kit that requires a host directory
 needs a local sandbox.
 
-### Published workloads {#published-v3-workloads}
+### Published workloads
 
 Use one of these references with `sbx run` or `sbx create` to pin the agent
 version.

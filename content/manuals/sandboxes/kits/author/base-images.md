@@ -66,7 +66,7 @@ If you need a different operating system or want to choose every package,
 [use your own Linux image](#use-your-own-linux-image). You'll need to prepare
 the tools and user account that Docker Sandboxes expects yourself.
 
-## Use an image in a workload {#use-an-image-in-a-v3-workload}
+## Use an image in a workload
 
 Start your workload's Dockerfile with `FROM`, then add the tools and
 configuration you need. Install system packages as `root`, and switch back

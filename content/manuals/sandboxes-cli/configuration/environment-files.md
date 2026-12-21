@@ -333,7 +333,7 @@ second time.
 The following examples combine environment file fields into configurations you
 can adapt for a project.
 
-### Add mixins to a built-in agent {#add-v3-kits}
+### Add mixins to a built-in agent
 
 To add mixins to a built-in agent, list the mixins in `kits` and use the
 built-in name in `agent`.
@@ -360,7 +360,7 @@ $ sbx env run playwright.sbxenv.yaml
 The `agent` value selects the built-in Claude Code workload.
 The `web-app-playwright` name creates a separate sandbox.
 For other agents, see the
-[published workloads](/manuals/sandboxes-cli/use-kits.md#published-v3-workloads).
+[published workloads](/manuals/sandboxes-cli/use-kits.md#published-workloads).
 
 ### Set the launch command
 
@@ -753,7 +753,7 @@ true`.
 `kits` accepts local directories, ZIP archives, OCI registry references, and
 Git URLs prefixed with `git+https://` or `git+ssh://`. Kits can install tools,
 configure the sandbox, and give the agent project-specific instructions.
-See how to [add mixins to a built-in agent](#add-v3-kits).
+See how to [add mixins to a built-in agent](#add-mixins-to-a-built-in-agent).
 
 An environment file selects kits and configures a sandbox's host resources.
 A kit descriptor defines the package itself. The environment file's
