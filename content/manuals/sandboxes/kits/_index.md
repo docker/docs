@@ -14,6 +14,9 @@ start the agent. If you usually install other tools or copy in project
 instructions before you start working, you can put those in a kit too and
 reuse them across sandboxes.
 
+This documentation covers v3, the current kit format. If you maintain a
+v2 kit, see [Migrate a kit from v2 to v3](migrate.md).
+
 ## Workloads and mixins
 
 The Codex kit is a *workload kit*. A sandbox runs one workload, which
@@ -63,15 +66,14 @@ supplies each required tool. For details, see
 
 ## Version compatibility
 
-Docker recommends v3 for kit authors. To run v3 kits with the CLI, use
-`sbx` v0.45 or later. Built-in CLI names such as `claude` and `codex`
-select v3 workloads. Pair them with v3 mixins. The v1 and v2 formats are
-deprecated and no longer maintained. You can't combine v1 or v2 kits with
-v3 kits.
+To run v3 kits with the CLI, use `sbx` v0.45 or later. Built-in names such
+as `claude` and `codex` select v3 workloads and accept only v3 mixins. The v1
+and v2 formats are deprecated and no longer maintained. You can't combine
+v1 or v2 kits with v3 kits.
 
 A kit's capabilities can require a later release or a local sandbox. See
 [Kit capability support](/manuals/sandboxes/kits/author/capabilities.md)
-for details. For existing v2 kits, see [Kits v2](kits-v2.md).
+for details.
 
 ## Choose your next step
 

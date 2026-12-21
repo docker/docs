@@ -13,10 +13,8 @@ Build a kit to give your team a repeatable sandbox environment. You can
 package an agent, add a tool to use with different agents, or combine existing
 kits into one kit your team can run.
 
-> [!NOTE]
-> Select a v3 workload and v3 mixins together.
-> Built-in shortcuts such as `claude` and `codex` use v3 and accept v3 mixins.
-> See [Version compatibility](/manuals/sandboxes/kits/_index.md#version-compatibility).
+These guides use the v3 kit format. To update an existing v2 kit, see
+[Migrate a kit from v2 to v3](../migrate.md).
 
 ## Choose what to author
 

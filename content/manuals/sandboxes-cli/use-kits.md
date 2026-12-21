@@ -16,8 +16,9 @@ To add tools when creating the sandbox, select compatible mixins with
 `--kit`. See [Kits](/manuals/sandboxes/kits/_index.md) for kit
 types and version compatibility.
 
-Existing v2 kits still load in a sandbox that uses no v3 kits, but the v2
-format is deprecated and no longer maintained.
+The examples use v3 kits. Built-in agents accept only v3 mixins. If you have
+a v2 mixin, [migrate it to v3](/manuals/sandboxes/kits/migrate.md) before
+using it with a built-in agent.
 
 ## Run a kit
 

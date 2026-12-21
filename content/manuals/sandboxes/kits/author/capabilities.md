@@ -198,8 +198,7 @@ permissions:
 Each service declares `apiKey`, `oauth`, or both. When both resolve at runtime,
 the API key takes precedence and OAuth acts as the fallback. For complete
 kit-side configuration, see
-[V3 credential definition](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/capabilities/com.docker.sandbox/credential@1.md)
-or [V2 credentials](/manuals/sandboxes/kits/kits-v2.md#credentials).
+[V3 credential definition](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/capabilities/com.docker.sandbox/credential@1.md).
 
 When building custom templates or installing agents manually in a shell
 sandbox, some agents require environment variables like `OPENAI_API_KEY` to be
