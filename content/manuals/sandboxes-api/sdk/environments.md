@@ -98,14 +98,14 @@ kit doesn't declare, the error matches `sandbox.ErrNotDeclared`.
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const commands = await box.kitCommands();
-const cmd = commands.session.prompt("Which version of Git is installed?");
-process.stdout.write(await cmd.output());
+const commands = await sandbox.kitCommands();
+const command = commands.session.prompt("Which version of Git is installed?");
+process.stdout.write(await command.output());
 ```
 
 Use `await commands.session.list()` to list session IDs.
 Call `commands.session.continue()` for the latest session or
-`commands.session.resume(sessionId)` for a specific one. Call `await cmd.output()`
+`commands.session.resume(sessionId)` for a specific one. Call `await command.output()`
 on the returned command to run it and read the reply.
 
 If the kit doesn't declare the command, the SDK throws `NotDeclaredError`.

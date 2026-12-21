@@ -44,18 +44,19 @@ ports, iterate over `box.Ports(ctx, sandbox.ListPortsOptions{})`.
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const port = await box.createPort(8080);
+const port = await sandbox.createPort(8080);
+
 try {
   console.log(port.url, port.bindings);
   // Connect to the service here.
 } finally {
-  await box.deletePort(8080);
+  await port.delete();
 }
 ```
 
 The `finally` block unpublishes the port. To look up a published port,
-call `await box.port(8080)`. To list published ports, iterate over
-`box.ports()` with `for await...of`.
+call `await sandbox.port(8080)`. To list published ports, iterate over
+`sandbox.ports()` with `for await...of`.
 
 {{< /tab >}}
 {{< /tabs >}}

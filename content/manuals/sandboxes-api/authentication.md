@@ -62,9 +62,11 @@ import { Client } from "@docker/sandbox-sdk";
 
 const username = process.env.DOCKER_API_USERNAME;
 const pat = process.env.DOCKER_API_PAT;
+
 if (!username || !pat) {
   throw new Error("Set DOCKER_API_USERNAME and DOCKER_API_PAT");
 }
+
 const client = Client.cloud({ username, pat });
 ```
 

@@ -46,16 +46,15 @@ $ npm install @docker/sandbox-sdk
 
 ## Use the examples
 
-Create a [local or Cloud client](../connect.md) and use the same client
-to manage the sandbox and its resources. The examples use `client` for
-the SDK client and `box` for a sandbox. If you have the sandbox ID, get
-a handle to it with the following code.
+The [quickstart](get-started.md) is a complete program. The other examples
+assume you have a [local or Cloud client](../connect.md) named `client`.
+If you have a sandbox ID, use the same client to get a handle to the sandbox.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
 
 Import `github.com/docker/sandbox-sdk/go` as `sandbox` and pass a context
-such as `context.Background()` as `ctx`.
+such as `context.Background()` as `ctx`. The examples call the handle `box`.
 
 ```go
 box, err := client.Sandboxes.Get(ctx, id)
@@ -67,10 +66,11 @@ if err != nil {
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
-Use `await` in an async function or at the top level of an ES module.
+The examples use top-level `await` in an ES module and call the handle
+`sandbox`. Replace `sandboxId` with the ID of your sandbox.
 
 ```typescript
-const box = await client.sandboxes.get(id);
+const sandbox = await client.sandboxes.get(sandboxId);
 ```
 
 {{< /tab >}}

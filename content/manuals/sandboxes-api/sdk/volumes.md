@@ -56,15 +56,20 @@ fmt.Println(box.ID(), volume.ID())
 
 ```typescript
 const volume = await client.volumes.create("agent-data");
-const box = await client.sandboxes.create({
+console.log("Volume ID:", volume.id);
+
+const sandbox = await client.sandboxes.create({
   kits: ["sbx/shell", "example/data-mixin"],
   volumes: [{ path: "/home/agent/data", volumeId: volume.id }],
 });
-console.log(box.id, volume.id);
+console.log("Sandbox ID:", sandbox.id);
 ```
 
 {{< /tab >}}
 {{< /tabs >}}
+
+If sandbox creation fails, the volume still exists. Keep its ID so you can
+attach it to another sandbox or delete it.
 
 In Cloud, each sandbox can attach one managed volume. Only one sandbox can
 hold a volume at a time, so release the first attachment before reusing it.
@@ -76,7 +81,7 @@ files in a later sandbox, attach the same volume by ID. An existing attachment
 can cause an attach, rename, or delete request to return a conflict.
 
 To remove both resources, delete the sandbox first and wait for deletion.
-Then delete the volume by ID when you no longer need its data.
+Then delete the volume when you no longer need its data.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
@@ -87,12 +92,12 @@ Rename a detached volume with `Volume.Update`.
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
-Use `client.volumes.get(id)` or iterate over `client.volumes.list()` to
-find a volume. Rename a detached volume with `await volume.update({ displayName })`.
+To find a volume, use `await client.volumes.get(volumeId)` or iterate over
+`client.volumes.list()`. Rename a detached volume with `await volume.update({ displayName })`.
 
 ```typescript
-await box.delete();
-await client.volumes.delete(volume.id);
+await sandbox.delete();
+await volume.delete();
 ```
 
 {{< /tab >}}
@@ -131,10 +136,10 @@ fmt.Println(box.ID())
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const box = await client.sandboxes.create({
+const sandbox = await client.sandboxes.create({
   storageMounts: [{ role: "workspace", hostPath: process.cwd() }],
 });
-console.log(box.id);
+console.log(sandbox.id);
 ```
 
 {{< /tab >}}

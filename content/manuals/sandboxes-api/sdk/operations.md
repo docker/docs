@@ -36,7 +36,10 @@ fmt.Println(features.Actions["process.get_output"].Served)
 
 ```typescript
 const features = await client.features.get();
-console.log(features.actions["process.get_output"]?.served);
+
+if (!features.actions["process.get_output"]?.served) {
+  throw new Error("This deployment doesn't support reading process output");
+}
 ```
 
 {{< /tab >}}
@@ -73,12 +76,15 @@ fmt.Println(box.Status())
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const op = await client.sandboxes.beginCreate();
-console.log(op.resourceId);
+const operation = await client.sandboxes.beginCreate();
+console.log("Sandbox ID:", operation.resourceId);
 
-const box = await op.wait();
-console.log(box.status);
+const sandbox = await operation.wait();
+console.log(sandbox.status);
 ```
+
+If the API reports a failed operation, `operation.wait()` throws an
+`OperationError`.
 
 {{< /tab >}}
 {{< /tabs >}}

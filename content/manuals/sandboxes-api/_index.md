@@ -62,13 +62,11 @@ func main() {
 import { Client } from "@docker/sandbox-sdk";
 
 const client = Client.local();
-const box = await client.sandboxes.create();
-try {
-  const { stdout } = await box.execFile("echo", ["hello world"]);
-  process.stdout.write(stdout);
-} finally {
-  await box.delete();
-}
+
+await using sandbox = await client.sandboxes.create();
+
+const { stdout } = await sandbox.execFile("echo", ["hello world"]);
+process.stdout.write(stdout);
 ```
 
 {{< /tab >}}

@@ -37,11 +37,17 @@ fmt.Println(box.ID(), box.Status())
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const box = await client.sandboxes.create({
+const sandbox = await client.sandboxes.create({
   displayName: "build-worker",
 });
-console.log(box.id, box.status);
+console.log(sandbox.id, sandbox.status);
 ```
+
+This example leaves the sandbox running so you can reconnect by ID.
+For a temporary sandbox, use `await using` as in the
+[quickstart](get-started.md#run-a-command-locally). A handle returned by
+`create()` owns the sandbox and deletes it on disposal. A handle returned
+by `get()` leaves the sandbox running on disposal.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -71,13 +77,13 @@ to `client.Sandboxes.Create`. Read the job ID with `box.Info().Labels["job-id"]`
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
-Use `await client.sandboxes.get(id)` to find the sandbox by ID.
+Use `await client.sandboxes.get(sandboxId)` to find the sandbox by ID.
 If you only know the name, use `await client.sandboxes.getByDisplayName("build-worker")`.
 The SDK throws a `SandboxError` with code `not_found` if there's no exact
 match and a `DisplayNameNotUniqueError` if more than one sandbox matches.
 
 In Cloud, add `labels: { "job-id": "ci-4821" }` to the options you pass to
-`client.sandboxes.create`. Read the job ID with `box.info().labels?.["job-id"]`.
+`client.sandboxes.create`. Read the job ID with `sandbox.info().labels?.["job-id"]`.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -114,8 +120,8 @@ for box, err := range client.Sandboxes.List(ctx, sandbox.ListSandboxesOptions{
 {{< tab name="TypeScript" >}}
 
 ```typescript
-for await (const box of client.sandboxes.list({ status: "running" })) {
-  console.log(box.id, box.displayName);
+for await (const sandbox of client.sandboxes.list({ status: "running" })) {
+  console.log(sandbox.id, sandbox.displayName);
 }
 ```
 
@@ -144,8 +150,8 @@ fmt.Println(box.Status(), box.Info().Failure)
 {{< tab name="TypeScript" >}}
 
 ```typescript
-await box.refresh();
-console.log(box.status, box.info().failure);
+await sandbox.refresh();
+console.log(sandbox.status, sandbox.info().failure);
 ```
 
 {{< /tab >}}
@@ -194,11 +200,11 @@ fmt.Println(box.ID(), box.Info().OnTimeout)
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const box = await client.sandboxes.create({
+const sandbox = await client.sandboxes.create({
   timeoutSeconds: 2 * 60 * 60,
   onTimeout: "stop",
 });
-console.log(box.id, box.info().onTimeout);
+console.log(sandbox.id, sandbox.info().onTimeout);
 ```
 
 {{< /tab >}}
@@ -225,7 +231,7 @@ Use `box.RenewTimeout(ctx, 30*time.Minute)`.
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
-Use `await box.renewTimeout(30 * 60)`. The SDK takes a duration in seconds.
+Use `await sandbox.renewTimeout(30 * 60)`. The SDK takes a duration in seconds.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -249,9 +255,9 @@ to create another sandbox from that state.
 
 | Action | Go | TypeScript |
 | --- | --- | --- |
-| Stop | `box.Stop(ctx)` | `await box.stop()` |
-| Start | `box.Start(ctx)` | `await box.start()` |
-| Delete | `box.Delete(ctx)` | `await box.delete()` |
+| Stop | `box.Stop(ctx)` | `await sandbox.stop()` |
+| Start | `box.Start(ctx)` | `await sandbox.start()` |
+| Delete | `box.Delete(ctx)` | `await sandbox.delete()` |
 
 If you cancel a request, use a separate context or abort signal for cleanup.
 

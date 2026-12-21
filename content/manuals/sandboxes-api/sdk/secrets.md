@@ -59,21 +59,28 @@ fmt.Println(box.ID())
 import { tokenMaterial } from "@docker/sandbox-sdk";
 
 const token = process.env.GH_TOKEN;
-if (!token) throw new Error("Set GH_TOKEN");
+
+if (!token) {
+  throw new Error("Set GH_TOKEN");
+}
 
 const secret = await client.secrets.create(
   "github-token",
   tokenMaterial("github", token),
 );
-const box = await client.sandboxes.create({
+console.log("Secret ID:", secret.id);
+
+const sandbox = await client.sandboxes.create({
   kits: ["sbx/claude", "sbx/github-cli"],
   credentials: [{ service: "github", secretId: secret.id }],
 });
-console.log(box.id);
+console.log("Sandbox ID:", sandbox.id);
 ```
 
 {{< /tab >}}
 {{< /tabs >}}
+
+If sandbox creation fails, use the stored secret ID when you retry.
 
 If you omit credentials, the SDK binds matching default secrets from your
 account when the deployment supports automatic binding.
@@ -194,8 +201,12 @@ return secret.Replace(ctx, sandbox.TokenMaterial("github", token))
 import { tokenMaterial } from "@docker/sandbox-sdk";
 
 const token = process.env.GH_TOKEN;
-if (!token) throw new Error("Set GH_TOKEN");
-const secret = await client.secrets.get(id);
+
+if (!token) {
+  throw new Error("Set GH_TOKEN");
+}
+
+const secret = await client.secrets.get(secretId);
 await secret.replace(tokenMaterial("github", token));
 ```
 

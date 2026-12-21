@@ -100,9 +100,9 @@ state before deciding whether to apply the change again.
 {{< tab name="TypeScript" >}}
 
 Set `concurrencyChecks: true` when you create the client. When you
-rename a sandbox with `box.update`, the SDK sends the handle's ETag in
+rename a sandbox with `sandbox.update`, the SDK sends the handle's ETag in
 `If-Match`. If the API returns `412 Precondition Failed`, call
-`await box.refresh()` and review the changes before retrying.
+`await sandbox.refresh()` and review the changes before retrying.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -134,7 +134,7 @@ Use `SandboxApiError` to inspect an API response.
 import { SandboxApiError } from "@docker/sandbox-sdk";
 
 try {
-  await client.sandboxes.get(id);
+  await client.sandboxes.get(sandboxId);
 } catch (error) {
   if (error instanceof SandboxApiError) {
     console.error(error.statusCode, error.code, error.requestId, error.reason);

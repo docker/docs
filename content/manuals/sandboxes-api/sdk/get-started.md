@@ -93,21 +93,19 @@ Save the following program as `main.ts`.
 import { Client } from "@docker/sandbox-sdk";
 
 const client = Client.local();
-const box = await client.sandboxes.create();
-try {
-  const { stdout } = await box.execFile("echo", ["hello world"]);
-  process.stdout.write(stdout);
-} finally {
-  await box.delete();
-}
+
+await using sandbox = await client.sandboxes.create();
+
+const { stdout } = await sandbox.execFile("echo", ["hello world"]);
+process.stdout.write(stdout);
 ```
 
-Run `npx tsx main.ts`. The program prints `hello world`. The `finally` block
-deletes the sandbox even if the command fails.
+Run `npx tsx main.ts`. The program prints `hello world`. With `await using`,
+the SDK deletes the sandbox when `sandbox` goes out of scope, even if
+the command throws an error.
 
-If your toolchain supports asynchronous disposal, you can declare
-`await using box = await client.sandboxes.create()` instead of using
-`try` and `finally`. The SDK deletes the sandbox when `box` goes out of scope.
+If your toolchain doesn't support `await using`, declare the sandbox with
+`const` and call `await sandbox.delete()` in a `finally` block.
 
 {{< /tab >}}
 {{< /tabs >}}

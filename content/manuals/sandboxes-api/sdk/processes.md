@@ -16,13 +16,13 @@ choose how to run a command based on when you need the output.
 
 | What you need | Go | TypeScript |
 | --- | --- | --- |
-| Read stdout when the command finishes | `Cmd.Output` | `box.execFile()` |
-| Capture stdout and stderr together | `Cmd.CombinedOutput` | `box.command(...).combinedOutput()` |
-| Stream output as the command runs | `Cmd.Run` with `Cmd.Stdout` and `Cmd.Stderr` | `box.spawn()` or `box.command(...).run()` |
-| Start a job and read its output later | `Cmd.Start` and `Process.ReadOutput` | `cmd.start()` and `job.readOutput()` |
-| Find and stop a job | `Sandbox.Processes` and `Process.Signal` | `box.processes()` and `job.signal()` |
+| Read stdout when the command finishes | `Cmd.Output` | `sandbox.execFile()` |
+| Capture stdout and stderr together | `Cmd.CombinedOutput` | `sandbox.command(...).combinedOutput()` |
+| Stream output as the command runs | `Cmd.Run` with `Cmd.Stdout` and `Cmd.Stderr` | `command.run()` |
+| Start a job and read its output later | `Cmd.Start` and `Process.ReadOutput` | `command.start()` and `job.readOutput()` |
+| Find and stop a job | `Sandbox.Processes` and `Process.Signal` | `sandbox.processes()` and `job.signal()` |
 | Follow a running job | `Process.FollowOutput` | `job.followOutput()` |
-| Use an interactive terminal | `Cmd.Run` with `WithProcessConsole` or `Process.AttachConsole` | `cmd.run({ console })` or `job.attachConsole()` |
+| Use an interactive terminal | `Cmd.Run` with `WithProcessConsole` or `Process.AttachConsole` | `command.run({ console })` |
 
 If the sandbox is stopped, even listing processes can
 [start it again](lifecycle.md#check-a-stopped-sandbox).
@@ -56,14 +56,15 @@ proxy blocks WebSockets, use `Start` and `ReadOutput` to run a command over HTTP
 Use `execFile` to run a program without a shell and wait for its output.
 
 ```typescript
-const { stdout } = await box.execFile("echo", ["hello from the sandbox"]);
+const { stdout } = await sandbox.execFile("echo", ["hello from the sandbox"]);
 process.stdout.write(stdout);
 ```
 
 On a nonzero exit, `execFile` throws a `ProcessExitError` with `exitCode`
-and captured `stderr`. To handle the exit code yourself, use
-`await box.exec(["echo", "hello"])`. Both methods use WebSockets.
-If your proxy blocks WebSockets, use `start` and `readOutput` over HTTP.
+and captured `stderr`. If a nonzero exit is an expected result, use
+`sandbox.exec()` to get `exitCode`, `stdout`, and `stderr` in the result.
+Both methods use WebSockets. If your proxy blocks WebSockets, use
+`start` and `readOutput` over HTTP.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -110,13 +111,19 @@ is no longer available, the SDK returns `ErrOutputLost`.
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
-Use `start` to get a process handle and `wait` to wait for the command to exit.
+Use `start` to get a process handle. When the job exits, `job.wait()`
+returns an object with an `exitCode` field, even when the code is nonzero.
 
 ```typescript
-const job = await box.command("sh", "-c", "echo first; sleep 2; echo second").start();
-await job.wait();
+const command = sandbox.command("sh", "-c", "echo first; sleep 2; echo second");
+const job = await command.start();
+
+const { exitCode } = await job.wait();
 const output = await job.readOutput();
+
 process.stdout.write(output.stdout());
+process.stderr.write(output.stderr());
+console.log("Exit code:", exitCode);
 ```
 
 To read output while the job runs, pass `{ resumeFrom: output.position }`
@@ -147,7 +154,7 @@ fmt.Println(job.ID())
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const job = await box.command("sleep", "300").start({ tag: "timer" });
+const job = await sandbox.command("sleep", "300").start({ tag: "timer" });
 console.log(job.id);
 ```
 
@@ -177,7 +184,7 @@ for job, err := range box.Processes(ctx, sandbox.ListProcessesOptions{
 {{< tab name="TypeScript" >}}
 
 ```typescript
-for await (const job of box.processes({ tag: "timer", status: "running" })) {
+for await (const job of sandbox.processes({ tag: "timer", status: "running" })) {
   console.log(job.id);
 }
 ```
@@ -185,8 +192,8 @@ for await (const job of box.processes({ tag: "timer", status: "running" })) {
 {{< /tab >}}
 {{< /tabs >}}
 
-Pass the ID you chose as `id`. Send `SIGTERM` to ask the process to exit,
-then wait for it to finish.
+Use the selected process ID to send `SIGTERM`, then wait for the process
+to exit.
 
 {{< tabs group="sandboxes-sdk" persist=true >}}
 {{< tab name="Go" >}}
@@ -210,7 +217,7 @@ shows how to start a job and check its logs from a later invocation.
 {{< tab name="TypeScript" >}}
 
 ```typescript
-const job = await box.process(id);
+const job = await sandbox.process(processId);
 await job.signal("term");
 await job.wait();
 ```
@@ -253,28 +260,33 @@ if the deployment doesn't support it.
 {{< /tab >}}
 {{< tab name="TypeScript" >}}
 
-Pass the output streams to `run`. The promise rejects with a
-`ProcessExitError` on a nonzero exit.
+Pass the output streams to `run` when you start a command. The promise
+rejects with a `ProcessExitError` on a nonzero exit.
 
 ```typescript
-const cmd = box.command("sh", "-c", "echo first; sleep 2; echo second");
-await cmd.run({ stdout: process.stdout, stderr: process.stderr });
+const command = sandbox.command("sh", "-c", "echo first; sleep 2; echo second");
+await command.run({ stdout: process.stdout, stderr: process.stderr });
 ```
 
 For an existing process, use its ID to follow output from the beginning
 or pass the position from `readOutput` as `resumeFrom` to continue.
 
 ```typescript
-const job = await box.process(id);
+import { once } from "node:events";
+
+const job = await sandbox.process(processId);
+
 for await (const chunk of job.followOutput({ resumeFrom: "0" })) {
-  process.stdout.write(chunk.data);
+  const stream = chunk.stream === "stderr" ? process.stderr : process.stdout;
+  if (!stream.write(chunk.data)) {
+    await once(stream, "drain");
+  }
 }
-const exit = await job.wait();
-console.log(exit.exitCode);
 ```
 
-Pass `streams: ["stdout"]` to follow stdout only. Both streaming examples
-require WebSocket support.
+When the stream's buffer fills, the loop waits for `drain` before writing
+more data. Use `await job.wait()` to get the exit status. Both streaming
+examples require WebSocket support.
 
 {{< /tab >}}
 {{< /tabs >}}
@@ -303,7 +315,7 @@ connection dropped as potentially lost.
 ```typescript
 import { currentConsole } from "@docker/sandbox-sdk";
 
-await box.command("sh").run({ console: currentConsole() });
+await sandbox.command("sh").run({ console: currentConsole() });
 ```
 
 To handle input and output in your application, call `await job.attach()`.
