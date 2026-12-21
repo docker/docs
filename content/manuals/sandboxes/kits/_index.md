@@ -14,8 +14,9 @@ start the agent. If you usually install other tools or copy in project
 instructions before you start working, you can put those in a kit too and
 reuse them across sandboxes.
 
-This documentation covers v3, the current kit format. If you maintain a
-v2 kit, see [Migrate a kit from v2 to v3](migrate.md).
+This documentation covers v3, the current kit format. The v2 format is
+deprecated. If you maintain a v2 kit, see
+[Migrate a kit from v2 to v3](migrate.md).
 
 ## Workloads and mixins
 
