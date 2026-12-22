@@ -11,6 +11,7 @@
 "/learn/":
   - /learn
   - /get-started/
+  - /get-started/docker_cheatsheet.pdf
   - /guides/
   - /guides/language/
   - /language/
