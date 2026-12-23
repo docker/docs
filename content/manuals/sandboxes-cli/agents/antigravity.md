@@ -30,9 +30,10 @@ $ sbx run sbx/antigravity:latest
 
 ### Google account
 
-To sign in with your Google account, skip the optional `google` credential
-during setup. Open the sign-in URL from the terminal in your browser. After
-you sign in, paste the authorization code into the terminal.
+If `sbx run` prompts you for the optional `google` credential, skip it.
+Without that credential, Antigravity displays a sign-in URL in the terminal.
+Open the URL in your browser, sign in with your Google account, then paste
+the authorization code into the terminal.
 
 ### Gemini API key
 
