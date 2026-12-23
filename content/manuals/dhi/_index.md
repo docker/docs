@@ -68,7 +68,7 @@ DHI is available in the following three subscriptions.
 | Built with Docker Hardened System Packages | ✅ | ✅ | ✅ |
 | Upstream cadence for Docker-released patches | ✅ | ✅ | ✅ |
 | FIPS/STIG variants | ❌ | ✅ | ✅ |
-| Critical CVE fixes < 7 days with SLA-backed continuous patching | ❌ | ✅ | ✅ |
+| Critical/High CVE fixes within 7 days with SLA-backed continuous patching | ❌ | ✅ | ✅ |
 | Customizations | ❌ | ✅ Up to 5 | ✅ Unlimited |
 | Access to Hardened System Packages repository | ❌ | ❌ | ✅ |
 | Full catalog access available | ❌ | ❌ | ✅ |
