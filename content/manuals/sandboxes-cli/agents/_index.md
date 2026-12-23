@@ -12,6 +12,7 @@ Choose a [model source](/manuals/sandboxes/models.md) for your
 coding agent, then follow its guide for setup and usage. Docker Sandboxes
 supports the following workloads in local sandboxes:
 
+- [Antigravity](antigravity/)
 - [Claude Code](claude-code/)
 - [Codex](codex/)
 - [Copilot](copilot/)
