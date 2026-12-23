@@ -1,7 +1,7 @@
 ---
 title: Kit capability support
 linkTitle: Capability support
-description: Check which v3 kit capabilities Docker Sandboxes supports locally and in the cloud, their minimum sbx versions, and restrictions that affect kit authors.
+description: Check which kit capabilities Docker Sandboxes supports locally and in the cloud, their minimum sbx versions, and restrictions that affect kit authors.
 keywords: sandboxes, sbx, kits, capabilities, compatibility, cloud
 weight: 40
 aliases:
@@ -10,7 +10,7 @@ aliases:
 
 {{< summary-bar feature_name="Docker Sandboxes sbx" >}}
 
-Use this reference to check whether a v3 kit can run on your version of Docker
+Use this reference to check whether a kit can run on your version of Docker
 Sandboxes and whether it needs a local sandbox. Follow each specification reference
 for its settings and examples in the Docker Sandbox Kit Specification.
 
@@ -100,7 +100,7 @@ Specification reference: [{{ $shortID }}]({{ .spec_url }}).
 
 ## Port address families
 
-For v3 `port@1` entries, `family` selects the address families used to publish
+In a `port@1` entry, `family` selects the address families used to publish
 the port: `ipv4`, `ipv6`, or `dual` for both. If no kit specifies a family,
 the port defaults to IPv4, even with an explicit `transport: tcp`. Use
 `family: dual` when the service needs both IPv4 and IPv6 clients.
@@ -129,12 +129,10 @@ for syntax and composition rules.
 
 ## Declare credentials for a service
 
-To authenticate requests to an API, declare the service and its allowed destinations in the kit. V3 uses a credential
-capability, and v2 uses a top-level `credentials` list. Both examples declare the
-service and permit access to its API host:
-
-{{< tabs >}}
-{{< tab name="v3" >}}
+To authenticate requests to an API, declare the service with the
+`credential@1` capability and allow access to the API host with
+`network-policy@1`. In this example, the proxy adds a bearer token to
+requests to `api.my-service.com` at runtime.
 
 ```yaml
 capabilities:
@@ -156,7 +154,7 @@ capabilities:
 ```
 
 For API keys, specify both the HTTP header and its value format, as in this
-example. `sbx` doesn't use `apiKey.inject[].scheme` in v3 kits.
+example. `sbx` ignores `apiKey.inject[].scheme` in this capability.
 
 For OAuth, use JSON credential files and a provider that returns the refresh
 token in `refresh_token`. `sbx` doesn't support TOML credential files or a
@@ -174,32 +172,9 @@ if any runtime credential targets it, even under a different service name.
 If you declare the same service for both phases, `sbx` uses the runtime
 declaration's credential settings in both phases.
 
-{{< /tab >}}
-{{< tab name="v2" >}}
-
-```yaml
-credentials:
-  - service: my-service
-    apiKey:
-      name: MY_SERVICE_TOKEN
-      proxyManaged: true
-      inject:
-        - domain: api.my-service.com
-          scheme: bearer
-
-permissions:
-  network:
-    allow: [api.my-service.com]
-```
-
-{{< /tab >}}
-{{< /tabs >}}
-
 Each service declares `apiKey`, `oauth`, or both. When both resolve at runtime,
-the API key takes precedence and OAuth acts as the fallback. For complete
-kit-side configuration, see
-[V3 credential definition](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/capabilities/com.docker.sandbox/credential@1.md)
-or [V2 credentials](/manuals/sandboxes/kits/kits-v2.md#credentials).
+the API key takes precedence and OAuth acts as the fallback. For the full list of
+settings, see the [credential capability](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/capabilities/com.docker.sandbox/credential@1.md).
 
 When building custom templates or installing agents manually in a shell
 sandbox, some agents require environment variables like `OPENAI_API_KEY` to be

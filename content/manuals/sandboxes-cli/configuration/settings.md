@@ -539,12 +539,13 @@ then require signatures:
 $ sbx settings set kit.requireSignature true
 ```
 
-The check applies when installing kits from local directories, Git, or OCI
-registries. ZIP kits can't carry verifiable signatures and are rejected.
+For v3 kits, use a signed OCI image. Local directories and Git sources
+don't support v3 signatures. See
+[Verify kit signatures](/manuals/sandboxes-cli/use-kits.md#verify-kit-signatures).
 
-A signature covers the kit's `spec.yaml` and `files/` content. It doesn't pin
-image tags or verify downloads performed by the kit's commands. See
-[sign and verify kits](/manuals/sandboxes/kits/kits-v2.md#sign-and-verify-kits).
+For v2 kits, a signature covers the kit's `spec.yaml` and `files/` content.
+It doesn't pin image tags or verify downloads performed by the kit's commands.
+ZIP kits can't carry verifiable signatures and are rejected.
 
 #### kit.trustedSigners {.wrap-anywhere}
 

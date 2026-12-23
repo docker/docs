@@ -24,8 +24,10 @@ To save and reuse an environment you've configured interactively, see
 ## Docker-provided images
 
 Built-in agent names resolve to Debian-based kits at
-`docker.io/sbx/<NAME>:latest`. To add tools to these agents, use
-[mixins](/manuals/sandboxes/kits/author/tool-mixins.md).
+`docker.io/sbx/<NAME>:latest`. See
+[What's included](/manuals/sandboxes-cli/agents/_index.md#whats-included)
+for a tooling summary and links to the public Docker Hardened Image definitions.
+To add tools to these agents, use [mixins](/manuals/sandboxes/kits/author/tool-mixins.md).
 
 The `docker/sandbox-templates` images described here are older Ubuntu-based
 images, separate from the built-in kits.
@@ -66,7 +68,7 @@ If you need a different operating system or want to choose every package,
 [use your own Linux image](#use-your-own-linux-image). You'll need to prepare
 the tools and user account that Docker Sandboxes expects yourself.
 
-## Use an image in a v3 workload
+## Use an image in a workload
 
 Start your workload's Dockerfile with `FROM`, then add the tools and
 configuration you need. Install system packages as `root`, and switch back
@@ -81,13 +83,13 @@ published kit, its capabilities don't carry over. Declare network access,
 credentials, storage, and hooks in your own descriptor. To keep an existing
 kit's capabilities and add tools, [compose a kit set](/manuals/sandboxes/kits/author/kit-sets.md).
 
-Your descriptor determines the kit format version. A v3 descriptor creates
-a v3 kit, including when you use a Docker template image as its base. See
+Your descriptor determines the kit format even when you use a Docker
+template image as the base. See
 [Version compatibility](/manuals/sandboxes/kits/_index.md#version-compatibility).
 
 ### Package an existing agent image
 
-This example packages Docker's OpenCode image as a v3 workload. The image
+This example packages Docker's OpenCode image as a workload. The image
 already has an agent installed, so you only need to choose its launch command
 and describe what it needs to run. You can run the resulting kit directly or
 include it in a set with additional tools.

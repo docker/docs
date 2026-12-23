@@ -9,14 +9,9 @@ aliases:
 
 {{< summary-bar feature_name="Docker Sandboxes sbx" >}}
 
-Build a kit to give your team a repeatable sandbox environment. You can
+Build a v3 kit to give your team a repeatable sandbox environment. You can
 package an agent, add a tool to use with different agents, or combine existing
 kits into one kit your team can run.
-
-> [!NOTE]
-> Select a v3 workload and v3 mixins together.
-> Built-in shortcuts such as `claude` and `codex` use v3 and accept v3 mixins.
-> See [Version compatibility](/manuals/sandboxes/kits/_index.md#version-compatibility).
 
 ## Choose what to author
 
@@ -28,7 +23,9 @@ kits into one kit your team can run.
   package a reusable tool with its network access and credentials.
 - [Build an agent workload](/manuals/sandboxes/kits/author/build-an-agent.md)
   to control the base environment, agent installation, and launch command.
-  You can also [use an existing agent image](/manuals/sandboxes/kits/author/base-images.md#use-an-image-in-a-v3-workload).
+  You can also [use an existing agent image](/manuals/sandboxes/kits/author/base-images.md#use-an-image-in-a-workload).
+- [Migrate a kit from v2 to v3](../migrate.md) to use it with v3 workloads
+  and mixins.
 - [Debug a kit](/manuals/sandboxes/kits/author/debug.md) when one of its
   install or startup commands fails. Read the progress output and the logs
   inside the sandbox.
@@ -168,7 +165,7 @@ minimum `sbx` versions, and Docker-specific restrictions.
 
 The guides here show how to use capabilities with Docker Sandboxes. For all
 descriptor fields and the rules for combining kits, see the
-[upstream v3 specification](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md).
+[Docker Sandbox Kit Specification](https://github.com/docker/sandbox-kit-spec/blob/main/docs/spec/SPEC-v3.md).
 
 ## Choose when setup runs
 
@@ -196,7 +193,7 @@ In `sbx`, install hooks receive a limited set of environment variables:
 basic process variables, proxy settings, and certificate paths. If your command
 needs another variable, name it in the hook's `env` list.
 
-For a v3 kit in a local sandbox, list each sandbox-provided identity variable
+In a local sandbox, list each sandbox-provided identity variable
 your startup hook uses in the hook's `env` field. This applies to
 `WORKSPACE_DIR`, `SANDBOX_NAME`, `SANDBOX_ID`, and `IS_SANDBOX`. Startup hooks
 inherit other sandbox environment variables.
@@ -217,7 +214,7 @@ capabilities:
 To see the printed path, check the [startup hook log](debug.md#find-the-logs-inside-the-sandbox).
 
 Sandbox containers set `SBX_AGENT` to the provisioned agent's name, such
-as `claude` or `codex`. For a v3 workload from a registry, the value is the
+as `claude` or `codex`. For a workload from a registry, the value is the
 last component of the kit's repository name. For example,
 `sbx run --name foo docker.io/me/my-custom-kit` sets `SBX_AGENT` to
 `my-custom-kit`. The `--name` flag names the sandbox and does not change

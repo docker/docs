@@ -6,38 +6,35 @@ weight: 20
 ---
 
 Credential injection lets an agent authenticate to a service without
-handling the API key itself. A proxy checks outgoing requests and adds
-the stored credential when the request matches the rules for that service.
+handling the API key itself. A proxy outside the sandbox checks outgoing
+requests and adds the appropriate credential to each matching request.
 
-## Service secrets in a local sandbox
+Imagine an agent that reads issues from your company's tracker and uses
+Anthropic to summarize them. The agent needs two credentials, one for
+each API. The proxy uses the destination of each request to decide which
+credential to supply.
 
-A local agent sends an HTTPS request with a placeholder such as
-`proxy-managed`. The host proxy checks the endpoint against the kit's service
-declaration and writes the credential into the specified header before
-forwarding the request. An agent that calls two providers can therefore use a
-different credential for each endpoint.
+{{< interactive-diagram src="../diagrams/two-credentials.yaml" >}}
 
-By default, credential injection for external endpoints requires HTTPS. When
-the proxy forwards a plaintext HTTP request without injecting a host
-credential, it preserves credentials the client supplied. If a credential
-binding forbids authentication to the destination, the proxy removes
-recognized authentication headers before forwarding.
+## Service secrets
 
-For a service that uses plaintext HTTP, you can opt in to injection for
-eligible API keys, OAuth access tokens, and custom secrets. Network policy and
-credential bindings still apply. See
-[`secret.allowPlaintextHTTP`](/manuals/sandboxes-cli/configuration/settings.md#secretallowplaintexthttp) for the
-available modes and the risks of sending credentials without encryption.
+To summarize an issue, the agent calls the Anthropic API. The agent's
+[kit](../kits/_index.md) refers to this service by the name `anthropic`.
+You save your API key under that same name in the [secret store](storage.md).
+That saved credential is a service secret.
 
-For requests from a sandbox, the proxy requires HTTPS to inject registry
-credentials and Docker sign-in tokens. Managed OAuth token exchanges also
-require HTTPS. The proxy rejects plaintext exchanges with HTTP 403, both at
-initial sign-in and during token refresh. Host-side pulls use separate
-[registry mirror settings](/manuals/sandboxes-cli/configuration/registry-mirror.md).
+The service name tells the proxy which credential to look up. The kit
+also tells the proxy where to send it. For Anthropic, the kit specifies
+that requests to `api.anthropic.com` use the key in the `x-api-key` header.
 
-Credential bindings record the mechanisms and destination domains you approve
-for a local kit. The proxy uses these approvals when supplying the credential.
-See [Configure credential bindings](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md).
+When you run a custom kit in a local sandbox, you approve which domains
+can receive the key. A [credential binding](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md)
+records that approval for the service.
+
+When the agent asks Anthropic to summarize the issue, it sends a placeholder
+such as `proxy-managed` in the `x-api-key` header. The proxy checks that
+`api.anthropic.com` matches the kit's rules and your approval, replaces
+the placeholder with the stored key, and forwards the request.
 
 ### OAuth sign-in
 
@@ -50,13 +47,25 @@ for a client that needs to read the provider's original token response. When
 the proxy passes that response through, the client can read the tokens inside
 the sandbox.
 
-## What triggers custom header injection
+## Custom secrets
 
-- With a local custom secret, the client sends the configured placeholder to
-  a matching host. The proxy substitutes the credential.
-- With a cloud CLI custom secret, the proxy sets the configured header on
-  requests to a matching destination host. It can supply the header even when
-  the client sends no placeholder.
-- With a console custom secret, copy the generated placeholder and use it
-  where the client expects the token. The proxy substitutes the value only
-  for requests to the configured hosts.
+With a custom secret, you specify which hosts can receive the credential.
+If the kit doesn't declare a service for the issue tracker, you can save
+the tracker's token with the hostname `issues.example.com` without
+changing the kit.
+
+When the agent requests an issue from `issues.example.com`, the local
+proxy replaces the custom secret's placeholder with the tracker's token.
+When the agent asks `api.anthropic.com` to summarize the issue, the proxy
+adds the Anthropic key and leaves the tracker's token out of the request.
+
+## Credential injection over plaintext HTTP
+
+In local sandboxes, the proxy injects credentials only into HTTPS requests by
+default. If a service uses plaintext HTTP, you can use
+[`secret.allowPlaintextHTTP`](/manuals/sandboxes-cli/configuration/settings.md#secretallowplaintexthttp)
+to enable injection for eligible API keys, OAuth access tokens, and custom
+secrets.
+
+Plaintext HTTP sends credentials without encryption. Anyone who intercepts
+the request can read the credential or modify the request in transit.

@@ -98,6 +98,13 @@ For `sbx diagnose --format json` and `--format yaml`, each entry in `checks`
 has a stable `id`. Match checks by `id` in scripts. The `name` field is
 display text and can change between releases.
 
+Use `sbx port ls SANDBOX --json` to list published ports. For local
+sandboxes, each active binding includes `host_ip`, `host_port`, `sandbox_port`,
+and `protocol`. For cloud sandboxes, use `sbx --cloud port ls SANDBOX --json`
+to get the `sandbox_port` and public `url`. The JSON output of `sbx port publish`
+and `sbx port unpublish` includes an `action` field with the value `published`
+or `unpublished`.
+
 For lists of identifiers without table headings, use `--quiet` or `-q`:
 
 | Command | Output |
@@ -110,43 +117,3 @@ Use `sbx run --no-progress` to suppress sandbox creation progress. For local
 sandboxes, `--no-progress` with `run` or `exec` also suppresses automatic start
 messages. Warnings, errors, and command results still appear, including the
 sandbox ID from `sbx run --detach`. Cloud `exec` doesn't support `--no-progress`.
-
-### Update scripts for v0.48.0
-
-{{< copy-as-prompt instruction="Update this repository's Docker Sandboxes CLI usage for v0.48.0 using the migration reference below. Inspect scripts and documentation, update affected commands and output parsers, and verify the changes. Preserve unrelated behavior." >}}
-
-Docker Sandboxes v0.48.0 changes flags and structured output. Update scripts
-that use the following flags:
-
-| Command | Previous flag | Replacement |
-| --- | --- | --- |
-| `sbx run`, `sbx env run` | `--detached` | `--detach` or `-d` |
-| `sbx env create`, `sbx env run` | `--auto-approve`, `-y` | `--force` or `-f` |
-| `sbx create` | `--quiet`, `-q` | `--no-progress` suppresses progress but still prints the creation summary |
-| `sbx template save` | `-d` for a description | `--description` |
-| `sbx diagnose` | `--output`, `-o` | `--format table`, `json`, `yaml`, or `github-issue` |
-| `sbx policy log` | `--quiet`, `-q` | Removed without a replacement |
-
-`sbx settings ls` is the primary command spelling. `sbx settings list` remains
-an alias. Replace the deprecated `sbx mcp add --skip_auth` with `--skip-auth`.
-Secret commands that default to global scope still accept the deprecated
-`--global` flag but print a warning to stderr. Omit the flag for those commands.
-
-JSON field names use `snake_case`. YAML uses the same representation. Update
-parsers for these commands:
-
-| Command | Structured output in v0.48.0 |
-| --- | --- |
-| `sbx ls` | A sandbox array, replacing `{sandboxes: [...]}`. `created_at` and `last_used_at` use RFC 3339 timestamps. Rows include `detached`. |
-| `sbx template ls` | An image array, replacing `{images: [...]}`. |
-| Local `sbx mcp ls` | A server array, replacing `{gateway: {...}, servers: [...]}`. Each row includes `gateway`. Cloud rows describe server usage across sandboxes and differ from local registration rows. |
-| `sbx policy log` | `{updated_at, allowed: [...], blocked: [...]}` for local and cloud output. See [Get the log as JSON or YAML](/manuals/ai-governance/local/test-monitor.md#get-the-log-as-json-or-yaml). |
-| `sbx --cloud policy ls` | Field names use `snake_case` instead of camelCase. |
-| `sbx ports` | Local rows contain `host_ip`, `host_port`, `sandbox_port`, and `protocol`. Cloud rows contain `sandbox_port` and `url`, replacing `port`. Local publish and unpublish results include `action: published` or `action: unpublished`. |
-| Cloud `sbx volume create`, `sbx volume ls`, `sbx volume inspect` | Fields such as `ID`, `Name`, and `CreatedAt` become `id`, `name`, and `created_at`. `volume inspect` defaults to human-readable details, so request a structured format explicitly. |
-| `sbx rm`, `sbx stop`, `sbx template rm`, `sbx volume rm` | An array of results with `action`, `resource`, `name`, and optional `id` and `error`, including missing or failed targets. Actions are lowercase: `removed`, `stopped`, `removing`, `stopping`, or `failed`. |
-
-For example, replace the jq filter `.sandboxes[].name` with `.[].name` when
-extracting sandbox names from `sbx ls --json`.
-
-{{< /copy-as-prompt >}}

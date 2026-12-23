@@ -14,6 +14,10 @@ start the agent. If you usually install other tools or copy in project
 instructions before you start working, you can put those in a kit too and
 reuse them across sandboxes.
 
+This documentation covers v3, the current kit format. The v1 and v2
+formats are deprecated and no longer maintained. If you have a v2 kit,
+see [Migrate a kit from v2 to v3](migrate.md).
+
 ## Workloads and mixins
 
 The Codex kit is a *workload kit*. A sandbox runs one workload, which
@@ -36,7 +40,7 @@ instructions.
 
 If your package manager needs access to a private registry, the kit can
 declare the registry host and the credential to use. You supply the
-[credential as a service secret](../credentials/_index.md#choose-a-secret-for-an-api), and the sandbox's
+[credential as a service secret](../credentials/_index.md#service-secrets), and the sandbox's
 [network policy](../network-access.md) determines whether
 the connection is allowed. A published kit packages these declarations with
 the software in a container image.
@@ -63,15 +67,13 @@ supplies each required tool. For details, see
 
 ## Version compatibility
 
-Docker recommends v3 for kit authors. To run v3 kits with the CLI, use
-`sbx` v0.45 or later. Built-in CLI names such as `claude` and `codex`
-select v3 workloads. Pair them with v3 mixins. The v1 and v2 formats are
-deprecated and no longer maintained. You can't combine v1 or v2 kits with
-v3 kits.
+To run v3 kits with the CLI, use `sbx` v0.45 or later. Built-in names such
+as `claude` and `codex` select v3 workloads and accept only v3 mixins. You
+can't combine v1 or v2 kits with v3 kits.
 
 A kit's capabilities can require a later release or a local sandbox. See
 [Kit capability support](/manuals/sandboxes/kits/author/capabilities.md)
-for details. For existing v2 kits, see [Kits v2](kits-v2.md).
+for details.
 
 ## Choose your next step
 
@@ -81,7 +83,7 @@ for details. For existing v2 kits, see [Kits v2](kits-v2.md).
 - [Author kits](/manuals/sandboxes/kits/author/_index.md) to build an agent environment,
   package a tool, or combine kits into a set to share with your team.
 - Explore the [sandbox-kit-spec repository](https://github.com/docker/sandbox-kit-spec)
-  for the authoritative v3 specification, build frontend, and examples.
+  for the kit specification, build frontend, and examples.
 
 To save an environment you've configured inside a sandbox,
 see [Save a sandbox as a template](/manuals/sandboxes-cli/usage.md#saving-a-sandbox-as-a-template).

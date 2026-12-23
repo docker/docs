@@ -12,7 +12,9 @@
 {{- .Page.Store.Set "interactive-diagram" true -}}
 <figure
   id="{{ $id }}"
-  class="interactive-diagram interactive-diagram--{{ $type }} not-prose my-6"
+  class="interactive-diagram interactive-diagram--{{ $type }}{{ if $diagram.canvas.compact }}
+    interactive-diagram--compact
+  {{ end }} not-prose my-6"
   data-interactive-diagram
   data-diagram-type="{{ $type }}"
   aria-labelledby="{{ $id }}-title"

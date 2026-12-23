@@ -37,6 +37,7 @@
     // Thread of the in-browser assistant. Kept apart from threadId, which only the legacy
     // backend knows.
     assistantThreadId: $persist(null).using($gordonStorage).as('gordon-assistant-threadId'),
+    previousThread: $persist(null).using($gordonStorage).as('gordon-previous-thread'),
     includePageContext: $persist(true).using($gordonStorage).as('gordon-includePageContext'),
     maxTurnsPerThread: 50,
     isBrowserAssistant: window.GORDON_BACKEND === 'browser',
@@ -67,6 +68,9 @@
       // Watch for query from store and populate input
       this.$watch('$store.gordon.query', (query) => {
         if (query) {
+          if (this.messages.length > 0) {
+            this.startNewChat({ focus: false })
+          }
           this.currentQuestion = query
           const shouldAutoSubmit = this.$store.gordon.autoSubmit
           this.$nextTick(() => {
@@ -414,17 +418,61 @@
       })
     },
 
-    clearChat() {
-      if (confirm('Clear all messages?')) {
-        this.abortController?.abort()
-        this.messages = []      // $persist auto-saves empty array
-        this.threadId = null    // $persist auto-removes from sessionStorage
-        this.assistantThreadId = null
-        this.isLoading = false
-        this.announcement = 'Chat cleared.'
-        this.$nextTick(() => this.$refs.input?.focus())
-        this.error = null
+    startNewChat({ focus = true } = {}) {
+      this.abortController?.abort()
+      const savedMessages = this.messages
+        .filter(m => !m.isStreaming || m.content)
+        .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
+      if (savedMessages.length > 0) {
+        this.previousThread = {
+          messages: savedMessages,
+          threadId: this.threadId,
+          assistantThreadId: this.assistantThreadId
+        }
       }
+      this.messages = []      // $persist auto-saves empty array
+      this.threadId = null    // $persist auto-removes from sessionStorage
+      this.assistantThreadId = null
+      this.isLoading = false
+      this.assistantStatus = ''
+      this.error = null
+      this.announcement = 'Started a new chat.'
+      if (focus) this.focusComposer()
+    },
+
+    // The control that had focus may be removed or disabled by the next DOM update, and focus on
+    // the body would stop Escape from reaching the drawer. Focus now, before that update, and again
+    // after it, when the composer may be enabled. $refs resolves from the element that called this,
+    // which the update may remove, so read the refs first.
+    focusComposer() {
+      const { input, closeButton } = this.$refs
+      const focus = () => (input && !input.disabled ? input : closeButton)?.focus()
+      focus()
+      this.$nextTick(focus)
+    },
+
+    resumePreviousThread() {
+      if (!this.previousThread) return
+      this.abortController?.abort()
+      const prev = this.previousThread
+      const currentMessages = this.messages
+        .filter(m => !m.isStreaming || m.content)
+        .map(m => (m.isStreaming ? { ...m, isStreaming: false, stopped: true } : m))
+      this.previousThread = currentMessages.length > 0
+        ? {
+            messages: currentMessages,
+            threadId: this.threadId,
+            assistantThreadId: this.assistantThreadId
+          }
+        : null
+      this.messages = prev.messages
+      this.threadId = prev.threadId ?? null
+      this.assistantThreadId = prev.assistantThreadId ?? null
+      this.isLoading = false
+      this.assistantStatus = ''
+      this.error = null
+      this.announcement = 'Switched to previous chat.'
+      this.focusComposer()
     },
 
     formatMessageContent(message) {
@@ -553,29 +601,19 @@
         <h2 id="gordon-title">Ask Docker</h2>
       </div>
       <div class="flex items-center gap-2">
-        <div data-tooltip-wrapper class="relative">
-          <button
-            @click="clearChat()"
-            aria-label="Start a new chat"
-            class="gordon-header-action"
-            :disabled="messages.length === 0"
-          >
-            {{ partial "ui-icon.html" (dict "name" "refresh-cw") }}
-          </button>
-          <div
-            id="gordon-tooltip"
-            data-tooltip-body
-            class="absolute top-0 left-0 hidden rounded-sm bg-gray-900 p-2 text-sm whitespace-nowrap text-white"
-            role="tooltip"
-          >
-            Start a new chat
-            <div
-              data-tooltip-arrow
-              class="absolute h-2 w-2 rotate-45 bg-gray-900"
-            ></div>
-          </div>
-        </div>
         <button
+          type="button"
+          @click="startNewChat()"
+          aria-label="New chat"
+          title="Start a new chat"
+          class="gordon-header-action"
+          :disabled="messages.length === 0"
+        >
+          {{ partial "ui-icon.html" (dict "name" "plus") }}
+          <span class="gordon-btn-label">New chat</span>
+        </button>
+        <button
+          x-ref="closeButton"
           @click="$store.gordon.close()"
           title="Close chat drawer"
           class="gordon-header-action"
@@ -592,6 +630,29 @@
       aria-atomic="true"
       x-text="announcement"
     ></p>
+    <template x-if="previousThread">
+      <div class="gordon-thread-bar" role="group" aria-label="Chats">
+        <span>Started a new chat.</span>
+        <button
+          type="button"
+          class="gordon-thread-switch"
+          @click="resumePreviousThread()"
+        >
+          Switch to previous chat (<span
+            x-text="previousThread.messages.filter(m => m.role === 'user').length"
+          ></span
+          >)
+        </button>
+        <button
+          type="button"
+          class="gordon-thread-dismiss"
+          aria-label="Dismiss previous chat"
+          @click="previousThread = null; focusComposer()"
+        >
+          &times;
+        </button>
+      </div>
+    </template>
     <!-- Messages container -->
     <div
       x-ref="messagesContainer"
@@ -827,7 +888,7 @@
             <span x-text="maxTurnsPerThread"></span> questions per thread. For
             better answer quality, start a new thread.
           </p>
-          <button @click="clearChat()" class="gordon-restart">
+          <button @click="startNewChat()" class="gordon-restart">
             Start a new thread
           </button>
         </div>

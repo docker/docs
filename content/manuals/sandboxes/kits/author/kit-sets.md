@@ -23,8 +23,8 @@ A set can contain one workload and any number of mixins. Together, they
 provide a complete sandbox environment. You can also make a set of only
 mixins, to share tools and settings that users add to a workload with `--kit`.
 
-Choose v3 kits that work together. For example, you could combine an agent
-workload with a linter mixin and a mixin that adds your team's configuration.
+For example, you could combine an agent workload with a linter mixin and
+a mixin that adds your team's configuration.
 To package a tool of your own, see
 [Build a tool mixin](/manuals/sandboxes/kits/author/tool-mixins.md).
 
@@ -53,7 +53,7 @@ kits:
   - ref: <MIXIN_REFERENCE>
 ```
 
-Replace `<MIXIN_REFERENCE>` with a published v3 mixin's full image reference.
+Replace `<MIXIN_REFERENCE>` with the full image reference of a published mixin.
 Choose a different workload reference to use another agent or environment.
 The components supply their own network rules and credential requests, so
 the set doesn't need to repeat them.

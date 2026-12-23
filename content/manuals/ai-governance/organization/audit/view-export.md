@@ -38,14 +38,20 @@ The **Audit events** view includes summary tiles for **Events**, **Allowed**,
 **Denied**, and **Consent required**. **Consent required** counts the events
 with an Approval required decision. The event table includes:
 
-| Column    | Description                                                         |
-| --------- | ------------------------------------------------------------------- |
-| Time      | When Docker recorded the event.                                     |
-| Event     | The event type or policy action.                                    |
-| Principal | The Docker user associated with the event.                          |
-| Resource  | The target resource, such as a domain, file path, or tool.          |
-| Decision  | The governance decision, such as Allow, Deny, or Approval required. |
-| Agent     | The AI agent associated with the event, when Docker knows it.       |
+| Column           | Description                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Time             | When Docker recorded the event.                                                           |
+| Event            | The event type or policy action.                                                          |
+| Principal        | The Docker user associated with the event.                                                |
+| Resource         | The target resource, such as a domain, file path, or tool.                                |
+| Decision         | The governance decision, such as Allow, Deny, or Approval required.                       |
+| Agent            | The AI agent associated with the event, when Docker knows it.                             |
+| Enforcement mode | Whether your organization policy was enforced for the request: Enforced, Audited, or Off. |
+
+Audited means your organization policy wasn't enforced for the request. An
+audited request can still be denied by a local rule on the developer's
+machine. For more details, see
+[Turn on AI governance](../manage-governance.md#turn-on-ai-governance).
 
 For every field in a record and what its values mean, see
 [Audit record reference](../../reference/audit-records.md).

@@ -127,9 +127,38 @@
 
 .gordon-header-action {
   display: flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.5rem;
   border-radius: 0.5rem;
   color: var(--color-muted-foreground);
+}
+.gordon-btn-label {
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.gordon-thread-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--color-info-subtle);
+  color: var(--color-info-subtle-foreground);
+  font-size: 0.8125rem;
+}
+.gordon-thread-switch {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 550;
+}
+.gordon-thread-dismiss {
+  margin-left: auto;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 0.25rem;
 }
 .gordon-header-action:enabled:hover {
   background: var(--color-accent);

@@ -75,6 +75,12 @@
   font-family: var(--font-sans);
 }
 
+.interactive-diagram--compact .interactive-diagram__svg {
+  min-width: 0;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
 .interactive-diagram__boundary rect {
   fill: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
   stroke: var(--diagram-structure);
@@ -480,6 +486,10 @@
   .interactive-diagram__controls {
     gap: 0.25rem;
     padding-inline: 0.75rem;
+  }
+
+  .interactive-diagram--compact .interactive-diagram__controls {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .interactive-diagram__progress {

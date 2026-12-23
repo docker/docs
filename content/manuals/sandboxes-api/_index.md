@@ -1,8 +1,8 @@
 ---
 title: Docker Sandboxes SDK
 linkTitle: Sandboxes API and SDK
-description: Create local and cloud sandboxes and run commands from your application with the Go SDK or REST API.
-keywords: Docker Sandboxes, Cloud, REST API, Go SDK
+description: Create local and cloud sandboxes and run commands from your application with the Go SDK, TypeScript SDK, or REST API.
+keywords: Docker Sandboxes, Cloud, REST API, Go SDK, TypeScript SDK
 weight: 15
 aliases:
   - /ai/sandboxes-api/
@@ -17,9 +17,9 @@ cascade:
   params:
     apiReferenceBanner: false
 grid:
-  - title: Get started with Go
-    description: Install the Go SDK and run your first command in a local sandbox.
-    link: /sandboxes-api/go-sdk/get-started/
+  - title: Get started with the SDK
+    description: Install the Go or TypeScript SDK and run your first command in a local sandbox.
+    link: /sandboxes-api/sdk/get-started/
     icon: code
   - title: Get started with the REST API
     description: Create a sandbox, run a command, and clean up with the REST API.
@@ -27,9 +27,12 @@ grid:
     icon: terminal
 ---
 
-Use the Go SDK or REST API to create and manage isolated sandboxes from your
-application. Run agents, tools, and jobs on your machine or in Docker Cloud
-Sandboxes.
+Use the Go SDK, TypeScript SDK, or REST API to create and manage isolated
+sandboxes from your application. Run agents, tools, and jobs on your machine
+or in Docker Cloud Sandboxes.
+
+{{< tabs group="sandboxes-sdk" persist=true >}}
+{{< tab name="Go" >}}
 
 ```go
 package main
@@ -52,12 +55,27 @@ func main() {
 }
 ```
 
-This Go program starts a local sandbox, runs `echo`, and prints what the command
+{{< /tab >}}
+{{< tab name="TypeScript" >}}
+
+```typescript
+import { Client } from "@docker/sandbox-sdk";
+
+const client = Client.local();
+
+await using sandbox = await client.sandboxes.create();
+
+const { stdout } = await sandbox.execFile("echo", ["hello world"]);
+process.stdout.write(stdout);
+```
+
+{{< /tab >}}
+{{< /tabs >}}
+
+Each example starts a local sandbox, runs `echo`, and prints what the command
 returns. It deletes the sandbox on exit.
 
 {{< grid cols=2 level=2 >}}
-
-Python and TypeScript SDKs are coming soon.
 
 Report issues in the [Docker Sandboxes SDK issue tracker](https://github.com/docker/sandbox-sdk/issues).
 

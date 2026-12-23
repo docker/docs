@@ -24,7 +24,7 @@ your monthly allowance goes into that balance once your payment clears.
 
 Bring your own provider to use its models with your existing account. The
 provider bills you for inference. If you use an API key, [save it as a
-service secret](credentials/_index.md#choose-a-secret-for-an-api) for the
+service secret](credentials/_index.md#service-secrets) for the
 provider. For example, Claude Code can use an Anthropic API key in both
 local and cloud sandboxes. Some agents also support subscription sign-in,
 such as signing in to Claude Code with a Claude subscription locally.
