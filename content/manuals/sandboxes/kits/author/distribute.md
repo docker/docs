@@ -1,6 +1,6 @@
 ---
 title: Build and distribute kits
-description: Build and publish v3 kit images, share source through Git, and sign images for distribution.
+description: Build and publish kit images, share source through Git, and sign images for distribution.
 keywords: sandboxes, sbx, kits, v3, workloads, mixins
 weight: 30
 aliases:
@@ -13,8 +13,8 @@ Once you've [authored a kit](/manuals/sandboxes/kits/author/_index.md),
 share it by publishing an image to a registry or its source to Git.
 Publish an image when teammates need a reference they can launch directly
 or when they need to [verify your kit's signature](#sign-and-verify-kits).
-Share the source when you want teammates to build it with the CLI. The CLI
-cannot sign v3 source references.
+Share the source when you want teammates to build it with the CLI. To sign a kit,
+publish it as an image.
 
 ## Publish an image
 

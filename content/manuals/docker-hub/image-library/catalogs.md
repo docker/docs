@@ -67,9 +67,6 @@ simplifies the model management experience.
 coding agent needs to run in a [Docker Sandbox](../../sandboxes/_index.md):
 its image, tools, credentials, network rules, and startup commands.
 
-Follow the publisher's instructions for the kit's schema version and role.
-A kit that defines a complete environment is the main reference passed to
-`sbx run`. Add mixins with `--kit`. Components in one sandbox must use
-compatible kit formats. See [Kits](/manuals/sandboxes/kits/_index.md) for
-the v3 model and [Kits v2](/manuals/sandboxes/kits/kits-v2.md) for
-kits used with built-in agents.
+Pass a workload to `sbx run` and add mixins with `--kit`. Built-in agents
+such as `claude` and `codex` use v3 workloads and accept only v3 mixins. See
+[Kits](/manuals/sandboxes/kits/_index.md) for details.

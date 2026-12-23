@@ -77,17 +77,11 @@ Extensions](/manuals/extensions/_index.md).
 Docker Hub hosts kits for [Docker Sandboxes](/manuals/sandboxes/_index.md),
 which run AI coding agents in isolated microVM sandboxes. A kit packages what
 an agent needs to run in a sandbox, such as its image, tools, credentials,
-network rules, and startup commands. In the v2 format, kits have two kinds:
+network rules, and startup commands.
 
-- Sandbox: Defines a full agent from scratch, including its image and
-  entrypoint.
-- Mixin: Layers tools, credentials, or configuration onto an existing agent.
-
-Docker recommends the v3 format for new kits. V3 uses workloads and mixins,
-and supports publishing them together as a kit set. See the
-[Kits overview](/manuals/sandboxes/kits/_index.md) for v3 and version
-compatibility. V2 remains supported. See the
-[v2 reference](/manuals/sandboxes/kits/kits-v2.md) for details.
+In v3, a workload provides the agent or shell. Mixins add tools or
+configuration. You can publish a workload and its mixins together as a
+[kit set](/manuals/sandboxes/kits/_index.md#kit-sets).
 
 #### Helm charts
 
