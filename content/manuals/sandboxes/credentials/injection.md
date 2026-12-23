@@ -14,6 +14,8 @@ Anthropic to summarize them. The agent needs two credentials, one for
 each API. The proxy uses the destination of each request to decide which
 credential to supply.
 
+{{< interactive-diagram src="../diagrams/two-credentials.yaml" >}}
+
 ## Service secrets
 
 To summarize an issue, the agent calls the Anthropic API. The agent's
