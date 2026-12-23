@@ -32,7 +32,7 @@
     error: null,
     announcement: '',
     messages: $persist([]).using($gordonStorage).as('gordon-messages'),
-    currentQuestion: '',
+    currentQuestion: $persist('').using($gordonStorage).as('gordon-draft'),
     threadId: $persist(null).using($gordonStorage).as('gordon-threadId'),
     // Thread of the in-browser assistant. Kept apart from threadId, which only the legacy
     // backend knows.
@@ -57,12 +57,11 @@
         else message.question = question
       }
 
-      this.$watch('$store.gordon.isOpen', async (isOpen) => {
-        if (!isOpen || !this.isBrowserAssistant) return
-        this.isBrowserAssistant = await this.$store.gordon.backend() === 'browser'
-        if (this.isBrowserAssistant) {
-          this.startAssistant().catch((err) => console.error('Gordon:', err))
-        }
+      if (this.$store.gordon.isOpen) this.restoreView()
+      this.$watch('$store.gordon.isOpen', (isOpen) => {
+        if (!isOpen) return
+        this.restoreView()
+        this.warmUpAssistant()
       })
 
       // Watch for query from store and populate input
@@ -86,6 +85,33 @@
           this.$store.gordon.autoSubmit = false
         }
       })
+    },
+
+    // Runs when the drawer opens, and on page load when it was left open. Hiding the drawer
+    // resets its scroll position, so the saved one is applied each time.
+    restoreView() {
+      this.$nextTick(() => {
+        if (this.currentQuestion) this.resizeInput()
+        const top = Number(this.$gordonStorage.getItem('gordon-scroll'))
+        if (top && this.$refs.messagesContainer) this.$refs.messagesContainer.scrollTop = top
+      })
+    },
+
+    // Runs when the reader opens or interacts with the drawer, not when it's left open on page
+    // load: starting the assistant on every page would cost readers who only browse.
+    async warmUpAssistant() {
+      if (!this.isBrowserAssistant) return
+      this.isBrowserAssistant = await this.$store.gordon.backend() === 'browser'
+      if (this.isBrowserAssistant) {
+        this.startAssistant().catch((err) => console.error('Gordon:', err))
+      }
+    },
+
+    resizeInput() {
+      const input = this.$refs.input
+      if (!input) return
+      input.style.height = 'auto'
+      input.style.height = Math.min(160, input.scrollHeight) + 'px'
     },
 
     getTurnCount() {
@@ -462,7 +488,8 @@
         ? {
             messages: currentMessages,
             threadId: this.threadId,
-            assistantThreadId: this.assistantThreadId
+            assistantThreadId: this.assistantThreadId,
+            switched: true
           }
         : null
       this.messages = prev.messages
@@ -487,6 +514,14 @@
       this.currentQuestion = chip.dataset.gordonFollowUp
       this.$refs.input?.focus()
       this.askQuestion()
+    },
+
+    // On narrow screens the drawer covers the page, so it closes when a link opens in this tab.
+    // The conversation, draft and scroll position are kept for when it reopens.
+    followLink(event) {
+      const link = event.target.closest('a[href]')
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      if (window.matchMedia('(width < 700px)').matches) this.$store.gordon.close()
     },
 
     async getCopyText(content) {
@@ -586,6 +621,9 @@
     aria-labelledby="gordon-title"
     :data-chat-status="isLoading ? 'answering' : (error ? 'error' : 'idle')"
     x-show="$store.gordon.isOpen"
+    @focusin.once="warmUpAssistant()"
+    @pointerenter.once="warmUpAssistant()"
+    @pointerdown.once="warmUpAssistant()"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-x-full"
     x-transition:enter-end="translate-x-0"
@@ -632,7 +670,7 @@
     ></p>
     <template x-if="previousThread">
       <div class="gordon-thread-bar" role="group" aria-label="Chats">
-        <span>Started a new chat.</span>
+        <span x-show="!previousThread.switched">Started a new chat.</span>
         <button
           type="button"
           class="gordon-thread-switch"
@@ -656,7 +694,8 @@
     <!-- Messages container -->
     <div
       x-ref="messagesContainer"
-      @click="askFollowUp($event)"
+      @click="askFollowUp($event); followLink($event)"
+      @scroll.debounce.100ms="$gordonStorage.setItem('gordon-scroll', $el.scrollTop)"
       class="gordon-messages"
     >
       <!-- Welcome message when empty -->
@@ -905,7 +944,7 @@
             aria-label="Ask a question about Docker"
             aria-describedby="gordon-privacy-notice"
             x-model="currentQuestion"
-            @input="$el.style.height = 'auto'; $el.style.height = Math.min(160, $el.scrollHeight) + 'px'"
+            @input="resizeInput()"
             @keydown.enter="if (!$event.shiftKey && !$event.isComposing) { $event.preventDefault(); askQuestion() }"
             placeholder="Ask a question about Docker..."
             rows="3"
