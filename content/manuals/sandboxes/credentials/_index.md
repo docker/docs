@@ -15,23 +15,27 @@ adds the API key to matching requests so the agent can use the service without
 reading the key. [Where you save the secret](storage.md) determines which
 sandboxes can use it.
 
-## Choose a secret for an API
+## Service secrets
 
-If one of your [kits](../kits/_index.md) declares the service, save a
-service secret. For example, to use Claude Code with an Anthropic API key,
-save the key for the Anthropic service. The kit specifies which requests
-use that key. You can save the secret with the
+Use a service secret for [built-in services](/manuals/sandboxes-cli/configuration/credentials/_index.md#built-in-services)
+such as Anthropic, OpenAI, and GitHub. Your [kit](../kits/_index.md) can
+also define services of its own. In both cases, the authentication rules
+are already in place. You supply the credential.
+
+For example, to use Claude Code with an Anthropic API key, save the key
+for the Anthropic service with the
 [CLI](/manuals/sandboxes-cli/configuration/credentials/_index.md#store-a-secret)
 or in the [web console](/manuals/sandboxes-web/secrets.md#configure-a-secret).
 Some agents also support signing in to a provider with OAuth.
 
 ## Custom secrets
 
-A custom secret gives a sandbox access to an API whose authentication
-settings you supply. For example, an agent might need to look up an issue in
-your company's internal tracker. If the kit has no service declaration for
-that tracker, create a custom secret with the tracker's API token and
-hostname. You can use the existing kit.
+Use a custom secret if the service isn't built in and your kit doesn't
+define it. You specify which hosts can receive the credential.
+
+For example, if your agent needs to look up an issue in your company's
+internal tracker, create a custom secret with the tracker's API token
+and hostname. You can use the existing kit.
 
 [Configure a custom secret with the CLI](/manuals/sandboxes-cli/configuration/credentials/custom-secrets.md)
 or [add one in the web console](/manuals/sandboxes-web/secrets.md#add-a-custom-secret).
