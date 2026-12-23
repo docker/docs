@@ -29,7 +29,7 @@ required the user to have previously approved the service and subsequently
 launch the modified kit.
 
 Upgrade to Docker Sandboxes
-[0.55.0](/manuals/ai/sandboxes/release-notes.md#0550) or later.
+[0.55.0](/manuals/sandboxes-cli/release-notes.md#0550) or later.
 
 ## Docker Desktop 4.97.0 security update: CVE-2026-114409
 
@@ -119,7 +119,7 @@ security updates and rebuild the images before creating more sandboxes.
 ## Docker Sandboxes 0.42.0 security update: CVE-2026-77179 and CVE-2026-79994
 
 Two vulnerabilities in Docker Sandboxes were fixed on September 7 in the
-[0.42.0](/manuals/ai/sandboxes/release-notes.md#0420) release:
+[0.42.0](https://github.com/docker/sbx-releases/releases/tag/v0.42.0) release:
 
 - Addressed [CVE-2026-77179](https://www.cve.org/cverecord?id=CVE-2026-77179),
   where the virtio-fs host server on macOS followed symlinks when reopening an
@@ -137,8 +137,8 @@ Two vulnerabilities in Docker Sandboxes were fixed on September 7 in the
   capabilities provided by that socket. Versions 0.37.0 up to but not including
   0.42.0 are affected. [High]
 
-If you can't update to [0.42.0](/manuals/ai/sandboxes/release-notes.md#0420) or
-later, use [clone mode](/manuals/ai/sandboxes/usage.md#clone-mode) and avoid
+If you can't update to [0.42.0](https://github.com/docker/sbx-releases/releases/tag/v0.42.0) or
+later, use [clone mode](/manuals/sandboxes-cli/usage.md#clone-mode) and avoid
 adding read-write host mounts.
 
 ## Docker Desktop 4.86.0 security update: CVE-2026-17106

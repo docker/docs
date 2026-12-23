@@ -47,12 +47,12 @@ $ sudo apt install docker-sbx
 {{< /tabs >}}
 
 Local sandboxes also require hardware virtualization. Before starting a local
-sandbox, follow the [platform prerequisites](/manuals/ai/sandboxes/install.md#prerequisites)
+sandbox, follow the [platform prerequisites](/manuals/sandboxes-cli/install.md#prerequisites)
 to set up Windows Hypervisor Platform or KVM where needed. Cloud sandboxes do
 not require local virtualization.
 
 For manual downloads, machine-wide deployment, and troubleshooting, see the
-[full Sandboxes installation instructions](/manuals/ai/sandboxes/install.md).
+[full Sandboxes installation instructions](/manuals/sandboxes-cli/install.md).
 
 ## Check the installation and sign in
 
@@ -61,4 +61,5 @@ $ sbx version
 $ sbx login
 ```
 
-The login command opens your browser to sign in to Docker.
+The login command opens your browser to sign in to Docker. Next,
+[start your first sandbox](/manuals/sandboxes/get-started.md).

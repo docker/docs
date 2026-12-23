@@ -40,7 +40,7 @@
       "title": "AI Governance",
       "source": "content/reference/api/ai-governance/api.yaml",
       "owner": "docker/governor-services",
-      "manual": "/manuals/ai/governance/organization/policies/",
+      "manual": "/manuals/ai-governance/organization/policies/",
       "connection": "hosted",
       "guides": []
     },
@@ -50,10 +50,10 @@
       "title": "AI Governance Audit Logs",
       "source": "content/reference/api/ai-governance-audit-logs/api.yaml",
       "owner": "docker/docs",
-      "manual": "/manuals/ai/governance/organization/audit/",
+      "manual": "/manuals/ai-governance/organization/audit/",
       "connection": "hosted",
       "guides": [
-        "/manuals/ai/governance/organization/audit/api.md"
+        "/manuals/ai-governance/organization/audit/api.md"
       ]
     },
     {
@@ -62,12 +62,12 @@
       "title": "Docker Sandboxes",
       "source": "content/reference/api/sandboxes/openapi.yaml",
       "owner": "docker/docs",
-      "manual": "/manuals/ai/sandboxes-api/http-api/",
+      "manual": "/manuals/sandboxes-api/http-api/",
       "connection": "hosted",
       "experimental": true,
       "guides": [
-        "/manuals/ai/sandboxes-api/http-api/get-started.md",
-        "/manuals/ai/sandboxes-api/authentication.md"
+        "/manuals/sandboxes-api/http-api/get-started.md",
+        "/manuals/sandboxes-api/authentication.md"
       ],
       "bearerTokenVariable": "DOCKER_API_TOKEN"
     },
@@ -77,7 +77,7 @@
       "title": "Legacy Docker Sandboxes",
       "source": "content/reference/api/sandboxes/api.yaml",
       "owner": "docker/docs",
-      "manual": "/manuals/ai/sandboxes-api/",
+      "manual": "/manuals/sandboxes-api/",
       "connection": "hosted",
       "experimental": false,
       "guides": [],

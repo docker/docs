@@ -65,7 +65,7 @@ For more frequently asked questions, see the [FAQs](/manuals/desktop/troubleshoo
 
 ### Security
 
-- Fixed an issue in Enhanced Container Isolation where sensitive VM device nodes under `/dev` were world-accessible to unprivileged container processes.
+- Fixed [CVE-2026-152995](https://www.cve.org/cverecord?id=CVE-2026-152995), where sensitive VM device nodes under `/dev` were world-accessible to unprivileged container processes with Enhanced Container Isolation enabled.
 
 ## 4.102.0
 
@@ -1203,7 +1203,7 @@ Fixed Enhanced Container Isolation not being enforced when the sign-in completed
 
 #### For all platforms
 
-- The experimental `docker sandbox` plugin has been removed. Migrate to [`docker sbx`](/manuals/ai/sandboxes/_index.md).
+- The experimental `docker sandbox` plugin has been removed. Migrate to [`docker sbx`](/manuals/sandboxes-cli/_index.md).
 - Fixed an issue where running out of disk space showed a generic error dialog instead of a clear **Disk full** message prompting users to free up space and restart.
 - Fixed an issue where using `docker -c desktop-linux` while a cloud context was active would silently route commands to the cloud engine instead of the local desktop Linux engine.
 - Fixed a bug where the backend would incorrectly report a stopped VM as running after an idle shutdown, especially when Enhanced Container Isolation was enabled.
@@ -2032,7 +2032,7 @@ Fixed Enhanced Container Isolation not being enforced when the sign-in completed
 
 ### New
 
-- A new version of [Docker Sandboxes](/manuals/ai/sandboxes/_index.md) is now available on Docker Desktop. It provides a secure, isolated, microVM-based environment for running coding agents.
+- A new version of [Docker Sandboxes](/manuals/sandboxes/_index.md) is now available on Docker Desktop. It provides a secure, isolated, microVM-based environment for running coding agents.
 
 ### Updates
 

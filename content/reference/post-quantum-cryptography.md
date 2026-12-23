@@ -46,7 +46,7 @@ hybrid key exchange uses it when your client offers it.
 
 Docker Sandboxes (`sbx`) offers hybrid key exchange by default on the
 connections its CLI and daemon make. The
-[`tls.postQuantumKeyExchange`](/manuals/ai/sandboxes/configuration/settings.md#tlspostquantumkeyexchange)
+[`tls.postQuantumKeyExchange`](/manuals/sandboxes-cli/configuration/settings.md#tlspostquantumkeyexchange)
 setting, available in `sbx` 0.55 or later, controls it. Turn the setting off
 only if a firewall or proxy can't handle the larger TLS handshake.
 

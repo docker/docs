@@ -18,6 +18,8 @@ In this section, learn about:
   Docker Official Images, Verified Publisher content, and Docker-Sponsored Open
   Source Software images, all vetted for security and reliability to streamline
   your workflows.
+- [Security metadata](./security-metadata.md): Check the signatures, SBOMs,
+  and provenance attestations attached to an image.
 - [Generative AI](./catalogs.md): Explore Docker Hub's generative AI catalogs
   and sandbox kits.
 - [Mirroring](./mirror.md): Learn how to create a mirror of Docker Hub's

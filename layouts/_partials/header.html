@@ -29,9 +29,14 @@
           >Search or ask</span
         ><kbd aria-hidden="true">⌘ K</kbd>
       </button>
+      {{/* The Gordon uptime probe (docker/gordon metrics/chatprobe) opens the
+        chat with this button by its data-testid, not its label. Keep it when
+        moving or relabeling the control that opens #gordon-chat.
+      */}}
       <button
         type="button"
         class="header-ask"
+        data-testid="gordon-chat-toggle"
         marlin-action="ask-gordon-button"
         @click="$store.gordon.toggle()"
         @mouseenter="$store.gordon.prefetch()"

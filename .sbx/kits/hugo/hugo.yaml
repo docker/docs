@@ -1,0 +1,16 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Hugo Extended
+description: Installs the Hugo Extended version used to build Docker Docs.
+sourceUrl: https://github.com/docker/docs
+licenses: [Apache-2.0]
+version: "1.0.0"
+
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      content: |
+        Hugo Extended is on PATH. From the repository root, run `npm ci` to
+        install the site dependencies, then run `hugo server --bind 0.0.0.0`
+        to preview the site on port 1313.

@@ -1,23 +1,19 @@
 {
   "agentic-platform": {
-    "label": "Docker Agentic Platform",
-    "root": "/manuals/agentic-platform",
+    "label": "Sandboxes web console",
+    "root": "/manuals/sandboxes-web",
     "category": "ai",
     "references": []
   },
   "sandboxes": {
     "label": "Docker Sandboxes",
-    "root": "/manuals/ai/sandboxes",
+    "root": "/manuals/sandboxes",
     "category": "ai",
-    "references": [
-      "/reference/cli/sbx",
-      "/reference/api/ai-governance-audit-logs",
-      "/reference/api/ai-governance"
-    ]
+    "references": []
   },
   "sandboxes-api": {
     "label": "Sandboxes API and SDK",
-    "root": "/manuals/ai/sandboxes-api",
+    "root": "/manuals/sandboxes-api",
     "category": "ai",
     "references": ["/reference/api/sandboxes"],
     "showRelatedReferences": false
@@ -183,7 +179,7 @@
   },
   "governance": {
     "label": "AI governance",
-    "root": "/manuals/ai/governance",
+    "root": "/manuals/ai-governance",
     "category": "ai",
     "references": [
       "/reference/api/ai-governance",
@@ -194,5 +190,11 @@
     "label": "Get Docker",
     "root": "/get-docker",
     "references": []
+  },
+  "sandboxes-cli": {
+    "label": "Sandboxes CLI",
+    "root": "/manuals/sandboxes-cli",
+    "category": "ai",
+    "references": ["/reference/cli/sbx"]
   }
 }

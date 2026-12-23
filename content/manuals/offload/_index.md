@@ -74,8 +74,7 @@ virtualization.
   virtual desktop environments or systems that don't support nested
   virtualization.
 
-Docker Offload is for individual developers, and it's included with a [Docker
-Agentic Platform](/manuals/subscription-billing/plans/docker-agentic-platform.md) subscription. You pay for the time your cloud sandbox runs.
+Docker Offload is for individual developers, and it's included with a [Docker Sandboxes](/manuals/subscription-billing/plans/docker-agentic-platform.md) subscription. You pay for the time your cloud sandbox runs.
 
 > [!NOTE]
 >
