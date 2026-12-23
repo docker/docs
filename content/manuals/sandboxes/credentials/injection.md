@@ -6,21 +6,33 @@ weight: 20
 ---
 
 Credential injection lets an agent authenticate to a service without
-handling the API key itself. A proxy checks outgoing requests and adds
-the stored credential when the request matches the rules for that service.
+handling the API key itself. A proxy outside the sandbox checks outgoing
+requests and adds the appropriate credential to each matching request.
+
+Imagine an agent that reads issues from your company's tracker and uses
+Anthropic to summarize them. The agent needs two credentials, one for
+each API. The proxy uses the destination of each request to decide which
+credential to supply.
 
 ## Service secrets
 
-For a service secret, the kit defines which requests use the credential.
-An agent that calls two providers can use a different credential for each
-endpoint.
+A service secret is a credential you save under a service name, such as
+`anthropic`. A [kit](../kits/_index.md) uses that name to refer to the
+credential and specifies which domains should receive it and how to add
+it to requests.
 
-For example, in a local sandbox, the agent sends an HTTPS request with a
-placeholder such as `proxy-managed`. The host proxy replaces the placeholder
-with the stored credential before forwarding the request.
+In this example, you run a custom kit in a local sandbox and save your
+Anthropic API key under `anthropic`.
 
-[Credential bindings](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md)
-let you control which domains can receive a service's API keys or OAuth tokens.
+1. The kit declares that requests to `api.anthropic.com` need the
+   `anthropic` API key in the `x-api-key` header.
+2. When you approve the kit's use of the key, `sbx` records the approved
+   domain in a [credential binding](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md).
+   The key stays in the [secret store](storage.md).
+3. The agent sends an HTTPS request to `api.anthropic.com` with
+   `proxy-managed` in the `x-api-key` header. The proxy checks the kit's
+   rules and your approval, replaces the placeholder with the stored key,
+   and forwards the request.
 
 ### OAuth sign-in
 
@@ -35,10 +47,15 @@ the sandbox.
 
 ## Custom secrets
 
-For a custom secret, you specify which hosts can receive the credential.
-When a request matches the rules for that secret, the proxy adds the
-credential to a request header before forwarding the request. The secret
-stays outside the sandbox.
+With a custom secret, you specify which hosts can receive the credential.
+If the kit doesn't declare a service for the issue tracker, you can save
+the tracker's token with the hostname `issues.example.com` without
+changing the kit.
+
+When the agent requests an issue from `issues.example.com`, the local
+proxy replaces the custom secret's placeholder with the tracker's token.
+When the agent asks `api.anthropic.com` to summarize the issue, the proxy
+adds the Anthropic key and leaves the tracker's token out of the request.
 
 ## Credential injection over plaintext HTTP
 
