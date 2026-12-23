@@ -9,7 +9,7 @@ Credential injection lets an agent authenticate to a service without
 handling the API key itself. A proxy checks outgoing requests and adds
 the stored credential when the request matches the rules for that service.
 
-## Service secrets {#service-secrets-in-a-local-sandbox}
+## Service secrets
 
 For a service secret, the kit defines which requests use the credential.
 An agent that calls two providers can use a different credential for each
