@@ -24,8 +24,10 @@ To save and reuse an environment you've configured interactively, see
 ## Docker-provided images
 
 Built-in agent names resolve to Debian-based kits at
-`docker.io/sbx/<NAME>:latest`. To add tools to these agents, use
-[mixins](/manuals/sandboxes/kits/author/tool-mixins.md).
+`docker.io/sbx/<NAME>:latest`. See
+[What's included](/manuals/sandboxes-cli/agents/_index.md#whats-included)
+for a tooling summary and links to the public Docker Hardened Image definitions.
+To add tools to these agents, use [mixins](/manuals/sandboxes/kits/author/tool-mixins.md).
 
 The `docker/sandbox-templates` images described here are older Ubuntu-based
 images, separate from the built-in kits.
