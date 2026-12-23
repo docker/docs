@@ -124,7 +124,9 @@
   border-radius: 0 0.75rem 0.75rem 0;
   background: transparent;
   color: var(--color-muted-foreground);
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .search-split:hover > .header-ask,
 .header-ask:focus-visible {
@@ -132,6 +134,10 @@
 }
 .header-ask:hover {
   background: var(--color-accent);
+}
+.header-ask[aria-expanded="true"] {
+  background: var(--color-accent);
+  color: var(--color-surface-foreground);
 }
 .header-ask:focus-visible {
   outline: 2px solid var(--docs-focus-ring);

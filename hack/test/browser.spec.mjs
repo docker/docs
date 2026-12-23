@@ -229,9 +229,7 @@ test("Ask Docker renders prompts as text and limits answer links", async ({
     base.href = "file:///docs/build/index.html";
     document.head.prepend(base);
   });
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
+  await page.getByTestId("gordon-chat-toggle").click();
   const input = page.locator("#question");
   await input.fill(prompt);
   await input.press("Enter");
@@ -290,9 +288,7 @@ test("chat draws a card whose fence follows a sentence", async ({
       );
     };
   }, answer);
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
+  await page.getByTestId("gordon-chat-toggle").click();
   const input = page.locator("#question");
   await input.fill("Does Docker Desktop need KVM?");
   await input.press("Enter");
@@ -360,10 +356,7 @@ test("chat exposes answer and error states and restores focus when closed", asyn
       );
     };
   }, answer);
-  const opener = page.getByRole("button", {
-    name: "Open Ask Docker",
-    exact: true,
-  });
+  const opener = page.getByTestId("gordon-chat-toggle");
   await opener.focus();
   await opener.press("Enter");
   const chat = page.locator("#gordon-chat");
@@ -429,9 +422,7 @@ test("Ask Docker strips query strings and fragments before sending page context"
     }),
   );
   await page.goto("/build/?source=example#overview");
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
+  await page.getByTestId("gordon-chat-toggle").click();
   const input = page.locator("#question");
   await expect(input).toHaveAccessibleDescription(
     "Do not paste passwords, tokens, or private configuration.",
@@ -464,9 +455,7 @@ test("feedback remains editable while Gordon is open", async ({ page }) => {
       "position: fixed; top: 20px; left: 20px; z-index: 100000; width: 200px; height: 100px";
     document.body.append(feedback);
   });
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
+  await page.getByTestId("gordon-chat-toggle").click();
   await expect(page.locator("#question")).toBeFocused();
 
   const feedback = page.getByLabel("Tell us about your experience");
@@ -481,12 +470,7 @@ test("feedback remains editable while Gordon is open", async ({ page }) => {
   await page.locator("#question").click();
   await page.keyboard.press("Escape");
   await expect(page.locator("#gordon-chat")).toBeHidden();
-  await expect(
-    page.getByRole("button", {
-      name: "Open Ask Docker",
-      exact: true,
-    }),
-  ).toBeFocused();
+  await expect(page.getByTestId("gordon-chat-toggle")).toBeFocused();
 });
 
 test("Ask Docker entry points open the drawer and submit consistently", async ({
@@ -503,21 +487,20 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   });
 
   await page.goto("/build/");
-  const headerAsk = page.getByRole("button", {
-    name: "Open Ask Docker",
+  const headerAsk = page.getByTestId("gordon-chat-toggle");
+  // The Gordon uptime probe opens the chat through this hook.
+  await expect(headerAsk).toHaveCount(1);
+  const closeChat = page.getByRole("button", {
+    name: "Close chat",
     exact: true,
   });
   await expect(headerAsk).toBeVisible();
-  // The Gordon uptime probe opens the chat through this hook.
-  await expect(page.getByTestId("gordon-chat-toggle")).toHaveCount(1);
-  await expect(headerAsk).toHaveAttribute("data-testid", "gordon-chat-toggle");
   await headerAsk.click();
   await expect(page.locator("#gordon-chat")).toBeVisible();
-  await expect(page.locator(".header-ask")).toBeVisible();
   await expect(page.locator("#question")).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#gordon-chat")).toBeHidden();
   await expect(headerAsk).toBeVisible();
+  await closeChat.click();
+  await expect(page.locator("#gordon-chat")).toBeHidden();
 
   if (testInfo.project.name === "mobile") {
     // Below 700px the bottom pill shows only its button, which opens the drawer
@@ -527,6 +510,14 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
     await page.locator("#question").fill("Question from bottom pill");
     await page.locator("#question").press("Enter");
   } else {
+    // Pill whale opens the drawer and keeps what you typed.
+    await page.locator("#ask-dock-query").fill("draft stays in the pill");
+    await page.locator(".ask-dock-open").click();
+    await expect(page.locator("#gordon-chat")).toBeVisible();
+    await expect(page.locator("#ask-dock-query")).toHaveValue(
+      "draft stays in the pill",
+    );
+    await closeChat.click();
     await page.locator("#ask-dock-query").fill("Question from bottom pill");
     await page.locator("#ask-dock-query").press("Enter");
   }
@@ -534,7 +525,13 @@ test("Ask Docker entry points open the drawer and submit consistently", async ({
   await expect(
     page.locator('#gordon-chat [data-message-role="user"]').last(),
   ).toHaveText("Question from bottom pill");
-  await page.keyboard.press("Escape");
+  await page.locator("#question").press("Escape");
+  // Reopening from the header whale keeps the conversation.
+  await headerAsk.click();
+  await expect(
+    page.locator('#gordon-chat [data-message-role="user"]').last(),
+  ).toHaveText("Question from bottom pill");
+  await closeChat.click();
 
   await page.locator(".search-trigger").click();
   await page.locator("#search-query").fill("Question from search dialog");
@@ -621,9 +618,7 @@ test("starting a new thread at the question limit keeps focus in the drawer", as
     sessionStorage.setItem("gordon-messages", JSON.stringify(messages));
   });
   await page.goto("/build/");
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
+  await page.getByTestId("gordon-chat-toggle").click();
   await expect(page.locator("#question")).toBeDisabled();
 
   await page
