@@ -11,15 +11,15 @@ the stored credential when the request matches the rules for that service.
 
 ## Service secrets in a local sandbox
 
-A local agent sends an HTTPS request with a placeholder such as
-`proxy-managed`. The host proxy checks the endpoint against the kit's service
-declaration and writes the credential into the specified header before
-forwarding the request. An agent that calls two providers can therefore use a
-different credential for each endpoint.
+The agent sends an HTTPS request with a placeholder such as
+`proxy-managed`. The host proxy checks whether the request matches
+a service defined by the kit. If it does, the proxy replaces the
+placeholder with the stored credential before forwarding the request.
+An agent that calls two providers can use a different credential for
+each endpoint.
 
-Credential bindings record the mechanisms and destination domains you approve
-for a local kit. The proxy uses these approvals when supplying the credential.
-See [Configure credential bindings](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md).
+[Credential bindings](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md)
+let you control which domains can receive a service's API keys or OAuth tokens.
 
 ### OAuth sign-in
 
@@ -32,7 +32,7 @@ for a client that needs to read the provider's original token response. When
 the proxy passes that response through, the client can read the tokens inside
 the sandbox.
 
-## What triggers custom header injection
+## Custom secrets
 
 - With a local custom secret, the client sends the configured placeholder to
   a matching host. The proxy substitutes the credential.
