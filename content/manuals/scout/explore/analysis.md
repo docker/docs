@@ -94,8 +94,9 @@ You can analyze local images with Docker Scout using Docker Desktop or the
 
 > [!NOTE]
 >
-> Docker Desktop background indexing supports images up to 10 GB in size.
-> See [Maximum image size](#maximum-image-size).
+> Docker Desktop background indexing has a 10 GB (uncompressed) limit for
+> images without an SBOM attestation. See [Maximum image size](#maximum-image-size)
+> for how to analyze larger images.
 
 To analyze an image locally using the Docker Desktop GUI:
 
