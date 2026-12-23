@@ -10,9 +10,9 @@ the credential as a secret. For example, an agent that uses
 [Docker AI Models](../models.md) can run without a separate model provider
 key, but it still needs a GitHub credential to open a pull request.
 
-For a managed API key, a proxy outside the sandbox adds the key to
-requests to the service. The agent can use the service without reading
-the key. [Where you save the secret](storage.md) determines which
+With [credential injection](injection.md), a proxy outside the sandbox
+adds the API key to matching requests so the agent can use the service without
+reading the key. [Where you save the secret](storage.md) determines which
 sandboxes can use it.
 
 ## Choose a secret for an API
@@ -32,12 +32,6 @@ settings you supply. For example, an agent might need to look up an issue in
 your company's internal tracker. If the kit has no service declaration for
 that tracker, create a custom secret with the tracker's API token, hostname,
 and request header, such as `X-Api-Key`. You can use the existing kit.
-
-The token stays in the secret store. The sandbox proxy supplies it on requests
-that match the configured destination. If the client expects a token in its
-configuration, use the generated placeholder there. See
-[How credential injection works](injection.md) for how the proxy matches a
-request in each environment.
 
 [Configure a custom secret with the CLI](/manuals/sandboxes-cli/configuration/credentials/custom-secrets.md)
 or [add one in the web console](/manuals/sandboxes-web/secrets.md#add-a-custom-secret).

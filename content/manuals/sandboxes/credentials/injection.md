@@ -9,14 +9,15 @@ Credential injection lets an agent authenticate to a service without
 handling the API key itself. A proxy checks outgoing requests and adds
 the stored credential when the request matches the rules for that service.
 
-## Service secrets in a local sandbox
+## Service secrets {#service-secrets-in-a-local-sandbox}
 
-The agent sends an HTTPS request with a placeholder such as
-`proxy-managed`. The host proxy checks whether the request matches
-a service defined by the kit. If it does, the proxy replaces the
-placeholder with the stored credential before forwarding the request.
-An agent that calls two providers can use a different credential for
-each endpoint.
+For a service secret, the kit defines which requests use the credential.
+An agent that calls two providers can use a different credential for each
+endpoint.
+
+For example, in a local sandbox, the agent sends an HTTPS request with a
+placeholder such as `proxy-managed`. The host proxy replaces the placeholder
+with the stored credential before forwarding the request.
 
 [Credential bindings](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md)
 let you control which domains can receive a service's API keys or OAuth tokens.
@@ -33,6 +34,9 @@ the proxy passes that response through, the client can read the tokens inside
 the sandbox.
 
 ## Custom secrets
+
+For a custom secret, you specify the destination hosts and request header.
+What triggers injection depends on where you configure the secret.
 
 - With a local custom secret, the client sends the configured placeholder to
   a matching host. The proxy substitutes the credential.
