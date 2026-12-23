@@ -35,7 +35,7 @@ define it. You specify which hosts can receive the credential.
 
 For example, if your agent needs to look up an issue in your company's
 internal tracker, create a custom secret with the tracker's API token
-and hostname. You can use the existing kit.
+and hostname.
 
 [Configure a custom secret with the CLI](/manuals/sandboxes-cli/configuration/credentials/custom-secrets.md)
 or [add one in the web console](/manuals/sandboxes-web/secrets.md#add-a-custom-secret).
