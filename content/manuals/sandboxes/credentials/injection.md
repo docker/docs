@@ -16,23 +16,23 @@ credential to supply.
 
 ## Service secrets
 
-A service secret is a credential you save under a service name, such as
-`anthropic`. A [kit](../kits/_index.md) uses that name to refer to the
-credential and specifies which domains should receive it and how to add
-it to requests.
+To summarize an issue, the agent calls the Anthropic API. The agent's
+[kit](../kits/_index.md) refers to this service by the name `anthropic`.
+You save your API key under that same name in the [secret store](storage.md).
+That saved credential is a service secret.
 
-In this example, you run a custom kit in a local sandbox and save your
-Anthropic API key under `anthropic`.
+The service name tells the proxy which credential to look up. The kit
+also tells the proxy where to send it. For Anthropic, the kit specifies
+that requests to `api.anthropic.com` use the key in the `x-api-key` header.
 
-1. The kit declares that requests to `api.anthropic.com` need the
-   `anthropic` API key in the `x-api-key` header.
-2. When you approve the kit's use of the key, `sbx` records the approved
-   domain in a [credential binding](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md).
-   The key stays in the [secret store](storage.md).
-3. The agent sends an HTTPS request to `api.anthropic.com` with
-   `proxy-managed` in the `x-api-key` header. The proxy checks the kit's
-   rules and your approval, replaces the placeholder with the stored key,
-   and forwards the request.
+When you run a custom kit in a local sandbox, you approve which domains
+can receive the key. A [credential binding](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md)
+records that approval for the service.
+
+When the agent asks Anthropic to summarize the issue, it sends a placeholder
+such as `proxy-managed` in the `x-api-key` header. The proxy checks that
+`api.anthropic.com` matches the kit's rules and your approval, replaces
+the placeholder with the stored key, and forwards the request.
 
 ### OAuth sign-in
 
