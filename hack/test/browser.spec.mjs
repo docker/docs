@@ -618,9 +618,7 @@ test("starting a new thread at the question limit keeps focus in the drawer", as
     sessionStorage.setItem("gordon-messages", JSON.stringify(messages));
   });
   await page.goto("/build/");
-  await page
-    .getByRole("button", { name: "Open Ask Docker", exact: true })
-    .click();
+  await page.getByTestId("gordon-chat-toggle").click();
   await expect(page.locator("#question")).toBeDisabled();
 
   await page
