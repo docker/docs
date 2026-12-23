@@ -36,13 +36,9 @@ the sandbox.
 ## Custom secrets
 
 For a custom secret, you specify which hosts can receive the credential.
-
-For local secrets and secrets created in the web console, the client sends
-a placeholder. The proxy replaces it with the credential on requests to a
-matching host.
-
-For secrets created with the cloud CLI, the proxy adds the credential to
-requests to a matching host even if the client sends no placeholder.
+When a request matches the rules for that secret, the proxy adds the
+credential to a request header before forwarding the request. The secret
+stays outside the sandbox.
 
 ## Credential injection over plaintext HTTP
 
