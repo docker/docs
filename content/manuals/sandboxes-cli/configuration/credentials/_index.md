@@ -80,7 +80,9 @@ Choose the service identifier for the credential you want to set.
 | Service | Local API domains | Cloud authentication |
 | --- | --- | --- |
 | `anthropic` | `api.anthropic.com`, `console.anthropic.com`, `claude.ai`, `mcp-proxy.anthropic.com` | API key |
+| `copilot` | `api.githubcopilot.com`, `api.business.githubcopilot.com`, `api.enterprise.githubcopilot.com`, `api.individual.githubcopilot.com`, `copilot.github.com` | No built-in cloud service |
 | `cursor` | `api2.cursor.sh`, `api3.cursor.sh`, `repo42.cursor.sh`, `cursor.com` | API key |
+| `devin` | `server.codeium.com`, `api.devin.ai` | No built-in cloud service |
 | `droid` | `api.factory.ai`, `app.factory.ai`, `relay.factory.ai` | API key; cloud-managed OAuth is not supported |
 | `github` | `api.github.com`, `github.com`, `raw.githubusercontent.com`, `gist.github.com`, `copilot.github.com`, `api.githubcopilot.com` | Token |
 | `google` | `generativelanguage.googleapis.com`, `oauth2.googleapis.com`, `aiplatform.googleapis.com`, `vertexai.googleapis.com` | API key |
@@ -90,6 +92,10 @@ Choose the service identifier for the credential you want to set.
 | `openai` | `api.openai.com`, `openai.com`, `chatgpt.com`, `www.chatgpt.com` | API key or OAuth |
 | `openrouter` | `openrouter.ai` | Use a [custom secret](custom-secrets.md#set-a-custom-secret) |
 | `xai` | `api.x.ai` | API key |
+
+For GitHub Copilot, use a `github` secret with Copilot access. Set a
+`copilot` secret only if you want Copilot CLI to use a separate token for
+Copilot API requests.
 
 ### Services declared by kits
 
