@@ -15,7 +15,8 @@ see [Use cloud sandboxes](cloud/usage.md). For task walkthroughs, see
 
 ## Sign in
 
-Sign in from a terminal:
+Local sandboxes don't require sign-in. To use cloud sandboxes and other
+features that need a Docker account, sign in from a terminal:
 
 ```console
 $ sbx login

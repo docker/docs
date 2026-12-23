@@ -14,11 +14,17 @@ to use a cloud sandbox without installing the CLI.
 
 ## Start locally
 
-[Install the CLI](/manuals/sandboxes-cli/install.md) and sign in to Docker:
+[Install the CLI](/manuals/sandboxes-cli/install.md). To use Docker AI Models
+or a cloud sandbox, sign in to Docker:
 
 ```console
 $ sbx login
 ```
+
+A local sandbox that uses your own model provider doesn't require sign-in,
+unless your organization
+[enforces sign-in](/manuals/ai-governance/organization/sign-in-enforcement.md)
+on your machine.
 
 In your terminal, open the project directory you want the agent to work in.
 The agent can edit files in this directory.

@@ -16,7 +16,8 @@ the sandbox. To start on Docker-managed infrastructure, follow the
 
 ## Prerequisites
 
-[Install the `sbx` CLI](install.md) and sign in to Docker.
+[Install the `sbx` CLI](install.md). To use Docker AI Models, also
+[sign in to Docker](install.md#sign-in).
 
 ## Run your first sandbox
 

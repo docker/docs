@@ -6,9 +6,10 @@ description: Launch a local or cloud sandbox and choose how your agent accesses 
 keywords: docker sandboxes, agents, cloud, local
 ---
 
-[Install the CLI](install.md) and sign in with `sbx login`. To run a cloud
-sandbox, use a Docker account with a [cloud sandbox subscription](cloud/_index.md#prerequisites).
-To run a shell, see [Shell sandboxes](agents/shell.md).
+[Install the CLI](install.md). To use Docker AI Models or run a cloud sandbox,
+sign in with `sbx login`. For a cloud sandbox, use a Docker account with a
+[cloud sandbox subscription](cloud/_index.md#prerequisites). To run a shell,
+see [Shell sandboxes](agents/shell.md).
 
 ## Choose a model source
 
