@@ -30,8 +30,8 @@ Some agents also support signing in to a provider with OAuth.
 A custom secret gives a sandbox access to an API whose authentication
 settings you supply. For example, an agent might need to look up an issue in
 your company's internal tracker. If the kit has no service declaration for
-that tracker, create a custom secret with the tracker's API token, hostname,
-and request header, such as `X-Api-Key`. You can use the existing kit.
+that tracker, create a custom secret with the tracker's API token and
+hostname. You can use the existing kit.
 
 [Configure a custom secret with the CLI](/manuals/sandboxes-cli/configuration/credentials/custom-secrets.md)
 or [add one in the web console](/manuals/sandboxes-web/secrets.md#add-a-custom-secret).
