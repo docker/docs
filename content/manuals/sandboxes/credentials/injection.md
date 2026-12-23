@@ -36,21 +36,13 @@ the sandbox.
 ## Custom secrets
 
 For a custom secret, you specify which hosts can receive the credential.
-When you create a secret with the CLI, you can use the default headers or
-[choose request headers](/manuals/sandboxes-cli/configuration/credentials/custom-secrets.md#choose-request-headers)
-for that secret.
 
-What triggers injection depends on where you configure the secret.
+For local secrets and secrets created in the web console, the client sends
+a placeholder. The proxy replaces it with the credential on requests to a
+matching host.
 
-- With a local custom secret, the client sends the placeholder in one of
-  the allowed headers to a matching host. The proxy replaces the placeholder
-  with the credential.
-- With a cloud CLI custom secret, the proxy sets the configured header on
-  requests to a matching destination host. It can supply the header even when
-  the client sends no placeholder.
-- With a console custom secret, copy the generated placeholder and use it
-  where the client expects the token. The proxy substitutes the value only
-  for requests to the configured hosts.
+For secrets created with the cloud CLI, the proxy adds the credential to
+requests to a matching host even if the client sends no placeholder.
 
 ## Credential injection over plaintext HTTP
 
