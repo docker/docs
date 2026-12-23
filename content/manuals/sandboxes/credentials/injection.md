@@ -17,24 +17,6 @@ declaration and writes the credential into the specified header before
 forwarding the request. An agent that calls two providers can therefore use a
 different credential for each endpoint.
 
-By default, credential injection for external endpoints requires HTTPS. When
-the proxy forwards a plaintext HTTP request without injecting a host
-credential, it preserves credentials the client supplied. If a credential
-binding forbids authentication to the destination, the proxy removes
-recognized authentication headers before forwarding.
-
-For a service that uses plaintext HTTP, you can opt in to injection for
-eligible API keys, OAuth access tokens, and custom secrets. Network policy and
-credential bindings still apply. See
-[`secret.allowPlaintextHTTP`](/manuals/sandboxes-cli/configuration/settings.md#secretallowplaintexthttp) for the
-available modes and the risks of sending credentials without encryption.
-
-For requests from a sandbox, the proxy requires HTTPS to inject registry
-credentials and Docker sign-in tokens. Managed OAuth token exchanges also
-require HTTPS. The proxy rejects plaintext exchanges with HTTP 403, both at
-initial sign-in and during token refresh. Host-side pulls use separate
-[registry mirror settings](/manuals/sandboxes-cli/configuration/registry-mirror.md).
-
 Credential bindings record the mechanisms and destination domains you approve
 for a local kit. The proxy uses these approvals when supplying the credential.
 See [Configure credential bindings](/manuals/sandboxes-cli/configuration/credentials/kit-approval.md).
@@ -60,3 +42,14 @@ the sandbox.
 - With a console custom secret, copy the generated placeholder and use it
   where the client expects the token. The proxy substitutes the value only
   for requests to the configured hosts.
+
+## Credential injection over plaintext HTTP
+
+In local sandboxes, the proxy injects credentials only into HTTPS requests by
+default. If a service uses plaintext HTTP, you can use
+[`secret.allowPlaintextHTTP`](/manuals/sandboxes-cli/configuration/settings.md#secretallowplaintexthttp)
+to enable injection for eligible API keys, OAuth access tokens, and custom
+secrets.
+
+Plaintext HTTP sends credentials without encryption. Anyone who intercepts
+the request can read the credential or modify the request in transit.
