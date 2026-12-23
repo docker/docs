@@ -10,34 +10,32 @@ the credential as a secret. For example, an agent that uses
 [Docker AI Models](../models.md) can run without a separate model provider
 key, but it still needs a GitHub credential to open a pull request.
 
-For a managed API key, a proxy outside the sandbox adds the key to
-requests to the service. The agent can use the service without reading
-the key. [Where you save the secret](storage.md) determines which
+With [credential injection](injection.md), a proxy outside the sandbox
+adds the API key to matching requests so the agent can use the service without
+reading the key. [Where you save the secret](storage.md) determines which
 sandboxes can use it.
 
-## Choose a secret for an API
+## Service secrets
 
-If one of your [kits](../kits/_index.md) declares the service, save a
-service secret. For example, to use Claude Code with an Anthropic API key,
-save the key for the Anthropic service. The kit specifies which requests
-use that key. You can save the secret with the
+Use a service secret for [built-in services](/manuals/sandboxes-cli/configuration/credentials/_index.md#built-in-services)
+such as Anthropic, OpenAI, and GitHub. Your [kit](../kits/_index.md) can
+also define services of its own. In both cases, the authentication rules
+are already in place. You supply the credential.
+
+For example, to use Claude Code with an Anthropic API key, save the key
+for the Anthropic service with the
 [CLI](/manuals/sandboxes-cli/configuration/credentials/_index.md#store-a-secret)
 or in the [web console](/manuals/sandboxes-web/secrets.md#configure-a-secret).
 Some agents also support signing in to a provider with OAuth.
 
 ## Custom secrets
 
-A custom secret gives a sandbox access to an API whose authentication
-settings you supply. For example, an agent might need to look up an issue in
-your company's internal tracker. If the kit has no service declaration for
-that tracker, create a custom secret with the tracker's API token, hostname,
-and request header, such as `X-Api-Key`. You can use the existing kit.
+Use a custom secret if the service isn't built in and your kit doesn't
+define it. You specify which hosts can receive the credential.
 
-The token stays in the secret store. The sandbox proxy supplies it on requests
-that match the configured destination. If the client expects a token in its
-configuration, use the generated placeholder there. See
-[How credential injection works](injection.md) for how the proxy matches a
-request in each environment.
+For example, if your agent needs to look up an issue in your company's
+internal tracker, create a custom secret with the tracker's API token
+and hostname.
 
 [Configure a custom secret with the CLI](/manuals/sandboxes-cli/configuration/credentials/custom-secrets.md)
 or [add one in the web console](/manuals/sandboxes-web/secrets.md#add-a-custom-secret).

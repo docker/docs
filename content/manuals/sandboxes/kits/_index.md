@@ -40,7 +40,7 @@ instructions.
 
 If your package manager needs access to a private registry, the kit can
 declare the registry host and the credential to use. You supply the
-[credential as a service secret](../credentials/_index.md#choose-a-secret-for-an-api), and the sandbox's
+[credential as a service secret](../credentials/_index.md#service-secrets), and the sandbox's
 [network policy](../network-access.md) determines whether
 the connection is allowed. A published kit packages these declarations with
 the software in a container image.
