@@ -1,7 +1,7 @@
 ---
 title: Antigravity
 weight: 5
-description: Run Google Antigravity CLI in a local Docker Sandbox with the Antigravity kit. Sign in with your Google account or use a Gemini API key.
+description: Run Google Antigravity CLI in a local Docker sandbox with the Antigravity kit and keep your Gemini API key on the host with credential injection.
 keywords: docker sandboxes, google antigravity, agy, gemini, ai agent, sbx
 ---
 
@@ -10,6 +10,19 @@ keywords: docker sandboxes, google antigravity, agy, gemini, ai agent, sbx
 See the [Google Antigravity CLI documentation](https://antigravity.google/docs/cli/using/).
 
 ## Quick start
+
+Before you create the sandbox, run the following command on your host and
+enter your Gemini API key at the prompt.
+
+```console
+$ sbx secret set google
+```
+
+> [!WARNING]
+> Don't sign in with Google when Antigravity prompts you. This sign-in
+> bypasses Docker Sandboxes' credential management and gives the agent access
+> to your Google OAuth tokens inside the sandbox. Use `sbx secret set google`
+> on your host instead.
 
 Antigravity has no built-in shortcut in `sbx`. To run it in a sandbox for
 your project, pass the [Antigravity kit](https://hub.docker.com/r/sbx/antigravity)
@@ -28,29 +41,10 @@ $ sbx run sbx/antigravity:latest
 
 ## Authentication
 
-### Google account
-
-If `sbx run` prompts you for the optional `google` credential, skip it.
-Without that credential, Antigravity displays a sign-in URL in the terminal.
-Open the URL in your browser, sign in with your Google account, then paste
-the authorization code into the terminal.
-
-### Gemini API key
-
-Before you create the sandbox, run the following command on your host and
-enter your Gemini API key at the prompt.
-
-```console
-$ sbx secret set google
-```
-
-When the sandbox has a `google` credential, the kit selects the Gemini
-provider. The sandbox proxy supplies the API key to Google without exposing
-it to the agent.
-
-To switch to Google sign-in, [remove the secret](../configuration/credentials/_index.md#list-and-remove-secrets)
-and recreate the sandbox. Removing a shared secret affects other sandboxes
-that use it.
+With a `google` credential, the kit selects the Gemini provider and sets
+`GEMINI_API_KEY` to a placeholder. The sandbox proxy replaces the placeholder
+with your API key when it forwards requests to the Gemini API. The agent never
+receives the key. See [How credential injection works](/manuals/sandboxes/credentials/injection.md).
 
 ## Configuration
 
