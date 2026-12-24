@@ -11,6 +11,12 @@
     "category": "ai",
     "references": []
   },
+  "mcp-gateway": {
+    "label": "Docker MCP Enterprise Gateway",
+    "root": "/manuals/mcp-gateway",
+    "category": "ai",
+    "references": []
+  },
   "sandboxes-api": {
     "label": "Sandboxes API and SDK",
     "root": "/manuals/sandboxes-api",
