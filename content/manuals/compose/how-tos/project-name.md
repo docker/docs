@@ -39,6 +39,21 @@ The precedence order for each method, from highest to lowest, is as follows:
 4. The base name of the project directory containing your Compose file. Or the base name of the first Compose file if you [specify multiple Compose files](multiple-compose-files/merge.md) in the command line with the `-f` flag. 
 5. The base name of the current directory if no Compose file is specified.
 
+> [!WARNING]
+>
+> Changing the project name also changes the prefix Compose applies to
+> named volumes. For example, a `db-data` volume created under project
+> `myapp` is named `myapp_db-data`. Running the same Compose file under a
+> different project name makes Compose look for a different volume, so
+> existing data can appear to be missing.
+>
+> A volume declared with `external: true` and no `name:` is looked up by
+> its literal name, without the project prefix. To reuse data created
+> under an earlier project name, set `name:` to the full existing volume
+> name (for example, `name: myapp_db-data`), or keep the original project
+> name. Check `docker volume ls` before starting services under a new
+> project name.
+
 ## What's next?
 
 - Read up on [working with multiple Compose files](multiple-compose-files/_index.md).
