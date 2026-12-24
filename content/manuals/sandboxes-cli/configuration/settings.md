@@ -741,8 +741,9 @@ $ sbx daemon restart
 The next CLI invocation uses the saved preference. A running daemon keeps its
 previous telemetry setting until you restart it.
 
-See [telemetry collection](../faq.md#does-the-cli-collect-telemetry)
-for what the CLI collects.
+This setting applies whether or not you're signed in to Docker. See
+[telemetry collection](../faq.md#does-the-cli-collect-telemetry) for what the
+CLI collects.
 
 ### Diagnostics
 

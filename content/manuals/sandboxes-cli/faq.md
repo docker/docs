@@ -43,7 +43,12 @@ The `sbx` CLI collects basic usage data about CLI invocations:
 - How long it took
 - Your host operating system, including the macOS version or Windows version and
   build number. Linux OS versions are not collected.
-- Your Docker account ID, if you're signed in and the ID is available
+- A unique ID for your machine
+- The IP address the event was sent from
+- Your Docker account ID, if you're signed in
+
+The CLI collects this data whether or not you're signed in. When
+you're not signed in, events aren't associated with a Docker account.
 
 CLI usage telemetry does not include your prompts or code.
 
