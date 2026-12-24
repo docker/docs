@@ -82,7 +82,7 @@ them out.
 Removing the sandbox with `sbx rm` leaves the app connection available. The
 next connection creates a replacement sandbox without restoring deleted files.
 
-If setup reports that an app is running, quit it and rerun `sbx setup ssh`.
+If setup reports that an app is running, quit it and rerun `sbx setup ssh --auto-create`.
 Setup also provides sign-in guidance if Docker or agent authentication is
 missing.
 
