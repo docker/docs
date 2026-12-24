@@ -11,7 +11,7 @@ params:
       text: Updated
 ---
 
-Docker Desktop supports multiple Virtual Machine Managers (VMMs) to power the Linux VM that runs containers. The options available depend on your platform.
+Docker Desktop supports multiple Virtual Machine Managers (VMMs) to power the Linux VM that runs containers. The options available depend on your platform. Docker recommends Docker VMM wherever your hardware supports it.
 
 ## Docker VMM
 
@@ -19,13 +19,19 @@ Docker Desktop supports multiple Virtual Machine Managers (VMMs) to power the Li
 
 Docker VMM is a container-optimized virtual machine manager. Starting with
 Docker Desktop 4.86, it uses Docker's own VMM implementation instead of
-`libkrun`, which was used in versions 4.35 through 4.85 on Mac. Built specifically for container workloads, Docker VMM:
+`libkrun`, which was used in versions 4.35 through 4.85 on Mac.
 
-- Returns idle memory to the host when containers aren't active, so Docker Desktop doesn't hold RAM it's not using
-- Improves file I/O between container and host, reducing latency in the edit-compile-test loop
-- Reduces engine and container start-up time
+### Why Docker VMM is recommended
 
-Because Docker controls the virtualization layer, it can be monitored and governed in ways that aren't possible with third-party backends. On Windows, Docker VMM provides a stable alternative to WSL 2 with a real VM boundary between the container environment and the host.
+Built specifically for container workloads, Docker VMM:
+
+- Reduces engine and container start-up time, and improves file I/O between containers and the host. See [Performance checks](/manuals/desktop/features/vmm/performance-checks/_index.md).
+- Returns idle memory to the host when containers aren't active.
+- Can be monitored and governed in ways that aren't possible with third-party backends, because Docker controls the virtualization layer.
+
+On Windows, it also provides a stable alternative to WSL 2 with a real VM boundary between the container environment and the host. For details, see [Compare Docker VMM with WSL 2 and Hyper-V](#compare-docker-vmm-with-wsl-2-and-hyper-v).
+
+Use [WSL 2](#wsl-2) instead if you need full WSL integration or NVIDIA GPU access, or the [Apple Virtualization framework](#apple-virtualization-framework) if you need Rosetta. Docker VMM isn't available on Intel-based Macs or Windows on Arm.
 
 ### Requirements
 
@@ -114,7 +120,7 @@ Docker VMM is available on Linux with Docker Desktop 4.98 and later.
 
 ### QEMU
 
-QEMU is the default VMM on Linux. It runs the Docker Desktop VM using KVM.
+QEMU runs the Docker Desktop VM using KVM.
 
 ## Alternative VMMs for Mac
 
@@ -134,7 +140,7 @@ HyperKit is a legacy virtualization option for Intel-based Macs. Docker recommen
 
 ### WSL 2
 
-WSL 2 (Windows Subsystem for Linux 2) is the default Windows backend for Docker Desktop. It runs a full Linux kernel inside a lightweight VM with tight integration into the Windows host file system and networking. WSL 2 is available in both per-user and all-users installation modes and does not require administrator privileges.
+WSL 2 (Windows Subsystem for Linux 2) runs a full Linux kernel inside a lightweight VM with tight integration into the Windows host file system and networking. WSL 2 is available in both per-user and all-users installation modes and does not require administrator privileges.
 
 For more information, see [Docker Desktop WSL 2 backend](/manuals/desktop/features/wsl/_index.md).
 
