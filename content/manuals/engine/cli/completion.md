@@ -17,6 +17,7 @@ You can generate completion scripts for the following shells:
 - [Bash](#bash)
 - [Zsh](#zsh)
 - [fish](#fish)
+- [PowerShell](#powershell)
 
 ## Bash
 
@@ -104,4 +105,12 @@ To activate completion for Docker commands, copy or symlink the completion scrip
 ```console
 $ mkdir -p ~/.config/fish/completions
 $ docker completion fish > ~/.config/fish/completions/docker.fish
+```
+
+## PowerShell
+
+Add the following line to your [PowerShell profile](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles#how-to-create-a-profile), then restart PowerShell.
+
+```powershell
+Invoke-Expression (& docker completion powershell | Out-String)
 ```
