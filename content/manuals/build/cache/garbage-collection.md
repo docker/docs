@@ -111,7 +111,7 @@ work as follows:
 4. Remove any build cache that exceeds the `defaultKeepStorage` limit.
 
 Given the Docker Desktop default value for `defaultKeepStorage` of 20GB, the
-default GC policies resolve to:
+default GC policies can be approximated in `daemon.json` as:
 
 ```json
 {
@@ -119,14 +119,10 @@ default GC policies resolve to:
     "gc": {
       "enabled": true,
       "policy": [
-        {
-          "reservedSpace": "2.764GB",
-          "keepDuration": "48h",
-          "filter": [
-            "type=source.local,type=exec.cachemount,type=source.git.checkout"
-          ]
-        },
-        { "reservedSpace": "20GB", "keepDuration": ["1440h"] },
+        { "filter": ["type=source.local", "until=48h"], "reservedSpace": "2.764GB" },
+        { "filter": ["type=exec.cachemount", "until=48h"], "reservedSpace": "2.764GB" },
+        { "filter": ["type=source.git.checkout", "until=48h"], "reservedSpace": "2.764GB" },
+        { "filter": ["until=1440h"], "reservedSpace": "20GB" },
         { "reservedSpace": "20GB" },
         { "reservedSpace": "20GB", "all": true }
       ]
@@ -157,7 +153,7 @@ following policies:
     "gc": {
       "enabled": true,
       "policy": [
-        { "reservedSpace": "50GB", "keepDuration": ["1440h"] },
+        { "filter": ["until=1440h"], "reservedSpace": "50GB" },
         { "reservedSpace": "50GB" },
         { "reservedSpace": "100GB", "all": true }
       ]
@@ -180,6 +176,11 @@ following policies:
 > See [prune filters](/reference/cli/docker/buildx/prune/#filter) for
 > information about available GC filters. GC configuration in `daemon.json`
 > supports all filters except `mutable` and `immutable`.
+>
+> In `daemon.json`, specify retention durations with the `until` filter (for
+> example, `"filter": ["until=48h"]`) rather than `keepDuration`. Each filter
+> key accepts only one value per rule, so filtering multiple `type` values
+> requires separate policy rules.
 
 ### BuildKit configuration file
 
