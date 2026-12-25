@@ -161,11 +161,12 @@ For the Go project in the previous example, append these stages to the Dockerfil
 FROM base AS build
 ARG TARGETOS
 ARG TARGETARCH
+ARG TARGETVARIANT
 ARG BUILD_MODE=release
 RUN if [ "$BUILD_MODE" = "debug" ]; then \
-      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -gcflags="all=-N -l" -o /out/app .; \
+      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} go build -gcflags="all=-N -l" -o /out/app .; \
     else \
-      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o /out/app .; \
+      CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} go build -o /out/app .; \
     fi
 
 FROM scratch AS export
