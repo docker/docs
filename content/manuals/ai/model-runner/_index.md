@@ -160,11 +160,15 @@ Docker Model Runner isolates inference engines from your host:
 - On macOS and Windows, the engines don't run inside a container, so Docker
   Model Runner runs them in a sandboxed environment (seatbelt/sandbox-exec and Job Objects respectively)
 
+Only pull or load model artifacts you trust.
+
 ### Networking
 
 The Model Runner API is not authenticated. Any client that can reach it,
 including other containers on the same Docker network, can pull, load, and
 run models, and send inference requests.
+
+Restrict network access to clients you trust to perform these operations.
 
 ## Known issues
 
