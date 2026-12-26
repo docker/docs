@@ -74,7 +74,7 @@ details, see
 TCP connections are allowed only when a policy rule matches the destination.
 
 For the default set of allowed domains, see
-[Default security posture](/manuals/sandboxes/security/defaults.md). To forward allowed traffic through a
+[Start from a preset](../../ai-governance/local/_index.md#start-from-a-preset) in the local AI governance docs. To forward allowed traffic through a
 corporate or upstream proxy, see
 [Configure an upstream proxy](/manuals/sandboxes-cli/configuration/upstream-proxy.md).
 
