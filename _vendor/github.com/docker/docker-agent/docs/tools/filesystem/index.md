@@ -7,8 +7,6 @@ weight: 10
 canonical: https://docs.docker.com/ai/docker-agent/tools/filesystem/
 ---
 
-_Read, write, list, search, and navigate files and directories._
-
 ## Overview
 
 The filesystem tool gives agents the ability to explore codebases, read and edit files, create new files, search across files, and navigate directory structures.
@@ -56,6 +54,8 @@ The `edit_file` tool applies a sequence of find-and-replace edits to a file in m
 - **Invalid**: `{"oldText": "", "newText": "INJECTED"}` — rejected with error
 
 An empty `oldText` is never a meaningful edit: Go's `strings.Contains(s, "")` is always `true`, and `strings.Replace(s, "", new, 1)` silently inserts at offset 0. Without validation, this would prepend content to the file while still reporting success. The tool now returns an explicit error ("oldText must not be empty") when an edit has an empty `oldText`, and no changes are written to disk.
+
+Each `oldText` must also match exactly once in the content produced by any earlier edits in the same call. Matches are counted at every start offset, so overlapping matches count separately. An `oldText` that is not found, or that matches more than once, is rejected with an error and the file is left unchanged; add surrounding context to make it unique.
 
 When a sequence contains multiple edits and a later one is rejected, the entire operation fails and the file is left untouched — edits are applied in memory and only written once at the end, so partial application is not possible.
 
@@ -119,7 +119,7 @@ restriction visible to the model so it can adjust its plan.
 
 ### Post-Edit Hooks
 
-Automatically run formatting, linting, or other commands after the agent edits a file. The command fires once per file after each edit operation (`write_file` and `edit_file`). Use `${file}` as a placeholder for the absolute path of the edited file.
+Automatically run formatting, linting, or other commands after the agent edits a file. The command fires once per file after each edit operation (`write_file` and `edit_file`). The command receives the absolute path in the `file` environment variable. With a POSIX shell, use `"${file}"` to preserve spaces and shell metacharacters in the path; use the corresponding environment-variable syntax for other shells.
 
 ```yaml
 toolsets:
@@ -127,17 +127,17 @@ toolsets:
     ignore_vcs: false
     post_edit:
       - path: "*.go"
-        cmd: "gofmt -w ${file}"
+        cmd: 'gofmt -w "${file}"'
       - path: "*.ts"
-        cmd: "prettier --write ${file}"
+        cmd: 'prettier --write "${file}"'
       - path: "src/*/*.py"
-        cmd: "black ${file}"
+        cmd: 'black "${file}"'
 ```
 
 | Property | Type | Description |
 | --- | --- | --- |
 | `path` | string | Glob pattern matched against the file path. `*.go` matches any `.go` file; `src/*/*.ts` matches `.ts` files inside `src/`. |
-| `cmd` | string | Shell command to run. `${file}` expands to the absolute path of the just-edited file. |
+| `cmd` | string | Shell command to run. The `file` environment variable contains the absolute path of the just-edited file; quote its expansion using your shell's syntax. |
 
 Post-edit commands run with the same working directory as the agent. If a command exits non-zero, the tool reports that the write or edit succeeded but the post-edit command failed. The edit is not rolled back.
 

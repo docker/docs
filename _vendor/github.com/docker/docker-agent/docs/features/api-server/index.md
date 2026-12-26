@@ -6,8 +6,6 @@ weight: 80
 canonical: https://docs.docker.com/ai/docker-agent/features/api-server/
 ---
 
-_Expose your agents via an HTTP API for programmatic access, web frontends, and integrations._
-
 ## Overview
 
 The `docker agent serve api` command starts an HTTP server that exposes your agents through a REST-style API with Server-Sent Events (SSE) streaming. Use it to build web UIs, integrate with CI/CD pipelines, or connect agents to other services.
@@ -47,9 +45,9 @@ Each agent entry in the `GET /api/agents` response contains:
 | Field        | Type            | Description                                                                                   |
 | ------------ | --------------- | --------------------------------------------------------------------------------------------- |
 | `name`       | string          | Agent identifier (config filename without `.yaml`).                                           |
-| `description`| string          | The root agent's `description` field.                                                         |
+| `description`| string          | The `description` of the `root` agent, or of the first agent when no agent is named `root`.   |
 | `multi`      | boolean         | `true` when the config defines more than one agent.                                           |
-| `commands`   | array of string | Sorted list of named command keys defined on the root agent. Omitted when no commands exist.  |
+| `commands`   | array of string | Sorted list of named command keys defined on that same agent. Omitted when no commands exist. |
 
 ### Remote agent sources
 
@@ -211,13 +209,69 @@ Event types include:
 - `stream_started` / `stream_stopped` — Agent execution lifecycle
 - `agent_choice` — Streamed text content (partial responses)
 - `agent_choice_reasoning` — Streamed reasoning content
+- `agent_choice_reasoning_reset` — Discard all reasoning accumulated for the identified `session_id` and `message_id` (for example, after a server fallback). Keep text, other messages, and tool calls; later reasoning deltas append to the now-empty buffer. This is an ordering barrier, never coalesced with deltas
 - `partial_tool_call` — Streamed tool-call arguments, keyed by `tool_call.id`. The first one also carries `tool_definition`
+- `tool_calls_retracted` — Tool calls announced by `partial_tool_call` that will never run, listed in `tool_call_ids`: the model refused, the response was cut off by the output-token limit (`finish_reason: length`) while a tool call was still streaming, or a server fallback handed the turn to another model
 - `tool_call` — Agent requesting tool execution
 - `tool_call_output` — Streamed output of a running tool, keyed by `tool_call_id`
 - `tool_call_confirmation` — Tool call waiting for user approval
 - `tool_call_response` — Tool execution result
 - `plan_changed` — A shared plan was created, updated, or deleted through the plan toolset. The payload carries the plan's `scope`, `name`, `action`, and `version` — never its content. Shared plans are deliberately process-global: every active stream served by the same process subscribes to the same shared plan notifier and receives the event regardless of which session performed the mutation, and the payload does not identify the mutating session (read the plan's `author` metadata for collaborative attribution).
 - `error` — Error during execution
+
+Append-only outputs such as CLI `--exec` and ACP thought chunks cannot retract bytes already delivered; their consumers may still show declined reasoning. The mutable TUI, lean TUI, WASM demo and persisted transcript apply the reset.
+
+## Experimental MCP Apps
+
+An external UI can use [MCP Apps (2026-01-26)](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx) over the native API. Docker Agent owns the MCP connections and approval policy. Your UI renders the apps. For in-process hosts, see the [Go SDK](../../guides/go-sdk/index.md#experimental-mcp-apps).
+
+Enable the extension in `~/.config/cagent/config.yaml` on the server:
+
+```yaml
+settings:
+  experimental:
+    mcp_apps: true
+```
+
+Start `docker-agent serve api ./agent.yaml` with an Apps-enabled MCP toolset. Create a session with `POST /api/sessions` and `{}`. Send `X-MCP-Apps: 1` on the **first** agent request and each subsequent one:
+
+```bash
+curl -N "http://127.0.0.1:8080/api/sessions/$SID/agent/agent" \
+  -H 'Content-Type: application/json' -H 'X-MCP-Apps: 1' \
+  -d '{"messages":[{"role":"user","content":"Show my board"}]}'
+```
+
+The first run negotiates `io.modelcontextprotocol/ui` with the MCP servers. A session started without the header stays text-only. Omitting the header on a later request suppresses app events for that response. The normal `tool_call_response` is always available as a fallback. For a linked tool, a subsequent `mcp_app` event carries the corresponding call ID, actual arguments, original MCP tool and result:
+
+```json
+{
+  "type": "mcp_app",
+  "tool_call_id": "call_1",
+  "app_id": "opaque-handle",
+  "resource_uri": "ui://board/view.html",
+  "tool": {"name": "show", "inputSchema": {"type": "object"}, "_meta": {"ui": {"resourceUri": "ui://board/view.html"}}},
+  "arguments": {},
+  "result": {"content": [{"type": "text", "text": "Board ready"}], "structuredContent": {"items": []}, "_meta": {"view": "list"}}
+}
+```
+
+### Read the page and call its tools
+
+- `GET /api/sessions/:id/mcp-apps/:app_id/resource` returns JSON with a single `contents` entry. Its `uri`, `mimeType` (`text/html;profile=mcp-app`), `text` (UTF-8 HTML, up to 8 MiB) and optional `_meta.ui` describe the **linked page only**. The read response takes precedence over `resources/list`. Ignore additional response fields such as `ttlMs` and `cacheScope`. There is no arbitrary resource or URL parameter.
+- `POST /api/sessions/:id/mcp-apps/:app_id/tools/call` accepts `{"name":"refresh","arguments":{}}` as JSON. Use the original MCP name, without the Docker Agent toolset prefix. Only tools visible to `app` on the same live connection are eligible. App-only tools stay out of the model's tool list. Toolset filters, read-only restrictions and session permissions still apply. Permission rules use the prefixed name if the toolset is named.
+- Read the call's SSE stream to EOF. Handle `tool_call_confirmation` with the usual `POST /api/sessions/:id/resume` and `{"confirmation":"approve"}` or `{"confirmation":"reject"}`. The final `mcp_app_result` carries a new `tool_call_id` and the MCP `result` (including `isError` when applicable). After streaming starts, a policy denial, user rejection or transport failure emits `error` instead. App calls do not start a model turn, append tool history or open another app.
+
+Check the HTTP status **before** parsing SSE. For a valid call request, a busy session returns `409` before checking the handle. Wait for the active stream to close. When idle, an unknown, evicted or stale handle returns `404`; a tool outside the app's scope returns `403`. A failed or invalid page read returns `502`. Keep the text result visible if rendering fails.
+
+Handles are scoped to the session, active agent and originating MCP connection. The runtime keeps the 64 most recently used handles in memory. Run the original tool again to get a new handle after eviction, reconnection or a restart.
+
+### Host responsibilities
+
+Treat HTML, app messages and tool output as untrusted. Follow the [sandbox proxy requirements](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx#sandbox-proxy): isolate origins, restrict CSP and device permissions, and validate message sources. Never give the app API credentials, `app_id`, or access to `/resume`. Use a trusted same-origin backend for browser clients.
+
+After the app completes `ui/initialize` and `ui/notifications/initialized`, send `ui/notifications/tool-input` with `{"arguments":…}` and `ui/notifications/tool-result` with the event's `result`. Keep `_meta` out of model input. Forward `tools/call` through the scoped endpoint and return the final result to the requesting view. Send `ui/resource-teardown` when removing the view.
+
+For `ui/message` or `ui/update-model-context`, show the user what the app wants to share. With consent, submit the message through the ordinary agent endpoint or attach the latest approved context as untrusted data to the next prompt. Docker Agent does not inject app messages automatically.
 
 ## Typical Workflow
 
@@ -338,6 +392,11 @@ $ docker agent run agent.yaml --listen 127.0.0.1:8080
 $ docker agent run agent.yaml --listen unix:///tmp/my-run.sock
 ```
 
+`fd://N` adopts an inherited listening socket (a Winsock socket handle on
+Windows). It closes the supplied descriptor after duplicating it; callers must
+not close that descriptor again. The inherited listener retains its bound
+address and the same authentication requirements as a directly bound listener.
+
 The run keeps its interactive TUI; the control plane runs alongside it. A
 follow-up delivered over HTTP is processed exactly as if it had been typed
 into the TUI: it starts a turn even when the agent is idle, generates the
@@ -357,9 +416,9 @@ $ curl -X POST http://127.0.0.1:8080/api/sessions/$SID/followup \
 > Each run started with `--listen` writes a discovery record to `<data-dir>/runs/<pid>.json` containing its address and initial session id, so a supervising process can find a live run by session id, pid, or address. TUI tabs opened later are separate sessions attached to the same control plane; use `GET /api/sessions?active=true` on that address to enumerate them and read their `streaming` state without loading session history.
 
 > [!WARNING]
-> **This control plane has a fixed 1 MiB request-body cap and no built-in authentication**
+> **This control plane has a fixed 32 MiB request-body cap and no built-in authentication**
 >
-> Unlike the standalone `docker agent serve api` process above, an attached run's `--listen` control plane exposes neither `--max-request-size` nor `--auth-token`: every request is capped at a fixed, non-configurable 1 MiB body (returning HTTP 413 above it — see [Troubleshooting: HTTP 413](../../guides/troubleshooting/index.md#http-413-request-body-too-large)), and there is no bearer token to require. If you need a configurable cap, built-in bearer auth, or a network-reachable listener, run a standalone `docker agent serve api` deployment instead. `--listen` only supports loopback TCP addresses or local sockets; non-loopback TCP listeners are rejected. An authenticating proxy can connect to a local listener.
+> Unlike the standalone `docker agent serve api` process above, an attached run's `--listen` control plane exposes neither `--max-request-size` nor `--auth-token`: every request is capped at a fixed, non-configurable 32 MiB body (returning HTTP 413 above it — see [Troubleshooting: HTTP 413](../../guides/troubleshooting/index.md#http-413-request-body-too-large)), and there is no bearer token to require. If you need a configurable cap, built-in bearer auth, or a network-reachable listener, run a standalone `docker agent serve api` deployment instead. `--listen` only supports loopback TCP addresses or local sockets; non-loopback TCP listeners are rejected. An authenticating proxy can connect to a local listener.
 
 ## Session event stream and reconnection
 
