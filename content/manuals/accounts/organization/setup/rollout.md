@@ -90,7 +90,7 @@ receive it through MDM, a software portal, or direct installation. See
 
 If your rollout includes other Docker products, confirm access and complete
 their setup before the pilot. For example, follow the setup documentation for
-[Docker Build Cloud](/manuals/build-cloud/setup/_index.md),
+[Docker Build Cloud](/manuals/build-cloud/setup.md),
 [Docker Scout](/manuals/scout/quickstart.md), or
 [Docker Hardened Images](/manuals/dhi/get-started.md).
 
