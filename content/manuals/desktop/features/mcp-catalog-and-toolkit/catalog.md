@@ -126,9 +126,15 @@ in the CLI how-to for step-by-step instructions, including:
 
 ## Contribute an MCP server to the catalog
 
-The MCP server registry is available at
-https://github.com/docker/mcp-registry. To submit an MCP server, follow the
-[contributing guidelines](https://github.com/docker/mcp-registry/blob/main/CONTRIBUTING.md).
+> [!NOTE]
+> The [`docker/mcp-registry`](https://github.com/docker/mcp-registry) repository
+> is archived and read-only, so it no longer accepts new pull requests. You can
+> still distribute your own MCP servers using
+> [custom catalogs](#create-and-manage-custom-catalogs).
+
+The archived MCP server registry is available for reference at
+https://github.com/docker/mcp-registry (see its
+[contributing guidelines](https://github.com/docker/mcp-registry/blob/main/CONTRIBUTING.md)).
 
 When your pull request is reviewed and approved, your MCP server is available
 within 24 hours on:
