@@ -150,8 +150,15 @@
         })
       })
 
+      // Stop takes effect at once, even while the backend is being chosen or the assistant loads.
+      const controller = new AbortController()
+      this.abortController = controller
+      const stopped = new Promise((_, reject) => {
+        controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true })
+      })
+
       try {
-        await this.streamAnswer(responseIndex, answer)
+        await Promise.race([this.streamAnswer(responseIndex, answer, controller.signal), stopped])
         if (this.messages[responseIndex] !== answer) return
         const answerText = this.$markdownText(answer.content)
         announcement = 'Ask Docker: ' + (answerText || 'No answer received.')
@@ -176,6 +183,7 @@
         }
         console.error('Gordon API error:', err)
       } finally {
+        if (this.abortController === controller) this.abortController = null
         this.assistantStatus = ''
         if (this.messages[responseIndex] === answer) {
           this.isLoading = false
@@ -198,8 +206,9 @@
     },
 
     // Each answer records its backend, so its vote goes to the backend that wrote it.
-    async streamAnswer(responseIndex, answer) {
+    async streamAnswer(responseIndex, answer, signal) {
       this.isBrowserAssistant = await this.$store.gordon.backend() === 'browser'
+      signal.throwIfAborted()
       if (this.messages[responseIndex] !== answer) return
       if (!this.isBrowserAssistant) {
         answer.backend = 'legacy'
@@ -208,12 +217,12 @@
       }
       answer.backend = 'browser'
       try {
-        await this.streamAssistantResponse(responseIndex, answer)
+        await this.streamAssistantResponse(responseIndex, answer, signal)
       } catch (err) {
         // The assistant couldn't run, or its route was closed (403): ask the docs AI service
         // instead, for the rest of this page view. A partial answer isn't asked again.
         const fallBack = err.code === 'unavailable' || err.status === 403
-        if (!fallBack || answer.content || this.messages[responseIndex] !== answer) throw err
+        if (!fallBack || signal.aborted || answer.content || this.messages[responseIndex] !== answer) throw err
         console.error('Gordon: using the legacy chat:', err)
         this.$store.gordon.useLegacyBackend(err)
         this.isBrowserAssistant = false
@@ -348,55 +357,52 @@
       return assistant
     },
 
-    async streamAssistantResponse(responseIndex, answer) {
-      this.abortController = new AbortController()
-      try {
-        const assistant = await this.startAssistant()
-        const result = await assistant.send(
-          {
-            messages: this.messages.slice(0, responseIndex).map((msg) => ({
-              role: msg.role,
-              content: msg.content
-            })),
-            // An empty URL tells the assistant there's no current page to read.
-            pageUrl: this.pageContextUrl,
-            pageTitle: this.includePageContext ? {{ .Title | jsonify }} : '',
-            ...(this.assistantThreadId && { threadId: this.assistantThreadId })
+    async streamAssistantResponse(responseIndex, answer, signal) {
+      const assistant = await this.startAssistant()
+      signal.throwIfAborted()
+      const result = await assistant.send(
+        {
+          messages: this.messages.slice(0, responseIndex).map((msg) => ({
+            role: msg.role,
+            content: msg.content
+          })),
+          // An empty URL tells the assistant there's no current page to read.
+          pageUrl: this.pageContextUrl,
+          pageTitle: this.includePageContext ? {{ .Title | jsonify }} : '',
+          ...(this.assistantThreadId && { threadId: this.assistantThreadId })
+        },
+        {
+          signal,
+          onText: (text) => {
+            if (signal.aborted) return
+            this.assistantStatus = ''
+            answer.content += text
+            this.followAnswer(responseIndex, answer)
           },
-          {
-            signal: this.abortController.signal,
-            onText: (text) => {
-              this.assistantStatus = ''
-              answer.content += text
-              this.followAnswer(responseIndex, answer)
-            },
-            onThinking: () => {
-              this.showAssistantStatus(responseIndex, answer, 'Thinking…')
-            },
-            onToolCall: (name) => {
-              this.showAssistantStatus(responseIndex, answer,
-                name === 'get_current_page' ? 'Reading this page…'
-                : name === 'knowledge_base' ? 'Searching the docs…'
-                : 'Thinking…')
-            }
+          onThinking: () => {
+            this.showAssistantStatus(responseIndex, answer, 'Thinking…')
+          },
+          onToolCall: (name) => {
+            this.showAssistantStatus(responseIndex, answer,
+              name === 'get_current_page' ? 'Reading this page…'
+              : name === 'knowledge_base' ? 'Searching the docs…'
+              : 'Thinking…')
           }
-        )
-        // The chat may have been cleared while the answer finished.
-        if (this.messages[responseIndex] === answer) {
-          if (!this.assistantThreadId && result.threadId) {
-            this.assistantThreadId = result.threadId
-          }
-          answer.answerId = result.answerId
         }
-      } finally {
-        this.abortController = null
+      )
+      // The chat may have been cleared while the answer finished.
+      if (this.messages[responseIndex] === answer) {
+        if (!this.assistantThreadId && result.threadId) {
+          this.assistantThreadId = result.threadId
+        }
+        answer.answerId = result.answerId
       }
       answer.isStreaming = false
     },
 
     // Shown next to the loading dots until text arrives, and announced to screen readers.
     showAssistantStatus(responseIndex, answer, status) {
-      if (this.messages[responseIndex] !== answer || answer.content) return
+      if (this.messages[responseIndex] !== answer || answer.content || !answer.isStreaming) return
       if (status !== this.assistantStatus) this.announcement = status
       this.assistantStatus = status
     },
