@@ -454,6 +454,57 @@ test("Ask Docker strips query strings and fragments before sending page context"
   );
 });
 
+test("Ask Docker can be stopped before the answer starts", async ({ page }) => {
+  let chooseBackend;
+  const backendChosen = new Promise((resolve) => (chooseBackend = resolve));
+  await page.route("**/gordon-web/backend", async (route) => {
+    await backendChosen;
+    await route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { backend: "browser" },
+    });
+  });
+  await page.route("**/web-assistant/loader.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `
+        window.questionsSent = [];
+        window.gordonAssistant = {
+          prefetch: () => {},
+          load: async () => {},
+          send: async ({ messages }, { onText }) => {
+            window.questionsSent.push(messages.at(-1).content);
+            onText("Use a Dockerfile.");
+            return { threadId: "thread", answerId: "answer" };
+          },
+        };
+      `,
+    }),
+  );
+  await page.goto("/build/");
+  await page
+    .getByRole("button", { name: "Open Ask Docker", exact: true })
+    .click();
+  const chat = page.locator("#gordon-chat");
+  const input = page.locator("#question");
+
+  await input.fill("Stopped question");
+  await input.press("Enter");
+  await page.getByRole("button", { name: "Stop answer" }).click();
+  await expect(chat).toHaveAttribute("data-chat-status", "idle");
+  await expect(chat.locator('[data-message-role="assistant"]')).toContainText(
+    "You stopped this answer.",
+  );
+
+  chooseBackend();
+  await input.fill("Next question");
+  await input.press("Enter");
+  await expect(chat).toContainText("Use a Dockerfile.");
+  expect(await page.evaluate(() => window.questionsSent)).toEqual([
+    "Next question",
+  ]);
+});
+
 test("feedback remains editable while Gordon is open", async ({ page }) => {
   await page.goto("/build/");
   // Feedback widgets are injected outside the drawer by a third-party script.
