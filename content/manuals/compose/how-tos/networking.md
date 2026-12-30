@@ -62,8 +62,10 @@ You can override the networking mode on a per-service basis. The `network_mode` 
 
 - `host`: The container shares the host's network stack. No port mapping is needed or supported, and service name DNS resolution does not work. Use for system-level tools like network monitors that require direct access to host interfaces. A container using `network_mode: host` can access all host ports and observe all network traffic on the host. Use it only when genuinely required.
 - `none`: Turns off all container networking.
-- `service:{name}`: Gives the container access to the specified container by referring to its service name.
-- `container:{name}`: Gives the container access to the specified container by referring to its container ID.
+- `service:{name}`: Shares the network stack of a container running the named Compose service.
+- `container:{name}`: Shares the network stack of an existing container specified by name or ID.
+
+On a shared bridge network, each container has its own `localhost`. For example, suppose an HTTP server in `web` listens only on `127.0.0.1:8080`. To reach it from a second service, set `network_mode: "service:web"` on that service. The two containers now share `localhost`, IP addresses, and ports. The second service can reach `http://127.0.0.1:8080/` without publishing the port.
 
 You can mix modes in a single project:
 
