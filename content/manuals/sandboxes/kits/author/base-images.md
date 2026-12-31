@@ -53,8 +53,9 @@ templates also include a C/C++ compiler toolchain for building native code.
 | `opencode`            | [OpenCode](https://opencode.ai)                                      |
 
 Docker rebuilds the `claude-code`, `claude-code-minimal`, `gemini`,
-`claude-code-docker`, and `gemini-docker` variants. The other variants in the
-table remain available as previously published images.
+`claude-code-docker`, and `gemini-docker` variants (not all of which have
+separate rows in the table above). The other variants in the table remain
+available as previously published images and are no longer rebuilt.
 
 ### Build a custom agent on a shell image
 
@@ -112,7 +113,9 @@ ENTRYPOINT ["opencode"]
 CMD []
 ```
 
-The template supplies OpenCode, Python, uv, and the `agent` user. Create a
+The template supplies OpenCode, Python, uv, and the `agent` user. This example
+uses `docker/sandbox-templates:opencode`, which is a previously published image
+that is no longer rebuilt. Create a
 YAML descriptor to identify this as a workload and declare what OpenCode
 needs: network access, an Anthropic API key, and instructions about its
 environment:
