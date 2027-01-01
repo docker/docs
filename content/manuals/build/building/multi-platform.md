@@ -56,10 +56,16 @@ selects the `linux/amd64` variant (if you're using Linux containers).
 ## Prerequisites
 
 Multi-platform images require an image store that supports manifest lists.
-Docker Desktop and Docker Engine 29.0+ use the
+Docker Desktop uses the
 [containerd image store](/manuals/desktop/features/containerd.md) by default,
-which supports multi-platform images out of the box. If you're using one of
-these versions, no additional setup is needed.
+which supports multi-platform images out of the box.
+
+Docker Engine 29.0 and later uses the containerd image store by default only
+for fresh installs, and not for daemons configured with `userns-remap`. For
+details, see the
+[Docker Engine 29.0 release notes](/manuals/engine/release-notes/29.md#2900).
+If you're using Docker Desktop, or a fresh install of Docker Engine 29.0 or
+later, no additional setup is needed.
 
 If you're using an older version of Docker Engine, or if you upgraded from an
 older version that still uses classic storage drivers, you have two options:
@@ -67,6 +73,9 @@ older version that still uses classic storage drivers, you have two options:
 - Enable the containerd image store using the
   [daemon configuration file](/manuals/engine/storage/containerd.md).
 - Create a custom builder using the `docker-container` driver (see the following section).
+
+The containerd image store isn't available when using `userns-remap`. In that
+case, use a custom builder.
 
 ### Custom builder
 
