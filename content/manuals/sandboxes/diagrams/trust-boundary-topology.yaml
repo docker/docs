@@ -67,7 +67,7 @@ nodes:
   - id: skills
     label: Shared skills store
     description: Optional shared mount
-    details: Supported agents mount the host-side skills store read-write unless you opt out. Changes can become visible to agents in other participating sandboxes.
+    details: Supported agents mount the host-side skills store read-only by default. A sandbox with `readwrite` access can change skills that other participating sandboxes load.
     category: Explicitly shared
     x: 445
     y: 170
@@ -108,7 +108,7 @@ edges:
     from: agent
     to: skills
     label: Skills mount
-    details: This optional read-write mount connects supported agents to a persistent skills store shared through the host.
+details: This optional mount connects supported agents to a persistent skills store shared through the host. It's read-only by default.
     category: Shared relationship
     kind: shared
     bidirectional: true
