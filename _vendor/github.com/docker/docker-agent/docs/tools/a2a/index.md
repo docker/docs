@@ -7,8 +7,6 @@ weight: 60
 canonical: https://docs.docker.com/ai/docker-agent/tools/a2a/
 ---
 
-_Connect to remote agents via the Agent-to-Agent protocol._
-
 ## Overview
 
 The A2A tool connects to a remote agent exposed over the A2A (Agent-to-Agent) protocol. Unlike [`handoff`](../handoff/index.md), which only targets local agents declared in the same config, `a2a` reaches out to an agent running on the network.
@@ -22,6 +20,8 @@ toolsets:
     allow_private_ips: true # Only for trusted local or internal agents
     # Optional: prefix for each remote skill's tool name
     name: research_agent
+    # Optional: longest silence accepted from the agent, in seconds
+    timeout: 120
     # Optional: custom HTTP headers (typically for auth)
     headers:
       Authorization: "Bearer ${env.A2A_TOKEN}"
@@ -41,10 +41,19 @@ The toolset reads both A2A 1.0 agent cards and legacy 0.3 cards. For 0.3 cards, 
 | `url`      | string           | ✓        | A2A server endpoint URL (must include scheme).                                                           |
 | `name`     | string           | ✗        | Prefix for each remote skill's tool name. Without it, names use the skill ID or name; cards without skills use the agent name.     |
 | `headers`  | map\[string\]string | ✗     | Extra HTTP headers sent with invocation requests, not agent-card discovery (useful for authentication, tenant selection, and tracing). |
+| `timeout`  | int              | ✗        | Longest time the agent may send nothing, in seconds (default: `30`). See [Timeout](#timeout).           |
 
 `allow_private_ips` is an optional boolean, defaulting to `false`. It permits agent-card and invocation requests to non-public IP addresses; enable it only for trusted internal agents.
 
 When Docker Desktop is running, eligible requests use its PAC adapter before environment proxy settings. Set `DOCKER_AGENT_DISABLE_DESKTOP_PROXY=1` (or `true`, `yes`, or `on`) to restore standard `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and `NO_PROXY` routing; `NO_PROXY` does not bypass Docker Desktop PAC selection. Docker Agent does not evaluate PAC files or URLs directly—see [Docker Desktop proxy](../fetch/index.md#docker-desktop-proxy).
+
+## Answers
+
+The tool returns the text of the agent's artifacts, or of its messages when there is none. A task that ends as failed, rejected or canceled gives a tool error. When a task waits for input or authentication, the tool also returns the agent's message. Each call starts a new task, so repeat the whole request with the missing information.
+
+## Timeout
+
+`timeout` limits the agent-card request and how long the agent may send nothing during a call. An agent that keeps sending can work for longer. An agent that does not stream sends nothing until it has finished: raise `timeout` if it needs more time. A call fails when the agent sends more than 10 MB.
 
 ## Startup failure behaviour
 

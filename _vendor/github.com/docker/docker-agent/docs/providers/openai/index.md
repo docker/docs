@@ -96,7 +96,7 @@ models:
       native_tool_search: true
 ```
 
-Deferred tools are declared with `defer_loading: true` alongside a server-executed `tool_search` tool on Responses API requests. Strictly opt-in: only `openai` models that support deferred tools (gpt-5.4 and later) qualify; the option is ignored elsewhere (`chatgpt`, OpenAI-compatible endpoints including a custom `base_url`, Chat Completions requests) and the legacy behaviour is kept.
+Deferred tools are declared with `defer_loading: true` alongside a server-executed `tool_search` tool on Responses API requests. Strictly opt-in: only `openai` models that support deferred tools (gpt-5.4 and later) qualify; the option is ignored elsewhere (`chatgpt`, OpenAI-compatible endpoints including a custom `base_url` or `OPENAI_BASE_URL`, Chat Completions requests) and the legacy behaviour is kept.
 
 See [`examples/deferred_native_tool_search.yaml`](https://github.com/docker/docker-agent/blob/main/examples/deferred_native_tool_search.yaml) for a complete example.
 
@@ -176,7 +176,7 @@ models:
 
 - Only works with Responses API models: `gpt-4.1+`, `o1`, `o3`, `o4`, `gpt-5`
 - NOT compatible with the `--models-gateway` flag (automatically falls back to SSE when a gateway is configured)
-- Requires `OPENAI_API_KEY` environment variable
+- Uses the configured credential source or `token_key`; defaults to `OPENAI_API_KEY` when neither is configured
 
 ### Example
 
@@ -218,20 +218,34 @@ generated values. This option does not apply to the Responses API.
 
 ## Reasoning State Preservation
 
-Reasoning replay is opt-in, so existing configurations keep their request and
-session-storage behavior. Enable it for first-party OpenAI Responses sessions,
-including the `chatgpt` provider:
+Reasoning models on OpenAI's own Responses API get their earlier reasoning back
+with each request, so they don't work the same things out again between tool
+calls and turns. Turn it off to send only their messages and tool calls:
 
 ```yaml
 provider_opts:
-  preserve_reasoning: true
+  preserve_reasoning: false
 ```
+
+It stays off unless set to `true` with:
+
+- the `chatgpt` provider
+- `transport: websocket`, which already chains responses on the server
+- a models gateway outside `docker.com`, including one on localhost
 
 This preserves encrypted reasoning items and assistant message phases in the
 session and replays the ordered output alongside tool results. Enabling
 `native_tool_search` also enables output replay because hosted search needs to
-retain its loaded tools. `cache_diagnostics` alone saves only response metadata;
-it does not enable reasoning replay.
+retain its loaded tools.
+
+`cache_diagnostics` doesn't turn replay on or off. To run diagnostics and save
+only response metadata, turn replay off explicitly:
+
+```yaml
+provider_opts:
+  cache_diagnostics: true
+  preserve_reasoning: false
+```
 
 Opaque state is only replayed to the same provider and resolved model. When hooks
 edit assistant text, reasoning summaries, or tool calls, Docker Agent falls back
@@ -239,7 +253,7 @@ to the edited conversation instead of replaying stale output. Hosted tool-search
 history is discarded when it references tools no longer in the allowed catalog.
 Other providers and custom endpoints retain their existing behavior.
 
-When enabled, this adds opaque data to the local session store and may increase
+This adds opaque data to the local session store and may increase
 input-token usage and trigger earlier compaction; it does not expose hidden
 reasoning as readable text. Reasoning tokens remain part of the context estimate,
 and the existing session compaction strategy still applies. With replay enabled,
@@ -247,3 +261,9 @@ WebSocket requests replay the full history without also chaining it through `pre
 
 See [OpenAI's reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
 and [cache diagnostics guide](https://developers.openai.com/api/docs/guides/prompt-caching/diagnostics).
+
+`preserve_reasoning` is unrelated to `provider_opts.replay_reasoning`, which
+replays plain reasoning text as a `reasoning_content` field on Chat
+Completions requests to OpenAI-compatible servers. It does not apply to the
+Responses API, and `preserve_reasoning` does not apply to Chat Completions.
+See [Replaying reasoning on later turns](../custom/index.md#replaying-reasoning-on-later-turns).

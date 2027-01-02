@@ -78,6 +78,21 @@ export OTEL_EXPORTER_OTLP_HEADERS="x-api-key=<your-api-key>,Langsmith-Project=<p
 docker agent run agent.yaml --otel
 ```
 
+### Agnost AI
+
+[Agnost AI](https://agnost.ai) accepts OTLP/HTTP traces and identifies your project with an `X-Agnost-Project-ID` header. Copy the project ID from [app.agnost.ai](https://app.agnost.ai). Agnost AI groups spans into conversations by `gen_ai.conversation.id`, which Docker Agent sets to the session ID, and reads the end user from the `enduser.id` resource attribute.
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT="https://otel.agnost.ai"
+export OTEL_EXPORTER_OTLP_HEADERS="X-Agnost-Project-ID=<your-project-id>"
+export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true
+export OTEL_RESOURCE_ATTRIBUTES="enduser.id=<user-id>"
+
+docker agent run agent.yaml --otel
+```
+
+Each session shows up as one conversation with its model calls (prompts and responses, when content capture is on) and tool calls (arguments and results). Runs started with `--session <id>` add to the same conversation. See the [Agnost AI OpenTelemetry guide](https://docs.agnost.ai/otel) for details.
+
 ### OpenTelemetry Collector
 
 Any OTLP/HTTP collector (the OpenTelemetry Collector, Grafana Alloy, Jaeger, and so on) works by pointing at its base endpoint:
@@ -91,6 +106,31 @@ docker agent run agent.yaml --otel
 > **Langfuse and LangSmith ingest traces only**
 >
 > Both backends accept the traces signal only. Docker Agent also wires metric and log exporters at the same endpoint, so their periodic exports return `404` against trace-only backends. This is harmless to traces but appears in the debug log. Point a full OTLP collector at the endpoint if you also want metrics and logs.
+
+## Trace shape
+
+Agent runs, tool calls and transfers follow the [GenAI semantic conventions v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0/docs/gen-ai), so a GenAI-aware backend lists them without queries written for Docker Agent:
+
+```text
+runtime.session                    one stream (a request, or a sub-agent's session)
+└─ invoke_agent Leave              gen_ai.operation.name=invoke_agent, gen_ai.agent.name=Leave
+   ├─ chat claude-haiku-5-5        gen_ai.operation.name=chat
+   ├─ runtime.tool.call            approval and hooks around the call
+   │  └─ execute_tool hr_documents gen_ai.operation.name=execute_tool
+   └─ runtime.tool.call
+      └─ execute_tool transfer_task   gen_ai.transfer.mode=return_to_caller,
+         │                            gen_ai.transfer.target.name=Payroll
+         └─ runtime.session
+            └─ invoke_agent Payroll
+```
+
+- **`invoke_agent {agent}`** — one span per run of an agent, whoever calls it (CLI, API, A2A, AG-UI, a transfer). It carries `gen_ai.agent.name`, `gen_ai.agent.description`, `gen_ai.conversation.id`, the run's `gen_ai.usage.input_tokens` / `gen_ai.usage.output_tokens` and `gen_ai.response.finish_reasons`. A run that fails has status `Error` and an `error.type`; a run stopped while its model answers does not.
+- **`execute_tool {tool}`** — one span per tool call that runs. `gen_ai.agent.name` is the agent that called the tool. A call that is denied, rejected without running (a structured output call that is not alone in its batch) or handed to the client has a `runtime.tool.call` span only.
+- **Transfers** — `transfer_task` and `handoff` are their tool call: the `execute_tool` span carries `gen_ai.transfer.mode` (`return_to_caller` or `pass_control`) and `gen_ai.transfer.target.name`, also when the transfer is refused. A target that is not an agent of the team is not exported: the name comes from the model. After a `handoff`, or when a conversation is routed, the caller's `invoke_agent` span ends and the target's opens next to it, under the same `runtime.session`.
+- **Skills** — `run_skill` names its span `execute_tool run_skill {skill}` and sets `gen_ai.skill.name`. A skill started by a slash command has no tool call: it gets a `runtime.skill` span.
+- **AG-UI** — the HTTP server span is named `POST /ag-ui` and carries `http.route`, per the HTTP semantic conventions.
+
+Attributes in the `cagent.*` namespace (`cagent.agent.name`, `cagent.delegation.*`…) are Docker Agent extras, emitted next to the standard ones.
 
 ## Schema URL
 
