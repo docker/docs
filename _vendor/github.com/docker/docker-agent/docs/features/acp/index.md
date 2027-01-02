@@ -9,8 +9,6 @@ aliases:
   - /ai/docker-agent/integrations/acp/
 ---
 
-_Expose Docker Agent agents via the Agent Client Protocol for integration with ACP-compatible hosts like VS Code, IDEs, and other developer tools._
-
 ## Overview
 
 The `docker agent serve acp` command starts an ACP server that communicates over **stdio** (standard input/output). This makes it ideal for integration with editors, IDEs, and other tools that spawn agent processes — the host sends JSON-RPC messages to Docker Agent's stdin and reads responses from stdout.
@@ -24,7 +22,12 @@ ACP is built on the [ACP Go SDK](https://github.com/coder/acp-go-sdk) and provid
 
 ## Usage
 
+Without an agent argument, the server uses the `default` built-in agent (or your `default` alias, if configured).
+
 ```bash
+# Start ACP server with the default agent
+$ docker agent serve acp
+
 # Start ACP server on stdio
 $ docker agent serve acp ./agent.yaml
 
@@ -79,6 +82,7 @@ The stable ACP v1 surface is covered by wire and behavior tests. `initialize` ad
 | Configuration | Advertised select options and legacy modes | Session configuration suite |
 | Message/tool metadata | Persisted message IDs, bounded replay, programmatic tool names | Message-ID/tool-name suites |
 | Tracing | Request-scoped W3C trace context; no tracing handshake | ACP tracing suite and MCP callback ownership tests |
+| Steering | `_session/steering` extension, advertised as `_meta.steering.supported` | Steering suite |
 
 Session forking, editor provider configuration, document synchronization, MCP-over-ACP, and next-edit suggestions are not advertised or implemented. Unsupported requests return method-not-found; unsupported notifications have no response. Terminal authentication and experimental environment-variable authentication remain unadvertised. This matrix is not a claim of ACP draft/v2 support or universal model modality support.
 
@@ -106,7 +110,7 @@ Send W3C context in **request/notification `params._meta`**, not at the JSON-RPC
 
 Each implemented agent request/notification starts an `acp.<method>` SERVER span, linked to valid incoming context and enclosing its handler. These boundary spans record only the static RPC method, not request content, paths, credential metadata, or raw errors. Invalid/non-string/oversized trace fields are ignored; each accepted field is bounded to 512 bytes and validated by the W3C propagator. A bad tracestate does not invalidate a valid traceparent. Client baggage and arbitrary `_meta` fields are not imported into tracing.
 
-The request context flows into existing runtime/model/tool instrumentation. Outgoing ACP session updates, permission requests, filesystem operations, terminal operations (including detached cleanup), and elicitation carry only `traceparent`/`tracestate` in `params._meta`. Metadata is copied before injection; stale trace fields and baggage are removed. Response metadata is never adopted as the current trace. MCP elicitation and sampling callbacks use the sole owning tool call's trace rather than the connection's setup trace; existing ambiguous-owner restrictions remain in effect.
+The request context flows into existing runtime/model/tool instrumentation. Outgoing ACP session updates, permission requests, filesystem operations, terminal operations (including detached cleanup), and elicitation carry only `traceparent`/`tracestate` in `params._meta`. Metadata is copied before injection; stale trace fields and baggage are removed. Response metadata is never adopted as the current trace. MCP elicitation callbacks use the sole owning tool call's trace rather than the connection's setup trace; existing ambiguous-owner restrictions remain in effect.
 
 Traces are not stored on sessions: concurrent and later prompts use their own incoming context. Terminal final-close retries use the cleanup caller's context, not a remembered creation trace. Detached background/drain work may outlive the handler span while retaining its trace. This adds request SERVER spans and propagation, not separate ACP CLIENT spans for every outbound call, response metadata, or automatic metadata on unsupported SDK methods. Existing runtime/provider telemetry and its content-capture settings retain their own policy; the boundary-span restriction is not a global telemetry-redaction guarantee.
 
@@ -132,14 +136,20 @@ Configuration changes require an idle session: running, queued, or draining fore
 
 ACP advertises supported commands when a session is created or resumed, at turn start, and when agent information changes. Discovery reads command metadata only; it does not start tools or expand command instructions.
 
+The command list for a new session is held back until the `session/new` response
+is sent. If the lists held for pending sessions would exceed 1 MiB in total, the
+new one is dropped; ACP advertises the list again at the start of the next model
+turn.
+
 | Command | Behavior |
 | --- | --- |
 | `/compact [instructions]` | Runs manual compaction of the root session using the existing runtime hooks and persistence. Reports applied, skipped, or failed rather than starting an ordinary model turn. |
 | `/usage` | Reports current context-token counts and the session cost snapshot without adding history or calling the model. The context limit is the last value reported for the selected agent, not a fresh provider lookup; it is unknown until a usage event supplies it and may lag a model change. Recorded live child-session costs are included. |
 | Configured literal-prompt commands | Replace the leading slash command with its instruction and append trailing arguments literally. Subsequent attachments are preserved. |
 | Configured agent-switch commands | Switch the active agent after looking up the command in the original agent's table. A switch without text or attachments starts no model turn. The selection lasts for the active runtime; cold resume still starts its default agent. |
+| Inline skills | Skills that run inline (not `context: fork`) are advertised as `/<skill-name>` commands, including skills discovered from MCP servers. Invoking one sends the skill content to the model as `<skill name="...">`, with any trailing arguments passed as the user's request. A configured command with the same name takes precedence. Fork skills and names containing whitespace or `/` are not advertised. |
 
-`compact`, `usage`, and `new` are reserved names. `/new` is not advertised or executed: clients must use `session/new` to create a fresh conversation without destroying existing history. `/usage` accepts no arguments, and both built-ins reject attachments rather than silently dropping them.
+`compact`, `usage`, and `new` are reserved names, and skills with those names are not advertised as commands. `/new` is not advertised or executed: clients must use `session/new` to create a fresh conversation without destroying existing history. `/usage` accepts no arguments, and both built-ins reject attachments rather than silently dropping them.
 
 Only directly supplied leading text is parsed as a command. Text inside attached resources is never interpreted as a command. Unknown slash-prefixed messages pass through as ordinary chat. Known commands requiring URL opening, JavaScript `${...}`, or bang-tool expansion are not advertised and return an explicit error if invoked; those expansion paths are not yet integrated with ACP's permission flow.
 
@@ -160,6 +170,44 @@ Commands share the session's normal turn admission, cancellation, and cleanup. M
 Cancellation takes precedence, and responses wait until runtime events have fully drained. Child-session outcomes, recoverable compaction diagnostics, warnings, and model fallbacks do not by themselves fail the root prompt. A later successful response supersedes an earlier model stop during a continued turn.
 
 Fatal root-runtime failures return JSON-RPC internal error `-32603` with `data.sessionId`, `data.runtimeCode`, and `data.error`. Budget termination is reported this way as `budget_exceeded`, not confused with an output-token or iteration limit. Diagnostic updates may already have streamed before the error response. Missing prompt/resume/load sessions return `-32002` (resource not found); invalid workspace parameters return `-32602` (invalid params).
+
+## Session Notices
+
+A client that sends a `clientCapabilities.session.notices` object (`{}` is enough) in `initialize` receives live runtime warnings, `/compact` warnings, and model fallbacks as `notice` session updates with `severity: "warning"`, a plain-text `title`, and an optional `description`. Other clients receive them as `agent_message_chunk` text. Errors are not sent as notices, and `session/load` does not replay notices.
+
+## Compaction Markers
+
+A client that sends a `clientCapabilities.session.compaction` object in `initialize` receives a `compaction_update` with `status: "completed"` and a `compactionId` each time a compaction of the root session is saved, whether automatic or from `/compact`. The update carries no summary text. Sub-session compactions are not reported, and failed or skipped compactions send no marker. If the client stops reading and a marker cannot be delivered in time, the connection is closed.
+
+`session/load` replays these markers at their place in the history, with the same IDs. Compactions saved by older versions get replay-only IDs.
+
+## Steering
+
+A new `session/prompt` cancels the running turn. To add to a running turn without cancelling it, send a `_session/steering` request. This is the same extension that [claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp) implements. `initialize` advertises it as `_meta.steering.supported: true`.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "_session/steering",
+  "params": {
+    "sessionId": "…",
+    "prompt": [{"type": "text", "text": "Use the v2 API instead"}],
+    "_meta": {"steering": {"idleBehavior": "promptRequired"}}
+  }
+}
+```
+
+| `outcome` | When |
+| --- | --- |
+| `injected` | A turn is running. The agent reads the message after the current tool calls finish or when the model stops, and answers it in the same turn. Updates arrive on that turn's `session/prompt`. If the turn finishes before reading it, a following turn answers it, and its updates arrive as `session/update` notifications. |
+| `startedNewTurn` | No turn is running. The message starts a turn. Its updates arrive as `session/update` notifications, and no `session/prompt` response is sent for it. |
+| `promptRequired` (`reason: "noRunningTurn"`) | No turn is running and the request set `idleBehavior: "promptRequired"`. Nothing happens, so the client can send the content as a `session/prompt`. |
+
+- A turn that is waiting for permission still accepts the message. The agent reads it when the turn continues.
+- If the turn is cancelled, replaced by a new prompt, fails, or stops for any reason other than `end_turn`, the agent discards any steered messages it has not read yet instead of answering them later.
+- Slash commands cannot be steered; that returns `-32602`. Send them with `session/prompt`.
+- Other errors are reported as `session/prompt` reports them: `-32002` for an unknown session, and `-32602` for an empty `sessionId`, an empty `prompt`, or an unknown `idleBehavior`.
 
 ## Authentication and Logout
 
@@ -247,7 +295,7 @@ Supported requests use `elicitation/create` with the owning ACP session ID, incl
 
 Form mode must not collect access-granting credentials. Internal OAuth flows, OAuth client-credential forms, sudo password forms, and explicit credential requests in names/messages/schema labels are declined. This screening is heuristic, not a guarantee against arbitrary or obfuscated free-text requests: only use trusted tools for elicitation, and use URL mode for sensitive interactions. An accepted URL request means consent to open the URL, not completion of authorization. Only HTTP(S) URLs without userinfo are forwarded; the agent does not open/fetch them, does not return URL-response content to tools, and does not currently send optional `elicitation/complete` notifications. Internal OAuth adaptation remains unsupported.
 
-The pinned SDK lacks top-level elicitation session IDs and decodes generic numbers as float64. The ACP connection wrapper supplies the session field and rejects numerical values that would change through that SDK conversion; accepted form replies are inspected before SDK decoding. Integers with magnitude at least 2^53 and oversized numeric representations are declined. This protects the ACP boundary, not precision already lost by an upstream MCP server/client. Go embedders must use `Agent.NewConnection` to enable this compatibility path; externally bound SDK connections retain the headless-decline fallback.
+The ACP SDK decodes elicitation number values as float64. `Agent.NewConnection` inspects accepted form replies before SDK decoding, enforces the 256 KiB payload limit, strips content from URL and non-accept responses, and rejects numerical values that would change through float64 conversion. Integers with magnitude at least 2^53 and oversized numeric representations are declined. This protects the ACP boundary, not precision already lost by an upstream MCP server/client. Go embedders must use `Agent.NewConnection` to enable elicitation handling and command ordering; externally bound SDK connections retain the headless-decline fallback.
 
 Elicitation waits follow the originating operation's cancellation, not the foreground parent's lifetime for background work. MCP requests without one unambiguous owning call are not routed to an arbitrary session. Close, deletion, shutdown, and prompt cancellation retain their existing join guarantees; a blocked SDK transport writer still has no hard cancellation deadline. Client-supplied server setup outside a runtime request remains non-interactive. Elicitation request/reply bodies are not added to conversation history by the bridge, but tools can incorporate accepted form data in their results.
 
@@ -257,9 +305,9 @@ New sessions and resumes that reconstruct a runtime load the agent configuration
 
 The session's `cwd` is the execution directory, independent of where the ACP subprocess was launched. ACP `session/new` and `session/resume` wire requests require `cwd`; the SDK rejects omitted values. Direct Go callers retain the legacy empty-`cwd` fallback: new sessions use the configured or process directory without saving invented workspace provenance, and resumes use the saved directory when available. Workspace selection does not by itself sandbox tools or make explicitly shared storage private.
 
-A resume must name the same directory as the saved workspace. Filesystem aliases of the same directory are accepted, but the saved path is not rewritten. A legacy session with no saved workspace cannot adopt an explicit `cwd`; ACP clients must create a new session instead.
+When a resume or load request supplies an explicit `cwd`, its validated root list (`cwd` plus `additionalDirectories`) must include the saved workspace directory or a filesystem alias of it. When workspace folders are reordered so the saved directory arrives in `additionalDirectories`, the saved directory remains the anchor for `WorkingDir`, runtime execution, relative paths, and client MCP servers without being rewritten. The remaining supplied roots (including the requested `cwd`, deduplicated and excluding aliases of the saved anchor) replace `additionalDirectories`. A legacy session with no saved workspace cannot adopt an explicit `cwd`; ACP clients must create a new session instead.
 
-Every successful resume replaces the complete `additionalDirectories` list. Omitting it or sending an empty array revokes all additional roots; previous roots are never implicitly restored. Invalid paths or workspace mismatches leave session state unchanged.
+Every successful resume or load replaces the complete `additionalDirectories` list. Omitting it or sending an empty array revokes all additional roots; previous roots are never implicitly restored. Invalid paths or, when an explicit `cwd` is supplied, a root list that omits the saved anchor (including after removing it from the workspace) are rejected with `-32602` without mutating a live session or replaying history. `session/list` `cwd` filtering still uses exact string matching against the saved workspace path.
 
 Resuming a registered session while a foreground prompt is running, queued, or draining, or another resume holds the setup reservation, returns a busy error without canceling that work or changing roots. Retry after it finishes. This guards foreground turns, not detached background work or already-issued client I/O; it is not an atomic revocation guarantee.
 
@@ -269,7 +317,7 @@ Resuming a registered session while a foreground prompt is running, queued, or d
 
 Replay reads a captured copy of persisted history, including partial replies and errors saved before a failed turn. It does not call the model, execute historical tools, request permission, rerun hooks, or fetch attachment content. Requested MCP servers are set up as part of reconnection, as with resume. Foreground prompts and competing reconnects are rejected while a load holds the reservation; a load also rejects a running, queued, or draining foreground prompt without canceling it. Detached background work is not frozen by this reservation.
 
-Visible user/assistant messages, stored reasoning, tool results, and errors retain stored item order. Nested sessions replay at their stored positions; original cross-session streaming interleaving is not recoverable. System/implicit messages, internal compaction summaries, evaluations, and provider-private state are excluded. Historical tools use fresh opaque IDs and terminal status from stored results. Missing results use `failed` with an explicit unknown-outcome notice, not an assertion that execution failed. Historical arguments and derived locations are omitted because stored arguments can predate input transforms/redaction. Tool-result attachments, transient edit diffs, and plan snapshots are not reconstructed from raw output.
+Visible user/assistant messages, stored reasoning, tool results, and errors retain stored item order. Nested sessions replay at their stored positions; original cross-session streaming interleaving is not recoverable. System/implicit messages, internal compaction summaries, evaluations, and provider-private state are excluded; clients that support compaction receive [compaction markers](#compaction-markers) instead of summaries. Historical tools use fresh opaque IDs and terminal status from stored results. Missing results use `failed` with an explicit unknown-outcome notice, not an assertion that execution failed. Historical arguments and derived locations are omitted because stored arguments can predate input transforms/redaction. Tool-result attachments, transient edit diffs, and plan snapshots are not reconstructed from raw output.
 
 Text is chunked into UTF-8-safe updates; tool output is limited to a 64 KiB prefix with a truncation notice. Stored inline binary attachments up to 512 KiB can be replayed; user audio within that bound is replayed as audio blocks with MIME parameters preserved. Larger blobs, external file/artifact references, remote image URLs, and assistant audio use unavailable-content notices without I/O. Replay notifications are capped at 1 MiB of JSON-encoded session payload, leaving room below the transport frame limit. This is a persisted transcript view, not lossless recovery of every live notification or original resource URI.
 
@@ -295,7 +343,7 @@ Server shutdown rejects new work, cancels admitted initialization/session/list o
 
 ## Deleting Sessions
 
-`session/delete` permanently removes a root conversation's stored history, descendant sessions, and stored generated-media records/blobs. It does not remove files from the workspace. The agent advertises `sessionCapabilities.delete`; the pinned Go SDK still names the handler `UnstableDeleteSession`, but the wire method is `session/delete`. An empty session ID is invalid; already-deleted and unknown IDs succeed without creating a session. Subsequent load/resume requests for deleted history return not found.
+`session/delete` permanently removes a root conversation's stored history, descendant sessions, and stored generated-media records/blobs. It does not remove files from the workspace. The agent advertises `sessionCapabilities.delete` and implements the stable `DeleteSession` handler for `session/delete`. An empty session ID is invalid; already-deleted and unknown IDs succeed without creating a session. Subsequent load/resume requests for deleted history return not found.
 
 Deletion closes the root session first, canceling its foreground work and joining loads/resumes, runtime/background tasks, and client MCP cleanup before deleting storage. Cleanup failure preserves history and remains an error for that lifecycle. An ordinary store error leaves the session closed and can be retried; SQLite subtree/media changes occur in one transaction.
 
@@ -323,11 +371,11 @@ Message chunks carry agent-generated `messageId` values. Chunks and rich-content
 
 Logical IDs are stored with messages and survive SQLite persistence and JSON round-trips. ACP derives opaque display UUIDs from the owning session, logical message, and content/thought channel. Persisted messages therefore keep their display IDs across active and cold `session/load`, while copied messages in a different owning session have different IDs. Nested histories use each child's owning session, not the root notification destination. User input is identified by the agent; the pinned SDK's obsolete draft `session/prompt.messageId` and response `userMessageId` fields are not adopted or echoed.
 
-Older messages without logical IDs receive deterministic replay IDs based on their owning session and original history position. Those IDs remain stable only while the history's positions remain unchanged. Warnings, command results, and other transient display notices receive fresh IDs; replayed stored errors have position-based IDs and are not correlated to their original live notices. IDs do not guarantee durability: store failures and interrupted child output that was never persisted cannot be recovered by replay. Tool-call invocation IDs remain separate, opaque, and fresh during replay.
+Older messages without logical IDs receive deterministic replay IDs based on their owning session and original history position. Those IDs remain stable only while the history's positions remain unchanged. Command results, other transient display messages, and warnings sent as message chunks receive fresh IDs; replayed stored errors have position-based IDs and are not correlated to their original live notices. IDs do not guarantee durability: store failures and interrupted child output that was never persisted cannot be recovered by replay. Tool-call invocation IDs remain separate, opaque, and fresh during replay.
 
 Tool calls also expose the exact programmatic `name`, separately from their human-readable `title`, on starts, permission requests, updates, and known completions. Client MCP names remain generation-specific aliases; names do not confer permission or transfer approvals. Unknown orphan names and invalid/oversized names are omitted, not guessed or truncated. Historical names do not enable replay of stored tool arguments or derived locations.
 
-The pinned ACP SDK lacks the stable tool `name` field. `Agent.NewConnection` (used by `serve acp`) promotes a private `_meta` carrier only at protocol tool-call boundaries. Embedders binding the SDK connection directly instead receive `docker-agent/internal-acp-tool-name` in the tool call's `_meta`; use `NewConnection` for the stable top-level field. Arbitrary tool payloads and unrelated metadata are not rewritten.
+Tool calls emit the native top-level `name` field directly through the ACP SDK on starts, updates, and permission requests without a private `_meta` carrier. Arbitrary tool payloads and unrelated metadata are not rewritten. Embedders should still use `Agent.NewConnection` (used by `serve acp`) for initial command ordering and elicitation response guards.
 
 ## Prompt Attachments
 
@@ -371,7 +419,7 @@ This adapter requires the client and agent to use the same platform and coherent
 
 Only explicitly configured shell environment overrides are expanded and sent; the agent's full inherited environment is not transmitted. Explicitly referenced secrets are still sent if configured. The client supplies its own inherited environment. Working directories are absolute; relative `cwd` values resolve against the session toolset's workspace. This is not a shell sandbox: absolute directories outside workspace roots remain allowed, just as with native shell execution. `sudo_askpass` is unsupported for client-backed shell and returns an error without executing.
 
-Calls retain the default 30-second timeout and can request a longer positive timeout. Output requests retain at most the last 64 KiB, with a truncation notice; ACP receives only the final transformed tool output, not raw streamed output or terminal references. Caller cancellation omits partial output because canceled output hooks cannot guarantee a rewrite. The client itself owns the process and necessarily sees its raw output. Nonzero exits and signals retain native-style error text; transport/protocol failures are tool errors.
+Calls retain the default 10-minute timeout and can request a longer positive timeout. Output requests retain at most the last 64 KiB, with a truncation notice. While the command runs, the ACP tool-call update can embed a reference to the client-owned terminal; on completion, that content is replaced with the transformed final result. Caller cancellation omits partial output because canceled output hooks cannot guarantee a rewrite. The client itself owns the process and necessarily sees its raw output. Nonzero exits and signals retain native-style error text; transport/protocol failures are tool errors.
 
 Every received terminal ID is owned by the concrete session until release succeeds. Cancellation/timeout triggers kill and output collection, and release is attempted even if either fails. Session close signals terminal operations before joining runtime/background work, then makes one final release attempt for unresolved IDs. Unresolved cleanup blocks new work and prevents deletion from discarding history. Closed-session handlers cannot move ownership to a replacement session.
 
@@ -414,9 +462,9 @@ Rejected, policy-denied, or unavailable tools can produce a terminal result with
 
 ACP assigns fresh IDs rather than exposing runtime IDs directly. Correlation distinguishes agent names and supports sequential runtime-ID reuse, including across turns. The runtime does not yet provide enough identity to disambiguate simultaneous identical IDs from two sub-sessions of the same agent.
 
-On interruption, ACP drains runtime events before finishing the prompt. Known results retain their actual status and output; visible calls with no result receive a best-effort failed update explaining that side effects may have occurred. Cancellation still determines the prompt's `cancelled` stop reason. Notification failure cannot undo tool execution, and the transport does not guarantee a hard timeout for blocked writes. Terminal write failures are not retried because delivery may have been partial.
+On interruption, ACP drains runtime events before finishing the prompt. Known results retain their actual status and output, except that a result too large for the remaining 2 MiB budget is reported with its status only; visible calls with no result receive a best-effort failed update explaining that side effects may have occurred. Cancellation still determines the prompt's `cancelled` stop reason. Notification failure cannot undo tool execution, and the transport does not guarantee a hard timeout for blocked writes. Terminal write failures are not retried because delivery may have been partial.
 
-Partial tool arguments and incremental tool output are not streamed by this adapter. Completed results, including eligible file diffs, remain available; this avoids presenting unapproved partial input or treating independently transformed output chunks as whole-output redaction.
+Partial tool arguments are not streamed by this adapter, avoiding unapproved partial input. While a tool call is `in_progress`, incremental tool output is streamed via `tool_call_update` text notifications, bounded to the trailing 64 KiB on a UTF-8 boundary (incomplete trailing UTF-8 sequences are held until complete, and live text is withheld when a matching `tool_response_transform` filter such as `redact_secrets` or `transform_json` requires the complete response). Each prompt also has a 2 MiB budget for the tool output it keeps in memory: the live output of its active calls and the results held while an interruption drains. Live updates that would exceed it are skipped. During normal completion, completed and failed results replace any streamed content with the final response, including eligible file diffs; the budget does not limit that response.
 
 ## Tool Locations and File Diffs
 
@@ -433,7 +481,7 @@ Captured file contents are presentation-only metadata, excluded from generic res
 ## CLI Flags
 
 ```bash
-docker agent serve acp <agent-file>|<registry-ref> [flags]
+docker agent serve acp [<agent-file>|<registry-ref>] [flags]
 ```
 
 See the [CLI reference](../cli/index.md#docker-agent-serve-acp) for all flags, defaults, and shared runtime options.

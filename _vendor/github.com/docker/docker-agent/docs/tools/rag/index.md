@@ -11,6 +11,12 @@ aliases:
 
 _Give your agents access to document knowledge bases with background indexing, multiple retrieval strategies, and hybrid search._
 
+> Relative document and database paths resolve from the agent's working directory
+> (or the configuration directory when no working directory is set). Default
+> database files are stored under the data directory, scoped by workspace, so
+> isolated worktrees do not mix indexed documents. Explicit absolute database
+> paths retain their sharing semantics.
+
 ## Overview
 
 The `rag` toolset lets agents search through your documents to find relevant information before responding. Knowledge bases are declared once at the top of the config under `rag:` and then referenced from any agent via `type: rag, ref: <name>`. Docker Agent supports:
@@ -60,14 +66,20 @@ loaded with different credentials, gets its own index. Background indexing
 for a shared knowledge base is not attributed to any session.
 
 ```yaml
+rag:
+  my_docs:
+    docs: [./documents]
+    strategies:
+      - type: bm25
+
 agents:
   researcher:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     toolsets:
       - type: rag
         ref: my_docs   # shares one index...
   writer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     toolsets:
       - type: rag
         ref: my_docs   # ...with this reference
@@ -201,7 +213,7 @@ chunking:
 > [!NOTE]
 > **Language Support**
 >
-> Currently supports Go (`.go`) files. More languages will be added. Falls back to plain text chunking for unsupported file types.
+> Supports Go (`.go`) files. Falls back to plain text chunking for unsupported file types.
 
 ## Indexing failures, retries and backoff
 
@@ -224,9 +236,7 @@ on the failure:
   file in the run is successfully indexed** — every attempted file hit one
   of these retryable statuses — the run treats that as a sustained backend
   failure rather than a one-off hiccup, and surfaces the error so the gate
-  arms on the next turn (fixed in
-  [#4097](https://github.com/docker/docker-agent/issues/4097); previously
-  only 429 reached the gate).
+  arms on the next turn.
 
 | Failure kind | Behaviour |
 |---|---|
@@ -272,11 +282,8 @@ Starting any toolset — RAG included — is bounded by a 30-second *wait* budge
 tools, exactly as it would for a wedged MCP server. This budget exists to
 detect toolsets that never come up; it is not a deadline on indexing itself.
 
-A large knowledge base can legitimately take much longer than 30s to index.
-Rather than abort in-flight indexing at the 30s mark — which used to discard
-any embeddings not yet committed for the file being processed — the RAG
-toolset detaches indexing from the caller's wait budget the same way it
-already detaches its file watcher. When the 30s budget expires:
+Indexing can continue beyond the 30-second startup wait budget. When that
+budget expires:
 
 - The current turn proceeds without the RAG tool (the existing "taking too
   long to start" warning and TUI progress events still apply).
@@ -288,10 +295,9 @@ already detaches its file watcher. When the 30s budget expires:
   the tool is available immediately; if it is still running, that turn also
   proceeds without the tool.
 
-This is a **visible behavior change**: knowledge bases that used to finish
-indexing (and thus offer the tool) on the very first turn, within the old
-30-second window, now do so on whichever turn happens to land after indexing
-completes. If indexing takes under 30s, nothing changes.
+Indexing that finishes within the 30-second wait budget can expose the tool on
+the current turn. If indexing outlives that budget, the tool becomes available
+on a later turn after indexing completes.
 
 `indexing_timeout` bounds indexing itself, independent of the 30s wait
 budget — it exists only so a hung provider connection cannot pin a knowledge
@@ -305,6 +311,7 @@ rag:
     strategies:
       - type: chunked-embeddings
         embedding_model: openai/text-embedding-3-small
+        vector_dimensions: 1536
 ```
 
 - Default: `30m` when omitted.
@@ -316,17 +323,6 @@ rag:
 - A 429/408/5xx from the provider *during* a detached indexing run is
   unaffected by any of this — it still aborts the run and arms the backoff
   gate exactly as described above.
-
-### Operational impact
-
-**Before**: a rate-limited knowledge base was re-indexed on every agent turn —
-`max_indexing_concurrency × max_embedding_concurrency` concurrent provider calls
-could relaunch within milliseconds, easily tripping rate limits for both the
-knowledge base and the agent's own model calls.
-
-**After**: retries are spaced out and jittered so the provider has room to recover
-before the next attempt. The agent continues working with any other toolsets that
-are not affected.
 
 ### What you will see
 
@@ -353,12 +349,47 @@ If you see persistent `429`, `5xx`, or `408` errors in the logs:
        docs: [./knowledge-base]
        strategies:
          - type: chunked-embeddings
+           embedding_model: openai/text-embedding-3-small
+           vector_dimensions: 1536
            max_indexing_concurrency: 1
            max_embedding_concurrency: 1
    ```
 
 3. **Use a model with a higher quota.** Some providers offer higher rate limits on
    specific embedding model tiers.
+
+## Rebuilding an index
+
+Docker Agent re-indexes a file only when its content changes. Upgrading or
+changing `chunking` options leaves files that are already indexed as they are.
+
+> [!IMPORTANT]
+> **Indexes built with v1.174.0 or earlier**
+>
+> If a strategy sets `respect_word_boundaries: true`, its index can miss text.
+> This affects long passages without spaces, such as Japanese or Chinese text and
+> base64 data. Rebuild the index after you upgrade.
+
+To rebuild an index, give the strategy a new database file:
+
+1. Set `database` to a file that doesn't exist yet. If the strategy has no
+   `database` option, add one. Repeat this for each affected strategy.
+
+   ```yaml
+   strategies:
+     - type: bm25
+       database: ./bm25-v2.db # was ./bm25.db
+       chunking:
+         size: 1000
+         overlap: 100
+         respect_word_boundaries: true
+   ```
+
+2. Restart the agent. It indexes all documents into the new file. Embedding
+   strategies call their models again for every document.
+3. Optionally delete the old database file once the new index is complete,
+   but only if no other strategy or agent still uses it. Strategies can share
+   a database file; keep it if any of them still rely on it.
 
 ## Debugging RAG
 
@@ -387,7 +418,7 @@ Look for log tags: `[RAG Manager]`, `[Chunked-Embeddings Strategy]`, `[BM25 Stra
 | Field              | Type     | Default | Description                                                                                                                                    |
 | ------------------ | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs`             | []string | —       | Document paths/directories (shared across strategies)                                                                                          |
-| `description`      | string   | —       | Human-readable description of this RAG source                                                                                                  |
+| `tool.description` | string   | —       | Description of the search tool shown to the model                                                                                                  |
 | `respect_vcs`      | boolean  | `true`  | Respect `.gitignore` files when indexing documents                                                                                             |
 | `indexing_timeout` | string   | `30m`   | Cap on a single indexing run, detached from the 30s toolset-start wait budget; `0s` = unbounded. See [Long indexing runs](#long-indexing-runs) |
 | `strategies`       | []object | —       | Array of retrieval strategy configurations                                                                                                     |
@@ -399,7 +430,7 @@ Look for log tags: `[RAG Manager]`, `[Chunked-Embeddings Strategy]`, `[BM25 Stra
 | --------------------------- | ------ | ------------------- | ------------------------------------------------------------ |
 | `embedding_model`           | string | —                   | **Required.** Embedding model reference                      |
 | `database`                  | string | —                   | Path to local SQLite database                                |
-| `vector_dimensions`         | int    | —                   | Embedding dimensions (e.g., 1536 for text-embedding-3-small) |
+| `vector_dimensions`         | int    | —                   | **Required.** Embedding dimensions (e.g., 1536 for text-embedding-3-small) |
 | `similarity_metric`         | string | `cosine_similarity` | Similarity metric                                            |
 | `threshold`                 | float  | `0.5`               | Minimum similarity score (0–1)                               |
 | `limit`                     | int    | `5`                 | Max results from this strategy                               |
@@ -434,7 +465,7 @@ Look for log tags: `[RAG Manager]`, `[Chunked-Embeddings Strategy]`, `[BM25 Stra
 | `database`         | string | —       | Path to local SQLite database                   |
 | `k1`               | float  | `1.5`   | Term frequency saturation (1.2–2.0 recommended) |
 | `b`                | float  | `0.75`  | Length normalization (0–1)                      |
-| `threshold`        | float  | `0.0`   | Minimum BM25 score                              |
+| `threshold`        | float  | `0.0`   | Minimum BM25 score; non-matches never returned  |
 | `limit`            | int    | `5`     | Max results                                     |
 | `chunking.size`    | int    | `1500`  | Chunk size in characters                        |
 | `chunking.overlap` | int    | `75`    | Overlap between chunks                          |

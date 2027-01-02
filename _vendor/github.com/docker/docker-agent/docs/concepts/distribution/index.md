@@ -8,8 +8,6 @@ aliases:
   - /ai/docker-agent/sharing-agents/
 ---
 
-_Package, share, and run agents via OCI-compatible registries — just like container images._
-
 ## Overview
 
 Docker Agent agents can be pushed to any OCI-compatible registry (Docker Hub, GitHub Container Registry, etc.) and pulled/run anywhere. This makes sharing agents as easy as sharing Docker images.
@@ -122,7 +120,7 @@ Verified signature (ed25519)
   image:   index.docker.io/myorg/agent:v1
   digest:  sha256:889871ef7773a7f535b04b7c79c456ce7f0f70983a3f073d33b2cee07f9939dc
   created: 2026-09-11T08:30:00Z
-Agent saved to myorg_agent:v1.yaml
+Agent saved to myorg_agent@v1.yaml
 ```
 
 The metadata is readable without a key too, but only a signature check makes it trustworthy:

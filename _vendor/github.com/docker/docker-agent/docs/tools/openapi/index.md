@@ -7,8 +7,6 @@ weight: 230
 canonical: https://docs.docker.com/ai/docker-agent/tools/openapi/
 ---
 
-_Automatically generate tools from an OpenAPI specification._
-
 ## Overview
 
 The OpenAPI tool fetches an OpenAPI 3.x specification from a URL and creates one tool per API operation. Each endpoint's parameters, request body, and description are translated into a callable tool that the agent can invoke directly.
@@ -33,6 +31,22 @@ toolsets:
       Authorization: "Bearer ${env.API_TOKEN}"
       X-Custom-Header: "my-value"
 ```
+
+### Forwarding a request header to another origin
+
+A header whose value reads the caller's request (`${headers.NAME}`) is sent to the origin of `url` only. The specification names the API server (`servers[0].url`), so a specification served from one origin could otherwise send the caller's credential to another. When the API lives on another origin, list it in `allowed_header_origins`:
+
+```yaml
+toolsets:
+  - type: openapi
+    url: "https://docs.example.com/openapi.json"
+    headers:
+      Authorization: "Bearer ${headers.X-Forwarded-Access-Token}"
+    allowed_header_origins:
+      - https://api.example.com
+```
+
+Without the entry, calls to `https://api.example.com` go out without `Authorization`, and a warning names the origin. For such an origin the headers are resolved without the caller's request, so an expression that reaches it another way gets nothing either. Headers that read no request header (`${env.VAR}`, literal values) are sent to the server the specification names, as before.
 
 ### Custom timeout
 
@@ -63,7 +77,8 @@ When Docker Desktop is running, eligible public destinations use its PAC proxy b
 | Property            | Type              | Required | Description                                                                                                                                                                                                                                                       |
 | ------------------- | ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `url`               | string            | ✓        | URL of the OpenAPI specification (JSON or YAML format). Supports `${env.VAR}` interpolation.                                                                                                                                                                              |
-| `headers`           | map[string]string | ✗        | Custom HTTP headers sent with every request — both the spec fetch and every generated tool call. Values support `${env.VAR}` and `${headers.NAME}` placeholders (the latter forwards a header from the caller's incoming request when docker agent is exposed as a server). |
+| `headers`           | map[string]string | ✗        | Custom HTTP headers sent with every request — both the spec fetch and every generated tool call. Values support `${env.VAR}` and `${headers.NAME}` placeholders (the latter forwards a header from the caller's incoming request when docker agent is exposed as a server). Each request sends them to its own origin only: a redirect to another origin, or from `https` to `http`, does not get them, and a downgrade redirect is refused. A header that reads `${headers.NAME}` is sent only to the origin of `url` and to the origins in `allowed_header_origins`. |
+| `allowed_header_origins` | []string      | ✗        | Origins (`scheme://host[:port]`), besides the origin of `url`, that receive the headers reading `${headers.NAME}`. See [Forwarding a request header to another origin](#forwarding-a-request-header-to-another-origin). |
 | `timeout`           | int               | ✗        | HTTP client timeout in seconds (default: `30`). Applies to both the spec fetch and the generated tools' requests.                                                                                                                                                 |
 | `max_output_bytes` | integer | ✗ | Maximum returned response text in bytes. Omit for 30,000; `0` disables this cutoff while retaining the 1 MiB HTTP read cap. |
 | `allow_private_ips` | boolean           | ✗        | Opt in to dialling **non-public** IP addresses (loopback, RFC1918, link-local — including the cloud-metadata endpoint at `169.254.169.254` — multicast and the unspecified address). Set to `true` only when the spec or its servers legitimately target internal services. By default such addresses are refused at dial time, after DNS resolution, so DNS rebinding cannot bypass the check. |

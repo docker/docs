@@ -8,8 +8,6 @@ aliases:
   - /ai/docker-agent/evals/
 ---
 
-_Measure agent quality with automated evaluations — tool call accuracy, response relevance, output size, and more._
-
 ## Overview
 
 The `docker agent eval` command runs your agent against a set of recorded sessions and scores the results. Each eval session captures a user question, the expected tool calls, and criteria the response must satisfy. Docker Agent replays the question, compares the agent's behavior to expectations, and produces a report.
@@ -121,6 +119,8 @@ Each eval file is a JSON session that captures a complete conversation. The key 
 }
 ```
 
+Only the messages typed by the user in the main session are replayed, not the messages sent to sub-agents or added by Docker Agent.
+
 ## Eval Criteria
 
 The `evals` object inside each session controls what gets scored:
@@ -156,7 +156,7 @@ Each assertion has a `name` (shown in results), a `type`, and a `value` checked 
 | `starts_with`    | the response starts with `value`                                     |
 | `ends_with`      | the (trimmed) response ends with `value`                             |
 | `regex`          | the response matches the regular expression `value`                  |
-| `cost_threshold` | the eval's cost is less than or equal to `value` (a dollar amount)   |
+| `cost_threshold` | the eval's cost, sub-agents included, is less than or equal to `value` (a dollar amount) |
 | `tool_called`    | the agent called a tool named `value`                                |
 
 Tool-mode structured output is scored using the final assistant answer, not the output tool arguments or an earlier rejected attempt. The accepted JSON is also preserved in saved sessions and the relevance transcript. For ordinary text-only runs, text assertions inspect the concatenated assistant output.
@@ -171,6 +171,8 @@ Docker Agent evaluates agents across four dimensions:
 | **Relevance**       | A judge (configurable via `--judge-model` and `--judge-type`) evaluates whether each relevance statement is satisfied by the response.  |
 | **Size**            | Whether the response length matches the expected size category (S/M/L/XL).                                                |
 | **Assertions**      | Code-based [assertions](#assertions) evaluated deterministically against the response, cost, and tool calls — no LLM judge involved. |
+
+When the agent fails (missing API key, rate limit, network error, …), the eval is reported as an error with its cause and is not scored. Its partial response, cost, and session are kept in the results.
 
 ### Choosing a judge
 
@@ -199,7 +201,7 @@ $ docker agent eval agent.yaml --judge-type evaluator --judge-model typesafe/jev
 `--judge-model` defaults to `openai/gpt-5.6-terra` for `llm` and
 `typesafe/jev-latest` for `evaluator`. An explicit model always takes precedence.
 TypeSafe judges require `TYPESAFE_API_KEY` on the host, through the normal
-credential sources. Evaluator requests do not use the models gateway.
+credential sources, unless a models gateway is configured, which then handles evaluator requests (see below).
 
 Evaluator judges return a probability that the criterion is satisfied:
 **0.5 or higher passes**, lower values fail. Results retain that probability,
@@ -237,8 +239,8 @@ Named providers from the agent or user configuration supply connection defaults;
 agent definitions take precedence. For a named judge using a user-level provider,
 the container receives only its provider type, base URL, and token variable name
 so the definition can load. The full user configuration and judge credential
-values are not forwarded automatically. Both TypeSafe Jev and native OpenAI Decisions are supported; use
-`--judge-model openai/gpt-6-luna` for the latter. Evaluator judges automatically use
+values are not forwarded automatically. TypeSafe Jev, native OpenAI Decisions, and Gemini Decisions are supported; use
+`--judge-model openai/gpt-6-luna` or `--judge-model google/gemini-decision-1` for the latter two. Evaluator judges automatically use
 the configured models gateway with Docker authentication and no upstream key on
 the client. Set `bypass_models_gateway: true` on a named evaluator to call a
 private endpoint directly. Endpoint support also allows Jev-compatible services
@@ -337,7 +339,7 @@ $ docker agent eval <agent-file>|<registry-ref> [<eval-dir>|./evals]
 | `--judge-model`     | Depends on `--judge-type` | Judge model (`provider/model`) or named evaluator for relevance scoring                        |
 | `--judge-type`      | `llm` | Judge backend: `llm` or `evaluator` |
 | `--output`          | `<eval-dir>/results`  | Directory for results, logs, and session databases                |
-| `--only`            | (all)                       | Only run evals with file names matching these patterns            |
+| `--only`            | (all)                       | Only run evals whose file name contains this text or matches this pattern, such as `"auth*"`. Repeatable. Fails when nothing matches |
 | `--base-image`      | (default)                   | Custom base image for eval containers (see [Custom Base Images](#custom-base-images)) |
 | `--agent-image`     | (this CLI's version)        | docker-agent image injected into eval containers; `none` skips injection (see [Custom Base Images](#custom-base-images)) |
 | `--container-runtime` | `docker`                  | Container runtime executable for building and running evaluations (e.g. `podman`) |
@@ -383,36 +385,31 @@ into CI:
   means committing a known-failing eval needs a tolerance bump or a fix.
 
 A baseline that carries no evaluations, or a run that produced none (an
-`--only` pattern that matched nothing), is rejected rather than reported as
+empty evals directory), is rejected rather than reported as
 passing: a gate that cannot fail is worse than no gate.
 
 ### Provider Credentials
 
-Eval containers are isolated from your host environment. Dedicated model
-provider API keys (for example `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`) are
-forwarded into eval containers automatically, so most provider setups work
-without extra flags.
+Eval containers do not automatically receive host environment variables, including
+provider API keys, gateway settings, Docker tokens, or credentials referenced by
+evaluators and hooks. Pass each required variable explicitly with `-e`:
 
-> [!WARNING]
-> **`GITHUB_TOKEN` and `GH_TOKEN` are not forwarded automatically**
->
-> GitHub tokens are broad credentials (git, `gh`, CI, packages), not dedicated
-> model API keys, so for security reasons Docker Agent does not forward them
-> into eval containers — even when they are set in your shell or in
-> `~/.config/cagent/.env`. If your agent uses the `github-copilot` provider,
-> pass the token explicitly by name:
->
-> ```bash
-> docker agent eval agent.yaml ./evals -e GITHUB_TOKEN
-> ```
->
-> When using a custom env file, both flags are required:
->
-> ```bash
-> docker agent eval agent.yaml ./evals \
->   --env-from-file /path/to/secrets.env \
->   -e GITHUB_TOKEN
-> ```
+```bash
+docker agent eval agent.yaml ./evals -e OPENAI_API_KEY
+```
+
+`-e NAME` resolves the value from the configured environment sources;
+`-e NAME=VALUE` supplies a literal value. Loading a custom env file does not
+implicitly forward its contents:
+
+```bash
+docker agent eval agent.yaml ./evals \
+  --env-from-file /path/to/secrets.env \
+  -e GITHUB_TOKEN
+```
+
+To use a models gateway inside the container, explicitly pass
+`DOCKER_AGENT_MODELS_GATEWAY` and any authentication variables it requires.
 
 Note that the judge runs on the host, not inside the eval container. If
 the token is not forwarded, judge validation can succeed while every

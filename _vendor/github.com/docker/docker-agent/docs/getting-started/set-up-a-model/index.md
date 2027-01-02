@@ -90,7 +90,7 @@ Docker Model Runner
   Status: not installed (https://docs.docker.com/ai/model-runner/get-started/)
 
 Model auto-selection
-  auto -> anthropic/claude-sonnet-5
+  auto -> anthropic/claude-sonnet-5-6
 
 No issues found.
 ```
@@ -104,13 +104,13 @@ $ docker agent run
 With no config file, the default agent picks the provider you configured. To name a model explicitly, use `--model` or the `model` field in your config:
 
 ```bash
-$ docker agent run --model anthropic/claude-sonnet-4-5
+$ docker agent run --model anthropic/claude-sonnet-5-5
 ```
 
 ```yaml
 agents:
   root:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: A helpful coding assistant
     instruction: You are an expert software developer.
 ```

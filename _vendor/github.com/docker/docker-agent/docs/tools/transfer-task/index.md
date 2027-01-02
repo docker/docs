@@ -7,8 +7,6 @@ weight: 80
 canonical: https://docs.docker.com/ai/docker-agent/tools/transfer-task/
 ---
 
-_Delegate tasks to sub-agents in multi-agent setups._
-
 ## Overview
 
 The `transfer_task` tool allows an agent to delegate tasks to specialized sub-agents and receive their results. This is the core mechanism for multi-agent orchestration.
@@ -32,7 +30,7 @@ agents:
     sub_agents: [developer, researcher]
 
   developer:
-    model: anthropic/claude-sonnet-4-5
+    model: anthropic/claude-sonnet-5-5
     description: Expert software developer
     instruction: Write clean, production-ready code.
     toolsets:

@@ -7,11 +7,9 @@ weight: 50
 canonical: https://docs.docker.com/ai/docker-agent/tools/fetch/
 ---
 
-_Read content from HTTP/HTTPS URLs._
-
 ## Overview
 
-The fetch tool lets agents retrieve content from one or more HTTP/HTTPS URLs. It is **read-only** — only `GET` requests are supported. The tool respects `robots.txt`, limits response size (1 MB per URL), and can return content as plain text, Markdown (converted from HTML), or raw HTML.
+The fetch tool lets agents retrieve content from one or more HTTP/HTTPS URLs. It is **read-only** — only `GET` requests are supported. The tool respects `robots.txt`, limits response size (1 MB per URL), and can return content as plain text, Markdown (converted from HTML), or raw HTML. Text responses in other character encodings are converted to UTF-8.
 
 > [!NOTE]
 > **GET only**
@@ -179,7 +177,7 @@ The toolset exposes a single tool, `fetch`, with the following parameters:
 | `format`  | string         | ✓        | Output format: `text`, `markdown`, or `html`. HTML responses are converted to text/markdown when requested. |
 | `timeout` | integer        | ✗        | Per-call request timeout in seconds. Overrides the toolset default. Valid range: `1`–`300`.                 |
 
-Responses are capped at **1 MB** per URL. Hosts that disallow the agent's user-agent via `robots.txt` are skipped with a clear error.
+Responses are capped at **1 MB** per URL. Hosts that disallow the agent's user-agent via `robots.txt` are skipped with a clear error. If `robots.txt` itself returns a `4xx` status other than `429`, the host is treated as having no `robots.txt` rules.
 
 > [!TIP]
 > **Fetch vs. API Tool**
