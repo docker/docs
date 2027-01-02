@@ -13,9 +13,9 @@ require (
 	github.com/docker/compose/v5 v5.8.1
 	github.com/docker/docker-agent v1.152.0
 	github.com/docker/model-runner v1.1.36
-	github.com/moby/buildkit v0.35.1
+	github.com/moby/buildkit v0.35.2
 	github.com/moby/moby/api v1.57.0
-	github.com/moby/moby/v2 v2.0.0-beta.31
+	github.com/moby/moby/v2 v2.0.0-beta.31.0.20261210184454-d47b47223495
 )
 
 tool (
