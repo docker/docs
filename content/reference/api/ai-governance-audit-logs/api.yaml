@@ -196,7 +196,7 @@ components:
       name: enforcement_mode
       in: query
       required: false
-      description: Return events with this exact enforcement mode, such as `audit`, `warn`, or `enforce`.
+      description: Return events whose enforcement mode exactly matches the supplied value.
       schema:
         type: string
       example: enforce

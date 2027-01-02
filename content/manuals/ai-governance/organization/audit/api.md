@@ -111,7 +111,7 @@ Use query parameters to narrow the result set:
 | `audit_session_id` | Exact session ID |
 | `username` | Exact Docker username |
 | `decision` | Exact audit decision |
-| `enforcement_mode` | Exact `audit`, `warn`, or `enforce` mode |
+| `enforcement_mode` | Exact mode value; see [mode definitions](../../reference/audit-records.md#enforcement-modes). |
 | `action_type` | Exact action type |
 | `query` | Case-insensitive text search across username, action type, decision, and event type |
 | `resource_id` | Case-insensitive resource ID prefix |
